@@ -1,0 +1,133 @@
+@use '@styles/abstracts' as *;
+
+.about {
+  padding: $spacing-4xl 0;
+  background: $color-white;
+
+  @include respond-to(md) {
+    padding: $spacing-5xl 0;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-3xl;
+  align-items: center;
+
+  @include respond-to(lg) {
+    grid-template-columns: 1.2fr 1fr;
+    gap: $spacing-4xl;
+  }
+}
+
+.textContent {
+  h2 {
+    @include heading-2;
+    margin-bottom: $spacing-lg;
+  }
+
+  .description {
+    @include body-large;
+    margin-bottom: $spacing-2xl;
+    line-height: $line-height-relaxed;
+  }
+}
+
+.highlights {
+  background: $color-bg-tertiary;
+  border-left: 4px solid $color-primary;
+  padding: $spacing-lg;
+  border-radius: $radius-md;
+  margin-bottom: $spacing-2xl;
+
+  .highlight {
+    h4 {
+      @include heading-4;
+      color: $color-primary;
+      margin-bottom: $spacing-sm;
+    }
+
+    p {
+      color: $color-text-secondary;
+      margin: 0;
+    }
+  }
+}
+
+.metadata {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-md;
+  margin-bottom: $spacing-2xl;
+
+  @include respond-to(sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.metaItem {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+
+  strong {
+    color: $color-text-primary;
+    font-weight: $font-weight-semibold;
+    margin-right: $spacing-xs;
+  }
+}
+
+.visualContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imageGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-lg;
+  width: 100%;
+  max-width: 500px;
+}
+
+.gridItem {
+  aspect-ratio: 1;
+}
+
+.placeholderImage {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, $color-primary-light, $color-secondary);
+  border-radius: $radius-lg;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-lg;
+  transition: transform $transition-base;
+  box-shadow: $shadow-md;
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: $shadow-lg;
+  }
+
+  span {
+    font-size: 3rem;
+    margin-bottom: $spacing-sm;
+    filter: grayscale(20%);
+  }
+
+  p {
+    color: $color-white;
+    font-weight: $font-weight-medium;
+    text-align: center;
+    margin: 0;
+    font-size: $font-size-sm;
+  }
+}

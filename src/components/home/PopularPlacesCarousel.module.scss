@@ -1,0 +1,104 @@
+@use '@styles/abstracts' as *;
+
+.carousel {
+  padding: $spacing-4xl 0;
+  background: $color-bg-tertiary;
+
+  @include respond-to(md) {
+    padding: $spacing-5xl 0;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: $spacing-3xl;
+
+  h2 {
+    @include heading-2;
+    margin-bottom: $spacing-md;
+  }
+
+  p {
+    @include body-large;
+    color: $color-text-secondary;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+}
+
+.swiper {
+  padding-bottom: $spacing-3xl;
+
+  :global {
+    .swiper-button-prev,
+    .swiper-button-next {
+      color: $color-primary;
+
+      &::after {
+        font-size: $font-size-2xl;
+      }
+    }
+
+    .swiper-pagination-bullet {
+      background: $color-primary;
+      opacity: 0.3;
+
+      &-active {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+.placeCard {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: $spacing-xl;
+}
+
+.placeIcon {
+  font-size: 3.5rem;
+  margin-bottom: $spacing-md;
+  text-align: center;
+  filter: grayscale(20%);
+}
+
+.placeName {
+  @include heading-4;
+  margin-bottom: $spacing-sm;
+  text-align: center;
+}
+
+.placeCategory {
+  text-align: center;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+  font-size: $font-size-sm;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: $spacing-md;
+}
+
+.placeDescription {
+  @include body-regular;
+  color: $color-text-secondary;
+  flex-grow: 1;
+  margin-bottom: $spacing-md;
+  line-height: $line-height-relaxed;
+}
+
+.placeTimings {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  padding-top: $spacing-md;
+  border-top: 1px solid $color-gray;
+
+  strong {
+    color: $color-text-primary;
+  }
+}

@@ -1,0 +1,112 @@
+// Core types for Humnabad website
+
+export interface CityStatistics {
+  population: number;
+  area: number; // in sq km
+  elevation: number; // in meters
+  villages: number;
+  panchayats: number;
+  density: number; // per sq km
+  malePercentage: number;
+  femalePercentage: number;
+  urbanPopulation: number;
+  ruralPopulation: number;
+}
+
+export interface Location {
+  latitude: number;
+  longitude: number;
+}
+
+export interface CityInfo {
+  name: string;
+  alternateNames: string[];
+  district: string;
+  state: string;
+  pincode: string;
+  location: Location;
+  statistics: CityStatistics;
+  highways: string[];
+  languages: string[];
+  description: string;
+}
+
+export interface Village {
+  id: string;
+  name: string;
+  slug: string;
+  gramPanchayat?: string;
+  nearestTown?: string;
+  population?: number;
+  pincode?: string;
+  description?: string;
+  history?: string;
+  specialFeatures?: string[];
+  images?: string[];
+  location?: Location;
+}
+
+export interface PopularPlace {
+  id: string;
+  name: string;
+  category: 'temple' | 'shopping' | 'hotel' | 'mall' | 'street' | 'park' | 'monument' | 'other';
+  description: string;
+  location?: Location;
+  address?: string;
+  image?: string;
+  rating?: number;
+  timings?: string;
+  featured?: boolean;
+}
+
+export interface Event {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  endDate?: string;
+  location: string;
+  category: 'festival' | 'cultural' | 'religious' | 'social' | 'sports' | 'other';
+  status: 'upcoming' | 'ongoing' | 'past';
+  image?: string;
+  organizer?: string;
+}
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  summary: string;
+  content?: string;
+  date: string;
+  category: 'news' | 'announcement' | 'update' | 'event';
+  image?: string;
+  source?: string;
+}
+
+export interface ContactForm {
+  name: string;
+  email?: string;
+  phone?: string;
+  message: string;
+  requestType: 'event' | 'campaign' | 'advertisement' | 'general' | 'other';
+  otherDetails?: string;
+}
+
+export interface NavigationItem {
+  label: string;
+  labelKn: string; // Kannada translation
+  path: string;
+  children?: NavigationItem[];
+}
+
+export interface BreadcrumbItem {
+  label: string;
+  path: string;
+}
+
+// i18n types
+export type Language = 'en' | 'kn';
+
+export interface TranslationKeys {
+  [key: string]: string | TranslationKeys;
+}

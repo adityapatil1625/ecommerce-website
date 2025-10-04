@@ -1,0 +1,156 @@
+@use '@styles/abstracts' as *;
+
+.contactPage {
+  min-height: 100vh;
+  background-color: $color-bg-secondary;
+}
+
+.hero {
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-dark 100%);
+  color: $color-white;
+  padding: $spacing-4xl 0 $spacing-3xl;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+      radial-gradient(circle at 20% 50%, rgba($color-secondary, 0.2) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba($color-accent, 0.2) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  @include respond-to(md) {
+    padding: $spacing-5xl 0 $spacing-4xl;
+  }
+}
+
+.heroContent {
+  @include container;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+
+  h1 {
+    font-size: clamp($font-size-2xl, 4vw, $font-size-4xl);
+    font-weight: $font-weight-bold;
+    margin-bottom: $spacing-md;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: clamp($font-size-base, 2vw, $font-size-lg);
+    opacity: 0.9;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: $line-height-relaxed;
+  }
+}
+
+.content {
+  padding: $spacing-3xl 0;
+
+  @include respond-to(md) {
+    padding: $spacing-4xl 0 $spacing-5xl;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.formWrapper {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-3xl;
+
+  @include respond-to(lg) {
+    grid-template-columns: 2fr 1fr;
+    gap: $spacing-4xl;
+  }
+}
+
+.formCard {
+  background-color: $color-white;
+  border-radius: $radius-xl;
+  padding: $spacing-xl;
+  box-shadow: $shadow-lg;
+  border: 1px solid rgba($color-primary, 0.1);
+
+  @include respond-to(md) {
+    padding: $spacing-2xl $spacing-3xl;
+  }
+}
+
+.infoCard {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2xl;
+}
+
+.infoSection {
+  background-color: $color-white;
+  border-radius: $radius-lg;
+  padding: $spacing-xl;
+  box-shadow: $shadow-md;
+  text-align: center;
+  border: 1px solid rgba($color-primary, 0.1);
+  transition: all $transition-base;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+  }
+
+  @include respond-to(md) {
+    padding: $spacing-2xl;
+  }
+
+  h3 {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $color-primary-dark;
+    margin-bottom: $spacing-md;
+
+    @include respond-to(md) {
+      font-size: $font-size-xl;
+    }
+  }
+
+  p {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    line-height: $line-height-normal;
+    margin: 0;
+
+    &:not(:last-child) {
+      margin-bottom: $spacing-xs;
+    }
+
+    @include respond-to(md) {
+      font-size: $font-size-base;
+    }
+  }
+}
+
+.infoIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: $radius-full;
+  background: linear-gradient(135deg, rgba($color-primary, 0.1) 0%, rgba($color-secondary, 0.1) 100%);
+  color: $color-primary;
+  margin-bottom: $spacing-lg;
+
+  @include respond-to(md) {
+    width: 72px;
+    height: 72px;
+  }
+}

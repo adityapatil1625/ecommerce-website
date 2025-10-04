@@ -1,0 +1,163 @@
+@use '@styles/abstracts' as *;
+
+.placesPage {
+  min-height: 100vh;
+  background-color: $color-bg-secondary;
+}
+
+.hero {
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-dark 100%);
+  color: $color-white;
+  padding: $spacing-4xl 0 $spacing-3xl;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+      radial-gradient(circle at 20% 50%, rgba($color-secondary, 0.2) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba($color-accent, 0.2) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  @include respond-to(md) {
+    padding: $spacing-5xl 0 $spacing-4xl;
+  }
+}
+
+.heroContent {
+  @include container;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+
+  h1 {
+    font-size: clamp($font-size-2xl, 4vw, $font-size-4xl);
+    font-weight: $font-weight-bold;
+    margin-bottom: $spacing-md;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: clamp($font-size-base, 2vw, $font-size-lg);
+    opacity: 0.9;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+}
+
+.content {
+  padding: $spacing-3xl 0;
+
+  @include respond-to(md) {
+    padding: $spacing-4xl 0;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.filterWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  margin-bottom: $spacing-2xl;
+
+  @include respond-to(md) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-3xl;
+  }
+}
+
+.filterButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+
+  @include respond-to(md) {
+    gap: $spacing-md;
+  }
+}
+
+.filterButton {
+  display: inline-flex;
+  align-items: center;
+  padding: $spacing-sm $spacing-lg;
+  background-color: $color-white;
+  color: $color-text-primary;
+  border: 2px solid rgba($color-primary, 0.2);
+  border-radius: $radius-full;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  text-decoration: none;
+  transition: all $transition-base;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: $color-primary;
+    background-color: rgba($color-primary, 0.05);
+    transform: translateY(-2px);
+  }
+
+  &.active {
+    background-color: $color-primary;
+    color: $color-white;
+    border-color: $color-primary;
+  }
+
+  @include respond-to(md) {
+    font-size: $font-size-base;
+    padding: $spacing-md $spacing-xl;
+  }
+}
+
+.resultCount {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  text-align: center;
+
+  @include respond-to(md) {
+    font-size: $font-size-base;
+    text-align: right;
+  }
+}
+
+.placesGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-lg;
+
+  @include respond-to(sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include respond-to(lg) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: $spacing-xl;
+  }
+
+  @include respond-to(xl) {
+    gap: $spacing-2xl;
+  }
+}
+
+.noResults {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-4xl $spacing-xl;
+  text-align: center;
+  color: $color-text-secondary;
+
+  p {
+    font-size: $font-size-lg;
+  }
+}

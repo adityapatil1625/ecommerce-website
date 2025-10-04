@@ -1,0 +1,125 @@
+@use '../abstracts' as *;
+
+// Import fonts (using system fonts for performance, can be replaced with Google Fonts)
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&display=swap');
+
+// Heading styles
+h1, .h1 {
+  @include heading-1;
+  margin-bottom: $spacing-lg;
+}
+
+h2, .h2 {
+  @include heading-2;
+  margin-bottom: $spacing-md;
+}
+
+h3, .h3 {
+  @include heading-3;
+  margin-bottom: $spacing-md;
+}
+
+h4, .h4 {
+  @include heading-4;
+  margin-bottom: $spacing-sm;
+}
+
+h5, .h5 {
+  font-family: $font-heading;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-normal;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+h6, .h6 {
+  font-family: $font-heading;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-normal;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+// Paragraph styles
+p {
+  @include body-regular;
+  margin-bottom: $spacing-md;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.text-large {
+  @include body-large;
+}
+
+.text-small {
+  @include body-small;
+}
+
+// Link styles
+a {
+  color: $color-primary;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $color-primary-dark;
+  }
+
+  &:active {
+    color: $color-primary-dark;
+  }
+}
+
+// Emphasis
+strong, b {
+  font-weight: $font-weight-bold;
+}
+
+em, i {
+  font-style: italic;
+}
+
+// Utility classes
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-primary {
+  color: $color-primary;
+}
+
+.text-secondary {
+  color: $color-text-secondary;
+}
+
+.text-light {
+  color: $color-text-light;
+}
+
+.text-white {
+  color: $color-white;
+}
+
+.font-bold {
+  font-weight: $font-weight-bold;
+}
+
+.font-semibold {
+  font-weight: $font-weight-semibold;
+}
+
+.font-medium {
+  font-weight: $font-weight-medium;
+}

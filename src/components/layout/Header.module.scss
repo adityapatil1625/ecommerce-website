@@ -1,0 +1,210 @@
+@use '@styles/abstracts' as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: $z-index-sticky;
+  background: $color-white;
+  transition: all $transition-base;
+
+  &.scrolled {
+    box-shadow: $shadow-md;
+  }
+}
+
+.container {
+  @include container;
+  @include flex-between;
+  padding-top: $spacing-lg;
+  padding-bottom: $spacing-lg;
+}
+
+.logoLink {
+  text-decoration: none;
+  z-index: $z-index-sticky + 1;
+
+  @include focus-visible;
+}
+
+.hamburger {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: $spacing-sm;
+  z-index: $z-index-sticky + 1;
+
+  @include respond-to(lg) {
+    display: none;
+  }
+
+  span {
+    display: block;
+    width: 28px;
+    height: 3px;
+    background: $color-primary;
+    border-radius: $radius-full;
+    transition: all $transition-base;
+  }
+
+  &.open {
+    span:nth-child(1) {
+      transform: rotate(45deg) translateY(9px);
+    }
+
+    span:nth-child(2) {
+      opacity: 0;
+    }
+
+    span:nth-child(3) {
+      transform: rotate(-45deg) translateY(-9px);
+    }
+  }
+
+  @include focus-visible;
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 80%;
+  max-width: 400px;
+  height: 100vh;
+  background: $color-white;
+  box-shadow: $shadow-xl;
+  padding: $spacing-3xl $spacing-lg;
+  overflow-y: auto;
+  transition: right $transition-base;
+  @include custom-scrollbar;
+
+  &.open {
+    right: 0;
+  }
+
+  @include respond-to(lg) {
+    position: static;
+    width: auto;
+    max-width: none;
+    height: auto;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    overflow-y: visible;
+    display: flex;
+    align-items: center;
+    gap: $spacing-xl;
+  }
+}
+
+.navList {
+  @include flex-column;
+  gap: $spacing-md;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  @include respond-to(lg) {
+    flex-direction: row;
+    align-items: center;
+    gap: $spacing-lg;
+  }
+}
+
+.navItem {
+  position: relative;
+}
+
+.navLink {
+  @include body-regular;
+  color: $color-text-primary;
+  text-decoration: none;
+  padding: $spacing-sm 0;
+  display: block;
+  transition: color $transition-fast;
+  font-weight: $font-weight-medium;
+
+  &:hover {
+    color: $color-primary;
+  }
+
+  &.active {
+    color: $color-primary;
+    font-weight: $font-weight-semibold;
+  }
+
+  @include focus-visible;
+}
+
+.dropdown {
+  position: relative;
+
+  &:hover .dropdownMenu {
+    @include respond-to(lg) {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+  }
+}
+
+.dropdownToggle {
+  @include body-regular;
+  background: transparent;
+  border: none;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  padding: $spacing-sm 0;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $color-primary;
+  }
+
+  @include focus-visible;
+}
+
+.dropdownMenu {
+  list-style: none;
+  padding: $spacing-sm 0 $spacing-sm $spacing-lg;
+  margin: 0;
+
+  @include respond-to(lg) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: $color-white;
+    box-shadow: $shadow-lg;
+    border-radius: $radius-md;
+    padding: $spacing-md;
+    min-width: 200px;
+    margin-top: $spacing-sm;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all $transition-base;
+  }
+
+  li {
+    margin-bottom: $spacing-xs;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.languageToggleWrapper {
+  margin-top: $spacing-xl;
+  padding-top: $spacing-xl;
+  border-top: 1px solid $color-gray;
+
+  @include respond-to(lg) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+}

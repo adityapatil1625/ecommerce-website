@@ -1,0 +1,35 @@
+@use '@styles/abstracts' as *;
+
+.toggle {
+  @include flex-center;
+  gap: $spacing-sm;
+  background: transparent;
+  border: 2px solid $color-primary;
+  border-radius: $radius-md;
+  padding: $spacing-sm $spacing-md;
+  cursor: pointer;
+  transition: all $transition-base;
+  font-family: $font-primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+
+  &:hover {
+    background: $color-light-gray;
+  }
+
+  @include focus-visible;
+
+  span {
+    transition: color $transition-fast;
+  }
+
+  .active {
+    color: $color-primary;
+    font-weight: $font-weight-bold;
+  }
+
+  .divider {
+    color: $color-medium-gray;
+  }
+}

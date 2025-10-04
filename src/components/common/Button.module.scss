@@ -1,0 +1,18 @@
+@use '@styles/abstracts' as *;
+
+.button {
+  @include button-base;
+  @include focus-visible;
+}
+
+.primary {
+  @include button-primary;
+}
+
+.secondary {
+  @include button-secondary;
+}
+
+.outline {
+  @include button-outline;
+}

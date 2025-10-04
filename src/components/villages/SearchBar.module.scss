@@ -1,0 +1,76 @@
+@use '@styles/abstracts' as *;
+
+.searchBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
+  background-color: $color-white;
+  border: 2px solid rgba($color-primary, 0.2);
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  transition: all $transition-base;
+
+  &.focused {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+  }
+
+  @include respond-to(md) {
+    padding: $spacing-md $spacing-xl;
+  }
+}
+
+.searchIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $color-text-secondary;
+  margin-right: $spacing-md;
+  flex-shrink: 0;
+}
+
+.searchInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: $font-size-base;
+  color: $color-text-primary;
+  font-family: $font-primary;
+
+  &::placeholder {
+    color: $color-text-secondary;
+    opacity: 0.6;
+  }
+
+  @include respond-to(md) {
+    font-size: $font-size-md;
+  }
+}
+
+.clearButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: rgba($color-text-secondary, 0.1);
+  border-radius: $radius-full;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: all $transition-base;
+  flex-shrink: 0;
+  margin-left: $spacing-sm;
+
+  &:hover {
+    background: rgba($color-text-secondary, 0.2);
+    color: $color-text-primary;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}

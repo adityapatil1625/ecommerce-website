@@ -1,0 +1,138 @@
+{
+  "common": {
+    "learnMore": "Learn More",
+    "readMore": "Read More",
+    "viewAll": "View All",
+    "comingSoon": "Coming Soon",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "search": "Search",
+    "filter": "Filter",
+    "loading": "Loading..."
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Humnabad",
+    "villages": "Villages",
+    "places": "Places",
+    "temples": "Temples",
+    "shopping": "Shopping",
+    "allPlaces": "All Places",
+    "events": "Events",
+    "feeds": "News & Feeds",
+    "contact": "Contact Us"
+  },
+  "footer": {
+    "about": "About Humnabad",
+    "aboutDescription": "Discover the rich heritage and vibrant culture of Humnabad, Karnataka",
+    "quickLinks": "Quick Links",
+    "connect": "Connect With Us",
+    "copyright": "Humnabad City. All rights reserved.",
+    "builtWith": "Built with care for the people of Humnabad"
+  },
+  "home": {
+    "hero": {
+      "title": "Welcome to Humnabad",
+      "subtitle": "Discover the Heart of Karnataka",
+      "description": "Explore the rich heritage, vibrant culture, and beautiful villages of Humnabad",
+      "exploreButton": "Explore Humnabad"
+    },
+    "stats": {
+      "title": "Humnabad at a Glance",
+      "population": "Population",
+      "villages": "Villages",
+      "area": "Area (sq km)",
+      "elevation": "Elevation (m)"
+    },
+    "about": {
+      "title": "About Humnabad",
+      "history": "A Historic Legacy",
+      "historyText": "Founded by Chalukya king Jayasimha in 1040 CE"
+    },
+    "places": {
+      "title": "Popular Places",
+      "subtitle": "Explore the iconic landmarks and attractions of Humnabad"
+    },
+    "villages": {
+      "title": "Our Villages",
+      "subtitle": "Discover the {{count}} beautiful villages of Humnabad taluk",
+      "explore": "Explore All Villages"
+    },
+    "events": {
+      "title": "Upcoming Events",
+      "subtitle": "Stay updated with the latest events and festivals"
+    }
+  },
+  "villages": {
+    "title": "Villages of Humnabad",
+    "subtitle": "Explore all {{count}} villages under Humnabad taluk",
+    "search": "Search villages...",
+    "noResults": "No villages found",
+    "details": {
+      "history": "History",
+      "specialFeatures": "Special Features",
+      "nearestTown": "Nearest Town",
+      "gramPanchayat": "Gram Panchayat",
+      "population": "Population",
+      "comingSoonMessage": "Detailed information about this village will be available soon."
+    }
+  },
+  "places": {
+    "title": "Popular Places in Humnabad",
+    "temples": "Temples",
+    "shopping": "Shopping",
+    "hotels": "Hotels",
+    "streets": "Streets & Markets",
+    "monuments": "Monuments",
+    "all": "All Places",
+    "timings": "Timings",
+    "address": "Address"
+  },
+  "events": {
+    "title": "Events in Humnabad",
+    "upcoming": "Upcoming",
+    "ongoing": "Ongoing",
+    "past": "Past",
+    "comingSoonMessage": "Event listings will be available soon. Check back later!"
+  },
+  "feeds": {
+    "title": "News & Updates",
+    "subtitle": "Stay informed about the latest happenings in Humnabad",
+    "comingSoonMessage": "Daily news feeds and updates will be available soon!"
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "Have an event, campaign, or advertisement request? Get in touch with us!",
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Enter your name",
+      "email": "Email",
+      "emailPlaceholder": "Enter your email (optional)",
+      "phone": "Phone",
+      "phonePlaceholder": "Enter your phone number (optional)",
+      "requestType": "Request Type",
+      "requestTypes": {
+        "event": "Event",
+        "campaign": "Campaign",
+        "advertisement": "Advertisement",
+        "general": "General Inquiry",
+        "other": "Other"
+      },
+      "message": "Message",
+      "messagePlaceholder": "Tell us about your request...",
+      "submit": "Submit Request",
+      "submitting": "Submitting...",
+      "success": "Thank you! Your request has been submitted successfully.",
+      "error": "Something went wrong. Please try again."
+    }
+  },
+  "seo": {
+    "home": {
+      "title": "Humnabad - Discover the Heart of Karnataka",
+      "description": "Explore Humnabad city, its 86 villages, temples, popular places, and rich cultural heritage in Bidar district, Karnataka."
+    }
+  }
+}

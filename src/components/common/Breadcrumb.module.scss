@@ -1,0 +1,44 @@
+@use '@styles/abstracts' as *;
+
+.breadcrumb {
+  padding: $spacing-md 0;
+}
+
+.list {
+  @include flex-center;
+  justify-content: flex-start;
+  gap: $spacing-sm;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.link {
+  @include body-small;
+  color: $color-primary;
+  text-decoration: none;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $color-primary-dark;
+    text-decoration: underline;
+  }
+
+  @include focus-visible;
+}
+
+.current {
+  @include body-small;
+  color: $color-text-secondary;
+}
+
+.separator {
+  color: $color-medium-gray;
+}

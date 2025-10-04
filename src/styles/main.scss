@@ -1,0 +1,10 @@
+// Main SCSS entry point
+// Using @use instead of @import as per requirement
+
+// Abstracts (variables, mixins, functions)
+@use './abstracts' as *;
+
+// Base styles
+@use './base/reset';
+@use './base/typography';
+@use './base/utilities';

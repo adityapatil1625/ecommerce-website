@@ -1,0 +1,96 @@
+@use '@styles/abstracts' as *;
+
+.villages {
+  padding: $spacing-4xl 0;
+  background: $color-white;
+
+  @include respond-to(md) {
+    padding: $spacing-5xl 0;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: $spacing-3xl;
+
+  h2 {
+    @include heading-2;
+    margin-bottom: $spacing-md;
+  }
+
+  p {
+    @include body-large;
+    color: $color-text-secondary;
+  }
+}
+
+.villagesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-lg;
+  margin-bottom: $spacing-3xl;
+
+  @include respond-to(sm) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include respond-to(md) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.villageCard {
+  background: $color-bg-secondary;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  transition: all $transition-base;
+  border: 2px solid transparent;
+
+  &:hover {
+    border-color: $color-primary-light;
+    box-shadow: $shadow-lg;
+  }
+}
+
+.villageLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $spacing-xl;
+  text-decoration: none;
+  color: inherit;
+  transition: background $transition-base;
+
+  &:hover {
+    background: $color-white;
+  }
+}
+
+.villageIcon {
+  font-size: 2.5rem;
+  margin-bottom: $spacing-md;
+  filter: grayscale(20%);
+}
+
+.villageName {
+  @include heading-4;
+  font-size: $font-size-base;
+  text-align: center;
+  margin-bottom: $spacing-xs;
+  color: $color-primary-dark;
+}
+
+.villageInfo {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  text-align: center;
+  margin: 0;
+}
+
+.footer {
+  text-align: center;
+}

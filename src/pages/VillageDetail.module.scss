@@ -1,0 +1,199 @@
+@use '@styles/abstracts' as *;
+
+.villageDetailPage {
+  min-height: 100vh;
+  background-color: $color-bg-secondary;
+}
+
+.breadcrumbWrapper {
+  background-color: $color-white;
+  border-bottom: 1px solid rgba($color-primary, 0.1);
+  padding: $spacing-md 0;
+
+  @include respond-to(md) {
+    padding: $spacing-lg 0;
+  }
+}
+
+.container {
+  @include container;
+}
+
+.hero {
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-dark 100%);
+  color: $color-white;
+  padding: $spacing-3xl 0 $spacing-2xl;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+      radial-gradient(circle at 20% 50%, rgba($color-secondary, 0.2) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba($color-accent, 0.2) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  @include respond-to(md) {
+    padding: $spacing-4xl 0 $spacing-3xl;
+  }
+}
+
+.heroContent {
+  @include container;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+
+  h1 {
+    font-size: clamp($font-size-2xl, 4vw, $font-size-4xl);
+    font-weight: $font-weight-bold;
+    margin-bottom: $spacing-md;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: clamp($font-size-base, 2vw, $font-size-xl);
+    opacity: 0.9;
+  }
+}
+
+.content {
+  padding: $spacing-3xl 0;
+
+  @include respond-to(md) {
+    padding: $spacing-4xl 0;
+  }
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-2xl;
+
+  @include respond-to(lg) {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.detailsCard {
+  background-color: $color-white;
+  border-radius: $radius-xl;
+  padding: $spacing-xl;
+  box-shadow: $shadow-md;
+  border: 1px solid rgba($color-primary, 0.1);
+
+  @include respond-to(md) {
+    padding: $spacing-2xl;
+  }
+
+  h2 {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-primary-dark;
+    margin-bottom: $spacing-xl;
+    padding-bottom: $spacing-md;
+    border-bottom: 2px solid rgba($color-primary, 0.1);
+
+    @include respond-to(md) {
+      font-size: $font-size-2xl;
+    }
+  }
+}
+
+.detailsList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+  padding-bottom: $spacing-lg;
+  border-bottom: 1px solid rgba($color-primary, 0.05);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  @include respond-to(md) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: $spacing-md;
+  }
+}
+
+.detailLabel {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  @include respond-to(md) {
+    font-size: $font-size-base;
+  }
+}
+
+.detailValue {
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+
+  @include respond-to(md) {
+    font-size: $font-size-lg;
+  }
+}
+
+.comingSoonCard {
+  background: linear-gradient(135deg, rgba($color-primary, 0.05) 0%, rgba($color-secondary, 0.05) 100%);
+  border-radius: $radius-xl;
+  padding: $spacing-2xl;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 2px dashed rgba($color-primary, 0.2);
+  height: fit-content;
+
+  @include respond-to(md) {
+    padding: $spacing-3xl;
+  }
+}
+
+.comingSoonIcon {
+  color: $color-primary;
+  margin-bottom: $spacing-lg;
+  opacity: 0.7;
+}
+
+.comingSoonCard h3 {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary-dark;
+  margin-bottom: $spacing-md;
+
+  @include respond-to(md) {
+    font-size: $font-size-2xl;
+  }
+}
+
+.comingSoonCard p {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+  line-height: $line-height-relaxed;
+
+  @include respond-to(md) {
+    font-size: $font-size-md;
+  }
+}

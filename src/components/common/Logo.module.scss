@@ -1,0 +1,30 @@
+@use '@styles/abstracts' as *;
+
+.logo {
+  font-family: $font-heading;
+  font-weight: $font-weight-bold;
+  letter-spacing: 2px;
+
+  .text {
+    background: linear-gradient(
+      135deg,
+      $color-primary 0%,
+      $color-secondary 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+.sm {
+  font-size: $font-size-lg;
+}
+
+.md {
+  font-size: $font-size-xl;
+}
+
+.lg {
+  font-size: $font-size-3xl;
+}

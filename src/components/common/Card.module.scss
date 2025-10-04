@@ -1,0 +1,10 @@
+@use '@styles/abstracts' as *;
+
+.card {
+  @include card;
+  @include focus-visible;
+
+  &[role='button'] {
+    cursor: pointer;
+  }
+}
