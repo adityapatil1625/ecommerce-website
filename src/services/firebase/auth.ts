@@ -7,7 +7,8 @@ import {
   signOut as firebaseSignOut,
   User as FirebaseUser,
 } from 'firebase/auth';
-import { auth } from '@config/firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { auth, db } from '@config/firebase';
 
 // Google Sign-In
 export const signInWithGoogle = async (): Promise<FirebaseUser> => {
@@ -18,7 +19,26 @@ export const signInWithGoogle = async (): Promise<FirebaseUser> => {
 
   try {
     const result = await signInWithPopup(auth, provider);
-    return result.user;
+    const user = result.user;
+
+    // Check if user profile exists in Firestore
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+
+    if (!userDoc.exists()) {
+      // Create new user profile
+      const newUser = {
+        uid: user.uid,
+        name: user.displayName || 'User',
+        phoneNumber: user.phoneNumber || '',
+        photoURL: user.photoURL || '',
+        location: '',
+        isAdmin: false,
+        createdAt: new Date(),
+      };
+      await setDoc(doc(db, 'users', user.uid), newUser);
+    }
+
+    return user;
   } catch (error) {
     console.error('Google sign-in error:', error);
     throw error;
@@ -57,8 +77,18 @@ export const sendOTP = async (
     );
 
     return confirmationResult;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Send OTP error:', error);
+
+    // Provide more helpful error messages
+    if (error.code === 'auth/invalid-app-credential') {
+      throw new Error('reCAPTCHA verification failed. Please enable Phone Authentication in Firebase Console.');
+    } else if (error.code === 'auth/quota-exceeded') {
+      throw new Error('SMS quota exceeded. Please try again later.');
+    } else if (error.code === 'auth/captcha-check-failed') {
+      throw new Error('reCAPTCHA verification failed. Please try again.');
+    }
+
     throw error;
   }
 };
@@ -70,7 +100,26 @@ export const verifyOTP = async (
 ): Promise<FirebaseUser> => {
   try {
     const result = await confirmationResult.confirm(otp);
-    return result.user;
+    const user = result.user;
+
+    // Check if user profile exists in Firestore
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+
+    if (!userDoc.exists()) {
+      // Create new user profile
+      const newUser = {
+        uid: user.uid,
+        name: '',
+        phoneNumber: user.phoneNumber || '',
+        photoURL: user.photoURL || '',
+        location: '',
+        isAdmin: false,
+        createdAt: new Date(),
+      };
+      await setDoc(doc(db, 'users', user.uid), newUser);
+    }
+
+    return user;
   } catch (error) {
     console.error('Verify OTP error:', error);
     throw error;

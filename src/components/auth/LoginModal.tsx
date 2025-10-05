@@ -24,8 +24,13 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
   useEffect(() => {
     if (isOpen && !recaptchaVerifier) {
       // Setup reCAPTCHA when modal opens
-      const verifier = setupRecaptcha('recaptcha-container');
-      setRecaptchaVerifier(verifier);
+      try {
+        const verifier = setupRecaptcha('recaptcha-container');
+        setRecaptchaVerifier(verifier);
+      } catch (error) {
+        console.error('Failed to setup reCAPTCHA:', error);
+        // In production, you should show an error to the user
+      }
     }
   }, [isOpen, recaptchaVerifier, setupRecaptcha]);
 

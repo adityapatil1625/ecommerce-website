@@ -1,7 +1,5 @@
 import { createContext, useState, useEffect, ReactNode } from 'react';
 import {
-  signInWithPhoneNumber,
-  RecaptchaVerifier,
   ConfirmationResult,
   User as FirebaseUser,
 } from 'firebase/auth';
@@ -15,14 +13,30 @@ export interface UserProfile {
   uid: string;
   name: string;
   phoneNumber: string;
+  email?: string;
+  photoURL?: string;
   location?: string;
+  gender?: 'male' | 'female' | 'other';
+  dateOfBirth?: Date;
   isAdmin: boolean;
   createdAt: Date;
 }
 
+// Helper function to check if profile is complete
+export const isProfileComplete = (user: UserProfile | null): boolean => {
+  if (!user) return false;
+  return !!(
+    user.name &&
+    user.location &&
+    user.gender
+  );
+};
+
 interface AuthContextType {
   user: UserProfile | null;
   loading: boolean;
+  isAuthenticated: boolean;
+  isAdmin: boolean;
   sendOTP: (phoneNumber: string) => Promise<ConfirmationResult | any>;
   verifyOTP: (code: string, confirmationResult?: ConfirmationResult | any) => Promise<void>;
   updateProfile: (data: Partial<UserProfile>) => Promise<void>;
@@ -52,7 +66,6 @@ class MockConfirmationResult {
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [recaptchaVerifier, setRecaptchaVerifier] = useState<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
     if (IS_DEV_MODE) {
@@ -62,30 +75,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    // Production mode: Initialize Firebase
-    try {
-      const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible',
-      });
-      setRecaptchaVerifier(verifier);
-
-      const unsubscribe = auth.onAuthStateChanged(async (firebaseUser: FirebaseUser | null) => {
-        if (firebaseUser) {
-          const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
-          if (userDoc.exists()) {
-            setUser(userDoc.data() as UserProfile);
-          }
-        } else {
-          setUser(null);
+    // Production mode: Initialize Firebase auth state listener
+    const unsubscribe = auth.onAuthStateChanged(async (firebaseUser: FirebaseUser | null) => {
+      if (firebaseUser) {
+        const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+        if (userDoc.exists()) {
+          const userData = userDoc.data() as UserProfile;
+          // Ensure photoURL is included
+          setUser({
+            ...userData,
+            photoURL: firebaseUser.photoURL || userData.photoURL
+          });
         }
-        setLoading(false);
-      });
-
-      return () => unsubscribe();
-    } catch (error) {
-      console.error('Firebase initialization error:', error);
+      } else {
+        setUser(null);
+      }
       setLoading(false);
-    }
+    });
+
+    return () => unsubscribe();
   }, []);
 
   const sendOTP = async (phoneNumber: string): Promise<ConfirmationResult | any> => {
@@ -95,11 +103,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return new MockConfirmationResult(phoneNumber);
     }
 
-    // Production mode: Use real Firebase auth
-    if (!recaptchaVerifier) throw new Error('RecaptchaVerifier not initialized');
-    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+91${phoneNumber}`;
-    const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, recaptchaVerifier);
-    return confirmationResult;
+    // Production mode: This method is deprecated in favor of the new auth flow in useAuth hook
+    throw new Error('sendOTP is deprecated. Use the LoginModal component with setupRecaptcha instead.');
   };
 
   const verifyOTP = async (code: string, confirmationResult?: ConfirmationResult | any) => {
@@ -175,8 +180,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, sendOTP, verifyOTP, updateProfile, logout }}>
-      {!IS_DEV_MODE && <div id="recaptcha-container" />}
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isAuthenticated: !!user,
+        isAdmin: user?.isAdmin || false,
+        sendOTP,
+        verifyOTP,
+        updateProfile,
+        logout
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

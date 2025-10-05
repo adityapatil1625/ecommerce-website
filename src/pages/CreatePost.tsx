@@ -1,18 +1,23 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HiArrowLeft, HiXMark, HiCamera, HiMapPin, HiTag, HiEye } from 'react-icons/hi2';
+import { HiCamera, HiMapPin, HiTag, HiXMark } from 'react-icons/hi2';
 import { useAuth } from '@hooks/useAuth';
+import { isProfileComplete } from '@contexts/AuthContext';
 import { createPost } from '@services/firebase/firestore';
 import { uploadPostImages } from '@services/firebase/storage';
 import { compressImage } from '@services/imageCompression';
 import toast from 'react-hot-toast';
 import type { PostType, CreatePostData } from '@types/post';
+import LoginModal from '@components/auth/LoginModal';
+import RegistrationForm from '@components/auth/RegistrationForm';
+import Loading from '@components/common/Loading';
+import styles from './CreatePost.module.scss';
 
 const CreatePost = () => {
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
-  const [step, setStep] = useState(1);
+  const { user, isAuthenticated, loading } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showRegistration, setShowRegistration] = useState(false);
 
   // Form state
   const [postType, setPostType] = useState<PostType>('post');
@@ -28,10 +33,47 @@ const CreatePost = () => {
   const [eventDate, setEventDate] = useState('');
   const [eventTime, setEventTime] = useState('');
 
-  // Redirect if not authenticated
+  // Show loading while checking auth
+  if (loading) {
+    return <Loading />;
+  }
+
+  // Show login modal if not authenticated
   if (!isAuthenticated) {
-    navigate('/profile');
-    return null;
+    return (
+      <LoginModal
+        isOpen={true}
+        onClose={() => navigate('/')}
+        onSuccess={() => {}}
+      />
+    );
+  }
+
+  // Check if profile is complete
+  if (!isProfileComplete(user)) {
+    return (
+      <>
+        <div className={styles.container}>
+          <div className={styles.profilePrompt}>
+            <h2>Complete Your Profile</h2>
+            <p>Please complete your profile before creating a post</p>
+            <button onClick={() => setShowRegistration(true)} className={styles.completeProfileBtn}>
+              Complete Profile
+            </button>
+            <button onClick={() => navigate('/')} className={styles.cancelBtn}>
+              Cancel
+            </button>
+          </div>
+        </div>
+        {showRegistration && (
+          <RegistrationForm
+            isOpen={showRegistration}
+            onClose={() => setShowRegistration(false)}
+            onSuccess={() => setShowRegistration(false)}
+          />
+        )}
+      </>
+    );
   }
 
   const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,7 +117,9 @@ const CreatePost = () => {
     setTags(tags.filter(t => t !== tag));
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
     if (!user) return;
 
     if (!title.trim() || !content.trim()) {
@@ -129,245 +173,195 @@ const CreatePost = () => {
     }
   };
 
-  const canProceedToStep2 = postType !== null;
-  const canProceedToStep3 = title.trim() && content.trim();
-
   return (
     <div className={styles.container}>
-      {/* Header */}
-      <header className={styles.header}>
-        <button onClick={() => step === 1 ? navigate(-1) : setStep(step - 1)} className={styles.backBtn}>
-          <HiArrowLeft />
-        </button>
-        <h1>Create Post</h1>
-        <button onClick={() => navigate(-1)} className={styles.closeBtn}>
-          <HiXMark />
-        </button>
-      </header>
+      <div className={styles.formWrapper}>
+        <header className={styles.header}>
+          <h1>Create Post</h1>
+          <button onClick={() => navigate('/')} className={styles.closeBtn}>
+            <HiXMark />
+          </button>
+        </header>
 
-      {/* Progress indicator */}
-      <div className={styles.progress}>
-        <div className={`${styles.progressStep} ${step >= 1 ? styles.active : ''}`} />
-        <div className={`${styles.progressStep} ${step >= 2 ? styles.active : ''}`} />
-        <div className={`${styles.progressStep} ${step >= 3 ? styles.active : ''}`} />
-      </div>
-
-      {/* Step 1: Choose Type */}
-      {step === 1 && (
-        <div className={styles.step}>
-          <h2>What would you like to share?</h2>
-
-          <div className={styles.typeOptions}>
-            <button
-              className={`${styles.typeCard} ${postType === 'post' ? styles.selected : ''}`}
-              onClick={() => setPostType('post')}
-            >
-              <div className={styles.typeIcon}>📝</div>
-              <h3>Post</h3>
-              <p>Share updates, photos, or thoughts with your community</p>
-            </button>
-
-            <button
-              className={`${styles.typeCard} ${postType === 'event' ? styles.selected : ''}`}
-              onClick={() => setPostType('event')}
-            >
-              <div className={styles.typeIcon}>📅</div>
-              <h3>Event</h3>
-              <p>Announce upcoming events, gatherings, or celebrations</p>
-            </button>
-
-            {user?.isAdmin && (
+        <form onSubmit={handleSubmit} className={styles.form}>
+          {/* Post Type Selection */}
+          <div className={styles.section}>
+            <label className={styles.sectionLabel}>Post Type</label>
+            <div className={styles.typeOptions}>
               <button
-                className={`${styles.typeCard} ${postType === 'announcement' ? styles.selected : ''}`}
-                onClick={() => setPostType('announcement')}
+                type="button"
+                className={`${styles.typeBtn} ${postType === 'post' ? styles.active : ''}`}
+                onClick={() => setPostType('post')}
               >
-                <div className={styles.typeIcon}>📢</div>
-                <h3>Announcement</h3>
-                <p>Official announcements and important notices</p>
+                📝 Post
               </button>
-            )}
+              <button
+                type="button"
+                className={`${styles.typeBtn} ${postType === 'event' ? styles.active : ''}`}
+                onClick={() => setPostType('event')}
+              >
+                📅 Event
+              </button>
+              {user?.isAdmin && (
+                <button
+                  type="button"
+                  className={`${styles.typeBtn} ${postType === 'announcement' ? styles.active : ''}`}
+                  onClick={() => setPostType('announcement')}
+                >
+                  📢 Announcement
+                </button>
+              )}
+            </div>
           </div>
 
-          <button
-            className={styles.nextBtn}
-            disabled={!canProceedToStep2}
-            onClick={() => setStep(2)}
-          >
-            Continue
-          </button>
-        </div>
-      )}
-
-      {/* Step 2: Content & Images */}
-      {step === 2 && (
-        <div className={styles.step}>
-          <h2>Add details</h2>
-
-          <div className={styles.form}>
+          {/* Title */}
+          <div className={styles.section}>
+            <label htmlFor="title" className={styles.label}>Title *</label>
             <input
+              id="title"
               type="text"
-              placeholder="Title"
+              placeholder="Enter a catchy title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className={styles.input}
+              required
             />
+          </div>
 
+          {/* Content */}
+          <div className={styles.section}>
+            <label htmlFor="content" className={styles.label}>Content *</label>
             <textarea
+              id="content"
               placeholder="What's on your mind?"
               value={content}
               onChange={(e) => setContent(e.target.value)}
               className={styles.textarea}
               rows={6}
+              required
             />
+          </div>
 
-            {postType === 'event' && (
+          {/* Event Date & Time */}
+          {postType === 'event' && (
+            <div className={styles.section}>
+              <label className={styles.label}>Event Date & Time *</label>
               <div className={styles.eventFields}>
                 <input
                   type="date"
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
                   className={styles.input}
+                  required
                 />
                 <input
                   type="time"
                   value={eventTime}
                   onChange={(e) => setEventTime(e.target.value)}
                   className={styles.input}
+                  required
                 />
+              </div>
+            </div>
+          )}
+
+          {/* Images */}
+          <div className={styles.section}>
+            <label className={styles.label}>
+              Photos ({images.length}/4) <span className={styles.optional}>Optional</span>
+            </label>
+            <label className={styles.imageUpload}>
+              <HiCamera />
+              <span>Click to upload photos</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleImageSelect}
+                disabled={images.length >= 4}
+              />
+            </label>
+            {imagePreviews.length > 0 && (
+              <div className={styles.imagePreviews}>
+                {imagePreviews.map((preview, index) => (
+                  <div key={index} className={styles.imagePreview}>
+                    <img src={preview} alt={`Preview ${index + 1}`} />
+                    <button type="button" onClick={() => removeImage(index)} className={styles.removeImage}>
+                      <HiXMark />
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
-
-            {/* Image upload */}
-            <div className={styles.imageSection}>
-              <label className={styles.imageUpload}>
-                <HiCamera />
-                <span>Add Photos ({images.length}/4)</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleImageSelect}
-                  disabled={images.length >= 4}
-                />
-              </label>
-
-              {imagePreviews.length > 0 && (
-                <div className={styles.imagePreviews}>
-                  {imagePreviews.map((preview, index) => (
-                    <div key={index} className={styles.imagePreview}>
-                      <img src={preview} alt={`Preview ${index + 1}`} />
-                      <button onClick={() => removeImage(index)} className={styles.removeImage}>
-                        <HiXMark />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
 
-          <button
-            className={styles.nextBtn}
-            disabled={!canProceedToStep3}
-            onClick={() => setStep(3)}
-          >
-            Continue
-          </button>
-        </div>
-      )}
-
-      {/* Step 3: Tags, Location & Preview */}
-      {step === 3 && (
-        <div className={styles.step}>
-          <h2>Final details</h2>
-
-          <div className={styles.form}>
-            {/* Tags */}
-            <div className={styles.tagsSection}>
-              <div className={styles.tagInput}>
-                <HiTag />
-                <input
-                  type="text"
-                  placeholder="Add tags (e.g., festival, agriculture)"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && addTag()}
-                />
-                <button onClick={addTag}>Add</button>
-              </div>
-              {tags.length > 0 && (
-                <div className={styles.tags}>
-                  {tags.map((tag) => (
-                    <span key={tag} className={styles.tag}>
-                      {tag}
-                      <button onClick={() => removeTag(tag)}>
-                        <HiXMark />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Location */}
+          {/* Location */}
+          <div className={styles.section}>
+            <label htmlFor="location" className={styles.label}>
+              Location <span className={styles.optional}>Default: {user?.location}</span>
+            </label>
             <div className={styles.locationInput}>
               <HiMapPin />
               <input
+                id="location"
                 type="text"
-                placeholder={`Location (default: ${user?.location})`}
+                placeholder={user?.location || 'Enter location'}
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
               />
             </div>
-
-            {/* Preview */}
-            <div className={styles.preview}>
-              <div className={styles.previewHeader}>
-                <HiEye />
-                <span>Preview</span>
-              </div>
-              <div className={styles.previewCard}>
-                <div className={styles.previewAuthor}>
-                  {user?.photoURL ? (
-                    <img src={user.photoURL} alt={user.name} />
-                  ) : (
-                    <div className={styles.avatarPlaceholder}>{user?.name[0]}</div>
-                  )}
-                  <div>
-                    <p className={styles.authorName}>{user?.name}</p>
-                    <p className={styles.authorLocation}>{location || user?.location}</p>
-                  </div>
-                </div>
-                <h3>{title}</h3>
-                <p>{content}</p>
-                {tags.length > 0 && (
-                  <div className={styles.previewTags}>
-                    {tags.map(tag => <span key={tag}>#{tag}</span>)}
-                  </div>
-                )}
-                {imagePreviews.length > 0 && (
-                  <div className={styles.previewImages}>
-                    {imagePreviews.slice(0, 2).map((preview, i) => (
-                      <img key={i} src={preview} alt="" />
-                    ))}
-                    {imagePreviews.length > 2 && (
-                      <div className={styles.moreImages}>+{imagePreviews.length - 2}</div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
           </div>
 
-          <button
-            className={styles.submitBtn}
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Submitting...' : 'Submit for Review'}
-          </button>
-        </div>
-      )}
+          {/* Tags */}
+          <div className={styles.section}>
+            <label className={styles.label}>
+              Tags <span className={styles.optional}>Optional</span>
+            </label>
+            <div className={styles.tagInput}>
+              <HiTag />
+              <input
+                type="text"
+                placeholder="Add tags (e.g., festival, agriculture)"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addTag();
+                  }
+                }}
+              />
+              <button type="button" onClick={addTag}>Add</button>
+            </div>
+            {tags.length > 0 && (
+              <div className={styles.tags}>
+                {tags.map((tag) => (
+                  <span key={tag} className={styles.tag}>
+                    #{tag}
+                    <button type="button" onClick={() => removeTag(tag)}>
+                      <HiXMark />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Submit Button */}
+          <div className={styles.actions}>
+            <button type="button" onClick={() => navigate('/')} className={styles.cancelBtn}>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={styles.submitBtn}
+              disabled={isSubmitting || !title.trim() || !content.trim()}
+            >
+              {isSubmitting ? 'Submitting...' : 'Submit for Review'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };
