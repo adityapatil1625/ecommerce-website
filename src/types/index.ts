@@ -99,11 +99,6 @@ export interface NavigationItem {
   children?: NavigationItem[];
 }
 
-export interface BreadcrumbItem {
-  label: string;
-  path: string;
-}
-
 // i18n types
 export type Language = 'en' | 'kn';
 

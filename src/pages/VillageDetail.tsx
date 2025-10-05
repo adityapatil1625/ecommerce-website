@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { getVillageBySlug } from '@data/villages';
-import Breadcrumb from '@components/common/Breadcrumb';
 import styles from './VillageDetail.module.scss';
 
 const VillageDetail = () => {
@@ -24,13 +23,6 @@ const VillageDetail = () => {
 
   return (
     <div className={styles.villageDetailPage}>
-      {/* Breadcrumb */}
-      <div className={styles.breadcrumbWrapper}>
-        <div className={styles.container}>
-          <Breadcrumb />
-        </div>
-      </div>
-
       {/* Hero Section */}
       <section className={styles.hero}>
         <div className={styles.heroContent}>

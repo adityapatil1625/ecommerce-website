@@ -1,7 +1,6 @@
 import { ReactNode } from 'react';
 import Header from './Header';
 import Footer from './Footer';
-import Breadcrumb from '@components/common/Breadcrumb';
 import styles from './MainLayout.module.scss';
 
 interface MainLayoutProps {
@@ -18,9 +17,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       <Header />
 
       <main id="main-content" className={styles.main}>
-        <div className={styles.breadcrumbWrapper}>
-          <Breadcrumb />
-        </div>
         {children}
       </main>
 

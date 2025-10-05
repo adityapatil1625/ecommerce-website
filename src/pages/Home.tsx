@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { HiOutlineAdjustmentsHorizontal } from 'react-icons/hi2';
 import FeedCard from '@components/feed/FeedCard';
+import AdBanner from '@components/ads/AdBanner';
 import { mockFeeds } from '@data/mockFeeds';
 import styles from './Home.module.scss';
 
@@ -9,6 +9,7 @@ type FeedFilter = 'all' | 'post' | 'event' | 'announcement' | 'image';
 const Home = () => {
   const [feeds] = useState(mockFeeds);
   const [activeFilter, setActiveFilter] = useState<FeedFilter>('all');
+  const [adsSidebarDismissed, setAdsSidebarDismissed] = useState(false);
 
   const filters: { label: string; value: FeedFilter }[] = [
     { label: 'All', value: 'all' },
@@ -23,9 +24,15 @@ const Home = () => {
     return feed.type === activeFilter;
   });
 
+  const handleDismissAllAds = () => {
+    setAdsSidebarDismissed(true);
+    // Store preference in localStorage
+    localStorage.setItem('humnabad-ads-dismissed', 'true');
+  };
+
   return (
     <div className={styles.homePage}>
-      <div className={styles.container}>
+      <div className={`${styles.container} ${adsSidebarDismissed ? styles.fullWidth : ''}`}>
         {/* Category Filter Chips */}
         <div className={styles.filterChips}>
           {filters.map((filter) => (
@@ -41,46 +48,53 @@ const Home = () => {
 
         {/* Feed Timeline */}
         <div className={styles.feedTimeline}>
+          {/* Main Feed Column */}
           <div className={styles.feedColumn}>
             {filteredFeeds.map((feed) => (
               <FeedCard key={feed.id} feed={feed} />
             ))}
           </div>
 
-          {/* Sidebar - for larger screens */}
-          <aside className={styles.sidebar}>
-            <div className={styles.sidebarCard}>
-              <h3 className={styles.sidebarTitle}>Trending Topics</h3>
-              <div className={styles.topicList}>
-                <a href="/feeds?tag=festival" className={styles.topicItem}>
-                  <span className={styles.topicTag}>#festival</span>
-                  <span className={styles.topicCount}>234 posts</span>
-                </a>
-                <a href="/feeds?tag=community" className={styles.topicItem}>
-                  <span className={styles.topicTag}>#community</span>
-                  <span className={styles.topicCount}>189 posts</span>
-                </a>
-                <a href="/feeds?tag=food" className={styles.topicItem}>
-                  <span className={styles.topicTag}>#food</span>
-                  <span className={styles.topicCount}>156 posts</span>
-                </a>
-                <a href="/feeds?tag=heritage" className={styles.topicItem}>
-                  <span className={styles.topicTag}>#heritage</span>
-                  <span className={styles.topicCount}>143 posts</span>
-                </a>
+          {/* Sidebar - Desktop only, dismissible */}
+          {!adsSidebarDismissed && (
+            <aside className={styles.sidebar}>
+              <div className={styles.sidebarHeader}>
+                <h3 className={styles.sidebarTitle}>Sponsored</h3>
+                <button
+                  className={styles.dismissAllBtn}
+                  onClick={handleDismissAllAds}
+                  aria-label="Hide all ads"
+                  title="Hide all advertisements"
+                >
+                  Hide Ads ✕
+                </button>
               </div>
-            </div>
 
-            <div className={styles.sidebarCard}>
-              <h3 className={styles.sidebarTitle}>Quick Links</h3>
-              <div className={styles.linkList}>
-                <a href="/about" className={styles.linkItem}>About Humnabad</a>
-                <a href="/villages" className={styles.linkItem}>Villages</a>
-                <a href="/places" className={styles.linkItem}>Places to Visit</a>
-                <a href="/contact" className={styles.linkItem}>Contact Us</a>
+              <AdBanner
+                size="card"
+                position="sidebar"
+                title="Advertise Your Business"
+                description="Reach thousands of Humnabad residents with targeted local advertising."
+                ctaText="Contact Us"
+                dismissible={false}
+              />
+
+              <AdBanner
+                size="card"
+                position="sidebar"
+                title="Featured Business"
+                description="Premium ad space available for local businesses and services."
+                ctaText="Learn More"
+                dismissible={false}
+              />
+
+              <div className={styles.adInfo}>
+                <p className={styles.adInfoText}>
+                  💡 Tip: Post your business in our Marketplace for free! Ads are for premium visibility.
+                </p>
               </div>
-            </div>
-          </aside>
+            </aside>
+          )}
         </div>
       </div>
     </div>

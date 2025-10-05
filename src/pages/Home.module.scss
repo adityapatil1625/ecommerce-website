@@ -10,6 +10,20 @@
 .container {
   @include container;
   max-width: 1400px;
+  transition: max-width $transition-base;
+
+  // Full width when ads dismissed
+  &.fullWidth {
+    max-width: 900px;
+
+    .feedTimeline {
+      grid-template-columns: 1fr;
+    }
+
+    .feedColumn {
+      max-width: 100%;
+    }
+  }
 }
 
 // Filter Chips
@@ -20,9 +34,10 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   margin-bottom: $spacing-lg;
+  scrollbar-width: none; // Firefox
 
   &::-webkit-scrollbar {
-    display: none;
+    display: none; // Chrome, Safari
   }
 }
 
@@ -39,6 +54,7 @@
   cursor: pointer;
   transition: all $transition-fast;
   white-space: nowrap;
+  flex-shrink: 0;
 
   &:hover {
     border-color: $color-primary;
@@ -52,20 +68,18 @@
   }
 }
 
-// Feed Timeline Layout
+// Feed Timeline Layout - Mobile First
 .feedTimeline {
   display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: $spacing-2xl;
-  align-items: start;
+  grid-template-columns: 1fr;
+  gap: 0;
+  transition: grid-template-columns $transition-base;
 
+  // Desktop: Show sidebar
   @include respond-to('desktop') {
-    grid-template-columns: 1fr 280px;
-    gap: $spacing-xl;
-  }
-
-  @include respond-to('tablet') {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 320px;
+    gap: $spacing-2xl;
+    align-items: start;
   }
 }
 
@@ -73,77 +87,92 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-lg;
+  width: 100%;
+  max-width: 100%;
 }
 
-// Sidebar
+// Sidebar - Advertising Space (Desktop Only)
 .sidebar {
-  position: sticky;
-  top: $spacing-2xl;
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-lg;
+  display: none; // Hidden on mobile by default
 
-  @include respond-to('tablet') {
-    display: none;
+  @include respond-to('desktop') {
+    display: flex;
+    position: sticky;
+    top: $spacing-2xl;
+    flex-direction: column;
+    gap: $spacing-lg;
+    width: 100%;
+    animation: slideInRight 0.3s ease-out;
   }
 }
 
-.sidebarCard {
-  background: $color-bg-primary;
-  border: 1px solid $color-gray;
-  border-radius: $radius-lg;
-  padding: $spacing-lg;
-}
-
-.sidebarTitle {
-  font-size: $font-size-lg;
-  font-weight: $font-weight-semibold;
-  color: $color-text-primary;
-  margin-bottom: $spacing-md;
-}
-
-.topicList,
-.linkList {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-sm;
-}
-
-.topicItem {
+.sidebarHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: $spacing-sm $spacing-md;
-  border-radius: $radius-md;
-  text-decoration: none;
-  transition: background $transition-fast;
-
-  &:hover {
-    background: $color-bg-secondary;
-  }
+  padding: $spacing-md $spacing-lg;
+  background: $color-bg-primary;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-lg $border-radius-lg 0 0;
 }
 
-.topicTag {
-  color: $color-primary;
-  font-weight: $font-weight-medium;
+.sidebarTitle {
+  margin: 0;
   font-size: $font-size-sm;
-}
-
-.topicCount {
-  color: $color-text-light;
-  font-size: $font-size-xs;
-}
-
-.linkItem {
-  padding: $spacing-sm $spacing-md;
+  font-weight: $font-weight-semibold;
   color: $color-text-secondary;
-  text-decoration: none;
-  border-radius: $radius-md;
-  font-size: $font-size-md;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dismissAllBtn {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-xs $spacing-md;
+  background: transparent;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-md;
+  color: $color-text-secondary;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
   transition: all $transition-fast;
 
   &:hover {
     background: $color-bg-secondary;
+    border-color: $color-primary;
     color: $color-primary;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.adInfo {
+  padding: $spacing-md;
+  background: linear-gradient(135deg, rgba($color-primary, 0.05) 0%, rgba($color-accent, 0.05) 100%);
+  border: 1px solid rgba($color-primary, 0.1);
+  border-radius: $border-radius-md;
+  margin-top: $spacing-md;
+}
+
+.adInfoText {
+  margin: 0;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+}
+
+// Animations
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }

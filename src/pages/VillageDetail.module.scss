@@ -5,16 +5,6 @@
   background-color: $color-bg-secondary;
 }
 
-.breadcrumbWrapper {
-  background-color: $color-white;
-  border-bottom: 1px solid rgba($color-primary, 0.1);
-  padding: $spacing-md 0;
-
-  @include respond-to(md) {
-    padding: $spacing-lg 0;
-  }
-}
-
 .container {
   @include container;
 }
