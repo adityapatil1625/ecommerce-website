@@ -175,7 +175,7 @@ export default defineConfig({
       },
 
       devOptions: {
-        enabled: true, // Enable PWA in dev mode for testing
+        enabled: false, // Disable PWA in dev mode to avoid constant update banners
         type: 'module',
         navigateFallback: 'index.html'
       }
