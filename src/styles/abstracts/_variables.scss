@@ -1,51 +1,52 @@
-// Color Palette - Ancient Heritage Theme
-// Inspired by Karnataka's ancient temples, sandstone, and rich history
+// Color Palette - Dark Navy Blue Theme
+// Designed to be welcoming to all communities without caste/religious bias
+// Professional and modern color scheme
 
-// Primary Colors - Ancient Saffron/Gold
-$color-primary: #F09D22; // Ancient saffron gold
-$color-primary-light: #FFB84D;
-$color-primary-dark: #D88A1A;
+// Primary Colors - Dark Navy Blue (Trust & Authority)
+$color-primary: #1E3A8A; // Dark navy blue
+$color-primary-light: #3B82F6; // Bright blue
+$color-primary-dark: #1E40AF; // Deep navy
 
-// Secondary Colors - Temple Stone
-$color-secondary: #C99A7B; // Weathered sandstone
-$color-secondary-light: #E0BDA3;
-$color-secondary-dark: #B08665;
+// Secondary Colors - Neutral Gray (Balance & Unity)
+$color-secondary: #64748B; // Slate gray
+$color-secondary-light: #94A3B8;
+$color-secondary-dark: #475569;
 
-// Accent Colors - Terracotta
-$color-accent: #A86645; // Rich terracotta
-$color-accent-light: #C17D5C;
-$color-accent-dark: #8F5438;
+// Accent Colors - Vibrant Engagement
+$color-accent: #10B981; // Emerald green (for events/special)
+$color-accent-light: #34D399;
+$color-accent-dark: #059669;
 
-// Deep Earth Tones
-$color-earth-dark: #4A3027; // Deep earth brown
-$color-earth-medium: #6B4A3E;
-$color-earth-light: #8C6B5F;
+// Neutral Tones
+$color-earth-dark: #0F172A; // Very dark navy
+$color-earth-medium: #1E293B;
+$color-earth-light: #334155;
 
 // Gradient Colors
-$color-gradient-start: #F09D22; // Ancient gold
-$color-gradient-mid: #C99A7B; // Sandstone
-$color-gradient-end: #4A3027; // Deep earth
+$color-gradient-start: #0EA5E9;
+$color-gradient-mid: #64748B;
+$color-gradient-end: #1E293B;
 
 // Neutral Colors
 $color-white: #ffffff;
-$color-light-gray: #f5f5f5;
-$color-gray: #e0e0e0;
-$color-medium-gray: #9e9e9e;
-$color-dark-gray: #424242;
-$color-black: #1a1a1a;
+$color-light-gray: #f8fafc;
+$color-gray: #e2e8f0;
+$color-medium-gray: #94a3b8;
+$color-dark-gray: #475569;
+$color-black: #0f172a;
 
 // Text Colors
-$color-text-primary: #2c2c2c;
-$color-text-secondary: #666666;
-$color-text-light: #999999;
+$color-text-primary: #1e293b;
+$color-text-secondary: #64748b;
+$color-text-light: #94a3b8;
 $color-text-white: #ffffff;
 
-// Background Colors
-$color-bg-primary: #FFF9F0; // Warm parchment
-$color-bg-secondary: #FFF5E6; // Light sandstone
-$color-bg-tertiary: #F5EBE0; // Aged paper
-$color-bg-dark: #2A1810; // Deep heritage brown
-$color-bg-gradient: linear-gradient(135deg, #F09D22 0%, #C99A7B 50%, #4A3027 100%);
+// Background Colors - Clean & Modern
+$color-bg-primary: #FFFFFF; // Pure white
+$color-bg-secondary: #F8FAFC; // Light slate
+$color-bg-tertiary: #F1F5F9; // Lighter slate
+$color-bg-dark: #0F172A; // Very dark slate
+$color-bg-gradient: linear-gradient(135deg, #0EA5E9 0%, #64748B 50%, #1E293B 100%);
 
 // Status Colors
 $color-success: #4caf50;

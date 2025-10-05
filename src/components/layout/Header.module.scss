@@ -1,199 +1,106 @@
-@use '@styles/abstracts' as *;
+@use '@styles/abstracts/variables' as *;
+@use '@styles/abstracts/mixins' as *;
 
+// Top header - minimal
 .header {
   position: sticky;
   top: 0;
   z-index: $z-index-sticky;
-  background: $color-white;
-  transition: all $transition-base;
-
-  &.scrolled {
-    box-shadow: $shadow-md;
-  }
+  background: $color-bg-primary;
+  border-bottom: 1px solid $color-gray;
+  padding: $spacing-sm 0;
 }
 
 .container {
   @include container;
-  @include flex-between;
-  padding-top: $spacing-lg;
-  padding-bottom: $spacing-lg;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 $spacing-lg;
 }
 
-.logoLink {
+.logo {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
   text-decoration: none;
-  z-index: $z-index-sticky + 1;
-
-  @include focus-visible;
+  letter-spacing: -0.5px;
 }
 
-.hamburger {
+.createBtn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 1.5px solid $color-gray;
-  border-radius: $radius-md;
+  gap: $spacing-xs;
+  padding: $spacing-sm $spacing-lg;
+  background: $color-primary;
+  color: white;
+  border: none;
+  border-radius: $radius-full;
+  font-weight: $font-weight-medium;
+  font-size: $font-size-sm;
   cursor: pointer;
-  padding: $spacing-sm;
-  z-index: $z-index-sticky + 1;
-  transition: all $transition-base;
+  transition: all $transition-fast;
+
+  svg {
+    font-size: 1.2em;
+  }
 
   &:hover {
-    border-color: $color-primary;
-    background: $color-bg-tertiary;
+    background: $color-primary-dark;
+    transform: scale(1.05);
   }
 
-  @include respond-to(lg) {
-    display: none;
+  @include respond-to('mobile') {
+    padding: $spacing-sm $spacing-md;
+
+    span {
+      display: none;
+    }
   }
-
-  @include focus-visible;
 }
 
-.hamburgerIcon {
-  font-size: 1.5rem;
-  color: $color-primary;
-}
-
-.nav {
+// Bottom navigation bar - mobile first
+.bottomNav {
   position: fixed;
-  top: 0;
-  right: -100%;
-  width: 80%;
-  max-width: 400px;
-  height: 100vh;
-  background: $color-white;
-  box-shadow: $shadow-xl;
-  padding: $spacing-3xl $spacing-lg;
-  overflow-y: auto;
-  transition: right $transition-base;
-  @include custom-scrollbar;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: $z-index-sticky;
+  background: $color-bg-primary;
+  border-top: 1px solid $color-gray;
+  display: flex;
+  justify-content: space-around;
+  padding: $spacing-sm 0;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
 
-  &.open {
-    right: 0;
-  }
-
-  @include respond-to(lg) {
-    position: static;
-    width: auto;
-    max-width: none;
-    height: auto;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-    overflow-y: visible;
-    display: flex;
-    align-items: center;
-    gap: $spacing-xl;
-  }
-}
-
-.navList {
-  @include flex-column;
-  gap: $spacing-md;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-
-  @include respond-to(lg) {
-    flex-direction: row;
-    align-items: center;
-    gap: $spacing-lg;
+  @include respond-to('desktop') {
+    display: none;
   }
 }
 
 .navItem {
-  position: relative;
-}
-
-.navLink {
-  @include body-regular;
-  color: $color-text-primary;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: $spacing-xs $spacing-md;
+  color: $color-text-secondary;
   text-decoration: none;
-  padding: $spacing-sm 0;
-  display: block;
-  transition: color $transition-fast;
+  font-size: $font-size-xs;
   font-weight: $font-weight-medium;
+  transition: all $transition-fast;
+  border-radius: $radius-md;
 
-  &:hover {
-    color: $color-primary;
+  svg {
+    font-size: 1.5rem;
   }
 
   &.active {
     color: $color-primary;
-    font-weight: $font-weight-semibold;
   }
-
-  @include focus-visible;
-}
-
-.dropdown {
-  position: relative;
-
-  &:hover .dropdownMenu {
-    @include respond-to(lg) {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-  }
-}
-
-.dropdownToggle {
-  @include body-regular;
-  background: transparent;
-  border: none;
-  color: $color-text-primary;
-  font-weight: $font-weight-medium;
-  cursor: pointer;
-  padding: $spacing-sm 0;
-  transition: color $transition-fast;
 
   &:hover {
     color: $color-primary;
-  }
-
-  @include focus-visible;
-}
-
-.dropdownMenu {
-  list-style: none;
-  padding: $spacing-sm 0 $spacing-sm $spacing-lg;
-  margin: 0;
-
-  @include respond-to(lg) {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    background: $color-white;
-    box-shadow: $shadow-lg;
-    border-radius: $radius-md;
-    padding: $spacing-md;
-    min-width: 200px;
-    margin-top: $spacing-sm;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-10px);
-    transition: all $transition-base;
-  }
-
-  li {
-    margin-bottom: $spacing-xs;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-}
-
-.languageToggleWrapper {
-  margin-top: $spacing-xl;
-  padding-top: $spacing-xl;
-  border-top: 1px solid $color-gray;
-
-  @include respond-to(lg) {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: none;
   }
 }

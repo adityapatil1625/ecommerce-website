@@ -1,0 +1,295 @@
+@use '@styles/abstracts/variables' as *;
+@use '@styles/abstracts/mixins' as *;
+
+.feedCard {
+  background: $color-bg-primary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  transition: all $transition-base;
+
+  &:hover {
+    box-shadow: $shadow-md;
+  }
+
+  &.featured {
+    border-color: $color-primary;
+    border-width: 2px;
+  }
+
+  &.compact {
+    .content {
+      padding: $spacing-md;
+    }
+  }
+}
+
+// Author Header
+.authorHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: $spacing-lg;
+  padding-bottom: 0;
+}
+
+.authorInfo {
+  display: flex;
+  gap: $spacing-md;
+  flex: 1;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-full;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.avatarPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-primary;
+  color: white;
+  font-weight: $font-weight-semibold;
+  font-size: $font-size-lg;
+}
+
+.authorDetails {
+  flex: 1;
+  min-width: 0;
+}
+
+.authorName {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  font-size: $font-size-md;
+}
+
+.verifiedBadge {
+  color: $color-primary;
+  font-size: 1.1em;
+  flex-shrink: 0;
+}
+
+.postMeta {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  margin-top: $spacing-xs;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.separator {
+  margin: 0 $spacing-xs;
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  svg {
+    font-size: 1em;
+  }
+}
+
+.feedType {
+  flex-shrink: 0;
+}
+
+.typeTag {
+  display: inline-block;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.event {
+    background: rgba($color-accent, 0.1);
+    color: $color-accent;
+  }
+
+  &.announcement {
+    background: rgba($color-primary, 0.1);
+    color: $color-primary;
+  }
+
+  &.image,
+  &.video {
+    background: rgba($color-secondary, 0.1);
+    color: $color-secondary;
+  }
+}
+
+// Content
+.content {
+  padding: $spacing-lg;
+  padding-top: $spacing-md;
+}
+
+.title {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+  line-height: $line-height-tight;
+
+  @include respond-to('mobile') {
+    font-size: $font-size-lg;
+  }
+}
+
+.text {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: $line-height-relaxed;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+// Media
+.mediaContainer {
+  margin: $spacing-md 0;
+}
+
+.singleMedia {
+  position: relative;
+  width: 100%;
+  max-height: 500px;
+  overflow: hidden;
+  background: $color-black;
+}
+
+.mediaImage,
+.mediaVideo {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.multiMedia {
+  display: grid;
+  gap: 2px;
+  background: $color-gray;
+
+  &.count-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  &.count-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  &.count-4 {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+}
+
+.mediaItem {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.moreOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba($color-black, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+}
+
+// Tags
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  padding: 0 $spacing-lg $spacing-md;
+}
+
+.tag {
+  color: $color-primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  text-decoration: none;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $color-primary-dark;
+  }
+}
+
+// Actions
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-lg $spacing-lg;
+  border-top: 1px solid $color-gray;
+}
+
+.actionBtn {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-sm $spacing-md;
+  background: transparent;
+  border: none;
+  border-radius: $radius-md;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  svg {
+    font-size: 1.3em;
+  }
+
+  &:hover {
+    background: $color-bg-secondary;
+    color: $color-primary;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &.liked {
+    color: #DC2626; // Red for liked state
+
+    svg {
+      fill: currentColor;
+    }
+  }
+}

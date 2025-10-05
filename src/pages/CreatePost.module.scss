@@ -1,0 +1,416 @@
+@use '@styles/abstracts/variables' as *;
+@use '@styles/abstracts/mixins' as *;
+
+.createPostPage {
+  min-height: 100vh;
+  background: $color-bg-secondary;
+  padding: $spacing-lg 0 100px;
+}
+
+.container {
+  @include container;
+  max-width: 600px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-lg;
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: $color-bg-primary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-full;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  svg {
+    font-size: 1.3rem;
+  }
+
+  &:hover {
+    background: $color-bg-tertiary;
+  }
+}
+
+.title {
+  flex: 1;
+  text-align: center;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.steps {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  min-width: 70px;
+  text-align: right;
+}
+
+.progressBar {
+  height: 4px;
+  background: $color-gray;
+  border-radius: $radius-full;
+  overflow: hidden;
+  margin-bottom: $spacing-2xl;
+}
+
+.progress {
+  height: 100%;
+  background: $color-primary;
+  transition: width 0.3s ease;
+}
+
+.step {
+  background: $color-bg-primary;
+  border-radius: $radius-lg;
+  padding: $spacing-2xl;
+
+  @include respond-to('mobile') {
+    padding: $spacing-lg;
+  }
+}
+
+.stepTitle {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-xl;
+}
+
+.typeSelector {
+  display: flex;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-xl;
+  flex-wrap: wrap;
+}
+
+.typeBtn {
+  padding: $spacing-sm $spacing-lg;
+  background: $color-bg-secondary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-md;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+  }
+
+  &.active {
+    background: $color-primary;
+    border-color: $color-primary;
+    color: white;
+  }
+}
+
+.input {
+  width: 100%;
+  padding: $spacing-md;
+  background: $color-bg-secondary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  margin-bottom: $spacing-lg;
+
+  &:focus {
+    outline: none;
+    border-color: $color-primary;
+  }
+}
+
+.textarea {
+  width: 100%;
+  padding: $spacing-md;
+  background: $color-bg-secondary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  font-family: inherit;
+  resize: vertical;
+
+  &:focus {
+    outline: none;
+    border-color: $color-primary;
+  }
+}
+
+.charCount {
+  text-align: right;
+  font-size: $font-size-sm;
+  color: $color-text-light;
+  margin-top: $spacing-xs;
+  margin-bottom: $spacing-lg;
+}
+
+.imageSection {
+  margin-bottom: $spacing-xl;
+}
+
+.uploadBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+  padding: $spacing-lg;
+  background: $color-bg-secondary;
+  border: 2px dashed $color-gray;
+  border-radius: $radius-md;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  svg {
+    font-size: 1.5rem;
+  }
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+  }
+}
+
+.imagePreview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+}
+
+.imgItem {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: $radius-md;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.removeBtn {
+  position: absolute;
+  top: $spacing-xs;
+  right: $spacing-xs;
+  width: 24px;
+  height: 24px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  border-radius: $radius-full;
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+
+  &:hover {
+    background: rgba(255, 0, 0, 0.8);
+  }
+}
+
+.locationSection {
+  margin-bottom: $spacing-xl;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+
+  svg {
+    font-size: 1.2rem;
+  }
+}
+
+.tagsSection {
+  margin-bottom: $spacing-xl;
+}
+
+.tagInput {
+  display: flex;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+
+  input {
+    flex: 1;
+    padding: $spacing-sm $spacing-md;
+    background: $color-bg-secondary;
+    border: 1px solid $color-gray;
+    border-radius: $radius-md;
+
+    &:focus {
+      outline: none;
+      border-color: $color-primary;
+    }
+  }
+
+  button {
+    padding: $spacing-sm $spacing-lg;
+    background: $color-primary;
+    color: white;
+    border: none;
+    border-radius: $radius-md;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-xs $spacing-md;
+  background: rgba($color-primary, 0.1);
+  color: $color-primary;
+  border-radius: $radius-full;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+
+  button {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0;
+    margin-left: $spacing-xs;
+  }
+}
+
+.preview {
+  margin-bottom: $spacing-xl;
+
+  h3 {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    margin-bottom: $spacing-md;
+  }
+}
+
+.previewCard {
+  background: $color-bg-secondary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-md;
+  padding: $spacing-lg;
+}
+
+.previewAuthor {
+  display: flex;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-full;
+  background: $color-primary;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: $font-weight-semibold;
+}
+
+.name {
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.meta {
+  font-size: $font-size-sm;
+  color: $color-text-light;
+}
+
+.previewTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-sm;
+}
+
+.previewContent {
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.previewTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+
+  span {
+    color: $color-primary;
+    font-size: $font-size-sm;
+  }
+}
+
+.stepActions {
+  display: flex;
+  gap: $spacing-md;
+  margin-top: $spacing-xl;
+}
+
+.nextBtn,
+.publishBtn,
+.backStepBtn {
+  flex: 1;
+  padding: $spacing-md;
+  border: none;
+  border-radius: $radius-md;
+  font-weight: $font-weight-semibold;
+  font-size: $font-size-md;
+  cursor: pointer;
+  transition: all $transition-fast;
+}
+
+.nextBtn,
+.publishBtn {
+  background: $color-primary;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: $color-primary-dark;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.backStepBtn {
+  background: $color-bg-secondary;
+  color: $color-text-primary;
+  border: 1px solid $color-gray;
+
+  &:hover {
+    background: $color-bg-tertiary;
+  }
+}

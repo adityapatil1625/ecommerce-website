@@ -1,0 +1,149 @@
+@use '@styles/abstracts/variables' as *;
+@use '@styles/abstracts/mixins' as *;
+
+.homePage {
+  min-height: 100vh;
+  background: $color-bg-secondary;
+  padding: $spacing-md 0 80px;
+}
+
+.container {
+  @include container;
+  max-width: 1400px;
+}
+
+// Filter Chips
+.filterChips {
+  display: flex;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-lg;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: $spacing-lg;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  padding: $spacing-xs $spacing-lg;
+  background: $color-bg-primary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-full;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+  }
+
+  &.active {
+    background: $color-primary;
+    border-color: $color-primary;
+    color: white;
+  }
+}
+
+// Feed Timeline Layout
+.feedTimeline {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: $spacing-2xl;
+  align-items: start;
+
+  @include respond-to('desktop') {
+    grid-template-columns: 1fr 280px;
+    gap: $spacing-xl;
+  }
+
+  @include respond-to('tablet') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.feedColumn {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+}
+
+// Sidebar
+.sidebar {
+  position: sticky;
+  top: $spacing-2xl;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+
+  @include respond-to('tablet') {
+    display: none;
+  }
+}
+
+.sidebarCard {
+  background: $color-bg-primary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+}
+
+.sidebarTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.topicList,
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.topicItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-md;
+  text-decoration: none;
+  transition: background $transition-fast;
+
+  &:hover {
+    background: $color-bg-secondary;
+  }
+}
+
+.topicTag {
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+  font-size: $font-size-sm;
+}
+
+.topicCount {
+  color: $color-text-light;
+  font-size: $font-size-xs;
+}
+
+.linkItem {
+  padding: $spacing-sm $spacing-md;
+  color: $color-text-secondary;
+  text-decoration: none;
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $color-bg-secondary;
+    color: $color-primary;
+  }
+}
