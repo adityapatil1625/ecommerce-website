@@ -2,8 +2,9 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
 import { villages } from '@data/villages';
-import VillageGrid from '@components/villages/VillageGrid';
+import VillageTable from '@components/villages/VillageTable';
 import SearchBar from '@components/villages/SearchBar';
 import styles from './Villages.module.scss';
 
@@ -80,7 +81,7 @@ const Villages = () => {
             </div>
           </motion.div>
 
-          {/* Village Grid */}
+          {/* Village Table */}
           <motion.div
             ref={ref}
             initial={{ opacity: 0, y: 30 }}
@@ -88,20 +89,10 @@ const Villages = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
           >
             {filteredVillages.length > 0 ? (
-              <VillageGrid villages={filteredVillages} />
+              <VillageTable villages={filteredVillages} />
             ) : (
               <div className={styles.noResults}>
-                <svg
-                  width="80"
-                  height="80"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
-                  <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M11 8v6M8 11h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
+                <HiOutlineMagnifyingGlass className={styles.noResultsIcon} />
                 <h3>{t('villages.noResults')}</h3>
                 <p>Try adjusting your search query</p>
               </div>

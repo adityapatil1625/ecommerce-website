@@ -1,0 +1,148 @@
+@use '@styles/abstracts/variables' as *;
+@use '@styles/abstracts/mixins' as *;
+
+.statsSection {
+  padding: $spacing-5xl 0;
+  background: $color-bg-primary;
+}
+
+.container {
+  @include container;
+}
+
+.sectionTitle {
+  @include heading-2;
+  text-align: center;
+  color: $color-earth-dark;
+  margin-bottom: $spacing-4xl;
+}
+
+// Flowing river layout
+.riverFlow {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: $spacing-2xl 0;
+}
+
+.statRipple {
+  position: relative;
+  margin-bottom: $spacing-4xl;
+  display: flex;
+  justify-content: flex-start;
+
+  &.rippleRight {
+    justify-content: flex-end;
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.rippleContent {
+  display: flex;
+  align-items: center;
+  gap: $spacing-lg;
+  padding: $spacing-lg $spacing-xl;
+  background: white;
+  border-radius: 60px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 2px solid var(--stat-color);
+  transition: transform 0.3s ease;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--stat-color);
+    opacity: 0.05;
+    border-radius: inherit;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  @include respond-to('mobile') {
+    gap: $spacing-md;
+    padding: $spacing-md $spacing-lg;
+  }
+}
+
+.iconCircle {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--stat-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.8rem;
+  position: relative;
+  z-index: 1;
+
+  @include respond-to('mobile') {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+  }
+}
+
+.statInfo {
+  text-align: left;
+  position: relative;
+  z-index: 1;
+}
+
+.statValue {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: var(--stat-color);
+  line-height: 1.2;
+  margin-bottom: $spacing-xs;
+
+  @include respond-to('mobile') {
+    font-size: $font-size-xl;
+  }
+}
+
+.statLabel {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+
+  @include respond-to('mobile') {
+    font-size: $font-size-sm;
+  }
+}
+
+// Connecting line between stats
+.connector {
+  position: absolute;
+  bottom: -$spacing-4xl;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: $spacing-4xl;
+  background: linear-gradient(to bottom, $color-secondary, transparent);
+
+  .rippleLeft & {
+    left: 25%;
+  }
+
+  .rippleRight & {
+    left: 75%;
+  }
+
+  @include respond-to('mobile') {
+    display: none;
+  }
+}

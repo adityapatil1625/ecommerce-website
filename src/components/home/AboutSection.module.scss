@@ -13,121 +13,225 @@
   @include container;
 }
 
-.content {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacing-3xl;
-  align-items: center;
+.header {
+  text-align: center;
+  margin-bottom: $spacing-3xl;
 
-  @include respond-to(lg) {
-    grid-template-columns: 1.2fr 1fr;
-    gap: $spacing-4xl;
-  }
-}
-
-.textContent {
   h2 {
     @include heading-2;
-    margin-bottom: $spacing-lg;
-  }
+    color: $color-text-primary;
+    position: relative;
+    display: inline-block;
+    padding-bottom: $spacing-md;
 
-  .description {
-    @include body-large;
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(90deg, $color-primary, $color-secondary);
+      border-radius: $radius-full;
+    }
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3xl;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+// Section 1: Our Heritage
+.heritageSection {
+  background: linear-gradient(135deg, rgba($color-primary, 0.05), rgba($color-secondary, 0.05));
+  border-radius: $radius-xl;
+  padding: $spacing-3xl;
+  border: 2px solid $color-gray;
+}
+
+.heritageHeader {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  margin-bottom: $spacing-xl;
+
+  h3 {
+    @include heading-3;
+    color: $color-primary;
+    margin: 0;
+  }
+}
+
+.heritageIcon {
+  font-size: 2rem;
+  color: $color-primary;
+}
+
+.heritageText {
+  @include body-large;
+  line-height: $line-height-relaxed;
+  color: $color-text-secondary;
+  margin: 0;
+}
+
+// Section 2: Key Facts
+.keyFactsSection {
+  .sectionTitle {
+    @include heading-3;
+    color: $color-text-primary;
     margin-bottom: $spacing-2xl;
-    line-height: $line-height-relaxed;
+    text-align: center;
   }
 }
 
-.highlights {
-  background: $color-bg-tertiary;
-  border-left: 4px solid $color-primary;
-  padding: $spacing-lg;
-  border-radius: $radius-md;
-  margin-bottom: $spacing-2xl;
-
-  .highlight {
-    h4 {
-      @include heading-4;
-      color: $color-primary;
-      margin-bottom: $spacing-sm;
-    }
-
-    p {
-      color: $color-text-secondary;
-      margin: 0;
-    }
-  }
-}
-
-.metadata {
+.factsGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: $spacing-md;
-  margin-bottom: $spacing-2xl;
+  gap: $spacing-lg;
 
   @include respond-to(sm) {
     grid-template-columns: repeat(2, 1fr);
   }
-}
 
-.metaItem {
-  font-size: $font-size-base;
-  color: $color-text-secondary;
-
-  strong {
-    color: $color-text-primary;
-    font-weight: $font-weight-semibold;
-    margin-right: $spacing-xs;
+  @include respond-to(lg) {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
-.visualContent {
+.factCard {
+  background: $color-white;
+  border: 2px solid $color-gray;
+  border-radius: $radius-xl;
+  padding: $spacing-xl;
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-
-.imageGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
   gap: $spacing-lg;
-  width: 100%;
-  max-width: 500px;
-}
-
-.gridItem {
-  aspect-ratio: 1;
-}
-
-.placeholderImage {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, $color-primary-light, $color-secondary);
-  border-radius: $radius-lg;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: $spacing-lg;
-  transition: transform $transition-base;
-  box-shadow: $shadow-md;
+  transition: all $transition-base;
 
   &:hover {
-    transform: scale(1.05);
-    box-shadow: $shadow-lg;
+    border-color: $color-primary;
+    box-shadow: $shadow-md;
+  }
+}
+
+.factIcon {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, rgba($color-primary, 0.1), rgba($color-secondary, 0.15));
+  border-radius: $radius-lg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  svg {
+    font-size: 1.75rem;
+    color: $color-primary;
+  }
+}
+
+.factContent {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+  flex: 1;
+}
+
+.factLabel {
+  font-size: $font-size-sm;
+  color: $color-text-light;
+  font-weight: $font-weight-medium;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.factValue {
+  font-size: $font-size-base;
+  color: $color-text-primary;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+}
+
+// Section 3: Rich History
+.historySection {
+  background: $color-bg-secondary;
+  border-radius: $radius-xl;
+  padding: $spacing-2xl;
+  border: 2px solid $color-gray;
+}
+
+.historyHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-lg;
+
+  .sectionTitle {
+    @include heading-3;
+    color: $color-text-primary;
+    margin: 0;
+  }
+}
+
+.expandButton {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-lg;
+  background: $color-white;
+  border: 2px solid $color-primary;
+  border-radius: $radius-lg;
+  color: $color-primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: all $transition-base;
+
+  svg {
+    font-size: 1.125rem;
   }
 
-  span {
-    font-size: 3rem;
-    margin-bottom: $spacing-sm;
-    filter: grayscale(20%);
+  &:hover {
+    background: $color-primary;
+    color: $color-white;
+  }
+
+  @include focus-visible;
+}
+
+.historyContent {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease-out;
+
+  &.expanded {
+    max-height: 500px;
+  }
+}
+
+.historyItem {
+  padding-top: $spacing-lg;
+
+  h4 {
+    @include heading-4;
+    color: $color-primary;
+    margin-bottom: $spacing-md;
   }
 
   p {
-    color: $color-white;
-    font-weight: $font-weight-medium;
-    text-align: center;
+    color: $color-text-secondary;
+    line-height: $line-height-relaxed;
     margin: 0;
-    font-size: $font-size-sm;
   }
+}
+
+// CTA Section
+.ctaSection {
+  text-align: center;
+  padding-top: $spacing-lg;
 }

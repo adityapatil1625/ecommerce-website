@@ -4,7 +4,7 @@ import { useInView } from 'react-intersection-observer';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 import { getFeaturedPlaces } from '@data/popularPlaces';
-import Card from '@components/common/Card';
+import PlaceCard from '@components/places/PlaceCard';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
@@ -17,20 +17,6 @@ const PopularPlacesCarousel = () => {
     triggerOnce: true,
     threshold: 0.1,
   });
-
-  const getCategoryIcon = (category: string) => {
-    const icons: Record<string, string> = {
-      temple: '🛕',
-      shopping: '🛍️',
-      hotel: '🏨',
-      mall: '🏬',
-      street: '🛤️',
-      park: '🌳',
-      monument: '🏛️',
-      other: '📍',
-    };
-    return icons[category] || icons.other;
-  };
 
   return (
     <section className={styles.carousel} ref={ref}>
@@ -64,26 +50,8 @@ const PopularPlacesCarousel = () => {
             className={styles.swiper}
           >
             {featuredPlaces.map((place) => (
-              <SwiperSlide key={place.id}>
-                <Card className={styles.placeCard}>
-                  <div className={styles.placeIcon}>
-                    {getCategoryIcon(place.category)}
-                  </div>
-                  <h3 className={styles.placeName}>{place.name}</h3>
-                  <p className={styles.placeCategory}>
-                    {t(`places.${place.category}`)}
-                  </p>
-                  <p className={styles.placeDescription}>
-                    {place.description.length > 120
-                      ? `${place.description.substring(0, 120)}...`
-                      : place.description}
-                  </p>
-                  {place.timings && (
-                    <div className={styles.placeTimings}>
-                      <strong>{t('places.timings')}:</strong> {place.timings}
-                    </div>
-                  )}
-                </Card>
+              <SwiperSlide key={place.id} className={styles.swiperSlide}>
+                <PlaceCard place={place} />
               </SwiperSlide>
             ))}
           </Swiper>

@@ -1,35 +1,120 @@
 @use '@styles/abstracts' as *;
 
-.toggle {
+.languageToggle {
+  position: relative;
+  z-index: $z-index-dropdown;
+}
+
+.toggleButton {
   @include flex-center;
   gap: $spacing-sm;
-  background: transparent;
-  border: 2px solid $color-primary;
-  border-radius: $radius-md;
+  background: $color-white;
+  border: 1.5px solid $color-gray;
+  border-radius: $radius-lg;
   padding: $spacing-sm $spacing-md;
   cursor: pointer;
   transition: all $transition-base;
   font-family: $font-primary;
   font-size: $font-size-sm;
   font-weight: $font-weight-medium;
-  color: $color-text-secondary;
+  color: $color-text-primary;
+  box-shadow: $shadow-sm;
 
   &:hover {
-    background: $color-light-gray;
+    border-color: $color-primary;
+    box-shadow: $shadow-md;
+    background: $color-bg-tertiary;
   }
 
   @include focus-visible;
+}
 
-  span {
-    transition: color $transition-fast;
+.globeIcon {
+  font-size: 1.125rem;
+  color: $color-primary;
+}
+
+.currentLang {
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.5px;
+}
+
+.chevron {
+  font-size: 1rem;
+  color: $color-text-secondary;
+  transition: transform $transition-base;
+
+  &.open {
+    transform: rotate(180deg);
+  }
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + $spacing-sm);
+  right: 0;
+  min-width: 180px;
+  background: $color-white;
+  border: 1.5px solid $color-gray;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+  overflow: hidden;
+  animation: dropdownSlide 0.2s ease-out;
+  z-index: $z-index-dropdown;
+}
+
+@keyframes dropdownSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md $spacing-lg;
+  background: $color-white;
+  border: none;
+  cursor: pointer;
+  transition: all $transition-fast;
+  font-family: $font-primary;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  text-align: left;
+
+  &:hover {
+    background: $color-bg-tertiary;
   }
 
-  .active {
+  &.active {
+    background: $color-bg-secondary;
     color: $color-primary;
-    font-weight: $font-weight-bold;
+    font-weight: $font-weight-semibold;
   }
 
-  .divider {
-    color: $color-medium-gray;
+  &:not(:last-child) {
+    border-bottom: 1px solid $color-light-gray;
   }
+}
+
+.flag {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.langName {
+  flex: 1;
+}
+
+.checkmark {
+  color: $color-primary;
+  font-weight: $font-weight-bold;
+  font-size: 1rem;
 }

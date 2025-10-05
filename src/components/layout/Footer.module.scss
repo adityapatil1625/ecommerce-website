@@ -1,9 +1,19 @@
 @use '@styles/abstracts' as *;
 
 .footer {
-  background: $color-bg-tertiary;
+  position: relative;
+  background: linear-gradient(to bottom, $color-white, $color-bg-secondary);
   margin-top: $spacing-5xl;
   padding: $spacing-3xl 0 $spacing-xl;
+}
+
+.gradientBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, $color-gradient-start 0%, $color-gradient-mid 50%, $color-gradient-end 100%);
 }
 
 .container {
@@ -15,7 +25,7 @@
   grid-template-columns: 1fr;
   gap: $spacing-3xl;
   padding-bottom: $spacing-3xl;
-  border-bottom: 1px solid $color-gray;
+  border-bottom: 2px solid $color-bg-tertiary;
 
   @include respond-to(md) {
     grid-template-columns: repeat(2, 1fr);
@@ -35,11 +45,46 @@
   @include body-regular;
   color: $color-text-secondary;
   line-height: $line-height-relaxed;
+  max-width: 400px;
+}
+
+.contactInfo {
+  @include flex-column;
+  gap: $spacing-md;
+  margin-top: $spacing-sm;
+}
+
+.contactItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  @include body-small;
+  color: $color-text-secondary;
+}
+
+.contactIcon {
+  font-size: 1.125rem;
+  color: $color-primary;
+  flex-shrink: 0;
 }
 
 .heading {
   @include heading-4;
+  color: $color-text-primary;
   margin-bottom: $spacing-sm;
+  position: relative;
+  padding-bottom: $spacing-sm;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, $color-primary, $color-secondary);
+    border-radius: $radius-full;
+  }
 }
 
 .linkList {
@@ -54,47 +99,51 @@
   @include body-regular;
   color: $color-text-secondary;
   text-decoration: none;
-  transition: color $transition-fast;
+  transition: all $transition-fast;
+  display: inline-block;
 
   &:hover {
     color: $color-primary;
+    transform: translateX(4px);
   }
 
   @include focus-visible;
 }
 
-.social {
-  @include flex-column;
-  gap: $spacing-md;
-}
-
 .socialText {
   @include body-regular;
   color: $color-text-secondary;
+  line-height: $line-height-relaxed;
 }
 
 .socialIcons {
   display: flex;
   gap: $spacing-md;
+  flex-wrap: wrap;
 }
 
 .socialIcon {
   @include flex-center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: $color-white;
-  border-radius: $radius-full;
+  border: 2px solid $color-gray;
+  border-radius: $radius-lg;
   color: $color-primary;
-  font-size: $font-size-sm;
-  font-weight: $font-weight-bold;
+  font-size: 1.125rem;
   cursor: pointer;
   transition: all $transition-base;
+  text-decoration: none;
 
   &:hover {
-    background: $color-primary;
+    background: linear-gradient(135deg, $color-primary, $color-secondary);
     color: $color-white;
-    transform: translateY(-2px);
+    border-color: $color-primary;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: $shadow-lg;
   }
+
+  @include focus-visible;
 }
 
 .bottom {
@@ -113,6 +162,24 @@
 .copyright,
 .builtWith {
   @include body-small;
-  color: $color-text-light;
+  color: $color-text-secondary;
   margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-xs;
+}
+
+.heartIcon {
+  color: $color-accent;
+  animation: heartBeat 1.5s ease-in-out infinite;
+}
+
+@keyframes heartBeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
 }

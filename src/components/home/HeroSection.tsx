@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import Button from '@components/common/Button';
+import { HiOutlineArrowRight } from 'react-icons/hi2';
 import styles from './HeroSection.module.scss';
 
 const HeroSection = () => {
@@ -9,76 +9,69 @@ const HeroSection = () => {
 
   return (
     <section className={styles.hero}>
-      <div className={styles.heroOverlay} />
       <div className={styles.heroContent}>
+        {/* Welcome badge */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          className={styles.welcomeBadge}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className={styles.heroText}
+          transition={{ duration: 0.6 }}
         >
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            {t('home.hero.title')}
-          </motion.h1>
-          <motion.p
-            className={styles.subtitle}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-          >
-            {t('home.hero.subtitle')}
-          </motion.p>
-          <motion.p
-            className={styles.description}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-          >
-            {t('home.hero.description')}
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
-          >
-            <Link to="/villages">
-              <Button variant="primary">
-                {t('home.hero.exploreButton')}
-              </Button>
-            </Link>
-          </motion.div>
+          Welcome to
         </motion.div>
 
-        <motion.div
-          className={styles.heroVisual}
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.4 }}
+        {/* Main title */}
+        <motion.h1
+          className={styles.mainTitle}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <div className={styles.mapPlaceholder}>
-            <div className={styles.mapPin}>
-              <div className={styles.pinCircle} />
-              <div className={styles.pinPulse} />
-            </div>
-            <p className={styles.mapLabel}>Humnabad</p>
-            <p className={styles.mapSubLabel}>Karnataka, India</p>
-          </div>
+          Humnabad
+        </motion.h1>
+
+        {/* Tagline */}
+        <motion.p
+          className={styles.tagline}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+        >
+          A Heritage City in the Heart of Karnataka
+        </motion.p>
+
+        {/* Quick intro */}
+        <motion.div
+          className={styles.quickIntro}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+        >
+          <p>
+            Discover the spiritual and cultural richness of Humnabad, home to magnificent temples,
+            vibrant markets, and warm hospitality. A perfect blend of ancient heritage and modern living.
+          </p>
+        </motion.div>
+
+        {/* CTA Buttons */}
+        <motion.div
+          className={styles.ctaButtons}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.8 }}
+        >
+          <Link to="/places" className={styles.primaryBtn}>
+            Explore Places
+            <HiOutlineArrowRight />
+          </Link>
+          <Link to="/about" className={styles.secondaryBtn}>
+            Learn More
+          </Link>
         </motion.div>
       </div>
 
-      <div className={styles.heroScroll}>
-        <motion.div
-          className={styles.scrollIndicator}
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-        >
-          <span>↓</span>
-        </motion.div>
-      </div>
+      {/* Decorative element - non-box background pattern */}
+      <div className={styles.decorativePattern} />
     </section>
   );
 };

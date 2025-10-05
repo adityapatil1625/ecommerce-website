@@ -1,17 +1,19 @@
 import HeroSection from '@components/home/HeroSection';
-import StatisticsSection from '@components/home/StatisticsSection';
-import AboutSection from '@components/home/AboutSection';
-import PopularPlacesCarousel from '@components/home/PopularPlacesCarousel';
-import VillagesSection from '@components/home/VillagesSection';
+import StatsSection from '@components/home/StatsSection';
+import PopularPlacesSection from '@components/home/PopularPlacesSection';
+import ShoppingSection from '@components/home/ShoppingSection';
+import SpecialtiesSection from '@components/home/SpecialtiesSection';
+import FeedsPreviewSection from '@components/home/FeedsPreviewSection';
 
 const Home = () => {
   return (
     <>
       <HeroSection />
-      <StatisticsSection />
-      <AboutSection />
-      <PopularPlacesCarousel />
-      <VillagesSection />
+      <StatsSection />
+      <PopularPlacesSection />
+      <ShoppingSection />
+      <SpecialtiesSection />
+      <FeedsPreviewSection />
     </>
   );
 };

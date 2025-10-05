@@ -1,5 +1,17 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import {
+  HiOutlineHeart,
+  HiOutlineMapPin,
+  HiOutlineEnvelope,
+  HiOutlinePhone
+} from 'react-icons/hi2';
+import {
+  FaFacebookF,
+  FaTwitter,
+  FaInstagram,
+  FaYoutube
+} from 'react-icons/fa';
 import Logo from '@components/common/Logo';
 import { navigationItems } from '@data/navigation';
 import styles from './Footer.module.scss';
@@ -12,8 +24,16 @@ const Footer = () => {
     (item) => !item.children && item.path !== '/'
   );
 
+  const socialLinks = [
+    { icon: FaFacebookF, label: 'Facebook', url: '#' },
+    { icon: FaTwitter, label: 'Twitter', url: '#' },
+    { icon: FaInstagram, label: 'Instagram', url: '#' },
+    { icon: FaYoutube, label: 'YouTube', url: '#' },
+  ];
+
   return (
     <footer className={styles.footer}>
+      <div className={styles.gradientBar} />
       <div className={styles.container}>
         <div className={styles.content}>
           {/* About Section */}
@@ -22,6 +42,20 @@ const Footer = () => {
             <p className={styles.description}>
               {t('footer.aboutDescription')}
             </p>
+            <div className={styles.contactInfo}>
+              <div className={styles.contactItem}>
+                <HiOutlineMapPin className={styles.contactIcon} />
+                <span>Humnabad, Karnataka</span>
+              </div>
+              <div className={styles.contactItem}>
+                <HiOutlineEnvelope className={styles.contactIcon} />
+                <span>info@humnabad.com</span>
+              </div>
+              <div className={styles.contactItem}>
+                <HiOutlinePhone className={styles.contactIcon} />
+                <span>+91 XXXXX XXXXX</span>
+              </div>
+            </div>
           </div>
 
           {/* Quick Links */}
@@ -41,16 +75,25 @@ const Footer = () => {
           {/* Connect Section */}
           <div className={styles.section}>
             <h3 className={styles.heading}>{t('footer.connect')}</h3>
-            <div className={styles.social}>
-              <p className={styles.socialText}>
-                Follow us on social media for updates
-              </p>
-              {/* Social media icons placeholder */}
-              <div className={styles.socialIcons}>
-                <span className={styles.socialIcon}>FB</span>
-                <span className={styles.socialIcon}>TW</span>
-                <span className={styles.socialIcon}>IG</span>
-              </div>
+            <p className={styles.socialText}>
+              Follow us on social media for updates
+            </p>
+            <div className={styles.socialIcons}>
+              {socialLinks.map((social) => {
+                const Icon = social.icon;
+                return (
+                  <a
+                    key={social.label}
+                    href={social.url}
+                    className={styles.socialIcon}
+                    aria-label={social.label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon />
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -59,7 +102,9 @@ const Footer = () => {
           <p className={styles.copyright}>
             &copy; {currentYear} {t('footer.copyright')}
           </p>
-          <p className={styles.builtWith}>{t('footer.builtWith')}</p>
+          <p className={styles.builtWith}>
+            Made with <HiOutlineHeart className={styles.heartIcon} /> in Humnabad
+          </p>
         </div>
       </div>
     </footer>

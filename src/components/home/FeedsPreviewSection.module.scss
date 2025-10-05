@@ -1,0 +1,205 @@
+@use '@styles/abstracts/variables' as *;
+@use '@styles/abstracts/mixins' as *;
+
+.feedsSection {
+  padding: $spacing-5xl 0;
+  background: $color-bg-primary;
+}
+
+.container {
+  @include container;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: $spacing-4xl;
+}
+
+.titleWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.headerIcon {
+  font-size: 2.5rem;
+  color: $color-primary;
+}
+
+.sectionTitle {
+  @include heading-2;
+  color: $color-earth-dark;
+  margin: 0;
+}
+
+.sectionSubtitle {
+  font-size: $font-size-lg;
+  color: $color-text-secondary;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+// Timeline style layout
+.feedsTimeline {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+  padding-left: $spacing-3xl;
+
+  // Vertical line
+  &::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, $color-primary, $color-secondary);
+  }
+
+  @include respond-to('mobile') {
+    padding-left: $spacing-2xl;
+
+    &::before {
+      left: 8px;
+      width: 2px;
+    }
+  }
+}
+
+.feedItem {
+  position: relative;
+  margin-bottom: $spacing-3xl;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.feedDot {
+  position: absolute;
+  left: -24px;
+  top: 8px;
+  width: 24px;
+  height: 24px;
+  background: $color-primary;
+  border: 4px solid $color-bg-primary;
+  border-radius: 50%;
+  z-index: 2;
+
+  @include respond-to('mobile') {
+    left: -20px;
+    width: 18px;
+    height: 18px;
+    border-width: 3px;
+  }
+}
+
+.feedContent {
+  background: white;
+  padding: $spacing-xl;
+  border-radius: 8px;
+  border-left: 3px solid $color-primary;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateX(8px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  @include respond-to('mobile') {
+    padding: $spacing-md;
+  }
+}
+
+.feedMeta {
+  display: flex;
+  align-items: center;
+  gap: $spacing-lg;
+  margin-bottom: $spacing-md;
+  flex-wrap: wrap;
+
+  @include respond-to('mobile') {
+    gap: $spacing-md;
+  }
+}
+
+.feedCategory {
+  display: inline-block;
+  padding: $spacing-xs $spacing-md;
+  background: rgba($color-primary, 0.1);
+  color: $color-primary;
+  border-radius: 20px;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.feedDate {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+
+  svg {
+    font-size: 1.1em;
+  }
+}
+
+.feedTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-earth-dark;
+  margin-bottom: $spacing-sm;
+  line-height: 1.4;
+
+  @include respond-to('mobile') {
+    font-size: $font-size-md;
+  }
+}
+
+.feedExcerpt {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+  line-height: 1.6;
+
+  @include respond-to('mobile') {
+    font-size: $font-size-sm;
+  }
+}
+
+.ctaContainer {
+  text-align: center;
+  margin-top: $spacing-4xl;
+}
+
+.viewAllBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-xl;
+  background: $color-primary;
+  color: white;
+  font-weight: $font-weight-medium;
+  font-size: $font-size-md;
+  border-radius: 8px;
+  text-decoration: none;
+  border: 2px solid $color-primary;
+  transition: all 0.3s ease;
+
+  svg {
+    font-size: 1.2em;
+    transition: transform 0.3s ease;
+  }
+
+  &:hover {
+    background: $color-primary-dark;
+    border-color: $color-primary-dark;
+
+    svg {
+      transform: translateX(4px);
+    }
+  }
+}

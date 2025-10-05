@@ -28,42 +28,31 @@
 
 .hamburger {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  justify-content: center;
   background: transparent;
-  border: none;
+  border: 1.5px solid $color-gray;
+  border-radius: $radius-md;
   cursor: pointer;
   padding: $spacing-sm;
   z-index: $z-index-sticky + 1;
+  transition: all $transition-base;
+
+  &:hover {
+    border-color: $color-primary;
+    background: $color-bg-tertiary;
+  }
 
   @include respond-to(lg) {
     display: none;
   }
 
-  span {
-    display: block;
-    width: 28px;
-    height: 3px;
-    background: $color-primary;
-    border-radius: $radius-full;
-    transition: all $transition-base;
-  }
-
-  &.open {
-    span:nth-child(1) {
-      transform: rotate(45deg) translateY(9px);
-    }
-
-    span:nth-child(2) {
-      opacity: 0;
-    }
-
-    span:nth-child(3) {
-      transform: rotate(-45deg) translateY(-9px);
-    }
-  }
-
   @include focus-visible;
+}
+
+.hamburgerIcon {
+  font-size: 1.5rem;
+  color: $color-primary;
 }
 
 .nav {

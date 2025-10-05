@@ -1,6 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
+import {
+  HiOutlineUsers,
+  HiOutlineBuildingOffice2,
+  HiOutlineMapPin,
+  HiOutlineChartBarSquare,
+} from 'react-icons/hi2';
 import { cityInfo } from '@data/cityInfo';
 import styles from './StatisticsSection.module.scss';
 
@@ -15,22 +21,26 @@ const StatisticsSection = () => {
     {
       value: cityInfo.statistics.population.toLocaleString(),
       label: t('home.stats.population'),
-      icon: '👥',
+      icon: HiOutlineUsers,
+      color: 'primary',
     },
     {
       value: cityInfo.statistics.villages,
       label: t('home.stats.villages'),
-      icon: '🏘️',
+      icon: HiOutlineBuildingOffice2,
+      color: 'secondary',
     },
     {
       value: cityInfo.statistics.area,
       label: t('home.stats.area'),
-      icon: '📍',
+      icon: HiOutlineMapPin,
+      color: 'accent',
     },
     {
       value: cityInfo.statistics.elevation,
       label: t('home.stats.elevation'),
-      icon: '⛰️',
+      icon: HiOutlineChartBarSquare,
+      color: 'primary',
     },
   ];
 
@@ -73,18 +83,23 @@ const StatisticsSection = () => {
           initial="hidden"
           animate={inView ? 'visible' : 'hidden'}
         >
-          {stats.map((stat, index) => (
-            <motion.div
-              key={index}
-              className={styles.statCard}
-              variants={itemVariants}
-              whileHover={{ y: -8, transition: { duration: 0.3 } }}
-            >
-              <div className={styles.statIcon}>{stat.icon}</div>
-              <div className={styles.statValue}>{stat.value}</div>
-              <div className={styles.statLabel}>{stat.label}</div>
-            </motion.div>
-          ))}
+          {stats.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <motion.div
+                key={index}
+                className={`${styles.statCard} ${styles[stat.color]}`}
+                variants={itemVariants}
+                whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.3 } }}
+              >
+                <div className={styles.statIconWrapper}>
+                  <Icon className={styles.statIcon} />
+                </div>
+                <div className={styles.statValue}>{stat.value}</div>
+                <div className={styles.statLabel}>{stat.label}</div>
+              </motion.div>
+            );
+          })}
         </motion.div>
       </div>
     </section>

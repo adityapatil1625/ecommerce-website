@@ -1,0 +1,281 @@
+@use '@styles/abstracts' as *;
+
+.tableWrapper {
+  width: 100%;
+}
+
+.tableContainer {
+  display: none;
+  background: $color-white;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-lg;
+  overflow: hidden;
+  border: 2px solid $color-gray;
+
+  @include respond-to(md) {
+    display: block;
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  thead {
+    background: linear-gradient(135deg, $color-bg-secondary, $color-bg-tertiary);
+    border-bottom: 3px solid $color-primary;
+
+    th {
+      padding: $spacing-lg $spacing-xl;
+      text-align: left;
+      font-weight: $font-weight-bold;
+      font-size: $font-size-sm;
+      color: $color-text-primary;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid $color-primary;
+
+      &:first-child {
+        border-top-left-radius: $radius-xl;
+      }
+
+      &:last-child {
+        border-top-right-radius: $radius-xl;
+        text-align: center;
+      }
+    }
+  }
+
+  tbody {
+    tr {
+      transition: background $transition-base;
+      border-bottom: 1px solid $color-light-gray;
+
+      &:nth-child(even) {
+        background: $color-bg-secondary;
+      }
+
+      &:hover {
+        background: $color-bg-tertiary;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    td {
+      padding: $spacing-lg $spacing-xl;
+      font-size: $font-size-base;
+      color: $color-text-secondary;
+      vertical-align: middle;
+    }
+  }
+}
+
+.headerCell {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.headerIcon {
+  font-size: 1.125rem;
+  color: $color-primary;
+}
+
+.snoCell {
+  text-align: center;
+  width: 80px;
+}
+
+.snoNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: $color-bg-tertiary;
+  border-radius: $radius-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-semibold;
+  font-size: $font-size-sm;
+}
+
+.villageNameCell {
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.villageName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.cellWithIcon {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.cellIcon {
+  font-size: 1.125rem;
+  color: $color-primary;
+  flex-shrink: 0;
+}
+
+.pincodeCell,
+.areaCell,
+.distanceCell {
+  color: $color-text-secondary;
+  font-weight: $font-weight-regular;
+}
+
+.placeholderText {
+  color: $color-text-light;
+  font-style: italic;
+}
+
+.actionCell {
+  text-align: center;
+}
+
+.viewButton {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-lg;
+  background: linear-gradient(135deg, $color-primary, $color-secondary);
+  color: $color-white;
+  text-decoration: none;
+  border-radius: $radius-lg;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  transition: all $transition-base;
+  box-shadow: $shadow-sm;
+
+  &:hover {
+    transform: translateX(4px);
+    box-shadow: $shadow-md;
+
+    .arrowIcon {
+      transform: translateX(4px);
+    }
+  }
+
+  @include focus-visible;
+}
+
+.arrowIcon {
+  font-size: 1rem;
+  transition: transform $transition-base;
+}
+
+// Mobile Card View
+.mobileCards {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+
+  @include respond-to(md) {
+    display: none;
+  }
+}
+
+.mobileCard {
+  background: $color-white;
+  border: 2px solid $color-gray;
+  border-radius: $radius-xl;
+  padding: $spacing-lg;
+  box-shadow: $shadow-md;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+  padding-bottom: $spacing-md;
+  border-bottom: 2px solid $color-bg-tertiary;
+}
+
+.cardVillageName {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin: 0;
+}
+
+.cardNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: $color-bg-tertiary;
+  border-radius: $radius-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-semibold;
+  font-size: $font-size-sm;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  margin-bottom: $spacing-lg;
+}
+
+.cardRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: $spacing-sm;
+  align-items: center;
+  font-size: $font-size-sm;
+}
+
+.cardIcon {
+  font-size: 1.125rem;
+  color: $color-primary;
+}
+
+.cardLabel {
+  color: $color-text-light;
+  font-weight: $font-weight-medium;
+}
+
+.cardValue {
+  color: $color-text-primary;
+  font-weight: $font-weight-semibold;
+  text-align: right;
+}
+
+.cardButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+  width: 100%;
+  padding: $spacing-md;
+  background: linear-gradient(135deg, $color-primary, $color-secondary);
+  color: $color-white;
+  text-decoration: none;
+  border-radius: $radius-lg;
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  transition: all $transition-base;
+  box-shadow: $shadow-md;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-lg;
+
+    .arrowIcon {
+      transform: translateX(4px);
+    }
+  }
+
+  @include focus-visible;
+}

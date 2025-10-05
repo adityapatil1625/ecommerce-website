@@ -5,20 +5,22 @@
   display: flex;
   align-items: center;
   width: 100%;
-  max-width: 600px;
-  background-color: $color-white;
-  border: 2px solid rgba($color-primary, 0.2);
-  border-radius: $radius-lg;
-  padding: $spacing-md $spacing-lg;
+  max-width: 700px;
+  background: $color-white;
+  border: 2px solid $color-gray;
+  border-radius: $radius-xl;
+  padding: $spacing-lg $spacing-xl;
   transition: all $transition-base;
+  box-shadow: $shadow-md;
 
   &.focused {
     border-color: $color-primary;
-    box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+    box-shadow: 0 0 0 4px rgba($color-primary, 0.1), $shadow-lg;
+    transform: translateY(-2px);
   }
 
-  @include respond-to(md) {
-    padding: $spacing-md $spacing-xl;
+  &.hasValue {
+    border-color: $color-primary;
   }
 }
 
@@ -26,9 +28,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: $color-text-secondary;
+  color: $color-primary;
   margin-right: $spacing-md;
   flex-shrink: 0;
+  font-size: 1.5rem;
+  transition: color $transition-base;
+
+  .focused & {
+    color: $color-primary-dark;
+  }
 }
 
 .searchInput {
@@ -39,10 +47,11 @@
   font-size: $font-size-base;
   color: $color-text-primary;
   font-family: $font-primary;
+  font-weight: $font-weight-medium;
 
   &::placeholder {
-    color: $color-text-secondary;
-    opacity: 0.6;
+    color: $color-text-light;
+    opacity: 0.8;
   }
 
   @include respond-to(md) {
@@ -54,23 +63,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border: none;
-  background: rgba($color-text-secondary, 0.1);
+  background: $color-light-gray;
   border-radius: $radius-full;
   color: $color-text-secondary;
   cursor: pointer;
   transition: all $transition-base;
   flex-shrink: 0;
   margin-left: $spacing-sm;
+  font-size: 1.25rem;
 
   &:hover {
-    background: rgba($color-text-secondary, 0.2);
-    color: $color-text-primary;
+    background: $color-accent;
+    color: $color-white;
+    transform: rotate(90deg);
   }
 
   &:active {
-    transform: scale(0.95);
+    transform: scale(0.9) rotate(90deg);
   }
+
+  @include focus-visible;
 }

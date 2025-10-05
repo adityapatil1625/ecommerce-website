@@ -2,12 +2,13 @@
 
 .breadcrumb {
   padding: $spacing-md 0;
+  background: transparent;
 }
 
 .list {
   @include flex-center;
   justify-content: flex-start;
-  gap: $spacing-sm;
+  gap: $spacing-xs;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -17,28 +18,41 @@
 .item {
   display: flex;
   align-items: center;
-  gap: $spacing-sm;
+  gap: $spacing-xs;
 }
 
 .link {
   @include body-small;
-  color: $color-primary;
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  color: $color-text-secondary;
   text-decoration: none;
-  transition: color $transition-fast;
+  transition: all $transition-fast;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-md;
 
   &:hover {
-    color: $color-primary-dark;
-    text-decoration: underline;
+    color: $color-primary;
+    background: $color-bg-tertiary;
   }
 
   @include focus-visible;
 }
 
+.homeIcon {
+  font-size: 1rem;
+}
+
 .current {
   @include body-small;
-  color: $color-text-secondary;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+  padding: $spacing-xs $spacing-sm;
 }
 
 .separator {
   color: $color-medium-gray;
+  font-size: 0.875rem;
+  opacity: 0.6;
 }

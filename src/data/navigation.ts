@@ -7,8 +7,8 @@ export const navigationItems: NavigationItem[] = [
     path: '/',
   },
   {
-    label: 'About Humnabad',
-    labelKn: 'ಹುಮನಾಬಾದ್ ಬಗ್ಗೆ',
+    label: 'About',
+    labelKn: 'ಬಗ್ಗೆ',
     path: '/about',
   },
   {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { HiOutlineBars3, HiOutlineXMark } from 'react-icons/hi2';
 import Logo from '@components/common/Logo';
 import LanguageToggle from '@components/common/LanguageToggle';
 import { navigationItems } from '@data/navigation';
@@ -36,14 +37,16 @@ const Header = () => {
         </Link>
 
         <button
-          className={`${styles.hamburger} ${isMenuOpen ? styles.open : ''}`}
+          className={styles.hamburger}
           onClick={toggleMenu}
           aria-label="Toggle menu"
           aria-expanded={isMenuOpen}
         >
-          <span></span>
-          <span></span>
-          <span></span>
+          {isMenuOpen ? (
+            <HiOutlineXMark className={styles.hamburgerIcon} />
+          ) : (
+            <HiOutlineBars3 className={styles.hamburgerIcon} />
+          )}
         </button>
 
         <nav className={`${styles.nav} ${isMenuOpen ? styles.open : ''}`}>

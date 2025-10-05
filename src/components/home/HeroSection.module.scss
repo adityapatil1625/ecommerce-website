@@ -2,201 +2,147 @@
 
 .hero {
   position: relative;
-  min-height: calc(100vh - 80px);
+  min-height: 85vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, $color-primary-dark 0%, $color-primary 50%, $color-secondary-dark 100%);
   overflow: hidden;
-  padding: $spacing-2xl 0;
+  background: linear-gradient(135deg, $color-bg-primary 0%, $color-bg-secondary 100%);
+}
 
-  @include respond-to(md) {
-    min-height: calc(100vh - 80px);
+.heroContent {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 800px;
+  padding: $spacing-xl;
+}
+
+.welcomeBadge {
+  display: inline-block;
+  padding: $spacing-sm $spacing-lg;
+  background: rgba($color-primary, 0.1);
+  border: 1px solid $color-primary;
+  border-radius: 50px;
+  color: $color-primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: $spacing-lg;
+}
+
+.mainTitle {
+  font-size: 5rem;
+  font-weight: $font-weight-bold;
+  color: $color-earth-dark;
+  margin-bottom: $spacing-md;
+  line-height: 1.1;
+
+  @include respond-to('tablet') {
+    font-size: 4rem;
+  }
+
+  @include respond-to('mobile') {
+    font-size: 3rem;
   }
 }
 
-.heroOverlay {
+.tagline {
+  font-size: $font-size-xl;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+  margin-bottom: $spacing-xl;
+
+  @include respond-to('mobile') {
+    font-size: $font-size-lg;
+  }
+}
+
+.quickIntro {
+  max-width: 600px;
+  margin: 0 auto $spacing-2xl;
+
+  p {
+    font-size: $font-size-lg;
+    color: $color-earth-medium;
+    line-height: 1.8;
+  }
+}
+
+.ctaButtons {
+  display: flex;
+  gap: $spacing-lg;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-xl;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+
+  svg {
+    font-size: 1.2em;
+    transition: transform 0.3s ease;
+  }
+}
+
+.primaryBtn {
+  background: $color-primary;
+  color: white;
+  border: 2px solid $color-primary;
+
+  &:hover {
+    background: $color-primary-dark;
+    border-color: $color-primary-dark;
+
+    svg {
+      transform: translateX(4px);
+    }
+  }
+}
+
+.secondaryBtn {
+  background: transparent;
+  color: $color-earth-dark;
+  border: 2px solid $color-secondary;
+
+  &:hover {
+    background: $color-secondary;
+    color: white;
+  }
+}
+
+// Decorative background pattern - diagonal lines (not boxes)
+.decorativePattern {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background:
-    radial-gradient(circle at 20% 50%, rgba($color-secondary, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba($color-accent, 0.1) 0%, transparent 50%);
-  pointer-events: none;
-}
-
-.heroContent {
-  @include container;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacing-3xl;
-  align-items: center;
-  position: relative;
   z-index: 1;
-
-  @include respond-to(lg) {
-    grid-template-columns: 1fr 1fr;
-    gap: $spacing-4xl;
-  }
-}
-
-.heroText {
-  color: $color-white;
-  text-align: center;
-
-  @include respond-to(lg) {
-    text-align: left;
-  }
-
-  h1 {
-    font-size: clamp($font-size-3xl, 5vw, $font-size-5xl);
-    font-weight: $font-weight-bold;
-    margin-bottom: $spacing-lg;
-    line-height: 1.1;
-    background: linear-gradient(to right, $color-white, $color-secondary-light);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .subtitle {
-    font-size: clamp($font-size-xl, 2.5vw, $font-size-2xl);
-    font-weight: $font-weight-semibold;
-    margin-bottom: $spacing-md;
-    color: $color-secondary-light;
-  }
-
-  .description {
-    font-size: $font-size-lg;
-    line-height: $line-height-relaxed;
-    margin-bottom: $spacing-2xl;
-    opacity: 0.9;
-  }
-}
-
-.heroVisual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.mapPlaceholder {
-  position: relative;
-  width: 100%;
-  max-width: 500px;
-  aspect-ratio: 1;
-  background: rgba($color-white, 0.1);
-  backdrop-filter: blur(10px);
-  border-radius: $radius-2xl;
-  border: 2px solid rgba($color-white, 0.2);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: $shadow-2xl;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80%;
-    height: 80%;
-    background: radial-gradient(circle, rgba($color-secondary, 0.2) 0%, transparent 70%);
-    border-radius: 50%;
-    animation: pulse 3s ease-in-out infinite;
-  }
-}
-
-.mapPin {
-  position: relative;
-  z-index: 2;
-  margin-bottom: $spacing-lg;
-}
-
-.pinCircle {
-  width: 60px;
-  height: 60px;
-  background: $color-secondary;
-  border-radius: 50%;
-  border: 4px solid $color-white;
-  box-shadow: $shadow-xl;
-  position: relative;
-  z-index: 2;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 24px;
-    height: 24px;
-    background: $color-white;
-    border-radius: 50%;
-  }
-}
-
-.pinPulse {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: rgba($color-secondary, 0.4);
-  animation: pinPulse 2s ease-out infinite;
-}
-
-.mapLabel {
-  font-size: $font-size-2xl;
-  font-weight: $font-weight-bold;
-  color: $color-white;
-  margin-bottom: $spacing-xs;
-  position: relative;
-  z-index: 2;
-}
-
-.mapSubLabel {
-  font-size: $font-size-md;
-  color: rgba($color-white, 0.8);
-  position: relative;
-  z-index: 2;
-}
-
-.heroScroll {
-  position: absolute;
-  bottom: $spacing-2xl;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-}
-
-.scrollIndicator {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: $color-white;
-  font-size: $font-size-2xl;
-  opacity: 0.6;
-  cursor: pointer;
-  transition: opacity $transition-base;
-
-  &:hover {
-    opacity: 1;
-  }
-}
-
-@keyframes pinPulse {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.5);
-    opacity: 0;
-  }
+  opacity: 0.05;
+  background-image: repeating-linear-gradient(
+    45deg,
+    $color-primary,
+    $color-primary 2px,
+    transparent 2px,
+    transparent 20px
+  ),
+  repeating-linear-gradient(
+    -45deg,
+    $color-accent,
+    $color-accent 2px,
+    transparent 2px,
+    transparent 20px
+  );
 }

@@ -1,20 +1,30 @@
-// Color Palette - Divine & Neutral (No religious/caste specific colors)
-// Inspired by Karnataka's natural landscapes and earth tones
+// Color Palette - Ancient Heritage Theme
+// Inspired by Karnataka's ancient temples, sandstone, and rich history
 
-// Primary Colors
-$color-primary: #2c5f4f; // Deep forest green
-$color-primary-light: #4a8971;
-$color-primary-dark: #1a3d2f;
+// Primary Colors - Ancient Saffron/Gold
+$color-primary: #F09D22; // Ancient saffron gold
+$color-primary-light: #FFB84D;
+$color-primary-dark: #D88A1A;
 
-// Secondary Colors
-$color-secondary: #d4a574; // Warm earthy gold
-$color-secondary-light: #e5c19a;
-$color-secondary-dark: #b88a5a;
+// Secondary Colors - Temple Stone
+$color-secondary: #C99A7B; // Weathered sandstone
+$color-secondary-light: #E0BDA3;
+$color-secondary-dark: #B08665;
 
-// Accent Colors
-$color-accent: #8b5a3c; // Terracotta
-$color-accent-light: #a87a5e;
-$color-accent-dark: #6d4428;
+// Accent Colors - Terracotta
+$color-accent: #A86645; // Rich terracotta
+$color-accent-light: #C17D5C;
+$color-accent-dark: #8F5438;
+
+// Deep Earth Tones
+$color-earth-dark: #4A3027; // Deep earth brown
+$color-earth-medium: #6B4A3E;
+$color-earth-light: #8C6B5F;
+
+// Gradient Colors
+$color-gradient-start: #F09D22; // Ancient gold
+$color-gradient-mid: #C99A7B; // Sandstone
+$color-gradient-end: #4A3027; // Deep earth
 
 // Neutral Colors
 $color-white: #ffffff;
@@ -31,9 +41,11 @@ $color-text-light: #999999;
 $color-text-white: #ffffff;
 
 // Background Colors
-$color-bg-primary: #ffffff;
-$color-bg-secondary: #faf8f5;
-$color-bg-tertiary: #f0ede8;
+$color-bg-primary: #FFF9F0; // Warm parchment
+$color-bg-secondary: #FFF5E6; // Light sandstone
+$color-bg-tertiary: #F5EBE0; // Aged paper
+$color-bg-dark: #2A1810; // Deep heritage brown
+$color-bg-gradient: linear-gradient(135deg, #F09D22 0%, #C99A7B 50%, #4A3027 100%);
 
 // Status Colors
 $color-success: #4caf50;
