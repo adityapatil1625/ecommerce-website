@@ -2,7 +2,9 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import MainLayout from '@components/layout/MainLayout';
 import Loading from '@components/common/Loading';
+import AuthLoader from '@components/common/AuthLoader';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
 import { usePWA } from '@/hooks/usePWA';
 import InstallPrompt from '@/components/pwa/InstallPrompt';
 import OfflineIndicator from '@/components/pwa/OfflineIndicator';
@@ -22,11 +24,18 @@ const Marketplace = lazy(() => import('@pages/Marketplace'));
 const Profile = lazy(() => import('@pages/Profile'));
 const CreatePost = lazy(() => import('@pages/CreatePost'));
 
-function App() {
+// Inner component that uses auth
+function AppContent() {
+  const { loading } = useAuth();
   const [pwaState, pwaActions] = usePWA();
 
+  // Show auth loader while checking authentication state
+  if (loading) {
+    return <AuthLoader />;
+  }
+
   return (
-    <AuthProvider>
+    <>
       {/* PWA UI Components */}
       <OfflineIndicator isOnline={pwaState.isOnline} />
       <UpdateBanner
@@ -57,6 +66,14 @@ function App() {
           </Routes>
         </Suspense>
       </MainLayout>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
     </AuthProvider>
   );
 }

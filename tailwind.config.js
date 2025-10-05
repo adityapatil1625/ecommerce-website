@@ -1,0 +1,45 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  safelist: [
+    'bg-primary',
+    'bg-primary-dark',
+    'bg-primary-light',
+    'text-primary',
+    'text-primary-dark',
+    'text-primary-light',
+    'border-primary',
+    'border-primary-dark',
+    'border-primary-light',
+    'hover:bg-primary',
+    'hover:bg-primary-dark',
+    'hover:text-primary',
+    'hover:border-primary',
+    'focus:border-primary',
+    'focus-within:border-primary',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          light: '#3B82F6',
+          DEFAULT: '#1E3A8A',
+          dark: '#1E40AF',
+        },
+        accent: {
+          light: '#34D399',
+          DEFAULT: '#10B981',
+          dark: '#059669',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        heading: ['Poppins', 'Inter', 'sans-serif'],
+      },
+    },
+  },
+  plugins: [],
+}
