@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@hooks/useAuth';
 import LoginModal from './LoginModal';
@@ -16,7 +16,6 @@ const ProtectedRoute = ({
   redirectTo = '/',
 }: ProtectedRouteProps) => {
   const { isAuthenticated, isAdmin, loading } = useAuth();
-  const [showLogin, setShowLogin] = useState(false);
 
   if (loading) {
     return <Loading />;
@@ -27,8 +26,8 @@ const ProtectedRoute = ({
       <>
         <LoginModal
           isOpen={true}
-          onClose={() => setShowLogin(false)}
-          onSuccess={() => setShowLogin(false)}
+          onClose={() => {}}
+          onSuccess={() => {}}
         />
         <Navigate to={redirectTo} replace />
       </>

@@ -34,8 +34,9 @@ The Humnabad Site is a comprehensive platform designed to keep the Humnabad comm
 - **Event/Post Filtering** - Toggle between all feeds, posts only, or events only
 
 ### Authentication
+- **Google Sign-In** - Quick authentication with Google account
+- **Phone Authentication** - Firebase OTP-based auth (requires reCAPTCHA Enterprise setup)
 - **Open Viewing** - Browse all content without login
-- **Phone Authentication** - Firebase OTP-based auth for posting
 - **Admin Controls** - Protected event creation and moderation features
 
 ### Design
@@ -47,44 +48,19 @@ The Humnabad Site is a comprehensive platform designed to keep the Humnabad comm
 
 ```
 humnabad-site/
-├── src/
-│   ├── components/          # Reusable UI components
-│   │   ├── common/         # Shared components (Loading, Buttons, etc.)
-│   │   ├── feed/           # Feed-related components
-│   │   ├── home/           # Home page components
-│   │   ├── layout/         # Layout components (Header, Footer, etc.)
-│   │   ├── places/         # Places page components
-│   │   ├── villages/       # Village components
-│   │   └── contact/        # Contact form components
-│   ├── pages/              # Route pages
-│   │   ├── Home.tsx
-│   │   ├── Feeds.tsx
-│   │   ├── Events.tsx
-│   │   ├── Villages.tsx
-│   │   ├── VillageDetail.tsx
-│   │   ├── Places.tsx
-│   │   ├── About.tsx
-│   │   └── Contact.tsx
-│   ├── contexts/           # React Context providers
-│   ├── hooks/              # Custom React hooks
-│   ├── data/               # Static data and mock data
-│   ├── i18n/               # Internationalization
-│   │   └── locales/        # Translation files
-│   ├── styles/             # Global SCSS
-│   │   ├── abstracts/      # Variables, mixins, functions
-│   │   └── base/           # Base styles, resets
-│   ├── types/              # TypeScript type definitions
-│   ├── utils/              # Helper functions
-│   ├── config/             # App configuration
-│   ├── App.tsx             # Main app component with routes
-│   └── main.tsx            # Application entry point
-├── public/                 # Static assets
-├── .env.example            # Environment variables template
-├── index.html              # HTML entry point
-├── vite.config.ts          # Vite configuration
-├── tsconfig.json           # TypeScript configuration
-└── package.json            # Dependencies and scripts
+├── src/                    # Source code
+│   ├── components/         # React components
+│   ├── pages/             # Route pages
+│   ├── contexts/          # Auth & state management
+│   ├── services/          # Firebase services
+│   ├── hooks/             # Custom hooks
+│   └── styles/            # SCSS modules
+├── docs/                  # Documentation
+├── public/                # Static assets
+└── .env                   # Firebase config
 ```
+
+See [docs/PROJECT_ARCHITECTURE.md](docs/PROJECT_ARCHITECTURE.md) for detailed structure.
 
 ## Getting Started
 
@@ -135,6 +111,16 @@ humnabad-site/
 - `npm run build` - Build for production (TypeScript compilation + Vite build)
 - `npm run preview` - Preview production build locally
 - `npm run lint` - Run ESLint
+
+## Phone Authentication Setup
+
+Phone authentication requires reCAPTCHA Enterprise configuration:
+
+1. **Enable reCAPTCHA Enterprise** in [Google Cloud Console](https://console.cloud.google.com/security/recaptcha)
+2. **Configure Firebase**: Go to Authentication → Phone → Select "reCAPTCHA Enterprise"
+3. **Add domains**: Include `localhost` for development
+
+📖 See [docs/QUICK_CHECKLIST.md](docs/QUICK_CHECKLIST.md) for detailed setup instructions.
 
 ## Firebase Setup
 

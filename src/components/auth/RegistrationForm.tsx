@@ -17,7 +17,9 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
   const { user, updateProfile } = useAuth();
   const [formData, setFormData] = useState({
     name: user?.name || '',
+    email: user?.email || '',
     location: user?.location || '',
+    gender: user?.gender || '',
     dateOfBirth: '',
     emailNotifications: true,
   });
@@ -55,7 +57,9 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
       // Prepare update data
       const updateData: any = {
         name: formData.name,
+        email: formData.email || null,
         location: formData.location,
+        gender: formData.gender,
         emailNotifications: formData.emailNotifications,
       };
 
@@ -91,15 +95,12 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
 
   if (!isOpen || !user) return null;
 
-  // Skip if user already has location set
-  if (user.location) {
-    onClose();
-    return null;
-  }
-
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onClose} className={styles.closeButton}>
+          <HiXMark />
+        </button>
         <div className={styles.content}>
           <h2 className={styles.title}>Complete Your Profile</h2>
           <p className={styles.subtitle}>Help us personalize your experience</p>
@@ -154,6 +155,19 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
               />
             </div>
 
+            {/* Email */}
+            <div className={styles.inputGroup}>
+              <HiOutlineUser className={styles.icon} />
+              <input
+                type="email"
+                name="email"
+                placeholder="Email (Optional)"
+                value={formData.email}
+                onChange={handleChange}
+                className={styles.input}
+              />
+            </div>
+
             {/* Village */}
             <div className={styles.inputGroup}>
               <HiOutlineMapPin className={styles.icon} />
@@ -170,6 +184,23 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                     {village.name.en} ({village.name.kn})
                   </option>
                 ))}
+              </select>
+            </div>
+
+            {/* Gender */}
+            <div className={styles.inputGroup}>
+              <HiOutlineUser className={styles.icon} />
+              <select
+                name="gender"
+                value={formData.gender}
+                onChange={handleChange}
+                required
+                className={styles.select}
+              >
+                <option value="">Select gender *</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
               </select>
             </div>
 
