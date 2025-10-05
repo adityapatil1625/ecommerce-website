@@ -27,7 +27,7 @@ const Marketplace = () => {
 
         <div className={styles.categories}>
           <button
-            className={\`\${styles.categoryChip} \${activeCategory === "all" ? styles.active : ""}\`}
+            className={`${styles.categoryChip} ${activeCategory === "all" ? styles.active : ""}`}
             onClick={() => setActiveCategory("all")}
           >
             All
@@ -35,7 +35,7 @@ const Marketplace = () => {
           {Object.keys(marketplaceCategories).map((category) => (
             <button
               key={category}
-              className={\`\${styles.categoryChip} \${activeCategory === category ? styles.active : ""}\`}
+              className={`${styles.categoryChip} ${activeCategory === category ? styles.active : ""}`}
               onClick={() => setActiveCategory(category)}
             >
               {marketplaceCategories[category as keyof typeof marketplaceCategories].label.en}
