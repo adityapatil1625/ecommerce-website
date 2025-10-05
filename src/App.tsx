@@ -18,6 +18,9 @@ const Feeds = lazy(() => import('@pages/Feeds'));
 const Contact = lazy(() => import('@pages/Contact'));
 const About = lazy(() => import('@pages/About'));
 const ShareTarget = lazy(() => import('@pages/ShareTarget'));
+const Marketplace = lazy(() => import('@pages/Marketplace'));
+const Profile = lazy(() => import('@pages/Profile'));
+const CreatePost = lazy(() => import('@pages/CreatePost'));
 
 function App() {
   const [pwaState, pwaActions] = usePWA();
@@ -48,6 +51,9 @@ function App() {
             <Route path="/feeds" element={<Feeds />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/share" element={<ShareTarget />} />
+            <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/create-post" element={<CreatePost />} />
           </Routes>
         </Suspense>
       </MainLayout>
