@@ -1,0 +1,43 @@
+@use '@styles/abstracts' as *;
+
+.shareTarget {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-xl;
+}
+
+.loading {
+  text-align: center;
+  max-width: 400px;
+
+  .icon {
+    font-size: 4rem;
+    color: $color-primary;
+    animation: pulse 2s infinite;
+  }
+
+  h2 {
+    margin: $spacing-lg 0 $spacing-sm 0;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  p {
+    margin: 0;
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,39 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1E3A8A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#10B981;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" fill="url(#grad)" rx="64"/>
+
+  <!-- Community Circle Icon -->
+  <g fill="#ffffff" opacity="0.95">
+    <!-- Center building/fort representing Humnabad -->
+    <rect x="206" y="180" width="100" height="120" rx="8"/>
+    <rect x="226" y="200" width="20" height="30" fill="#1E3A8A" opacity="0.3"/>
+    <rect x="266" y="200" width="20" height="30" fill="#1E3A8A" opacity="0.3"/>
+    <rect x="226" y="250" width="60" height="50" fill="#1E3A8A" opacity="0.3"/>
+
+    <!-- Top dome/tower -->
+    <ellipse cx="256" cy="175" rx="55" ry="25"/>
+    <path d="M 256 150 L 270 175 L 242 175 Z" fill="#10B981"/>
+
+    <!-- People circles around (community) -->
+    <circle cx="160" cy="350" r="28"/>
+    <circle cx="220" cy="380" r="28"/>
+    <circle cx="292" cy="380" r="28"/>
+    <circle cx="352" cy="350" r="28"/>
+
+    <!-- Connection lines (network/community bonds) -->
+    <path d="M 188 360 L 210 375" stroke="#10B981" stroke-width="6" fill="none" opacity="0.6"/>
+    <path d="M 248 380 L 268 380" stroke="#10B981" stroke-width="6" fill="none" opacity="0.6"/>
+    <path d="M 320 370 L 334 360" stroke="#10B981" stroke-width="6" fill="none" opacity="0.6"/>
+  </g>
+
+  <!-- App name hint -->
+  <text x="256" y="460" font-family="Arial, sans-serif" font-size="48" font-weight="bold"
+        fill="#ffffff" text-anchor="middle" opacity="0.9">H</text>
+</svg>

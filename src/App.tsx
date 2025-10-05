@@ -3,6 +3,10 @@ import { Routes, Route } from 'react-router-dom';
 import MainLayout from '@components/layout/MainLayout';
 import Loading from '@components/common/Loading';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { usePWA } from '@/hooks/usePWA';
+import InstallPrompt from '@/components/pwa/InstallPrompt';
+import OfflineIndicator from '@/components/pwa/OfflineIndicator';
+import UpdateBanner from '@/components/pwa/UpdateBanner';
 
 // Lazy load pages for code splitting
 const Home = lazy(() => import('@pages/Home'));
@@ -13,10 +17,24 @@ const Events = lazy(() => import('@pages/Events'));
 const Feeds = lazy(() => import('@pages/Feeds'));
 const Contact = lazy(() => import('@pages/Contact'));
 const About = lazy(() => import('@pages/About'));
+const ShareTarget = lazy(() => import('@pages/ShareTarget'));
 
 function App() {
+  const [pwaState, pwaActions] = usePWA();
+
   return (
     <AuthProvider>
+      {/* PWA UI Components */}
+      <OfflineIndicator isOnline={pwaState.isOnline} />
+      <UpdateBanner
+        isUpdateAvailable={pwaState.isUpdateAvailable}
+        onUpdate={pwaActions.updateServiceWorker}
+      />
+      <InstallPrompt
+        isInstallable={pwaState.isInstallable}
+        onInstall={pwaActions.install}
+      />
+
       <MainLayout>
         <Suspense fallback={<Loading />}>
           <Routes>
@@ -29,6 +47,7 @@ function App() {
             <Route path="/events" element={<Events />} />
             <Route path="/feeds" element={<Feeds />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/share" element={<ShareTarget />} />
           </Routes>
         </Suspense>
       </MainLayout>
