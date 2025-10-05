@@ -76,7 +76,7 @@
   transition: grid-template-columns $transition-base;
 
   // Desktop: Show sidebar
-  @include respond-to('desktop') {
+  @include respond-to(lg) {
     grid-template-columns: 1fr 320px;
     gap: $spacing-2xl;
     align-items: start;
@@ -95,7 +95,7 @@
 .sidebar {
   display: none; // Hidden on mobile by default
 
-  @include respond-to('desktop') {
+  @include respond-to(lg) {
     display: flex;
     position: sticky;
     top: $spacing-2xl;

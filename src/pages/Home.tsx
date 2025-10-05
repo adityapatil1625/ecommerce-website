@@ -73,18 +73,22 @@ const Home = () => {
               <AdBanner
                 size="card"
                 position="sidebar"
-                title="Advertise Your Business"
-                description="Reach thousands of Humnabad residents with targeted local advertising."
-                ctaText="Contact Us"
+                imageUrl="/ad-slot-available.svg"
+                title="Ad Slot #1 Available"
+                description="Reach 1000+ Humnabad residents daily. Premium sidebar placement."
+                ctaText="Book This Slot"
+                ctaUrl="mailto:advertise@humnabad.com?subject=Ad Slot 1 Inquiry"
                 dismissible={false}
               />
 
               <AdBanner
                 size="card"
                 position="sidebar"
-                title="Featured Business"
-                description="Premium ad space available for local businesses and services."
-                ctaText="Learn More"
+                imageUrl="/ad-slot-available.svg"
+                title="Ad Slot #2 Available"
+                description="High visibility desktop placement for your local business."
+                ctaText="Book This Slot"
+                ctaUrl="mailto:advertise@humnabad.com?subject=Ad Slot 2 Inquiry"
                 dismissible={false}
               />
 

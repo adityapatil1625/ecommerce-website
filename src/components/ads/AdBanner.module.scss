@@ -265,8 +265,8 @@
 }
 
 .sidebar {
-  position: sticky;
-  top: $spacing-2xl;
+  // No sticky position - parent sidebar container handles stickiness
+  // Ads stack naturally inside sticky container
 }
 
 // ==============================
