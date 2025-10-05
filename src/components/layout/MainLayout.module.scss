@@ -4,6 +4,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: $color-light-gray;
 }
 
 .skipLink {
@@ -26,5 +27,27 @@
 
 .main {
   flex: 1;
+  width: 100%;
+
+  // Mobile: Full width with top/bottom spacing for headers
+  padding: 0 0 80px 0; // Bottom padding for mobile nav
+
+  // Desktop: Left margin for floating sidebar + centered content
+  @media (min-width: $breakpoint-md) {
+    margin-left: 280px; // Width of floating sidebar + spacing
+    padding: $spacing-2xl $spacing-xl;
+    max-width: calc(1400px - 280px); // Max content width minus sidebar
+  }
+
+  @media (min-width: $breakpoint-lg) {
+    margin-left: 300px;
+    padding: $spacing-3xl $spacing-2xl;
+  }
+}
+
+// Content wrapper for consistent max-width across pages
+.contentWrapper {
+  max-width: 1200px;
+  margin: 0 auto;
   width: 100%;
 }

@@ -5,11 +5,14 @@ import {
   HiHome,
   HiOutlineInformationCircle,
   HiInformationCircle,
-  HiOutlineUser,
-  HiUser,
   HiOutlinePlus,
   HiOutlineShoppingBag,
   HiShoppingBag,
+  HiOutlineUser,
+  HiUser,
+  HiChevronUp,
+  HiArrowRightOnRectangle,
+  HiUserCircle,
 } from 'react-icons/hi2';
 import { useAuth } from '@hooks/useAuth';
 import LoginModal from '@components/auth/LoginModal';
@@ -19,10 +22,11 @@ import styles from './Header.module.scss';
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
 
   const handleCreatePost = () => {
     if (isAuthenticated) {
@@ -57,11 +61,24 @@ const Header = () => {
     }
   };
 
+  const handleLogout = async () => {
+    await logout();
+    setShowProfileDropdown(false);
+    navigate('/');
+  };
+
+  const handleManageProfile = () => {
+    setShowProfileDropdown(false);
+    navigate('/profile');
+  };
+
   const isActive = (path: string) => location.pathname === path;
 
   return (
     <>
-      {/* Minimal top header */}
+      {/* ========================================
+          MOBILE TOP HEADER
+          ======================================== */}
       <header className={styles.header}>
         <div className={styles.container}>
           <Link to="/" className={styles.logo}>
@@ -75,7 +92,94 @@ const Header = () => {
         </div>
       </header>
 
-      {/* Bottom navigation bar - mobile first */}
+      {/* ========================================
+          DESKTOP FLOATING CREATE BUTTON
+          ======================================== */}
+      <button className={styles.floatingCreateBtn} onClick={handleCreatePost} title="Create Post">
+        <HiOutlinePlus />
+      </button>
+
+      {/* ========================================
+          DESKTOP SIDEBAR
+          ======================================== */}
+      <div className={styles.desktopHeader}>
+        {/* Logo Section */}
+        <Link to="/" className={styles.sidebarLogo}>
+          <div className={styles.logoIcon}>H</div>
+          <span className={styles.logo}>Humnabad</span>
+        </Link>
+
+        {/* Navigation */}
+        <nav className={styles.desktopNav}>
+          <Link to="/" className={`${styles.desktopNavItem} ${isActive('/') ? styles.active : ''}`}>
+            {isActive('/') ? <HiHome /> : <HiOutlineHome />}
+            <span>Feed</span>
+          </Link>
+
+          <Link to="/marketplace" className={`${styles.desktopNavItem} ${isActive('/marketplace') ? styles.active : ''}`}>
+            {isActive('/marketplace') ? <HiShoppingBag /> : <HiOutlineShoppingBag />}
+            <span>Marketplace</span>
+          </Link>
+
+          <Link to="/about" className={`${styles.desktopNavItem} ${isActive('/about') ? styles.active : ''}`}>
+            {isActive('/about') ? <HiInformationCircle /> : <HiOutlineInformationCircle />}
+            <span>About</span>
+          </Link>
+        </nav>
+
+        {/* Profile Section - Bottom of Sidebar */}
+        <div className={styles.profileSection}>
+          {/* Profile Dropdown Menu */}
+          <div className={`${styles.profileDropdown} ${showProfileDropdown ? styles.open : ''}`}>
+            <button className={styles.profileDropdownItem} onClick={handleManageProfile}>
+              <HiUserCircle />
+              <span>Manage Profile</span>
+            </button>
+            <button className={`${styles.profileDropdownItem} ${styles.danger}`} onClick={handleLogout}>
+              <HiArrowRightOnRectangle />
+              <span>Logout</span>
+            </button>
+          </div>
+
+          {/* Profile Button */}
+          {isAuthenticated && user ? (
+            <button
+              className={styles.profileButton}
+              onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+            >
+              <div className={styles.profileAvatar}>
+                {user.photoURL ? (
+                  <img src={user.photoURL} alt={user.name} />
+                ) : (
+                  user.name?.charAt(0)?.toUpperCase() || 'U'
+                )}
+              </div>
+              <div className={styles.profileInfo}>
+                <span className={styles.profileName}>{user.name || 'User'}</span>
+                <span className={styles.profileStatus}>Online</span>
+              </div>
+              <HiChevronUp className={`${styles.profileDropdownIcon} ${showProfileDropdown ? styles.open : ''}`} />
+            </button>
+          ) : (
+            <button
+              className={styles.profileButton}
+              onClick={() => setShowLogin(true)}
+            >
+              <div className={styles.profileAvatar}>
+                <HiUser />
+              </div>
+              <div className={styles.profileInfo}>
+                <span className={styles.profileName}>Sign In</span>
+                <span className={styles.profileStatus}>Get started</span>
+              </div>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ========================================
+          MOBILE BOTTOM NAVIGATION
+          ======================================== */}
       <nav className={styles.bottomNav}>
         <Link to="/" className={`${styles.navItem} ${isActive('/') ? styles.active : ''}`}>
           {isActive('/') ? <HiHome /> : <HiOutlineHome />}
@@ -102,7 +206,9 @@ const Header = () => {
         </button>
       </nav>
 
-      {/* Modals */}
+      {/* ========================================
+          MODALS
+          ======================================== */}
       <LoginModal
         isOpen={showLogin}
         onClose={() => setShowLogin(false)}
