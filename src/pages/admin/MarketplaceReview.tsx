@@ -98,11 +98,11 @@ const MarketplaceReview = () => {
           <button
             key={filter.value}
             onClick={() => handleFilterChange(filter.value)}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={
               activeFilter === filter.value
-                ? 'bg-primary text-white'
-                : 'text-gray-600 hover:bg-gray-100'
-            }`}
+                ? 'px-4 py-2 rounded-md text-sm font-medium transition-colors bg-blue-900 text-white hover:bg-blue-800 hover:text-white'
+                : 'px-4 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+            }
           >
             {filter.label}
           </button>

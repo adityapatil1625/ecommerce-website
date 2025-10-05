@@ -8,7 +8,8 @@ import {
   HiOutlineCheckBadge,
 } from 'react-icons/hi2';
 import type { FeedPost } from '@/types/feed';
-import { isLikedInSession, toggleLikeInSession } from '@/utils/sessionLikes';
+import { togglePostLike, isPostLiked, getLatestLikers } from '@services/firebase/firestore';
+import { useAuth } from '@hooks/useAuth';
 import styles from './FeedCard.module.scss';
 
 interface FeedCardProps {
@@ -18,24 +19,70 @@ interface FeedCardProps {
 }
 
 const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
+  const { user } = useAuth();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(feed.likes);
+  const [latestLikers, setLatestLikers] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setLiked(isLikedInSession(feed.id));
-  }, [feed.id]);
+    if (user) {
+      checkLikeStatus();
+      fetchLatestLikers();
+    }
+  }, [feed.id, user]);
 
-  const handleLike = () => {
-    const newLikedState = toggleLikeInSession(feed.id);
-    setLiked(newLikedState);
+  const checkLikeStatus = async () => {
+    if (!user) return;
+    try {
+      const isLiked = await isPostLiked(feed.id, user.uid);
+      setLiked(isLiked);
+    } catch (error) {
+      console.error('Error checking like status:', error);
+    }
+  };
 
-    // Update local count
-    const newCount = newLikedState ? likeCount + 1 : likeCount - 1;
-    setLikeCount(newCount);
+  const fetchLatestLikers = async () => {
+    try {
+      const likers = await getLatestLikers(feed.id);
+      setLatestLikers(likers);
+    } catch (error) {
+      console.error('Error fetching latest likers:', error);
+    }
+  };
 
-    // Notify parent to update Firestore (optional callback)
-    if (onLike) {
-      onLike(feed.id, newLikedState);
+  const handleLike = async () => {
+    if (!user) {
+      alert('Please log in to like posts');
+      return;
+    }
+
+    if (loading) return;
+
+    setLoading(true);
+    try {
+      // Optimistic update
+      const newLikedState = !liked;
+      setLiked(newLikedState);
+      setLikeCount(prev => newLikedState ? prev + 1 : prev - 1);
+
+      // Update Firestore
+      const result = await togglePostLike(feed.id, user.uid, user.name);
+
+      // Update latest likers
+      await fetchLatestLikers();
+
+      // Notify parent (optional)
+      if (onLike) {
+        onLike(feed.id, result);
+      }
+    } catch (error) {
+      console.error('Error toggling like:', error);
+      // Revert optimistic update on error
+      setLiked(!liked);
+      setLikeCount(prev => liked ? prev + 1 : prev - 1);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -195,9 +242,21 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
         <button
           className={`${styles.actionBtn} ${liked ? styles.liked : ''}`}
           onClick={handleLike}
+          disabled={loading}
         >
           {liked ? <HiHeart /> : <HiOutlineHeart />}
-          <span>{likeCount > 0 ? likeCount : 'Like'}</span>
+          <span>
+            {likeCount > 0 ? (
+              <>
+                {likeCount}
+                {latestLikers.length > 0 && (
+                  <span className={styles.likerName}> · {latestLikers[0]}{latestLikers.length > 1 ? ` +${latestLikers.length - 1}` : ''}</span>
+                )}
+              </>
+            ) : (
+              'Like'
+            )}
+          </span>
         </button>
         <button className={styles.actionBtn} onClick={handleShare}>
           <HiOutlineShare />

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HiDocumentText, HiShoppingBag, HiUsers, HiClock } from 'react-icons/hi2';
+import { HiDocumentText, HiShoppingBag, HiUsers, HiClock, HiCheckCircle, HiXCircle } from 'react-icons/hi2';
 import StatCard from '@components/admin/common/StatCard';
 import { getAdminAnalytics } from '@services/firebase/firestore';
 
@@ -45,33 +45,40 @@ const AdminDashboard = () => {
         <p className="text-gray-600 mt-1">Welcome back! Here's what's happening today.</p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Stats Grid - Optimized 2-row layout */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <StatCard
           title="Pending Posts"
           value={stats.pendingPosts}
-          icon={<HiClock className="text-2xl" />}
+          icon={<HiClock className="text-xl" />}
           linkTo="/admin/posts?status=pending"
           color="orange"
         />
         <StatCard
           title="Pending Listings"
           value={stats.pendingListings}
-          icon={<HiClock className="text-2xl" />}
+          icon={<HiClock className="text-xl" />}
           linkTo="/admin/marketplace?status=pending"
           color="orange"
         />
         <StatCard
           title="Total Posts"
           value={stats.totalPosts}
-          icon={<HiDocumentText className="text-2xl" />}
+          icon={<HiDocumentText className="text-xl" />}
           linkTo="/admin/posts"
           color="blue"
         />
         <StatCard
+          title="Total Listings"
+          value={stats.totalListings}
+          icon={<HiShoppingBag className="text-xl" />}
+          linkTo="/admin/marketplace"
+          color="purple"
+        />
+        <StatCard
           title="Total Users"
           value={stats.totalUsers}
-          icon={<HiUsers className="text-2xl" />}
+          icon={<HiUsers className="text-xl" />}
           linkTo="/admin/users"
           color="green"
         />

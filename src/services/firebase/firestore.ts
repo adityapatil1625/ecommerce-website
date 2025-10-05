@@ -627,3 +627,79 @@ export const getAdminAnalytics = async (): Promise<{
     pendingListings: pendingListingsSnapshot.size,
   };
 };
+
+// ========== LIKE OPERATIONS ==========
+
+/**
+ * Toggle like on a post - adds or removes like from Firestore
+ * @param postId - The post ID
+ * @param userId - The user ID
+ * @param userName - The user's name
+ * @returns boolean - true if liked, false if unliked
+ */
+export const togglePostLike = async (
+  postId: string,
+  userId: string,
+  userName: string
+): Promise<boolean> => {
+  const likeRef = doc(db, 'posts', postId, 'likes', userId);
+  const likeDoc = await getDoc(likeRef);
+
+  if (likeDoc.exists()) {
+    // Unlike: Remove like document and decrement count
+    await deleteDoc(likeRef);
+    const postRef = doc(db, 'posts', postId);
+    await updateDoc(postRef, {
+      likes: increment(-1),
+    });
+    return false;
+  } else {
+    // Like: Add like document and increment count
+    await setDoc(likeRef, {
+      userId,
+      userName,
+      createdAt: serverTimestamp(),
+    });
+    const postRef = doc(db, 'posts', postId);
+    await updateDoc(postRef, {
+      likes: increment(1),
+    });
+    return true;
+  }
+};
+
+/**
+ * Check if user has liked a post
+ * @param postId - The post ID
+ * @param userId - The user ID
+ * @returns boolean - true if liked, false otherwise
+ */
+export const isPostLiked = async (
+  postId: string,
+  userId: string
+): Promise<boolean> => {
+  const likeRef = doc(db, 'posts', postId, 'likes', userId);
+  const likeDoc = await getDoc(likeRef);
+  return likeDoc.exists();
+};
+
+/**
+ * Get the latest likers for a post (up to 3)
+ * @param postId - The post ID
+ * @returns Array of user names who liked the post
+ */
+export const getLatestLikers = async (postId: string): Promise<string[]> => {
+  const likesRef = collection(db, 'posts', postId, 'likes');
+  const q = query(likesRef, orderBy('createdAt', 'desc'), limit(3));
+  const querySnapshot = await getDocs(q);
+
+  const likers: string[] = [];
+  querySnapshot.forEach((doc) => {
+    const data = doc.data();
+    if (data.userName) {
+      likers.push(data.userName);
+    }
+  });
+
+  return likers;
+};
