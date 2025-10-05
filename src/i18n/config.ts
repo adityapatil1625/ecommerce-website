@@ -4,7 +4,9 @@ import enTranslation from './locales/en/translation.json';
 import knTranslation from './locales/kn/translation.json';
 
 // Get saved language from localStorage or default to 'en'
-const savedLanguage = localStorage.getItem('language') || 'en';
+const savedLanguage = typeof window !== 'undefined'
+  ? localStorage.getItem('language') || 'en'
+  : 'en';
 
 i18n
   .use(initReactI18next)
