@@ -22,7 +22,7 @@ import styles from './Header.module.scss';
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
@@ -135,6 +135,19 @@ const Header = () => {
               <HiUserCircle />
               <span>Manage Profile</span>
             </button>
+            {isAdmin && (
+              <button
+                className={styles.profileDropdownItem}
+                onClick={() => {
+                  setShowProfileDropdown(false);
+                  navigate('/admin');
+                }}
+                style={{ color: '#1E3A8A', fontWeight: '600' }}
+              >
+                <HiOutlineHome />
+                <span>Admin Panel</span>
+              </button>
+            )}
             <button className={`${styles.profileDropdownItem} ${styles.danger}`} onClick={handleLogout}>
               <HiArrowRightOnRectangle />
               <span>Logout</span>

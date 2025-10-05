@@ -137,21 +137,51 @@ export const getPost = async (postId: string): Promise<Post | null> => {
 
 export const getPosts = async (limitCount: number = 20): Promise<Post[]> => {
   const postsRef = collection(db, 'posts');
-  const q = query(
-    postsRef,
-    where('status', '==', 'approved'),
-    orderBy('createdAt', 'desc'),
-    limit(limitCount)
-  );
 
-  const querySnapshot = await getDocs(q);
-  const posts: Post[] = [];
+  try {
+    // Try with composite index (for production)
+    const q = query(
+      postsRef,
+      where('status', '==', 'approved'),
+      orderBy('createdAt', 'desc'),
+      limit(limitCount)
+    );
 
-  querySnapshot.forEach((doc) => {
-    posts.push({ ...doc.data(), id: doc.id } as Post);
-  });
+    const querySnapshot = await getDocs(q);
+    const posts: Post[] = [];
 
-  return posts;
+    querySnapshot.forEach((doc) => {
+      posts.push({ ...doc.data(), id: doc.id } as Post);
+    });
+
+    return posts;
+  } catch (error: any) {
+    // Fallback for dev mode without indexes: fetch all and filter in memory
+    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
+      console.warn('⚠️ Firestore index missing, using fallback query (dev mode)');
+
+      const querySnapshot = await getDocs(postsRef);
+      const posts: Post[] = [];
+
+      querySnapshot.forEach((doc) => {
+        const data = doc.data() as Post;
+        if (data.status === 'approved') {
+          posts.push({ ...data, id: doc.id });
+        }
+      });
+
+      // Sort by createdAt descending
+      posts.sort((a, b) => {
+        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return bTime - aTime;
+      });
+
+      return posts.slice(0, limitCount);
+    }
+
+    throw error;
+  }
 };
 
 export const updatePost = async (
@@ -393,4 +423,207 @@ export const unfollowUser = async (followerId: string, userId: string): Promise<
   if (!snapshot.empty) {
     await deleteDoc(snapshot.docs[0].ref);
   }
+};
+
+// ========== ADMIN OPERATIONS ==========
+
+// Get posts by status (for admin review)
+export const getPostsByStatus = async (
+  status: 'pending' | 'approved' | 'rejected',
+  limitCount: number = 50
+): Promise<Post[]> => {
+  const postsRef = collection(db, 'posts');
+
+  try {
+    const q = query(
+      postsRef,
+      where('status', '==', status),
+      orderBy('createdAt', 'desc'),
+      limit(limitCount)
+    );
+
+    const querySnapshot = await getDocs(q);
+    const posts: Post[] = [];
+
+    querySnapshot.forEach((doc) => {
+      posts.push({ ...doc.data(), id: doc.id } as Post);
+    });
+
+    return posts;
+  } catch (error: any) {
+    // Fallback for dev mode without indexes
+    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
+      console.warn('⚠️ Admin query: using fallback (dev mode)');
+
+      const querySnapshot = await getDocs(postsRef);
+      const posts: Post[] = [];
+
+      querySnapshot.forEach((doc) => {
+        const data = doc.data() as Post;
+        if (data.status === status) {
+          posts.push({ ...data, id: doc.id });
+        }
+      });
+
+      posts.sort((a, b) => {
+        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return bTime - aTime;
+      });
+
+      return posts.slice(0, limitCount);
+    }
+
+    throw error;
+  }
+};
+
+// Get pending posts (most used by admins)
+export const getPendingPosts = async (limitCount: number = 50): Promise<Post[]> => {
+  return getPostsByStatus('pending', limitCount);
+};
+
+// Get listings by status
+export const getListingsByStatus = async (
+  status: 'pending' | 'approved' | 'rejected' | 'sold',
+  limitCount: number = 50
+): Promise<Listing[]> => {
+  const listingsRef = collection(db, 'listings');
+
+  try {
+    const q = query(
+      listingsRef,
+      where('status', '==', status),
+      orderBy('createdAt', 'desc'),
+      limit(limitCount)
+    );
+
+    const querySnapshot = await getDocs(q);
+    const listings: Listing[] = [];
+
+    querySnapshot.forEach((doc) => {
+      listings.push({ ...doc.data(), id: doc.id } as Listing);
+    });
+
+    return listings;
+  } catch (error: any) {
+    // Fallback for dev mode without indexes
+    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
+      console.warn('⚠️ Listings query: using fallback (dev mode)');
+
+      const querySnapshot = await getDocs(listingsRef);
+      const listings: Listing[] = [];
+
+      querySnapshot.forEach((doc) => {
+        const data = doc.data() as Listing;
+        if (data.status === status) {
+          listings.push({ ...data, id: doc.id });
+        }
+      });
+
+      listings.sort((a, b) => {
+        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return bTime - aTime;
+      });
+
+      return listings.slice(0, limitCount);
+    }
+
+    throw error;
+  }
+};
+
+// Get pending listings
+export const getPendingListings = async (limitCount: number = 50): Promise<Listing[]> => {
+  return getListingsByStatus('pending', limitCount);
+};
+
+// Get all users with pagination
+export const getUsers = async (
+  limitCount: number = 50,
+  lastDoc?: DocumentSnapshot
+): Promise<{ users: User[]; lastDoc: DocumentSnapshot | null }> => {
+  const usersRef = collection(db, 'users');
+  let q = query(usersRef, orderBy('createdAt', 'desc'), limit(limitCount));
+
+  if (lastDoc) {
+    q = query(usersRef, orderBy('createdAt', 'desc'), startAfter(lastDoc), limit(limitCount));
+  }
+
+  const querySnapshot = await getDocs(q);
+  const users: User[] = [];
+
+  querySnapshot.forEach((doc) => {
+    users.push({ ...doc.data(), id: doc.id } as User);
+  });
+
+  const lastVisible = querySnapshot.docs[querySnapshot.docs.length - 1] || null;
+
+  return { users, lastDoc: lastVisible };
+};
+
+// Reject listing (similar to approve)
+export const rejectListing = async (listingId: string): Promise<void> => {
+  const listingRef = doc(db, 'listings', listingId);
+  await updateDoc(listingRef, {
+    status: 'rejected',
+    updatedAt: serverTimestamp(),
+  });
+};
+
+// Toggle user admin status
+export const toggleUserAdmin = async (
+  userId: string,
+  isAdmin: boolean
+): Promise<void> => {
+  const userRef = doc(db, 'users', userId);
+  await updateDoc(userRef, {
+    isAdmin,
+    updatedAt: serverTimestamp(),
+  });
+};
+
+// Toggle user verified status
+export const toggleUserVerified = async (
+  userId: string,
+  isVerified: boolean
+): Promise<void> => {
+  const userRef = doc(db, 'users', userId);
+  await updateDoc(userRef, {
+    isVerified,
+    updatedAt: serverTimestamp(),
+  });
+};
+
+// Get admin analytics/stats
+export const getAdminAnalytics = async (): Promise<{
+  totalPosts: number;
+  totalListings: number;
+  totalUsers: number;
+  pendingPosts: number;
+  pendingListings: number;
+}> => {
+  // Get counts for all collections
+  const [
+    allPostsSnapshot,
+    pendingPostsSnapshot,
+    allListingsSnapshot,
+    pendingListingsSnapshot,
+    allUsersSnapshot,
+  ] = await Promise.all([
+    getDocs(collection(db, 'posts')),
+    getDocs(query(collection(db, 'posts'), where('status', '==', 'pending'))),
+    getDocs(collection(db, 'listings')),
+    getDocs(query(collection(db, 'listings'), where('status', '==', 'pending'))),
+    getDocs(collection(db, 'users')),
+  ]);
+
+  return {
+    totalPosts: allPostsSnapshot.size,
+    totalListings: allListingsSnapshot.size,
+    totalUsers: allUsersSnapshot.size,
+    pendingPosts: pendingPostsSnapshot.size,
+    pendingListings: pendingListingsSnapshot.size,
+  };
 };

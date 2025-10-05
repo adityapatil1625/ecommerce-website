@@ -34,6 +34,13 @@ export default {
           DEFAULT: '#10B981',
           dark: '#059669',
         },
+        // Admin status colors
+        status: {
+          pending: '#F59E0B',
+          approved: '#10B981',
+          rejected: '#EF4444',
+          info: '#3B82F6',
+        },
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],

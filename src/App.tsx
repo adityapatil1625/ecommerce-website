@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import MainLayout from '@components/layout/MainLayout';
+import AdminLayout from '@components/admin/layout/AdminLayout';
+import ProtectedRoute from '@components/auth/ProtectedRoute';
 import Loading from '@components/common/Loading';
 import AuthLoader from '@components/common/AuthLoader';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -23,6 +25,14 @@ const ShareTarget = lazy(() => import('@pages/ShareTarget'));
 const Marketplace = lazy(() => import('@pages/Marketplace'));
 const Profile = lazy(() => import('@pages/Profile'));
 const CreatePost = lazy(() => import('@pages/CreatePost'));
+
+// Admin pages
+const AdminDashboard = lazy(() => import('@pages/admin/AdminDashboard'));
+const PostsReview = lazy(() => import('@pages/admin/PostsReview'));
+const MarketplaceReview = lazy(() => import('@pages/admin/MarketplaceReview'));
+const UsersManagement = lazy(() => import('@pages/admin/UsersManagement'));
+const Analytics = lazy(() => import('@pages/admin/Analytics'));
+const Settings = lazy(() => import('@pages/admin/Settings'));
 
 // Inner component that uses auth
 function AppContent() {
@@ -47,25 +57,52 @@ function AppContent() {
         onInstall={pwaActions.install}
       />
 
-      <MainLayout>
-        <Suspense fallback={<Loading />}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/villages" element={<Villages />} />
-            <Route path="/villages/:slug" element={<VillageDetail />} />
-            <Route path="/places" element={<Places />} />
-            <Route path="/places/:category" element={<Places />} />
-            <Route path="/events" element={<Events />} />
-            <Route path="/feeds" element={<Feeds />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/share" element={<ShareTarget />} />
-            <Route path="/marketplace" element={<Marketplace />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/create-post" element={<CreatePost />} />
-          </Routes>
-        </Suspense>
-      </MainLayout>
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          {/* Admin Routes - Require admin access */}
+          <Route
+            path="/admin/*"
+            element={
+              <ProtectedRoute requireAdmin={true}>
+                <AdminLayout>
+                  <Routes>
+                    <Route path="/" element={<AdminDashboard />} />
+                    <Route path="/posts" element={<PostsReview />} />
+                    <Route path="/marketplace" element={<MarketplaceReview />} />
+                    <Route path="/users" element={<UsersManagement />} />
+                    <Route path="/analytics" element={<Analytics />} />
+                    <Route path="/settings" element={<Settings />} />
+                  </Routes>
+                </AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Public Routes - Main Site */}
+          <Route
+            path="/*"
+            element={
+              <MainLayout>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/villages" element={<Villages />} />
+                  <Route path="/villages/:slug" element={<VillageDetail />} />
+                  <Route path="/places" element={<Places />} />
+                  <Route path="/places/:category" element={<Places />} />
+                  <Route path="/events" element={<Events />} />
+                  <Route path="/feeds" element={<Feeds />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/share" element={<ShareTarget />} />
+                  <Route path="/marketplace" element={<Marketplace />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/create-post" element={<CreatePost />} />
+                </Routes>
+              </MainLayout>
+            }
+          />
+        </Routes>
+      </Suspense>
     </>
   );
 }

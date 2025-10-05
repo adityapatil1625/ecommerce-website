@@ -185,7 +185,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         user,
         loading,
         isAuthenticated: !!user,
-        isAdmin: user?.isAdmin || false,
+        isAdmin: IS_DEV_MODE ? true : (user?.isAdmin || false), // DEV MODE: All users are admin
         sendOTP,
         verifyOTP,
         updateProfile,

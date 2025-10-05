@@ -7,7 +7,7 @@ import { HiOutlineUser, HiOutlinePhone, HiOutlineEnvelope, HiOutlineMapPin, HiOu
 const Profile = () => {
   const { user, signOut } = useAuth();
   const [showEditForm, setShowEditForm] = useState(false);
-
+console.log(user)
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
