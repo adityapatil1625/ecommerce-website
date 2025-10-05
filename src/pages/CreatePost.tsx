@@ -7,7 +7,7 @@ import { createPost } from '@services/firebase/firestore';
 import { uploadPostImages } from '@services/firebase/storage';
 import { compressImage } from '@services/imageCompression';
 import toast from 'react-hot-toast';
-import type { PostType, CreatePostData } from '@types/post';
+import type { PostType, CreatePostData } from '@/types/post';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import Loading from '@components/common/Loading';
@@ -155,13 +155,9 @@ const CreatePost = () => {
         type: postType,
         title: title.trim(),
         content: content.trim(),
-        authorId: user.uid,
-        authorName: user.name,
-        authorPhoto: user.photoURL || null,
-        location: location.trim() || user.location,
-        images: imageUrls,
+        location: location.trim(),
         tags,
-        status: 'pending',
+        language: 'en',
       };
 
       // Add event-specific data
@@ -169,8 +165,15 @@ const CreatePost = () => {
         postData.eventDate = new Date(`${eventDate}T${eventTime}`);
       }
 
-      // Create post
-      await createPost(postData);
+      // Create post with correct parameters
+      await createPost(
+        user.uid,
+        user.name,
+        user.photoURL || null,
+        postData.location,
+        postData,
+        imageUrls
+      );
 
       toast.success('Post submitted for review!');
       navigate('/');

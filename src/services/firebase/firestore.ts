@@ -135,6 +135,25 @@ export const getPost = async (postId: string): Promise<Post | null> => {
   return null;
 };
 
+export const getPosts = async (limitCount: number = 20): Promise<Post[]> => {
+  const postsRef = collection(db, 'posts');
+  const q = query(
+    postsRef,
+    where('status', '==', 'approved'),
+    orderBy('createdAt', 'desc'),
+    limit(limitCount)
+  );
+
+  const querySnapshot = await getDocs(q);
+  const posts: Post[] = [];
+
+  querySnapshot.forEach((doc) => {
+    posts.push({ ...doc.data(), id: doc.id } as Post);
+  });
+
+  return posts;
+};
+
 export const updatePost = async (
   postId: string,
   updates: UpdatePostData

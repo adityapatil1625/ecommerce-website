@@ -91,6 +91,23 @@
   max-width: 100%;
 }
 
+.loadingState,
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-3xl;
+  background: $color-bg-primary;
+  border-radius: $border-radius-lg;
+  text-align: center;
+
+  p {
+    margin: 0;
+    color: $color-text-secondary;
+    font-size: $font-size-base;
+  }
+}
+
 // Sidebar - Advertising Space (Desktop Only)
 .sidebar {
   display: none; // Hidden on mobile by default

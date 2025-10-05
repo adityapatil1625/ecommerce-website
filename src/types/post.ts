@@ -44,7 +44,7 @@ export interface CreatePostData {
   media?: File[];
   tags?: string[];
   eventDate?: Date;
-  location?: string;
+  location: string;
   language: Language;
 }
 
