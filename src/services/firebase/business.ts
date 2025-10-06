@@ -202,7 +202,31 @@ export const getPendingBusinesses = async (): Promise<Business[]> => {
     );
     const snapshot = await getDocs(q);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Business));
-  } catch (error) {
+  } catch (error: any) {
+    // Fallback for dev mode without indexes
+    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
+      console.warn('⚠️ Firestore index missing for pending businesses, using fallback query (dev mode)');
+
+      const allDocs = await getDocs(collection(db, BUSINESSES_COLLECTION));
+      const businesses: Business[] = [];
+
+      allDocs.forEach((doc) => {
+        const data = doc.data() as Business;
+        if (data.status === BusinessStatus.PENDING_VERIFICATION) {
+          businesses.push({ id: doc.id, ...data });
+        }
+      });
+
+      // Sort by createdAt descending
+      businesses.sort((a, b) => {
+        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return bTime - aTime;
+      });
+
+      return businesses;
+    }
+
     console.error('Error getting pending businesses:', error);
     throw error;
   }
@@ -221,7 +245,27 @@ export const getVerifiedBusinesses = async (): Promise<Business[]> => {
     );
     const snapshot = await getDocs(q);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Business));
-  } catch (error) {
+  } catch (error: any) {
+    // Fallback for dev mode without indexes
+    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
+      console.warn('⚠️ Firestore index missing for verified businesses, using fallback query (dev mode)');
+
+      const allDocs = await getDocs(collection(db, BUSINESSES_COLLECTION));
+      const businesses: Business[] = [];
+
+      allDocs.forEach((doc) => {
+        const data = doc.data() as Business;
+        if (data.status === BusinessStatus.VERIFIED && data.isActive === true) {
+          businesses.push({ id: doc.id, ...data });
+        }
+      });
+
+      // Sort by businessName
+      businesses.sort((a, b) => a.businessName.localeCompare(b.businessName));
+
+      return businesses;
+    }
+
     console.error('Error getting verified businesses:', error);
     throw error;
   }
@@ -521,7 +565,31 @@ export const getBannedBusinesses = async (): Promise<Business[]> => {
       id: doc.id,
       ...doc.data(),
     })) as Business[];
-  } catch (error) {
+  } catch (error: any) {
+    // Fallback for dev mode without indexes
+    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
+      console.warn('⚠️ Firestore index missing for banned businesses, using fallback query (dev mode)');
+
+      const allDocs = await getDocs(collection(db, BUSINESSES_COLLECTION));
+      const businesses: Business[] = [];
+
+      allDocs.forEach((doc) => {
+        const data = doc.data() as Business;
+        if (data.status === BusinessStatus.BANNED) {
+          businesses.push({ id: doc.id, ...data });
+        }
+      });
+
+      // Sort by updatedAt descending
+      businesses.sort((a, b) => {
+        const aTime = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0;
+        const bTime = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : 0;
+        return bTime - aTime;
+      });
+
+      return businesses;
+    }
+
     console.error('Error fetching banned businesses:', error);
     throw error;
   }
