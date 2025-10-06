@@ -13,11 +13,11 @@ import {
   HiChevronUp,
   HiArrowRightOnRectangle,
   HiUserCircle,
+  HiOutlineCog6Tooth,
 } from 'react-icons/hi2';
 import { useAuth } from '@hooks/useAuth';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
-import styles from './Header.module.scss';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -79,15 +79,18 @@ const Header = () => {
       {/* ========================================
           MOBILE TOP HEADER
           ======================================== */}
-      <header className={styles.header}>
-        <div className={styles.container}>
-          <Link to="/" className={styles.logo}>
+      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-2 shadow-sm md:hidden">
+        <div className="flex justify-between items-center h-12">
+          <Link to="/" className="text-xl font-bold text-blue-900 tracking-tight">
             Humnabad
           </Link>
 
-          <button className={styles.createBtn} onClick={handleCreatePost}>
-            <HiOutlinePlus />
-            <span>Post</span>
+          <button
+            className="flex items-center gap-2 px-4 py-2 bg-blue-900 text-white rounded-lg font-medium text-sm shadow-md hover:bg-blue-950 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 transition-all"
+            onClick={handleCreatePost}
+          >
+            <HiOutlinePlus className="text-lg" />
+            <span className="hidden sm:inline">Post</span>
           </button>
         </div>
       </header>
@@ -95,61 +98,107 @@ const Header = () => {
       {/* ========================================
           DESKTOP FLOATING CREATE BUTTON
           ======================================== */}
-      <button className={styles.floatingCreateBtn} onClick={handleCreatePost} title="Create Post">
-        <HiOutlinePlus />
+      <button
+        className="hidden md:flex items-center justify-center fixed bottom-8 right-8 w-14 h-14 bg-blue-900 text-white rounded-full shadow-2xl hover:bg-blue-950 hover:-translate-y-1 hover:scale-105 active:-translate-y-0.5 active:scale-100 transition-all z-50"
+        onClick={handleCreatePost}
+        title="Create Post"
+      >
+        <HiOutlinePlus className="text-2xl" />
       </button>
 
       {/* ========================================
           DESKTOP SIDEBAR
           ======================================== */}
-      <div className={styles.desktopHeader}>
+      <div className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-64 lg:w-72 z-40 bg-white border-r border-gray-200 py-6 px-4 lg:px-6 overflow-y-auto shadow-sm">
         {/* Logo Section */}
-        <Link to="/" className={styles.sidebarLogo}>
-          <div className={styles.logoIcon}>H</div>
-          <span className={styles.logo}>Humnabad</span>
+        <Link to="/" className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
+          <div className="w-9 h-9 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-base shadow-lg">
+            H
+          </div>
+          <span className="text-xl font-bold text-blue-900 tracking-tight">Humnabad</span>
         </Link>
 
         {/* Navigation */}
-        <nav className={styles.desktopNav}>
-          <Link to="/" className={`${styles.desktopNavItem} ${isActive('/') ? styles.active : ''}`}>
-            {isActive('/') ? <HiHome /> : <HiOutlineHome />}
+        <nav className="flex flex-col gap-1 flex-1 pb-4">
+          <Link
+            to="/"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-medium transition-all relative ${
+              isActive('/')
+                ? 'bg-gradient-to-r from-blue-900/8 to-blue-500/8 text-blue-900 font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-0.5 before:h-3/5 before:bg-blue-900 before:rounded-r'
+                : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
+            }`}
+          >
+            {isActive('/') ? <HiHome className="text-xl flex-shrink-0" /> : <HiOutlineHome className="text-xl flex-shrink-0" />}
             <span>Feed</span>
           </Link>
 
-          <Link to="/marketplace" className={`${styles.desktopNavItem} ${isActive('/marketplace') ? styles.active : ''}`}>
-            {isActive('/marketplace') ? <HiShoppingBag /> : <HiOutlineShoppingBag />}
+          <Link
+            to="/marketplace"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-medium transition-all relative ${
+              isActive('/marketplace')
+                ? 'bg-gradient-to-r from-blue-900/8 to-blue-500/8 text-blue-900 font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-0.5 before:h-3/5 before:bg-blue-900 before:rounded-r'
+                : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
+            }`}
+          >
+            {isActive('/marketplace') ? <HiShoppingBag className="text-xl flex-shrink-0" /> : <HiOutlineShoppingBag className="text-xl flex-shrink-0" />}
             <span>Marketplace</span>
           </Link>
 
-          <Link to="/about" className={`${styles.desktopNavItem} ${isActive('/about') ? styles.active : ''}`}>
-            {isActive('/about') ? <HiInformationCircle /> : <HiOutlineInformationCircle />}
+          <Link
+            to="/about"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-medium transition-all relative ${
+              isActive('/about')
+                ? 'bg-gradient-to-r from-blue-900/8 to-blue-500/8 text-blue-900 font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-0.5 before:h-3/5 before:bg-blue-900 before:rounded-r'
+                : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
+            }`}
+          >
+            {isActive('/about') ? <HiInformationCircle className="text-xl flex-shrink-0" /> : <HiOutlineInformationCircle className="text-xl flex-shrink-0" />}
             <span>About</span>
           </Link>
         </nav>
 
         {/* Profile Section - Bottom of Sidebar */}
-        <div className={styles.profileSection}>
+        <div className="mt-auto pt-4 border-t border-gray-100 relative">
           {/* Profile Dropdown Menu */}
-          <div className={`${styles.profileDropdown} ${showProfileDropdown ? styles.open : ''}`}>
-            <button className={styles.profileDropdownItem} onClick={handleManageProfile}>
-              <HiUserCircle />
-              <span>Manage Profile</span>
+          <div
+            className={`absolute bottom-full left-4 right-4 mb-2 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden transition-all ${
+              showProfileDropdown ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible translate-y-2'
+            }`}
+          >
+            <button
+              className="flex items-center gap-3 px-4 py-3 w-full text-gray-900 font-medium hover:bg-blue-900/4 transition-all"
+              onClick={handleManageProfile}
+            >
+              <HiUserCircle className="text-xl text-gray-600" />
+              <span>Profile</span>
+            </button>
+            <button
+              className="flex items-center gap-3 px-4 py-3 w-full text-gray-900 font-medium hover:bg-blue-900/4 transition-all"
+              onClick={() => {
+                setShowProfileDropdown(false);
+                navigate('/settings');
+              }}
+            >
+              <HiOutlineCog6Tooth className="text-xl text-gray-600" />
+              <span>Settings</span>
             </button>
             {isAdmin && (
               <button
-                className={styles.profileDropdownItem}
+                className="flex items-center gap-3 px-4 py-3 w-full text-blue-900 font-semibold hover:bg-blue-900/4 transition-all"
                 onClick={() => {
                   setShowProfileDropdown(false);
                   navigate('/admin');
                 }}
-                style={{ color: '#1E3A8A', fontWeight: '600' }}
               >
-                <HiOutlineHome />
+                <HiOutlineHome className="text-xl text-blue-900" />
                 <span>Admin Panel</span>
               </button>
             )}
-            <button className={`${styles.profileDropdownItem} ${styles.danger}`} onClick={handleLogout}>
-              <HiArrowRightOnRectangle />
+            <button
+              className="flex items-center gap-3 px-4 py-3 w-full text-red-600 font-medium hover:bg-red-50 transition-all"
+              onClick={handleLogout}
+            >
+              <HiArrowRightOnRectangle className="text-xl text-red-600" />
               <span>Logout</span>
             </button>
           </div>
@@ -157,33 +206,35 @@ const Header = () => {
           {/* Profile Button */}
           {isAuthenticated && user ? (
             <button
-              className={styles.profileButton}
+              className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg hover:bg-blue-900/4 transition-all"
               onClick={() => setShowProfileDropdown(!showProfileDropdown)}
             >
-              <div className={styles.profileAvatar}>
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 overflow-hidden">
                 {user.photoURL ? (
-                  <img src={user.photoURL} alt={user.name} />
+                  <img src={user.photoURL} alt={user.name} className="w-full h-full object-cover" />
                 ) : (
                   user.name?.charAt(0)?.toUpperCase() || 'U'
                 )}
               </div>
-              <div className={styles.profileInfo}>
-                <span className={styles.profileName}>{user.name || 'User'}</span>
-                <span className={styles.profileStatus}>Online</span>
+              <div className="flex-1 text-left min-w-0 flex flex-col justify-center">
+                <span className="text-sm font-semibold text-gray-900 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">
+                  {user.name || 'User'}
+                </span>
+                <span className="text-xs text-gray-500 leading-tight">Online</span>
               </div>
-              <HiChevronUp className={`${styles.profileDropdownIcon} ${showProfileDropdown ? styles.open : ''}`} />
+              <HiChevronUp className={`text-lg text-gray-400 transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
             </button>
           ) : (
             <button
-              className={styles.profileButton}
+              className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg hover:bg-blue-900/4 transition-all"
               onClick={() => setShowLogin(true)}
             >
-              <div className={styles.profileAvatar}>
-                <HiUser />
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold flex-shrink-0">
+                <HiUser className="text-lg" />
               </div>
-              <div className={styles.profileInfo}>
-                <span className={styles.profileName}>Sign In</span>
-                <span className={styles.profileStatus}>Get started</span>
+              <div className="flex-1 text-left min-w-0 flex flex-col justify-center">
+                <span className="text-sm font-semibold text-gray-900 leading-tight">Sign In</span>
+                <span className="text-xs text-gray-500 leading-tight">Get started</span>
               </div>
             </button>
           )}
@@ -193,19 +244,31 @@ const Header = () => {
       {/* ========================================
           MOBILE BOTTOM NAVIGATION
           ======================================== */}
-      <nav className={styles.bottomNav}>
-        <Link to="/" className={`${styles.navItem} ${isActive('/') ? styles.active : ''}`}>
-          {isActive('/') ? <HiHome /> : <HiOutlineHome />}
-          <span>Feed</span>
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 flex justify-around py-2 shadow-lg md:hidden">
+        <Link
+          to="/"
+          className={`flex flex-col items-center gap-0.5 px-4 py-1 rounded-md min-w-[70px] transition-all ${
+            isActive('/') ? 'text-blue-900' : 'text-gray-600'
+          }`}
+        >
+          {isActive('/') ? <HiHome className="text-2xl" /> : <HiOutlineHome className="text-2xl" />}
+          <span className="text-xs font-medium mt-0.5">Feed</span>
         </Link>
 
-        <Link to="/marketplace" className={`${styles.navItem} ${isActive('/marketplace') ? styles.active : ''}`}>
-          {isActive('/marketplace') ? <HiShoppingBag /> : <HiOutlineShoppingBag />}
-          <span>Market</span>
+        <Link
+          to="/marketplace"
+          className={`flex flex-col items-center gap-0.5 px-4 py-1 rounded-md min-w-[70px] transition-all ${
+            isActive('/marketplace') ? 'text-blue-900' : 'text-gray-600'
+          }`}
+        >
+          {isActive('/marketplace') ? <HiShoppingBag className="text-2xl" /> : <HiOutlineShoppingBag className="text-2xl" />}
+          <span className="text-xs font-medium mt-0.5">Market</span>
         </Link>
 
         <button
-          className={`${styles.navItem} ${isActive('/profile') ? styles.active : ''}`}
+          className={`flex flex-col items-center gap-0.5 px-4 py-1 rounded-md min-w-[70px] transition-all ${
+            isActive('/profile') ? 'text-blue-900' : 'text-gray-600'
+          }`}
           onClick={() => {
             if (isAuthenticated) {
               navigate('/profile');
@@ -214,8 +277,8 @@ const Header = () => {
             }
           }}
         >
-          {isActive('/profile') ? <HiUser /> : <HiOutlineUser />}
-          <span>Profile</span>
+          {isActive('/profile') ? <HiUser className="text-2xl" /> : <HiOutlineUser className="text-2xl" />}
+          <span className="text-xs font-medium mt-0.5">Profile</span>
         </button>
       </nav>
 

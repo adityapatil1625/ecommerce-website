@@ -3,25 +3,22 @@
 // Import fonts (using system fonts for performance, can be replaced with Google Fonts)
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&display=swap');
 
-// Heading styles
+// Heading styles - Using Tailwind classes instead of global styles
+// Remove global margin-bottom to avoid conflicts with Tailwind
 h1, .h1 {
   @include heading-1;
-  margin-bottom: $spacing-lg;
 }
 
 h2, .h2 {
   @include heading-2;
-  margin-bottom: $spacing-md;
 }
 
 h3, .h3 {
   @include heading-3;
-  margin-bottom: $spacing-md;
 }
 
 h4, .h4 {
   @include heading-4;
-  margin-bottom: $spacing-sm;
 }
 
 h5, .h5 {
@@ -30,7 +27,6 @@ h5, .h5 {
   font-weight: $font-weight-medium;
   line-height: $line-height-normal;
   color: $color-text-primary;
-  margin-bottom: $spacing-sm;
 }
 
 h6, .h6 {
@@ -39,17 +35,12 @@ h6, .h6 {
   font-weight: $font-weight-medium;
   line-height: $line-height-normal;
   color: $color-text-primary;
-  margin-bottom: $spacing-sm;
 }
 
-// Paragraph styles
+// Paragraph styles - Using Tailwind classes instead of global styles
+// Remove global margin-bottom to avoid conflicts with Tailwind
 p {
   @include body-regular;
-  margin-bottom: $spacing-md;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
 }
 
 .text-large {

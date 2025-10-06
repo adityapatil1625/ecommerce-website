@@ -1,7 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { HiDocumentText, HiShoppingBag, HiUsers, HiClock, HiCheckCircle, HiXCircle } from 'react-icons/hi2';
-import StatCard from '@components/admin/common/StatCard';
+import {
+  HiDocumentText,
+  HiShoppingBag,
+  HiUsers,
+  HiClock,
+  HiChevronDown,
+  HiChevronRight,
+  HiEye,
+} from 'react-icons/hi2';
 import { getAdminAnalytics } from '@services/firebase/firestore';
 
 const AdminDashboard = () => {
@@ -13,6 +20,7 @@ const AdminDashboard = () => {
     pendingListings: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [expandedAction, setExpandedAction] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -29,6 +37,10 @@ const AdminDashboard = () => {
     fetchStats();
   }, []);
 
+  const toggleAction = (action: string) => {
+    setExpandedAction(expandedAction === action ? null : action);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -37,94 +49,251 @@ const AdminDashboard = () => {
     );
   }
 
+  // Mock data for pending items (replace with real data from Firebase)
+  const pendingPosts = [
+    { id: '1', title: 'Village Festival Announcement', author: 'John Doe', time: '2 hours ago' },
+    { id: '2', title: 'Community Cleanup Drive', author: 'Jane Smith', time: '5 hours ago' },
+    { id: '3', title: 'New Temple Construction Update', author: 'Ram Kumar', time: '1 day ago' },
+  ];
+
+  const pendingListings = [
+    { id: '1', title: 'Tractor for Sale - Good Condition', seller: 'Farmer Singh', time: '1 hour ago' },
+    { id: '2', title: 'Fresh Vegetables - Bulk Order', seller: 'Organic Farm', time: '3 hours ago' },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
-        <p className="text-gray-600 mt-1">Welcome back! Here's what's happening today.</p>
-      </div>
-
-      {/* Stats Grid - Optimized 2-row layout */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        <StatCard
-          title="Pending Posts"
-          value={stats.pendingPosts}
-          icon={<HiClock className="text-xl" />}
-          linkTo="/admin/posts?status=pending"
-          color="orange"
-        />
-        <StatCard
-          title="Pending Listings"
-          value={stats.pendingListings}
-          icon={<HiClock className="text-xl" />}
-          linkTo="/admin/marketplace?status=pending"
-          color="orange"
-        />
-        <StatCard
-          title="Total Posts"
-          value={stats.totalPosts}
-          icon={<HiDocumentText className="text-xl" />}
-          linkTo="/admin/posts"
-          color="blue"
-        />
-        <StatCard
-          title="Total Listings"
-          value={stats.totalListings}
-          icon={<HiShoppingBag className="text-xl" />}
-          linkTo="/admin/marketplace"
-          color="purple"
-        />
-        <StatCard
-          title="Total Users"
-          value={stats.totalUsers}
-          icon={<HiUsers className="text-xl" />}
-          linkTo="/admin/users"
-          color="green"
-        />
-      </div>
-
-      {/* Quick Actions */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link
-            to="/admin/posts?status=pending"
-            className="flex items-center gap-3 p-4 rounded-lg border-2 border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
-          >
-            <HiDocumentText className="text-2xl text-primary" />
-            <div>
-              <p className="font-medium text-gray-900">Review Posts</p>
-              <p className="text-sm text-gray-500">{stats.pendingPosts} pending</p>
-            </div>
-          </Link>
-
-          <Link
-            to="/admin/marketplace?status=pending"
-            className="flex items-center gap-3 p-4 rounded-lg border-2 border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
-          >
-            <HiShoppingBag className="text-2xl text-primary" />
-            <div>
-              <p className="font-medium text-gray-900">Review Listings</p>
-              <p className="text-sm text-gray-500">{stats.pendingListings} pending</p>
-            </div>
-          </Link>
-
-          <Link
-            to="/admin/users"
-            className="flex items-center gap-3 p-4 rounded-lg border-2 border-gray-200 hover:border-primary hover:bg-primary/5 transition-colors"
-          >
-            <HiUsers className="text-2xl text-primary" />
-            <div>
-              <p className="font-medium text-gray-900">Manage Users</p>
-              <p className="text-sm text-gray-500">{stats.totalUsers} total</p>
-            </div>
-          </Link>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">Dashboard Overview</h1>
+          <p className="text-sm text-gray-600 mt-0.5">Welcome back! Here's what's happening today.</p>
         </div>
       </div>
 
-      {/* Recent Activity Placeholder */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      {/* Compact KPI Cards - Top Row */}
+      <div className="grid grid-cols-5 gap-4">
+        {/* Pending Posts - Highlighted */}
+        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-200 p-4 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
+              <HiClock className="text-lg text-white" />
+            </div>
+            <span className="text-xs font-medium text-orange-700 bg-orange-200 px-2 py-0.5 rounded">
+              Urgent
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.pendingPosts}</p>
+          <p className="text-sm text-gray-600">Pending Posts</p>
+        </div>
+
+        {/* Pending Listings - Highlighted */}
+        <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg border border-amber-200 p-4 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 bg-amber-500 rounded-lg flex items-center justify-center flex-shrink-0">
+              <HiClock className="text-lg text-white" />
+            </div>
+            <span className="text-xs font-medium text-amber-700 bg-amber-200 px-2 py-0.5 rounded">
+              Urgent
+            </span>
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.pendingListings}</p>
+          <p className="text-sm text-gray-600">Pending Listings</p>
+        </div>
+
+        {/* Total Posts */}
+        <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <HiDocumentText className="text-lg text-blue-600" />
+            </div>
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.totalPosts}</p>
+          <p className="text-sm text-gray-600">Total Posts</p>
+        </div>
+
+        {/* Total Listings */}
+        <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <HiShoppingBag className="text-lg text-purple-600" />
+            </div>
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.totalListings}</p>
+          <p className="text-sm text-gray-600">Total Listings</p>
+        </div>
+
+        {/* Total Users */}
+        <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <HiUsers className="text-lg text-green-600" />
+            </div>
+          </div>
+          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.totalUsers}</p>
+          <p className="text-sm text-gray-600">Total Users</p>
+        </div>
+      </div>
+
+      {/* Action Required Section - Horizontal Submenu */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        {/* Section Header */}
+        <div className="px-6 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
+              <HiClock className="text-white text-lg" />
+            </div>
+            <h2 className="text-lg font-semibold text-gray-900">Action Required</h2>
+          </div>
+          <span className="text-sm font-medium text-red-600 bg-red-100 px-3 py-1 rounded-full">
+            {stats.pendingPosts + stats.pendingListings} items
+          </span>
+        </div>
+
+        {/* Horizontal Menu Items */}
+        <div className="flex border-b border-gray-200">
+          <button
+            onClick={() => toggleAction('posts')}
+            className={`flex-1 px-6 py-4 flex items-center justify-center gap-3 border-r border-gray-200 transition-colors ${
+              expandedAction === 'posts' ? 'bg-orange-50 border-b-2 border-b-orange-500' : 'hover:bg-gray-50'
+            }`}
+          >
+            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+              <HiDocumentText className="text-orange-600 text-xl" />
+            </div>
+            <div className="text-left">
+              <p className="font-medium text-gray-900">Approve Posts</p>
+              <p className="text-sm text-gray-600">{stats.pendingPosts} pending</p>
+            </div>
+            {stats.pendingPosts > 0 && (
+              <span className="text-sm font-semibold text-orange-600 bg-orange-100 px-2.5 py-1 rounded-full">
+                {stats.pendingPosts}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => toggleAction('listings')}
+            className={`flex-1 px-6 py-4 flex items-center justify-center gap-3 border-r border-gray-200 transition-colors ${
+              expandedAction === 'listings' ? 'bg-amber-50 border-b-2 border-b-amber-500' : 'hover:bg-gray-50'
+            }`}
+          >
+            <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+              <HiShoppingBag className="text-amber-600 text-xl" />
+            </div>
+            <div className="text-left">
+              <p className="font-medium text-gray-900">Approve Business Listing</p>
+              <p className="text-sm text-gray-600">{stats.pendingListings} pending</p>
+            </div>
+            {stats.pendingListings > 0 && (
+              <span className="text-sm font-semibold text-amber-600 bg-amber-100 px-2.5 py-1 rounded-full">
+                {stats.pendingListings}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => toggleAction('users')}
+            className={`flex-1 px-6 py-4 flex items-center justify-center gap-3 transition-colors ${
+              expandedAction === 'users' ? 'bg-blue-50 border-b-2 border-b-blue-500' : 'hover:bg-gray-50'
+            }`}
+          >
+            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+              <HiUsers className="text-blue-600 text-xl" />
+            </div>
+            <div className="text-left">
+              <p className="font-medium text-gray-900">Verify User</p>
+              <p className="text-sm text-gray-600">0 pending</p>
+            </div>
+          </button>
+        </div>
+
+        {/* Expanded Content Area */}
+        {expandedAction === 'posts' && (
+          <div className="bg-gray-50">
+            {pendingPosts.length > 0 ? (
+              <div className="divide-y divide-gray-200">
+                {pendingPosts.map((post) => (
+                  <div key={post.id} className="px-6 py-4 hover:bg-white transition-colors">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-medium text-gray-900 mb-1">{post.title}</h4>
+                        <div className="flex items-center gap-3 text-sm text-gray-600">
+                          <span className="flex items-center gap-1">
+                            <HiUsers className="text-base" />
+                            {post.author}
+                          </span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1">
+                            <HiClock className="text-base" />
+                            {post.time}
+                          </span>
+                        </div>
+                      </div>
+                      <Link
+                        to={`/admin/posts?id=${post.id}`}
+                        className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1"
+                      >
+                        <HiEye className="text-base" />
+                        Review
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="px-6 py-8 text-center text-gray-500">No pending posts</div>
+            )}
+          </div>
+        )}
+
+        {expandedAction === 'listings' && (
+          <div className="bg-gray-50">
+            {pendingListings.length > 0 ? (
+              <div className="divide-y divide-gray-200">
+                {pendingListings.map((listing) => (
+                  <div key={listing.id} className="px-6 py-4 hover:bg-white transition-colors">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-medium text-gray-900 mb-1">{listing.title}</h4>
+                        <div className="flex items-center gap-3 text-sm text-gray-600">
+                          <span className="flex items-center gap-1">
+                            <HiUsers className="text-base" />
+                            {listing.seller}
+                          </span>
+                          <span>•</span>
+                          <span className="flex items-center gap-1">
+                            <HiClock className="text-base" />
+                            {listing.time}
+                          </span>
+                        </div>
+                      </div>
+                      <Link
+                        to={`/admin/marketplace?id=${listing.id}`}
+                        className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1"
+                      >
+                        <HiEye className="text-base" />
+                        Review
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="px-6 py-8 text-center text-gray-500">No pending listings</div>
+            )}
+          </div>
+        )}
+
+        {expandedAction === 'users' && (
+          <div className="bg-gray-50 px-6 py-8 text-center text-gray-500">
+            No users pending verification
+          </div>
+        )}
+      </div>
+
+      {/* Recent Activity */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h2>
         <p className="text-gray-500 text-center py-8">Activity feed coming soon...</p>
       </div>
