@@ -5,6 +5,7 @@ import { Search, Filter, Plus, MapPin, IndianRupee, Eye, Tag } from 'lucide-reac
 import { motion } from 'framer-motion';
 import { getApprovedListings } from '@services/firebase/marketplace';
 import { Listing, MarketplaceCategory } from '@/types/marketplace';
+import { UserRole } from '@/types/enums';
 import { useAuth } from '@hooks/useAuth';
 import Loading from '@components/common/Loading';
 import styles from './Marketplace.module.scss';
@@ -18,7 +19,7 @@ const CATEGORIES: { value: MarketplaceCategory; label: { en: string; kn: string 
 
 const Marketplace = () => {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const [listings, setListings] = useState<Listing[]>([]);
   const [filteredListings, setFilteredListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -88,7 +89,7 @@ const Marketplace = () => {
               : 'ಸ್ಥಳೀಯ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ'}
           </p>
         </div>
-        {user && (
+        {user && userProfile?.role === UserRole.BUSINESS_OWNER && (
           <Link to="/marketplace/create" className={styles.createButton}>
             <Plus />
             <span>{currentLanguage === 'en' ? 'Create Listing' : 'ಪಟ್ಟಿಯನ್ನು ರಚಿಸಿ'}</span>
