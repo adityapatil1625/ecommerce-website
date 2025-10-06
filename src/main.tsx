@@ -6,8 +6,8 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '@contexts/AuthContext';
 import App from './App';
 import './i18n/config';
-import './styles/tailwind.css';
 import './styles/main.scss';
+import './styles/tailwind.css';
 
 // Create React Query client
 const queryClient = new QueryClient({
