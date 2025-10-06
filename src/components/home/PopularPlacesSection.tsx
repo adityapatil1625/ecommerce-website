@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Link } from 'react-router-dom';
-import { HiOutlineArrowRight } from 'react-icons/hi2';
+import { ArrowRight } from 'lucide-react';
 import { getFeaturedPlaces } from '@data/popularPlaces';
 import styles from './PopularPlacesSection.module.scss';
 
@@ -53,7 +53,7 @@ const PopularPlacesSection = () => {
                   </p>
                   <Link to={`/places/${place.id}`} className={styles.placeLink}>
                     View Details
-                    <HiOutlineArrowRight />
+                    <ArrowRight />
                   </Link>
                 </div>
 
@@ -72,7 +72,7 @@ const PopularPlacesSection = () => {
         >
           <Link to="/places" className={styles.viewAllBtn}>
             Explore All Places
-            <HiOutlineArrowRight />
+            <ArrowRight />
           </Link>
         </motion.div>
       </div>

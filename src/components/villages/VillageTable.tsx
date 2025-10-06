@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { HiOutlineMapPin, HiOutlineArrowRight, HiOutlineSquare2Stack, HiOutlineArrowsRightLeft } from 'react-icons/hi2';
+import { MapPin, ArrowRight, Copy, ArrowLeftRight } from 'lucide-react';
 import type { Village } from '@/types';
 import styles from './VillageTable.module.scss';
 
@@ -54,19 +54,19 @@ const VillageTable = ({ villages }: VillageTableProps) => {
               </th>
               <th>
                 <div className={styles.headerCell}>
-                  <HiOutlineMapPin className={styles.headerIcon} />
+                  <MapPin className={styles.headerIcon} />
                   <span>Pincode</span>
                 </div>
               </th>
               <th>
                 <div className={styles.headerCell}>
-                  <HiOutlineSquare2Stack className={styles.headerIcon} />
+                  <Copy className={styles.headerIcon} />
                   <span>Area (km²)</span>
                 </div>
               </th>
               <th>
                 <div className={styles.headerCell}>
-                  <HiOutlineArrowsRightLeft className={styles.headerIcon} />
+                  <ArrowLeftRight className={styles.headerIcon} />
                   <span>Distance from Humnabad</span>
                 </div>
               </th>
@@ -92,26 +92,26 @@ const VillageTable = ({ villages }: VillageTableProps) => {
                 </td>
                 <td className={styles.pincodeCell}>
                   <div className={styles.cellWithIcon}>
-                    <HiOutlineMapPin className={styles.cellIcon} />
+                    <MapPin className={styles.cellIcon} />
                     <span>585353</span>
                   </div>
                 </td>
                 <td className={styles.areaCell}>
                   <div className={styles.cellWithIcon}>
-                    <HiOutlineSquare2Stack className={styles.cellIcon} />
+                    <Copy className={styles.cellIcon} />
                     <span className={styles.placeholderText}>N/A</span>
                   </div>
                 </td>
                 <td className={styles.distanceCell}>
                   <div className={styles.cellWithIcon}>
-                    <HiOutlineArrowsRightLeft className={styles.cellIcon} />
+                    <ArrowLeftRight className={styles.cellIcon} />
                     <span className={styles.placeholderText}>N/A</span>
                   </div>
                 </td>
                 <td className={styles.actionCell}>
                   <Link to={`/villages/${village.slug}`} className={styles.viewButton}>
                     <span>View Details</span>
-                    <HiOutlineArrowRight className={styles.arrowIcon} />
+                    <ArrowRight className={styles.arrowIcon} />
                   </Link>
                 </td>
               </motion.tr>
@@ -139,24 +139,24 @@ const VillageTable = ({ villages }: VillageTableProps) => {
             </div>
             <div className={styles.cardBody}>
               <div className={styles.cardRow}>
-                <HiOutlineMapPin className={styles.cardIcon} />
+                <MapPin className={styles.cardIcon} />
                 <span className={styles.cardLabel}>Pincode:</span>
                 <span className={styles.cardValue}>585353</span>
               </div>
               <div className={styles.cardRow}>
-                <HiOutlineSquare2Stack className={styles.cardIcon} />
+                <Copy className={styles.cardIcon} />
                 <span className={styles.cardLabel}>Area (km²):</span>
                 <span className={styles.cardValue}>N/A</span>
               </div>
               <div className={styles.cardRow}>
-                <HiOutlineArrowsRightLeft className={styles.cardIcon} />
+                <ArrowLeftRight className={styles.cardIcon} />
                 <span className={styles.cardLabel}>Distance:</span>
                 <span className={styles.cardValue}>N/A</span>
               </div>
             </div>
             <Link to={`/villages/${village.slug}`} className={styles.cardButton}>
               <span>View Details</span>
-              <HiOutlineArrowRight className={styles.arrowIcon} />
+              <ArrowRight className={styles.arrowIcon} />
             </Link>
           </motion.div>
         ))}

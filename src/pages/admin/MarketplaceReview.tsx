@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { HiCheck, HiXMark, HiEye } from 'react-icons/hi2';
+import { Check, X, Eye } from 'lucide-react';
 import { Listing, ListingStatus } from '@/types/marketplace';
 import { getListingsByStatus, approveListing, rejectListing } from '@services/firebase/firestore';
 import StatusBadge from '@components/admin/common/StatusBadge';
@@ -189,7 +189,7 @@ const MarketplaceReview = () => {
                               className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
                               title="Approve"
                             >
-                              <HiCheck className="text-lg" />
+                              <Check className="text-lg" />
                               Approve
                             </button>
                             <button
@@ -197,7 +197,7 @@ const MarketplaceReview = () => {
                               className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
                               title="Reject"
                             >
-                              <HiXMark className="text-lg" />
+                              <X className="text-lg" />
                               Reject
                             </button>
                           </>
@@ -206,7 +206,7 @@ const MarketplaceReview = () => {
                           className="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors"
                           title="View Details"
                         >
-                          <HiEye className="text-lg" />
+                          <Eye className="text-lg" />
                         </button>
                       </div>
                     </td>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '@hooks/useAuth';
 import { uploadProfilePhoto } from '@services/firebase/storage';
 import { villages } from '@data/villages';
-import { HiOutlineUser, HiOutlineMapPin, HiOutlineCalendar, HiCamera, HiXMark, HiBell } from 'react-icons/hi2';
+import { User, MapPin, Calendar, Camera, X, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface RegistrationFormProps {
@@ -110,7 +110,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
           onClick={onClose}
           className="absolute top-4 right-4 w-9 h-9 rounded-full border-0 bg-gray-100 text-gray-500 flex items-center justify-center cursor-pointer transition-all z-10 hover:bg-gray-200 hover:text-gray-900 hover:rotate-90 active:rotate-90 active:scale-95"
         >
-          <HiXMark className="text-xl" />
+          <X className="text-xl" />
         </button>
 
         {/* Scrollable Content */}
@@ -131,13 +131,13 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                         className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white border-0 cursor-pointer flex items-center justify-center transition-colors hover:bg-red-500"
                         onClick={removeImage}
                       >
-                        <HiXMark className="text-base" />
+                        <X className="text-base" />
                       </button>
                     )}
                   </>
                 ) : (
                   <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400">
-                    <HiCamera className="text-4xl" />
+                    <Camera className="text-4xl" />
                   </div>
                 )}
               </div>
@@ -147,7 +147,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                 onMouseEnter={(e) => e.currentTarget.style.color = '#1E40AF'}
                 onMouseLeave={(e) => e.currentTarget.style.color = '#1E3A8A'}
               >
-                <HiCamera className="text-lg" />
+                <Camera className="text-lg" />
                 <span>Upload Photo (Optional)</span>
                 <input
                   type="file"
@@ -160,7 +160,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
 
             {/* Name */}
             <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <HiOutlineUser className="text-xl text-gray-600 flex-shrink-0" />
+              <User className="text-xl text-gray-600 flex-shrink-0" />
               <input
                 type="text"
                 name="name"
@@ -175,7 +175,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
 
             {/* Email */}
             <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <HiOutlineUser className="text-xl text-gray-600 flex-shrink-0" />
+              <User className="text-xl text-gray-600 flex-shrink-0" />
               <input
                 type="email"
                 name="email"
@@ -188,7 +188,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
 
             {/* Village */}
             <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <HiOutlineMapPin className="text-xl text-gray-600 flex-shrink-0" />
+              <MapPin className="text-xl text-gray-600 flex-shrink-0" />
               <select
                 name="location"
                 value={formData.location}
@@ -213,7 +213,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
 
             {/* Gender */}
             <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <HiOutlineUser className="text-xl text-gray-600 flex-shrink-0" />
+              <User className="text-xl text-gray-600 flex-shrink-0" />
               <select
                 name="gender"
                 value={formData.gender}
@@ -236,7 +236,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
 
             {/* Date of Birth */}
             <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <HiOutlineCalendar className="text-xl text-gray-600 flex-shrink-0" />
+              <Calendar className="text-xl text-gray-600 flex-shrink-0" />
               <input
                 type="date"
                 name="dateOfBirth"
@@ -265,7 +265,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                 style={{ accentColor: '#1E3A8A' }}
               />
               <label htmlFor="emailNotifications" className="flex items-start gap-3 cursor-pointer flex-1">
-                <HiBell className="text-xl text-gray-600 flex-shrink-0 mt-0.5" />
+                <Bell className="text-xl text-gray-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <strong className="block text-gray-900 text-sm font-semibold mb-1 leading-normal">
                     Email Notifications

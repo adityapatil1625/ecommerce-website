@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { HiOutlineShoppingBag, HiOutlineMapPin, HiOutlineBuildingStorefront } from 'react-icons/hi2';
+import { ShoppingBag, MapPin, Store } from 'lucide-react';
 import styles from './ShoppingSection.module.scss';
 
 const ShoppingSection = () => {
@@ -16,21 +16,21 @@ const ShoppingSection = () => {
       id: 1,
       name: 'Main Market Street',
       description: 'Vibrant mix of traditional shops selling clothing, jewelry, and local produce',
-      icon: HiOutlineShoppingBag,
+      icon: ShoppingBag,
       highlights: ['Traditional Clothing', 'Jewelry', 'Local Produce'],
     },
     {
       id: 2,
       name: 'Gandhi Chowk',
       description: 'Central hub surrounded by shops, eateries, and local businesses',
-      icon: HiOutlineMapPin,
+      icon: MapPin,
       highlights: ['Street Food', 'Handicrafts', 'Electronics'],
     },
     {
       id: 3,
       name: 'NH 50 Commercial Corridor',
       description: 'Modern shops, restaurants, and service centers along the highway',
-      icon: HiOutlineBuildingStorefront,
+      icon: Store,
       highlights: ['Modern Retail', 'Restaurants', 'Services'],
     },
   ];

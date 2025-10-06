@@ -48,7 +48,7 @@ const Contact = () => {
               <ContactForm />
             </div>
 
-            {/* Info Card */}
+            {/* 0 Card */}
             <div className={styles.infoCard}>
               <div className={styles.infoSection}>
                 <div className={styles.infoIcon}>

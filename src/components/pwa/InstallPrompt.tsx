@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { HiOutlineDownload, HiX } from 'react-icons/hi';
+import { Download, X } from 'lucide-react';
 import styles from './InstallPrompt.module.scss';
 
 interface InstallPromptProps {
@@ -52,11 +52,11 @@ const InstallPrompt = ({ onInstall, isInstallable }: InstallPromptProps) => {
 
         <div className={styles.actions}>
           <button className={styles.installBtn} onClick={handleInstall}>
-            <HiOutlineDownload />
+            <Download />
             <span>Install</span>
           </button>
           <button className={styles.dismissBtn} onClick={handleDismiss}>
-            <HiX />
+            <X />
           </button>
         </div>
       </div>

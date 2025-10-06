@@ -1,22 +1,22 @@
 import { NavLink, Link } from 'react-router-dom';
 import {
-  HiHome,
-  HiDocumentText,
-  HiShoppingBag,
-  HiUsers,
-  HiChartBar,
-  HiCog,
-  HiArrowLeft,
-} from 'react-icons/hi2';
+  Home,
+  FileText,
+  ShoppingBag,
+  Users,
+  BarChart3,
+  Settings,
+  ArrowLeft,
+} from 'lucide-react';
 
 const AdminSidebar = () => {
   const navItems = [
-    { to: '/admin', icon: HiHome, label: 'Dashboard', end: true },
-    { to: '/admin/posts', icon: HiDocumentText, label: 'Posts' },
-    { to: '/admin/marketplace', icon: HiShoppingBag, label: 'Marketplace' },
-    { to: '/admin/users', icon: HiUsers, label: 'Users' },
-    { to: '/admin/analytics', icon: HiChartBar, label: 'Analytics' },
-    { to: '/admin/settings', icon: HiCog, label: 'Settings' },
+    { to: '/admin', icon: Home, label: 'Dashboard', end: true },
+    { to: '/admin/posts', icon: FileText, label: 'Posts' },
+    { to: '/admin/marketplace', icon: ShoppingBag, label: 'Marketplace' },
+    { to: '/admin/users', icon: Users, label: 'Users' },
+    { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
+    { to: '/admin/settings', icon: Settings, label: 'Settings' },
   ];
 
   return (
@@ -55,7 +55,7 @@ const AdminSidebar = () => {
           to="/"
           className="flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
         >
-          <HiArrowLeft className="text-sm" />
+          <ArrowLeft className="text-sm" />
           <span>Public Site</span>
         </Link>
       </div>

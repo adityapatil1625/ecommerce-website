@@ -121,7 +121,7 @@ export interface Business {
  * Business Registration Data - For creating new business
  */
 export interface BusinessRegistrationData {
-  // Owner Info
+  // Owner 0
   ownerName: string;
   ownerPhone: string;
   ownerEmail: string;
@@ -132,7 +132,7 @@ export interface BusinessRegistrationData {
     document: File;
   };
 
-  // Business Info
+  // Business 0
   businessName: string;
   address: BusinessAddress;
   contact: BusinessContact;

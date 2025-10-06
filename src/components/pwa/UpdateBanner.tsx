@@ -1,4 +1,4 @@
-import { HiArrowPath } from 'react-icons/hi2';
+import { RefreshCw } from 'lucide-react';
 import styles from './UpdateBanner.module.scss';
 
 interface UpdateBannerProps {
@@ -14,7 +14,7 @@ const UpdateBanner = ({ isUpdateAvailable, onUpdate }: UpdateBannerProps) => {
       <div className={styles.content}>
         <span>New version available!</span>
         <button onClick={onUpdate} className={styles.updateBtn}>
-          <HiArrowPath />
+          <RefreshCw />
           <span>Update</span>
         </button>
       </div>

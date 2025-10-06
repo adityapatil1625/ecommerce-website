@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { HiOutlineArrowRight } from 'react-icons/hi2';
+import { ArrowRight } from 'lucide-react';
 import styles from './HeroSection.module.scss';
 
 const HeroSection = () => {
@@ -62,7 +62,7 @@ const HeroSection = () => {
         >
           <Link to="/places" className={styles.primaryBtn}>
             Explore Places
-            <HiOutlineArrowRight />
+            <ArrowRight />
           </Link>
           <Link to="/about" className={styles.secondaryBtn}>
             Learn More

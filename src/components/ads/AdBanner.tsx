@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { HiXMark } from 'react-icons/hi2';
+import { X } from 'lucide-react';
 import styles from './AdBanner.module.scss';
 
 export type AdSize = 'banner' | 'card' | 'native' | 'sticky-bottom';
@@ -54,7 +54,7 @@ const AdBanner = ({
           onClick={handleDismiss}
           aria-label="Close ad"
         >
-          <HiXMark />
+          <X />
         </button>
       )}
 

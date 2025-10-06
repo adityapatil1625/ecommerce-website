@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import {
-  HiOutlineUsers,
-  HiOutlineBuildingOffice2,
-  HiOutlineMapPin,
-  HiOutlineChartBarSquare,
-} from 'react-icons/hi2';
+  Users,
+  Building2,
+  MapPin,
+  BarChart3,
+} from 'lucide-react';
 import { cityInfo } from '@data/cityInfo';
 import styles from './StatisticsSection.module.scss';
 
@@ -21,25 +21,25 @@ const StatisticsSection = () => {
     {
       value: cityInfo.statistics.population.toLocaleString(),
       label: t('home.stats.population'),
-      icon: HiOutlineUsers,
+      icon: Users,
       color: 'primary',
     },
     {
       value: cityInfo.statistics.villages,
       label: t('home.stats.villages'),
-      icon: HiOutlineBuildingOffice2,
+      icon: Building2,
       color: 'secondary',
     },
     {
       value: cityInfo.statistics.area,
       label: t('home.stats.area'),
-      icon: HiOutlineMapPin,
+      icon: MapPin,
       color: 'accent',
     },
     {
       value: cityInfo.statistics.elevation,
       label: t('home.stats.elevation'),
-      icon: HiOutlineChartBarSquare,
+      icon: BarChart3,
       color: 'primary',
     },
   ];

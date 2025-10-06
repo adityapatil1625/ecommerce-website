@@ -1,14 +1,14 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-  HiOutlineBuildingLibrary,
-  HiOutlineShoppingBag,
-  HiOutlineBuildingStorefront,
-  HiOutlineHomeModern,
-  HiOutlineMapPin,
-  HiOutlineClock,
-  HiOutlineStar,
-} from 'react-icons/hi2';
+  Landmark,
+  ShoppingBag,
+  Store,
+  Home,
+  MapPin,
+  Clock,
+  Star,
+} from 'lucide-react';
 import type { PopularPlace } from '@/types';
 import styles from './PlaceCard.module.scss';
 
@@ -17,14 +17,14 @@ interface PlaceCardProps {
 }
 
 const categoryIcons: Record<PopularPlace['category'], any> = {
-  temple: HiOutlineBuildingLibrary,
-  shopping: HiOutlineShoppingBag,
-  hotel: HiOutlineHomeModern,
-  mall: HiOutlineBuildingStorefront,
-  street: HiOutlineMapPin,
-  park: HiOutlineMapPin,
-  monument: HiOutlineBuildingLibrary,
-  other: HiOutlineMapPin,
+  temple: Landmark,
+  shopping: ShoppingBag,
+  hotel: Home,
+  mall: Store,
+  street: MapPin,
+  park: MapPin,
+  monument: Landmark,
+  other: MapPin,
 };
 
 const PlaceCard = ({ place }: PlaceCardProps) => {
@@ -39,7 +39,7 @@ const PlaceCard = ({ place }: PlaceCardProps) => {
     >
       {place.featured && (
         <div className={styles.featuredBadge}>
-          <HiOutlineStar className={styles.starIcon} />
+          <Star className={styles.starIcon} />
           <span>Featured</span>
         </div>
       )}
@@ -65,7 +65,7 @@ const PlaceCard = ({ place }: PlaceCardProps) => {
       {place.timings && (
         <div className={styles.cardFooter}>
           <div className={styles.timings}>
-            <HiOutlineClock className={styles.clockIcon} />
+            <Clock className={styles.clockIcon} />
             <span>{place.timings}</span>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { isProfileComplete } from '@contexts/AuthContext';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import FeedCard from '@components/feed/FeedCard';
 import EditPostModal from '@components/feed/EditPostModal';
-import { HiPencil, HiCog, HiOutlineDocumentText, HiOutlineShoppingBag, HiTrash, HiEllipsisVertical } from 'react-icons/hi2';
+import { Pencil, Settings, FileText, ShoppingBag, Trash2, MoreVertical } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
@@ -133,14 +133,14 @@ const Profile = () => {
           <div
             className="h-56 md:h-72 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden"
             style={{
-              backgroundImage: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+              backgroundImage: 'linear-gradient(135deg, #667eea Info%, #764ba2 100%)'
             }}
           >
             {/* Overlay pattern for visual depth */}
             <div className="absolute inset-0 bg-black/10"></div>
           </div>
 
-          {/* Profile Info Container */}
+          {/* Profile 0 Container */}
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="relative">
               {/* Profile Image - Better positioning */}
@@ -162,13 +162,13 @@ const Profile = () => {
                     {user.isVerified && (
                       <div className="absolute bottom-3 right-3 w-10 h-10 bg-blue-500 rounded-full border-4 border-white flex items-center justify-center shadow-lg">
                         <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 Info1-1.414 0l-4-4a1 1 0 Info11.414-1.414L8 12.586l7.293-7.293a1 1 0 Info11.414 0z" clipRule="evenodd" />
                         </svg>
                       </div>
                     )}
                   </div>
 
-                  {/* Profile Info */}
+                  {/* Profile 0 */}
                   <div className="flex-1 text-center sm:text-left min-w-0">
                     {/* Name and Badge */}
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
@@ -205,7 +205,7 @@ const Profile = () => {
                     {user.location && (
                       <div className="flex items-center justify-center sm:justify-start gap-1.5 mb-4 text-gray-600">
                         <svg className="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                          <path fillRule="evenodd" d="M5.Info5 4.Info5a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 InfoInfoInfo 4z" clipRule="evenodd" />
                         </svg>
                         <span className="text-sm font-medium">{user.location}</span>
                       </div>
@@ -237,14 +237,14 @@ const Profile = () => {
                     onClick={() => setShowEditForm(true)}
                     className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all shadow-md hover:shadow-lg"
                   >
-                    <HiPencil className="text-lg" />
+                    <Pencil className="text-lg" />
                     <span>Edit</span>
                   </button>
                   <button
                     className="inline-flex items-center justify-center p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-all shadow-sm hover:shadow-md"
                     title="Settings"
                   >
-                    <HiCog className="text-xl" />
+                    <Settings className="text-xl" />
                   </button>
                 </div>
               </div>
@@ -259,7 +259,7 @@ const Profile = () => {
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0">
                   <svg className="w-6 h-6 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 Info-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 Info12 0zm-1-8a1 1 0 InfoInfo-1 1v3a1 1 0 InfoInfo2 InfoV6a1 1 0 InfoInfo-1-1z" clipRule="evenodd" />
                   </svg>
                 </div>
                 <div className="flex-1">
@@ -289,7 +289,7 @@ const Profile = () => {
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
-                <HiOutlineDocumentText className="text-xl" />
+                <FileText className="text-xl" />
                 <span>Posts</span>
                 {activeTab === 'posts' && (
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
@@ -304,7 +304,7 @@ const Profile = () => {
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
-                <HiOutlineShoppingBag className="text-xl" />
+                <ShoppingBag className="text-xl" />
                 <span>Market</span>
                 {activeTab === 'listings' && (
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
@@ -327,7 +327,7 @@ const Profile = () => {
                 <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm">
                   <div className="max-w-sm mx-auto px-6">
                     <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-                      <HiOutlineDocumentText className="w-10 h-10 text-gray-400" />
+                      <FileText className="w-10 h-10 text-gray-400" />
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">No Posts Yet</h3>
                     <p className="text-gray-500 mb-6">Share your thoughts, events, and announcements with the community.</p>
@@ -354,7 +354,7 @@ const Profile = () => {
                         className="p-2.5 bg-white/95 backdrop-blur-sm rounded-full shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all border border-gray-200"
                         title="Post options"
                       >
-                        <HiEllipsisVertical className="w-5 h-5 text-gray-700" />
+                        <MoreVertical className="w-5 h-5 text-gray-700" />
                       </button>
 
                       {/* Dropdown Menu */}
@@ -377,7 +377,7 @@ const Profile = () => {
                               }}
                               className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
                             >
-                              <HiPencil className="text-lg flex-shrink-0" />
+                              <Pencil className="text-lg flex-shrink-0" />
                               <span className="font-medium">Edit Post</span>
                             </button>
                             <div className="h-px bg-gray-200 my-1"></div>
@@ -388,7 +388,7 @@ const Profile = () => {
                               }}
                               className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
                             >
-                              <HiTrash className="text-lg flex-shrink-0" />
+                              <Trash2 className="text-lg flex-shrink-0" />
                               <span className="font-medium">Delete Post</span>
                             </button>
                           </div>
@@ -405,7 +405,7 @@ const Profile = () => {
             <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm">
               <div className="max-w-sm mx-auto px-6">
                 <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-                  <HiOutlineShoppingBag className="w-10 h-10 text-gray-400" />
+                  <ShoppingBag className="w-10 h-10 text-gray-400" />
                 </div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-2">Marketplace Coming Soon</h3>
                 <p className="text-gray-500">List your products and services to reach your community.</p>

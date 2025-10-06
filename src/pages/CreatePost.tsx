@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HiCamera, HiMapPin, HiTag, HiXMark } from 'react-icons/hi2';
+import { Camera, MapPin, Tag, X } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import { createPost } from '@services/firebase/firestore';
@@ -194,7 +194,7 @@ const CreatePost = () => {
             onClick={() => navigate('/')}
             className="flex items-center justify-center w-10 h-10 bg-transparent border-0 rounded-full cursor-pointer transition-all text-gray-400 hover:bg-gray-100 hover:text-gray-900"
           >
-            <HiXMark className="text-2xl" />
+            <X className="text-2xl" />
           </button>
         </header>
 
@@ -301,7 +301,7 @@ const CreatePost = () => {
               Photos ({images.length}/4) <span className="text-[13px] font-normal text-gray-600">Optional</span>
             </label>
             <label className={`flex items-center justify-center gap-2 py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 font-medium text-sm cursor-pointer transition-all hover:border-primary hover:text-primary hover:bg-blue-50 ${images.length >= 4 ? 'opacity-50 cursor-not-allowed' : ''}`}>
-              <HiCamera className="text-xl" />
+              <Camera className="text-xl" />
               <span>Click to upload photos</span>
               <input
                 type="file"
@@ -322,7 +322,7 @@ const CreatePost = () => {
                       onClick={() => removeImage(index)}
                       className="absolute top-1.5 right-1.5 w-7 h-7 bg-black/70 text-white border-0 rounded-full cursor-pointer flex items-center justify-center transition-colors hover:bg-red-500"
                     >
-                      <HiXMark className="text-base" />
+                      <X className="text-base" />
                     </button>
                   </div>
                 ))}
@@ -336,7 +336,7 @@ const CreatePost = () => {
               Location {user?.location && <span className="text-[13px] font-normal text-gray-600">(Default: {user.location})</span>}
             </label>
             <div className="flex items-center gap-3 py-3 px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
-              <HiMapPin className="text-gray-600 text-lg flex-shrink-0" />
+              <MapPin className="text-gray-600 text-lg flex-shrink-0" />
               <input
                 id="location"
                 type="text"
@@ -354,7 +354,7 @@ const CreatePost = () => {
               Tags <span className="text-[13px] font-normal text-gray-600">Optional</span>
             </label>
             <div className="flex gap-2 items-center py-3 px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
-              <HiTag className="text-gray-600 text-lg flex-shrink-0" />
+              <Tag className="text-gray-600 text-lg flex-shrink-0" />
               <input
                 type="text"
                 placeholder="Add tags (e.g., festival, agriculture)"
@@ -389,7 +389,7 @@ const CreatePost = () => {
                       onClick={() => removeTag(tag)}
                       className="bg-transparent border-0 text-current cursor-pointer p-0 flex items-center justify-center transition-opacity hover:opacity-70"
                     >
-                      <HiXMark className="text-sm" />
+                      <X className="text-sm" />
                     </button>
                   </span>
                 ))}

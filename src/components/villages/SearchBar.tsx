@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HiOutlineMagnifyingGlass, HiOutlineXMark } from 'react-icons/hi2';
+import { Search, X } from 'lucide-react';
 import styles from './SearchBar.module.scss';
 
 interface SearchBarProps {
@@ -20,7 +20,7 @@ const SearchBar = ({ value, onChange, placeholder }: SearchBarProps) => {
   return (
     <div className={`${styles.searchBar} ${isFocused ? styles.focused : ''} ${value ? styles.hasValue : ''}`}>
       <div className={styles.searchIcon}>
-        <HiOutlineMagnifyingGlass />
+        <Search />
       </div>
       <input
         type="text"
@@ -38,7 +38,7 @@ const SearchBar = ({ value, onChange, placeholder }: SearchBarProps) => {
           className={styles.clearButton}
           aria-label="Clear search"
         >
-          <HiOutlineXMark />
+          <X />
         </button>
       )}
     </div>

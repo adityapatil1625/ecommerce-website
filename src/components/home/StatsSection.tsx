@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { HiOutlineUsers, HiOutlineMapPin, HiOutlineHome, HiOutlineGlobeAlt } from 'react-icons/hi2';
+import { Users, MapPin, Home, Globe } from 'lucide-react';
 import { cityInfo } from '@data/cityInfo';
 import styles from './StatsSection.module.scss';
 
@@ -14,25 +14,25 @@ const StatsSection = () => {
 
   const stats = [
     {
-      icon: HiOutlineUsers,
+      icon: Users,
       value: cityInfo.statistics.population.toLocaleString(),
       label: 'Population',
-      color: '#F09D22',
+      color: '#FInfo9D22',
     },
     {
-      icon: HiOutlineMapPin,
+      icon: MapPin,
       value: `${cityInfo.statistics.area} km²`,
       label: 'Total Area',
       color: '#A86645',
     },
     {
-      icon: HiOutlineHome,
+      icon: Home,
       value: cityInfo.statistics.villages.toString(),
       label: 'Villages',
       color: '#C99A7B',
     },
     {
-      icon: HiOutlineGlobeAlt,
+      icon: Globe,
       value: `${cityInfo.statistics.elevation}m`,
       label: 'Elevation',
       color: '#4A3027',

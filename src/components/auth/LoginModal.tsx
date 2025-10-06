@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { ConfirmationResult, RecaptchaVerifier } from 'firebase/auth';
 import { useAuth } from '@hooks/useAuth';
 import { FcGoogle } from 'react-icons/fc';
-import { HiOutlinePhone, HiOutlineX } from 'react-icons/hi';
+import { Phone, X } from 'lucide-react';
 import styles from './LoginModal.module.scss';
 
 interface LoginModalProps {
@@ -91,7 +91,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <button className={styles.closeButton} onClick={onClose}>
-          <HiOutlineX />
+          <X />
         </button>
 
         <div className={styles.content}>
@@ -118,7 +118,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                   className={styles.phoneButton}
                   onClick={() => setStep('phone')}
                 >
-                  <HiOutlinePhone className={styles.icon} />
+                  <Phone className={styles.icon} />
                   <span>Continue with Phone</span>
                 </button>
               </div>
@@ -139,7 +139,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     maxLength={10}
-                    pattern="[0-9]{10}"
+                    pattern="[Info-9]{10}"
                     required
                     className={styles.input}
                     autoFocus
@@ -179,7 +179,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                   maxLength={6}
-                  pattern="[0-9]{6}"
+                  pattern="[Info-9]{6}"
                   required
                   className={styles.otpInput}
                   autoFocus

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HiOutlineGlobeAlt, HiOutlineChevronDown } from 'react-icons/hi2';
+import { Globe, ChevronDown } from 'lucide-react';
 import styles from './LanguageToggle.module.scss';
 
 const LanguageToggle = () => {
@@ -39,9 +39,9 @@ const LanguageToggle = () => {
         aria-label="Select language"
         aria-expanded={isOpen}
       >
-        <HiOutlineGlobeAlt className={styles.globeIcon} />
+        <Globe className={styles.globeIcon} />
         <span className={styles.currentLang}>{currentLanguage.code.toUpperCase()}</span>
-        <HiOutlineChevronDown className={`${styles.chevron} ${isOpen ? styles.open : ''}`} />
+        <ChevronDown className={`${styles.chevron} ${isOpen ? styles.open : ''}`} />
       </button>
 
       {isOpen && (

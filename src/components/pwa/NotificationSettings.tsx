@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { HiBell, HiBellSlash } from 'react-icons/hi2';
+import { Bell, BellOff } from 'lucide-react';
 import {
   subscribeToCategory,
   unsubscribeFromCategory,
@@ -53,7 +53,7 @@ const NotificationSettings = () => {
     return (
       <div className={styles.notificationSettings}>
         <div className={styles.deniedMessage}>
-          <HiBellSlash />
+          <BellOff />
           <div>
             <h3>Notifications Blocked</h3>
             <p>Please enable notifications in your browser settings to receive updates.</p>
@@ -67,7 +67,7 @@ const NotificationSettings = () => {
     return (
       <div className={styles.notificationSettings}>
         <div className={styles.enablePrompt}>
-          <HiBell />
+          <Bell />
           <div>
             <h3>Enable Notifications</h3>
             <p>Stay updated with community events and announcements</p>
@@ -83,7 +83,7 @@ const NotificationSettings = () => {
   return (
     <div className={styles.notificationSettings}>
       <div className={styles.header}>
-        <HiBell />
+        <Bell />
         <h3>Notification Preferences</h3>
       </div>
 

@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
-  HiOutlineHeart,
-  HiHeart,
-  HiOutlineShare,
-  HiOutlineMapPin,
-  HiOutlineCheckBadge,
-} from 'react-icons/hi2';
+  Heart,
+  Share2,
+  MapPin,
+  BadgeCheck,
+} from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
 import { togglePostLike, isPostLiked, getLatestLikers } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
@@ -146,7 +145,7 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
             <div className={styles.authorName}>
               {feed.author.name}
               {feed.isVerified && (
-                <HiOutlineCheckBadge className={styles.verifiedBadge} />
+                <BadgeCheck className={styles.verifiedBadge} />
               )}
             </div>
             <div className={styles.postMeta}>
@@ -155,7 +154,7 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
                 <>
                   <span className={styles.separator}>•</span>
                   <span className={styles.location}>
-                    <HiOutlineMapPin />
+                    <MapPin />
                     {feed.location}
                   </span>
                 </>
@@ -244,7 +243,7 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
           onClick={handleLike}
           disabled={loading}
         >
-          {liked ? <HiHeart /> : <HiOutlineHeart />}
+          {liked ? <Heart /> : <Heart />}
           <span>
             {likeCount > 0 ? (
               <>
@@ -259,7 +258,7 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
           </span>
         </button>
         <button className={styles.actionBtn} onClick={handleShare}>
-          <HiOutlineShare />
+          <Share2 />
           <span>Share</span>
         </button>
       </div>

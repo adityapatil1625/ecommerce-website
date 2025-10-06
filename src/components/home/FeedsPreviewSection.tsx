@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Link } from 'react-router-dom';
-import { HiOutlineNewspaper, HiOutlineArrowRight, HiOutlineClock } from 'react-icons/hi2';
+import { Newspaper, ArrowRight, Clock } from 'lucide-react';
 import styles from './FeedsPreviewSection.module.scss';
 
 const FeedsPreviewSection = () => {
@@ -47,7 +47,7 @@ const FeedsPreviewSection = () => {
           transition={{ duration: 0.6 }}
         >
           <div className={styles.titleWrapper}>
-            <HiOutlineNewspaper className={styles.headerIcon} />
+            <Newspaper className={styles.headerIcon} />
             <h2 className={styles.sectionTitle}>Latest News & Updates</h2>
           </div>
           <p className={styles.sectionSubtitle}>
@@ -70,7 +70,7 @@ const FeedsPreviewSection = () => {
                 <div className={styles.feedMeta}>
                   <span className={styles.feedCategory}>{feed.category}</span>
                   <span className={styles.feedDate}>
-                    <HiOutlineClock />
+                    <Clock />
                     {feed.date}
                   </span>
                 </div>
@@ -89,7 +89,7 @@ const FeedsPreviewSection = () => {
         >
           <Link to="/feeds" className={styles.viewAllBtn}>
             View All Updates
-            <HiOutlineArrowRight />
+            <ArrowRight />
           </Link>
         </motion.div>
       </div>

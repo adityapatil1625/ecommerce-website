@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  HiOutlineHeart,
-  HiOutlineMapPin,
-  HiOutlineEnvelope,
-  HiOutlinePhone
-} from 'react-icons/hi2';
+  Heart,
+  MapPin,
+  Mail,
+  Phone
+} from 'lucide-react';
 import {
   FaFacebookF,
   FaTwitter,
@@ -44,15 +44,15 @@ const Footer = () => {
             </p>
             <div className={styles.contactInfo}>
               <div className={styles.contactItem}>
-                <HiOutlineMapPin className={styles.contactIcon} />
+                <MapPin className={styles.contactIcon} />
                 <span>Humnabad, Karnataka</span>
               </div>
               <div className={styles.contactItem}>
-                <HiOutlineEnvelope className={styles.contactIcon} />
+                <Mail className={styles.contactIcon} />
                 <span>info@humnabad.com</span>
               </div>
               <div className={styles.contactItem}>
-                <HiOutlinePhone className={styles.contactIcon} />
+                <Phone className={styles.contactIcon} />
                 <span>+91 XXXXX XXXXX</span>
               </div>
             </div>
@@ -103,7 +103,7 @@ const Footer = () => {
             &copy; {currentYear} {t('footer.copyright')}
           </p>
           <p className={styles.builtWith}>
-            Made with <HiOutlineHeart className={styles.heartIcon} /> in Humnabad
+            Made with <Heart className={styles.heartIcon} /> in Humnabad
           </p>
         </div>
       </div>

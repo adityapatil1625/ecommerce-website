@@ -331,7 +331,7 @@ const Header = () => {
             isActive('/about') ? 'text-blue-900' : 'text-gray-600'
           }`}
         >
-          {isActive('/about') ? <HiInformationCircle className="text-2xl" /> : <HiOutlineInformationCircle className="text-2xl" />}
+          {isActive('/about') ? <Info className="text-2xl" /> : <Info className="text-2xl" />}
           <span className="text-xs font-medium mt-0.5">About</span>
         </Link>
 

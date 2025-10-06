@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { HiOutlineSparkles, HiOutlineStar, HiOutlineHeart } from 'react-icons/hi2';
+import { Sparkles, Star, Heart } from 'lucide-react';
 import styles from './SpecialtiesSection.module.scss';
 
 const SpecialtiesSection = () => {
@@ -16,21 +16,21 @@ const SpecialtiesSection = () => {
       id: 1,
       title: 'Spiritual Heritage',
       description: 'Ancient temples and religious festivals that attract thousands of devotees from across South India',
-      icon: HiOutlineSparkles,
+      icon: Sparkles,
       items: ['Veerabhadreshwar Jatra', 'Temple Architecture', 'Classical Music Events'],
     },
     {
       id: 2,
       title: 'Cultural Richness',
       description: 'A vibrant blend of traditions, languages, and communities living in harmony',
-      icon: HiOutlineStar,
+      icon: Star,
       items: ['Diverse Communities', 'Folk Traditions', 'Local Festivals'],
     },
     {
       id: 3,
       title: 'Warm Hospitality',
       description: 'Known for welcoming visitors with open hearts and traditional North Karnataka hospitality',
-      icon: HiOutlineHeart,
+      icon: Heart,
       items: ['Friendly Locals', 'Traditional Cuisine', 'Cultural Exchange'],
     },
   ];

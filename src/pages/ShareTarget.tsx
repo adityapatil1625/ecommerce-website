@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HiShare } from 'react-icons/hi2';
+import { Share2 } from 'lucide-react';
 import styles from './ShareTarget.module.scss';
 
 /**
@@ -59,7 +59,7 @@ const ShareTarget = () => {
   return (
     <div className={styles.shareTarget}>
       <div className={styles.loading}>
-        <HiShare className={styles.icon} />
+        <Share2 className={styles.icon} />
         <h2>Processing shared content...</h2>
         <p>Please wait while we prepare your post</p>
       </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { HiMagnifyingGlass, HiShieldCheck, HiShieldExclamation, HiCheck, HiXMark } from 'react-icons/hi2';
+import { Search, ShieldCheck, ShieldAlert, Check, X } from 'lucide-react';
 import { User } from '@/types/user';
 import { UserRole, VerificationType, getRoleBadgeColor } from '@/types/enums';
 import { getUsers, updateUserRole, verifyUser, toggleUserVerified } from '@services/firebase/firestore';
@@ -116,7 +116,7 @@ const UsersManagement = () => {
           {/* Search */}
           <div className="flex-1">
             <div className="relative">
-              <HiMagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl" />
               <input
                 type="text"
                 placeholder="Search by name, phone, email, or location..."
@@ -212,7 +212,7 @@ const UsersManagement = () => {
                         })()}
                         {user.isVerified && (
                           <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            <HiCheck className="inline-block mr-1" />Verified
+                            <Check className="inline-block mr-1" />Verified
                           </span>
                         )}
                       </div>
@@ -239,7 +239,7 @@ const UsersManagement = () => {
                               : 'bg-green-600 text-white hover:bg-green-700'
                           }`}
                         >
-                          {user.isVerified ? <><HiShieldExclamation />Unverify</> : <><HiCheck />Verify</>}
+                          {user.isVerified ? <><ShieldAlert />Unverify</> : <><Check />Verify</>}
                         </button>
                       </div>
                     </td>

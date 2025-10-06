@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
+import { Search } from 'lucide-react';
 import { villages } from '@data/villages';
 import VillageTable from '@components/villages/VillageTable';
 import SearchBar from '@components/villages/SearchBar';
@@ -92,7 +92,7 @@ const Villages = () => {
               <VillageTable villages={filteredVillages} />
             ) : (
               <div className={styles.noResults}>
-                <HiOutlineMagnifyingGlass className={styles.noResultsIcon} />
+                <Search className={styles.noResultsIcon} />
                 <h3>{t('villages.noResults')}</h3>
                 <p>Try adjusting your search query</p>
               </div>

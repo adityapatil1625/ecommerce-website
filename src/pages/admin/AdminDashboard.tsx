@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  HiDocumentText,
-  HiShoppingBag,
-  HiUsers,
-  HiClock,
-  HiChevronDown,
-  HiChevronRight,
-  HiEye,
-} from 'react-icons/hi2';
+  FileText,
+  ShoppingBag,
+  Users,
+  Clock,
+  ChevronDown,
+  ChevronRight,
+  Eye,
+} from 'lucide-react';
 import { getAdminAnalytics } from '@services/firebase/firestore';
 
 const AdminDashboard = () => {
@@ -77,7 +77,7 @@ const AdminDashboard = () => {
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-200 p-4 hover:shadow-sm transition-all">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
-              <HiClock className="text-lg text-white" />
+              <Clock className="text-lg text-white" />
             </div>
             <span className="text-xs font-medium text-orange-700 bg-orange-200 px-2 py-0.5 rounded">
               Urgent
@@ -91,7 +91,7 @@ const AdminDashboard = () => {
         <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg border border-amber-200 p-4 hover:shadow-sm transition-all">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 bg-amber-500 rounded-lg flex items-center justify-center flex-shrink-0">
-              <HiClock className="text-lg text-white" />
+              <Clock className="text-lg text-white" />
             </div>
             <span className="text-xs font-medium text-amber-700 bg-amber-200 px-2 py-0.5 rounded">
               Urgent
@@ -105,7 +105,7 @@ const AdminDashboard = () => {
         <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-all">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-              <HiDocumentText className="text-lg text-blue-600" />
+              <FileText className="text-lg text-blue-600" />
             </div>
           </div>
           <p className="text-3xl font-bold text-gray-900 mb-1">{stats.totalPosts}</p>
@@ -116,7 +116,7 @@ const AdminDashboard = () => {
         <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-all">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-              <HiShoppingBag className="text-lg text-purple-600" />
+              <ShoppingBag className="text-lg text-purple-600" />
             </div>
           </div>
           <p className="text-3xl font-bold text-gray-900 mb-1">{stats.totalListings}</p>
@@ -127,7 +127,7 @@ const AdminDashboard = () => {
         <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-all">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-              <HiUsers className="text-lg text-green-600" />
+              <Users className="text-lg text-green-600" />
             </div>
           </div>
           <p className="text-3xl font-bold text-gray-900 mb-1">{stats.totalUsers}</p>
@@ -141,7 +141,7 @@ const AdminDashboard = () => {
         <div className="px-6 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
-              <HiClock className="text-white text-lg" />
+              <Clock className="text-white text-lg" />
             </div>
             <h2 className="text-lg font-semibold text-gray-900">Action Required</h2>
           </div>
@@ -159,7 +159,7 @@ const AdminDashboard = () => {
             }`}
           >
             <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-              <HiDocumentText className="text-orange-600 text-xl" />
+              <FileText className="text-orange-600 text-xl" />
             </div>
             <div className="text-left">
               <p className="font-medium text-gray-900">Approve Posts</p>
@@ -179,7 +179,7 @@ const AdminDashboard = () => {
             }`}
           >
             <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-              <HiShoppingBag className="text-amber-600 text-xl" />
+              <ShoppingBag className="text-amber-600 text-xl" />
             </div>
             <div className="text-left">
               <p className="font-medium text-gray-900">Approve Business Listing</p>
@@ -199,7 +199,7 @@ const AdminDashboard = () => {
             }`}
           >
             <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <HiUsers className="text-blue-600 text-xl" />
+              <Users className="text-blue-600 text-xl" />
             </div>
             <div className="text-left">
               <p className="font-medium text-gray-900">Verify User</p>
@@ -220,12 +220,12 @@ const AdminDashboard = () => {
                         <h4 className="font-medium text-gray-900 mb-1">{post.title}</h4>
                         <div className="flex items-center gap-3 text-sm text-gray-600">
                           <span className="flex items-center gap-1">
-                            <HiUsers className="text-base" />
+                            <Users className="text-base" />
                             {post.author}
                           </span>
                           <span>•</span>
                           <span className="flex items-center gap-1">
-                            <HiClock className="text-base" />
+                            <Clock className="text-base" />
                             {post.time}
                           </span>
                         </div>
@@ -234,7 +234,7 @@ const AdminDashboard = () => {
                         to={`/admin/posts?id=${post.id}`}
                         className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1"
                       >
-                        <HiEye className="text-base" />
+                        <Eye className="text-base" />
                         Review
                       </Link>
                     </div>
@@ -258,12 +258,12 @@ const AdminDashboard = () => {
                         <h4 className="font-medium text-gray-900 mb-1">{listing.title}</h4>
                         <div className="flex items-center gap-3 text-sm text-gray-600">
                           <span className="flex items-center gap-1">
-                            <HiUsers className="text-base" />
+                            <Users className="text-base" />
                             {listing.seller}
                           </span>
                           <span>•</span>
                           <span className="flex items-center gap-1">
-                            <HiClock className="text-base" />
+                            <Clock className="text-base" />
                             {listing.time}
                           </span>
                         </div>
@@ -272,7 +272,7 @@ const AdminDashboard = () => {
                         to={`/admin/marketplace?id=${listing.id}`}
                         className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1"
                       >
-                        <HiEye className="text-base" />
+                        <Eye className="text-base" />
                         Review
                       </Link>
                     </div>

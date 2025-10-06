@@ -3,14 +3,14 @@ import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Link } from 'react-router-dom';
 import {
-  HiOutlineMapPin,
-  HiOutlineFlag,
-  HiOutlineGlobeAlt,
-  HiOutlineRocketLaunch,
-  HiOutlineBookOpen,
-  HiOutlineChevronDown,
-  HiOutlineChevronUp
-} from 'react-icons/hi2';
+  MapPin,
+  Flag,
+  Globe,
+  Rocket,
+  BookOpen,
+  ChevronDown,
+  ChevronUp
+} from 'lucide-react';
 import { cityInfo } from '@data/cityInfo';
 import Button from '@components/common/Button';
 import styles from './AboutSection.module.scss';
@@ -45,7 +45,7 @@ const AboutSection = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
           >
             <div className={styles.heritageHeader}>
-              <HiOutlineBookOpen className={styles.heritageIcon} />
+              <BookOpen className={styles.heritageIcon} />
               <h3>Our Heritage</h3>
             </div>
             <p className={styles.heritageText}>{cityInfo.description}</p>
@@ -62,16 +62,16 @@ const AboutSection = () => {
             <div className={styles.factsGrid}>
               <div className={styles.factCard}>
                 <div className={styles.factIcon}>
-                  <HiOutlineFlag />
+                  <Flag />
                 </div>
                 <div className={styles.factContent}>
                   <span className={styles.factLabel}>Founded</span>
-                  <span className={styles.factValue}>1040 CE</span>
+                  <span className={styles.factValue}>140 CE</span>
                 </div>
               </div>
               <div className={styles.factCard}>
                 <div className={styles.factIcon}>
-                  <HiOutlineMapPin />
+                  <MapPin />
                 </div>
                 <div className={styles.factContent}>
                   <span className={styles.factLabel}>District</span>
@@ -80,7 +80,7 @@ const AboutSection = () => {
               </div>
               <div className={styles.factCard}>
                 <div className={styles.factIcon}>
-                  <HiOutlineGlobeAlt />
+                  <Globe />
                 </div>
                 <div className={styles.factContent}>
                   <span className={styles.factLabel}>Languages</span>
@@ -89,7 +89,7 @@ const AboutSection = () => {
               </div>
               <div className={styles.factCard}>
                 <div className={styles.factIcon}>
-                  <HiOutlineRocketLaunch />
+                  <Rocket />
                 </div>
                 <div className={styles.factContent}>
                   <span className={styles.factLabel}>Highways</span>
@@ -116,12 +116,12 @@ const AboutSection = () => {
                 {historyExpanded ? (
                   <>
                     <span>Show Less</span>
-                    <HiOutlineChevronUp />
+                    <ChevronUp />
                   </>
                 ) : (
                   <>
                     <span>Read More</span>
-                    <HiOutlineChevronDown />
+                    <ChevronDown />
                   </>
                 )}
               </button>

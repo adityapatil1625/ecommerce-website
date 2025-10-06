@@ -1,4 +1,4 @@
-import { HiWifi, HiOutlineWifi } from 'react-icons/hi2';
+import { Wifi, WifiOff } from 'lucide-react';
 import styles from './OfflineIndicator.module.scss';
 
 interface OfflineIndicatorProps {
@@ -10,7 +10,7 @@ const OfflineIndicator = ({ isOnline }: OfflineIndicatorProps) => {
 
   return (
     <div className={styles.offlineIndicator}>
-      <HiOutlineWifi />
+      <Wifi />
       <span>You're offline. Some features may be limited.</span>
     </div>
   );

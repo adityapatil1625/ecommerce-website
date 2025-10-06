@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiX, HiOutlineXCircle } from 'react-icons/hi';
-import { HiPhoto } from 'react-icons/hi2';
+import { X, XCircle } from 'lucide-react';
+import { Image } from 'lucide-react';
 import { Post } from '@/types/post';
 import { updatePost, getPost } from '@services/firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -205,7 +205,7 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                 disabled={loading}
               >
-                <HiX className="w-6 h-6 text-gray-500" />
+                <X className="w-6 h-6 text-gray-500" />
               </button>
             </div>
 
@@ -315,7 +315,7 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
                             onClick={() => removeNewImage(index)}
                             className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
                           >
-                            <HiOutlineXCircle className="w-5 h-5" />
+                            <XCircle className="w-5 h-5" />
                           </button>
                         </div>
                       ))}
@@ -323,7 +323,7 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
                   )}
 
                   <label className="flex items-center justify-center gap-2 px-6 py-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors">
-                    <HiPhoto className="w-6 h-6 text-gray-400" />
+                    <Image className="w-6 h-6 text-gray-400" />
                     <span className="text-sm font-medium text-gray-600">
                       {newImages.length > 0 ? 'Add More Images' : 'Add Images'}
                     </span>
@@ -355,7 +355,7 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
                         onClick={() => handleRemoveTag(tag)}
                         className="hover:text-blue-900"
                       >
-                        <HiX className="w-4 h-4" />
+                        <X className="w-4 h-4" />
                       </button>
                     </span>
                   ))}
