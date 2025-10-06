@@ -1,11 +1,10 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  HiOutlineXMark,
-  HiOutlineUpload,
-  HiOutlineDocumentText,
-  HiOutlineCheckCircle,
-  HiOutlineExclamationCircle,
+  HiXMark,
+  HiArrowUpTray,
+  HiCheckCircle,
+  HiExclamationCircle,
 } from 'react-icons/hi2';
 import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory, getBusinessCategoryLabel } from '@/types/enums';
@@ -277,7 +276,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                 {getBusinessCategoryLabel(category)}
               </span>
               {selectedCategories.includes(category) && (
-                <HiOutlineCheckCircle className="text-blue-900 text-xl" />
+                <HiCheckCircle className="text-blue-900 text-xl" />
               )}
             </div>
           </button>
@@ -335,10 +334,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           onClick={() => gstFileRef.current?.click()}
           className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 transition-colors flex items-center justify-center gap-2"
         >
-          <HiOutlineUpload className="text-xl" />
+          <HiArrowUpTray className="text-xl" />
           {gstDocument ? (
             <span className="text-sm text-green-600 flex items-center gap-1">
-              <HiOutlineCheckCircle className="text-lg" />
+              <HiCheckCircle className="text-lg" />
               {gstDocument.name}
             </span>
           ) : (
@@ -363,10 +362,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           onClick={() => registrationFileRef.current?.click()}
           className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 transition-colors flex items-center justify-center gap-2"
         >
-          <HiOutlineUpload className="text-xl" />
+          <HiArrowUpTray className="text-xl" />
           {registrationDocument ? (
             <span className="text-sm text-green-600 flex items-center gap-1">
-              <HiOutlineCheckCircle className="text-lg" />
+              <HiCheckCircle className="text-lg" />
               {registrationDocument.name}
             </span>
           ) : (
@@ -452,10 +451,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           onClick={() => aadharFileRef.current?.click()}
           className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-500 transition-colors flex items-center justify-center gap-2"
         >
-          <HiOutlineUpload className="text-xl" />
+          <HiArrowUpTray className="text-xl" />
           {aadharDocument ? (
             <span className="text-sm text-green-600 flex items-center gap-1">
-              <HiOutlineCheckCircle className="text-lg" />
+              <HiCheckCircle className="text-lg" />
               {aadharDocument.name}
             </span>
           ) : (
@@ -505,7 +504,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             disabled={loading}
           >
-            <HiOutlineXMark className="text-2xl text-gray-500" />
+            <HiXMark className="text-2xl text-gray-500" />
           </button>
         </div>
 
@@ -527,7 +526,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         <div className="flex-1 overflow-y-auto px-6 py-4">
           {error && (
             <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-              <HiOutlineExclamationCircle className="text-red-600 text-xl flex-shrink-0 mt-0.5" />
+              <HiExclamationCircle className="text-red-600 text-xl flex-shrink-0 mt-0.5" />
               <p className="text-sm text-red-800">{error}</p>
             </div>
           )}
