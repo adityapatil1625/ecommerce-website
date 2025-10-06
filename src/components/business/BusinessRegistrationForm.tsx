@@ -123,7 +123,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
     try {
       const registrationData: BusinessRegistrationData = {
         ownerName: user.name,
-        ownerPhone: user.phone,
+        ownerPhone: user.phoneNumber || contactPhone,
         ownerEmail: user.email || '',
         businessName: businessName.trim(),
         address,

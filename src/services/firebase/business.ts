@@ -89,9 +89,9 @@ export const createBusinessRegistration = async (
     // Create business object
     const business: Omit<Business, 'id'> = {
       ownerId: userId,
-      ownerName: data.ownerName,
-      ownerPhone: data.ownerPhone,
-      ownerEmail: data.ownerEmail,
+      ownerName: data.ownerName || '',
+      ownerPhone: data.ownerPhone || data.contact?.phone || '',
+      ownerEmail: data.ownerEmail || '',
 
       businessName: data.businessName,
       address: data.address,
