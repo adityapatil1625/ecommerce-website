@@ -120,3 +120,50 @@ export const uploadProfilePhoto = async (
   const path = `profiles/${userId}/photo_${Date.now()}.jpg`;
   return uploadImage(file, path);
 };
+
+/**
+ * Upload business document (PDF or image)
+ * @param businessId - Business ID
+ * @param file - Document file
+ * @param documentType - Type of document (gst, aadhar, etc.)
+ * @returns Download URL
+ */
+export const uploadBusinessDocument = async (
+  businessId: string,
+  file: File,
+  documentType: string
+): Promise<string> => {
+  try {
+    const timestamp = Date.now();
+    const fileExtension = file.name.split('.').pop();
+    const fileName = `${documentType}_${timestamp}.${fileExtension}`;
+    const path = `businesses/${businessId}/documents/${fileName}`;
+
+    // For PDFs, don't compress; for images, compress
+    const shouldCompress = file.type.startsWith('image/');
+
+    const storageRef = ref(storage, path);
+    const fileToUpload = shouldCompress ? await compressImage(file) : file;
+    const snapshot = await uploadBytes(storageRef, fileToUpload);
+    const downloadURL = await getDownloadURL(snapshot.ref);
+
+    return downloadURL;
+  } catch (error) {
+    console.error('Document upload error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Upload business product images
+ * @param businessId - Business ID
+ * @param files - Image files
+ * @returns Array of download URLs
+ */
+export const uploadProductImages = async (
+  businessId: string,
+  files: File[]
+): Promise<string[]> => {
+  const basePath = `businesses/${businessId}/products`;
+  return uploadMultipleImages(files, basePath);
+};
