@@ -1,57 +1,255 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "@hooks/useAuth";
-import { marketplaceCategories } from "@data/marketplaceCategories";
-import styles from "./Marketplace.module.scss";
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Search, Filter, Plus, MapPin, IndianRupee, Eye, Tag } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { getApprovedListings } from '@services/firebase/marketplace';
+import { Listing, MarketplaceCategory } from '@/types/marketplace';
+import { useAuth } from '@hooks/useAuth';
+import Loading from '@components/common/Loading';
+import styles from './Marketplace.module.scss';
+
+const CATEGORIES: { value: MarketplaceCategory; label: { en: string; kn: string } }[] = [
+  { value: 'products', label: { en: 'Products', kn: 'ಉತ್ಪನ್ನಗಳು' } },
+  { value: 'services', label: { en: 'Services', kn: 'ಸೇವೆಗಳು' } },
+  { value: 'local-goods', label: { en: 'Local Goods', kn: 'ಸ್ಥಳೀಯ ಸರಕುಗಳು' } },
+  { value: 'other', label: { en: 'Other', kn: 'ಇತರೆ' } },
+];
 
 const Marketplace = () => {
-  const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [filteredListings, setFilteredListings] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<MarketplaceCategory | ''>('');
+  const [showFilters, setShowFilters] = useState(false);
 
-  const handleCreateListing = () => {
-    if (isAuthenticated) {
-      alert("Create listing form - Coming soon!");
-    } else {
-      navigate("/profile");
+  const currentLanguage = i18n.language as 'en' | 'kn';
+
+  useEffect(() => {
+    fetchListings();
+  }, []);
+
+  useEffect(() => {
+    filterListings();
+  }, [searchQuery, selectedCategory, listings]);
+
+  const fetchListings = async () => {
+    try {
+      setLoading(true);
+      const data = await getApprovedListings();
+      setListings(data);
+      setFilteredListings(data);
+    } catch (error) {
+      console.error('Error fetching listings:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
+  const filterListings = () => {
+    let filtered = [...listings];
+
+    // Category filter
+    if (selectedCategory) {
+      filtered = filtered.filter((listing) => listing.category === selectedCategory);
+    }
+
+    // Search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (listing) =>
+          listing.title.toLowerCase().includes(query) ||
+          listing.description.toLowerCase().includes(query) ||
+          listing.tags.some((tag) => tag.toLowerCase().includes(query)) ||
+          listing.sellerVillage.toLowerCase().includes(query)
+      );
+    }
+
+    setFilteredListings(filtered);
+  };
+
+  if (loading) {
+    return <Loading />;
+  }
+
   return (
-    <div className={styles.marketplace}>
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Marketplace</h1>
-          <p className={styles.subtitle}>Buy and sell in your community</p>
+    <div className={styles.container}>
+      {/* Header */}
+      <div className={styles.header}>
+        <div className={styles.headerContent}>
+          <h1>{currentLanguage === 'en' ? 'Marketplace' : 'ಮಾರುಕಟ್ಟೆ'}</h1>
+          <p>
+            {currentLanguage === 'en'
+              ? 'Discover local products and services'
+              : 'ಸ್ಥಳೀಯ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ'}
+          </p>
+        </div>
+        {user && (
+          <Link to="/marketplace/create" className={styles.createButton}>
+            <Plus />
+            <span>{currentLanguage === 'en' ? 'Create Listing' : 'ಪಟ್ಟಿಯನ್ನು ರಚಿಸಿ'}</span>
+          </Link>
+        )}
+      </div>
+
+      {/* Search and Filters */}
+      <div className={styles.searchSection}>
+        <div className={styles.searchBar}>
+          <Search className={styles.searchIcon} />
+          <input
+            type="text"
+            placeholder={
+              currentLanguage === 'en' ? 'Search products, services...' : 'ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...'
+            }
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className={styles.searchInput}
+          />
         </div>
 
-        <div className={styles.categories}>
-          <button
-            className={`${styles.categoryChip} ${activeCategory === "all" ? styles.active : ""}`}
-            onClick={() => setActiveCategory("all")}
-          >
-            All
-          </button>
-          {Object.keys(marketplaceCategories).map((category) => (
+        <button
+          onClick={() => setShowFilters(!showFilters)}
+          className={`${styles.filterButton} ${showFilters ? styles.active : ''}`}
+        >
+          <Filter />
+          <span>{currentLanguage === 'en' ? 'Filters' : 'ಫಿಲ್ಟರ್‌ಗಳು'}</span>
+        </button>
+      </div>
+
+      {/* Filter Options */}
+      {showFilters && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          className={styles.filterOptions}
+        >
+          <div className={styles.categoryFilters}>
             <button
-              key={category}
-              className={`${styles.categoryChip} ${activeCategory === category ? styles.active : ""}`}
-              onClick={() => setActiveCategory(category)}
+              onClick={() => setSelectedCategory('')}
+              className={`${styles.categoryChip} ${selectedCategory === '' ? styles.active : ''}`}
             >
-              {marketplaceCategories[category as keyof typeof marketplaceCategories].label.en}
+              {currentLanguage === 'en' ? 'All' : 'ಎಲ್ಲಾ'}
             </button>
-          ))}
-        </div>
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.value}
+                onClick={() => setSelectedCategory(cat.value)}
+                className={`${styles.categoryChip} ${selectedCategory === cat.value ? styles.active : ''}`}
+              >
+                {cat.label[currentLanguage]}
+              </button>
+            ))}
+          </div>
+        </motion.div>
+      )}
 
+      {/* Results Count */}
+      <div className={styles.resultsInfo}>
+        <p>
+          {currentLanguage === 'en'
+            ? `${filteredListings.length} ${filteredListings.length === 1 ? 'listing' : 'listings'} found`
+            : `${filteredListings.length} ಪಟ್ಟಿಗಳು ಕಂಡುಬಂದಿವೆ`}
+        </p>
+      </div>
+
+      {/* Listings Grid */}
+      {filteredListings.length === 0 ? (
         <div className={styles.emptyState}>
           <div className={styles.emptyIcon}>📦</div>
-          <h2>No listings yet</h2>
-          <p>Be the first to post something for sale!</p>
-          <button className={styles.createButton} onClick={handleCreateListing}>
-            Create Listing
-          </button>
+          <h3>{currentLanguage === 'en' ? 'No listings found' : 'ಯಾವುದೇ ಪಟ್ಟಿಗಳು ಕಂಡುಬಂದಿಲ್ಲ'}</h3>
+          <p>
+            {currentLanguage === 'en'
+              ? 'Try adjusting your search or filters'
+              : 'ನಿಮ್ಮ ಹುಡುಕಾಟ ಅಥವಾ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಸರಿಹೊಂದಿಸಲು ಪ್ರಯತ್ನಿಸಿ'}
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className={styles.listingsGrid}>
+          {filteredListings.map((listing, index) => (
+            <motion.div
+              key={listing.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: index * 0.05 }}
+            >
+              <Link to={`/marketplace/${listing.id}`} className={styles.listingCard}>
+                {/* Image */}
+                <div className={styles.imageContainer}>
+                  {listing.images.length > 0 ? (
+                    <img src={listing.images[0]} alt={listing.title} className={styles.image} />
+                  ) : (
+                    <div className={styles.noImage}>
+                      <Tag size={48} />
+                    </div>
+                  )}
+                  {!listing.isAvailable && (
+                    <div className={styles.soldBadge}>
+                      {currentLanguage === 'en' ? 'SOLD' : 'ಮಾರಾಟವಾಗಿದೆ'}
+                    </div>
+                  )}
+                </div>
+
+                {/* Content */}
+                <div className={styles.content}>
+                  <div className={styles.category}>
+                    {CATEGORIES.find((c) => c.value === listing.category)?.label[currentLanguage]}
+                  </div>
+
+                  <h3 className={styles.title}>{listing.title}</h3>
+
+                  <p className={styles.description}>
+                    {listing.description.length > 100
+                      ? `${listing.description.substring(0, 100)}...`
+                      : listing.description}
+                  </p>
+
+                  <div className={styles.meta}>
+                    <div className={styles.location}>
+                      <MapPin size={14} />
+                      <span>{listing.sellerVillage}</span>
+                    </div>
+                    <div className={styles.views}>
+                      <Eye size={14} />
+                      <span>{listing.views}</span>
+                    </div>
+                  </div>
+
+                  <div className={styles.footer}>
+                    <div className={styles.price}>
+                      {listing.price !== null ? (
+                        <>
+                          <IndianRupee size={18} />
+                          <span>{listing.price.toLocaleString('en-IN')}</span>
+                        </>
+                      ) : (
+                        <span className={styles.contactPrice}>
+                          {currentLanguage === 'en' ? 'Contact for price' : 'ಬೆಲೆಗಾಗಿ ಸಂಪರ್ಕಿಸಿ'}
+                        </span>
+                      )}
+                    </div>
+                    <div className={styles.seller}>{listing.sellerName}</div>
+                  </div>
+
+                  {listing.tags.length > 0 && (
+                    <div className={styles.tags}>
+                      {listing.tags.slice(0, 3).map((tag, i) => (
+                        <span key={i} className={styles.tag}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

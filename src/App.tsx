@@ -23,6 +23,7 @@ const Contact = lazy(() => import('@pages/Contact'));
 const About = lazy(() => import('@pages/About'));
 const ShareTarget = lazy(() => import('@pages/ShareTarget'));
 const Marketplace = lazy(() => import('@pages/Marketplace'));
+const CreateListing = lazy(() => import('@pages/CreateListing'));
 const Profile = lazy(() => import('@pages/Profile'));
 const CreatePost = lazy(() => import('@pages/CreatePost'));
 
@@ -95,6 +96,7 @@ function AppContent() {
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/share" element={<ShareTarget />} />
                   <Route path="/marketplace" element={<Marketplace />} />
+                  <Route path="/marketplace/create" element={<CreateListing />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/create-post" element={<CreatePost />} />
                 </Routes>
