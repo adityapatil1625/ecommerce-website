@@ -108,6 +108,13 @@ export interface Business {
   verifiedBy: string | null; // Admin user ID
   rejectedReason?: string;
 
+  // Ban information
+  bannedAt?: Timestamp | null;
+  bannedBy?: string | null; // Admin user ID
+  banReason?: string | null;
+  unbannedAt?: Timestamp | null;
+  unbannedBy?: string | null; // Admin user ID
+
   // Analytics
   analytics: BusinessAnalytics;
 

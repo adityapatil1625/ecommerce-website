@@ -483,6 +483,128 @@ export const incrementProductContacts = async (productId: string): Promise<void>
 };
 
 /**
+ * Get all businesses (for admin)
+ */
+export const getAllBusinesses = async (): Promise<Business[]> => {
+  try {
+    const q = query(
+      collection(db, BUSINESSES_COLLECTION),
+      orderBy('createdAt', 'desc')
+    );
+
+    const querySnapshot = await getDocs(q);
+
+    return querySnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as Business[];
+  } catch (error) {
+    console.error('Error fetching all businesses:', error);
+    throw error;
+  }
+};
+
+/**
+ * Get banned businesses
+ */
+export const getBannedBusinesses = async (): Promise<Business[]> => {
+  try {
+    const q = query(
+      collection(db, BUSINESSES_COLLECTION),
+      where('status', '==', BusinessStatus.BANNED),
+      orderBy('updatedAt', 'desc')
+    );
+
+    const querySnapshot = await getDocs(q);
+
+    return querySnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as Business[];
+  } catch (error) {
+    console.error('Error fetching banned businesses:', error);
+    throw error;
+  }
+};
+
+/**
+ * Ban a business
+ */
+export const banBusiness = async (
+  businessId: string,
+  adminId: string,
+  reason: string
+): Promise<void> => {
+  try {
+    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
+    const business = await getBusiness(businessId);
+
+    if (!business) {
+      throw new Error('Business not found');
+    }
+
+    await updateDoc(businessRef, {
+      status: BusinessStatus.BANNED,
+      isActive: false,
+      bannedAt: Timestamp.now(),
+      bannedBy: adminId,
+      banReason: reason,
+      updatedAt: serverTimestamp(),
+    });
+
+    // Update user role back to USER
+    const userRef = doc(db, USERS_COLLECTION, business.ownerId);
+    await updateDoc(userRef, {
+      role: UserRole.USER,
+      businessId: null,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.error('Error banning business:', error);
+    throw error;
+  }
+};
+
+/**
+ * Unban a business
+ */
+export const unbanBusiness = async (
+  businessId: string,
+  adminId: string
+): Promise<void> => {
+  try {
+    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
+    const business = await getBusiness(businessId);
+
+    if (!business) {
+      throw new Error('Business not found');
+    }
+
+    await updateDoc(businessRef, {
+      status: BusinessStatus.VERIFIED,
+      isActive: true,
+      bannedAt: null,
+      bannedBy: null,
+      banReason: null,
+      unbannedAt: Timestamp.now(),
+      unbannedBy: adminId,
+      updatedAt: serverTimestamp(),
+    });
+
+    // Restore user role to BUSINESS_OWNER
+    const userRef = doc(db, USERS_COLLECTION, business.ownerId);
+    await updateDoc(userRef, {
+      role: UserRole.BUSINESS_OWNER,
+      businessId: businessId,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.error('Error unbanning business:', error);
+    throw error;
+  }
+};
+
+/**
  * Mask Aadhar number (show only last 4 digits)
  */
 const maskAadhar = (aadharNumber: string): string => {

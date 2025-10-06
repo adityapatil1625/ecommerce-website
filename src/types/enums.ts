@@ -108,6 +108,7 @@ export enum BusinessStatus {
   VERIFIED = 'verified',
   REJECTED = 'rejected',
   SUSPENDED = 'suspended',
+  BANNED = 'banned',
   INACTIVE = 'inactive',
 }
 
@@ -362,6 +363,8 @@ export const getBusinessStatusColor = (status: BusinessStatus): string => {
       return 'bg-red-100 text-red-700';
     case BusinessStatus.SUSPENDED:
       return 'bg-orange-100 text-orange-700';
+    case BusinessStatus.BANNED:
+      return 'bg-red-900 text-white';
     case BusinessStatus.INACTIVE:
       return 'bg-gray-100 text-gray-700';
     default:
