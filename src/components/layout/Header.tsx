@@ -14,11 +14,14 @@ import {
   HiArrowRightOnRectangle,
   HiUserCircle,
   HiOutlineCog6Tooth,
+  HiOutlineBriefcase,
+  HiOutlineArrowsRightLeft,
 } from 'react-icons/hi2';
 import { useAuth } from '@hooks/useAuth';
-import { UserRole, getRoleBadgeColor } from '@/types/enums';
+import { UserRole, getRoleBadgeColor, BusinessStatus } from '@/types/enums';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
+import BusinessRegistrationForm from '@components/business/BusinessRegistrationForm';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -26,6 +29,7 @@ const Header = () => {
   const { user, isAuthenticated, hasAdminAccess, logout } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
+  const [showBusinessRegistration, setShowBusinessRegistration] = useState(false);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
 
@@ -183,18 +187,71 @@ const Header = () => {
               <HiOutlineCog6Tooth className="text-xl text-gray-600" />
               <span>Settings</span>
             </button>
-            {hasAdminAccess && (
-              <button
-                className="flex items-center gap-3 px-4 py-3 w-full text-blue-900 font-semibold hover:bg-blue-900/4 transition-all"
-                onClick={() => {
-                  setShowProfileDropdown(false);
-                  navigate('/admin');
-                }}
-              >
-                <HiOutlineHome className="text-xl text-blue-900" />
-                <span>Admin Panel</span>
-              </button>
+
+            {/* Business Owner Options */}
+            {user && user.role === UserRole.BUSINESS_OWNER && user.businessId && (
+              <>
+                <div className="border-t border-gray-100 my-1" />
+                <button
+                  className="flex items-center gap-3 px-4 py-3 w-full text-blue-900 font-semibold hover:bg-blue-900/4 transition-all"
+                  onClick={() => {
+                    setShowProfileDropdown(false);
+                    navigate('/business/dashboard');
+                  }}
+                >
+                  <HiOutlineBriefcase className="text-xl text-blue-900" />
+                  <span>Business Dashboard</span>
+                </button>
+              </>
             )}
+
+            {/* Register Business (for regular users) */}
+            {user && user.role === UserRole.USER && !user.hasPendingBusinessRegistration && !user.businessId && (
+              <>
+                <div className="border-t border-gray-100 my-1" />
+                <button
+                  className="flex items-center gap-3 px-4 py-3 w-full text-green-700 font-semibold hover:bg-green-50 transition-all"
+                  onClick={() => {
+                    setShowProfileDropdown(false);
+                    setShowBusinessRegistration(true);
+                  }}
+                >
+                  <HiOutlineBriefcase className="text-xl text-green-700" />
+                  <span>Register Business</span>
+                </button>
+              </>
+            )}
+
+            {/* Pending Business Application */}
+            {user && user.hasPendingBusinessRegistration && (
+              <>
+                <div className="border-t border-gray-100 my-1" />
+                <div className="px-4 py-3 bg-yellow-50">
+                  <p className="text-xs text-yellow-800 font-medium">
+                    Business registration pending approval
+                  </p>
+                </div>
+              </>
+            )}
+
+            {/* Admin Panel */}
+            {hasAdminAccess && (
+              <>
+                <div className="border-t border-gray-100 my-1" />
+                <button
+                  className="flex items-center gap-3 px-4 py-3 w-full text-red-600 font-semibold hover:bg-red-50 transition-all"
+                  onClick={() => {
+                    setShowProfileDropdown(false);
+                    navigate('/admin');
+                  }}
+                >
+                  <HiOutlineHome className="text-xl text-red-600" />
+                  <span>Admin Panel</span>
+                </button>
+              </>
+            )}
+
+            <div className="border-t border-gray-100 my-1" />
             <button
               className="flex items-center gap-3 px-4 py-3 w-full text-red-600 font-medium hover:bg-red-50 transition-all"
               onClick={handleLogout}
@@ -301,6 +358,14 @@ const Header = () => {
         onClose={() => setShowRegistration(false)}
         onSuccess={handleRegistrationSuccess}
         redirectPath={redirectAfterAuth || undefined}
+      />
+      <BusinessRegistrationForm
+        isOpen={showBusinessRegistration}
+        onClose={() => setShowBusinessRegistration(false)}
+        onSuccess={() => {
+          setShowBusinessRegistration(false);
+          // Optionally show a success message or navigate
+        }}
       />
     </>
   );
