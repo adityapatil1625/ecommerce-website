@@ -15,6 +15,7 @@ import {
   HiUserCircle,
 } from 'react-icons/hi2';
 import { useAuth } from '@hooks/useAuth';
+import { UserRole, getRoleBadgeColor } from '@/types/enums';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import styles from './Header.module.scss';
@@ -22,7 +23,7 @@ import styles from './Header.module.scss';
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { user, isAuthenticated, hasAdminAccess, logout } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
@@ -133,9 +134,9 @@ const Header = () => {
           <div className={`${styles.profileDropdown} ${showProfileDropdown ? styles.open : ''}`}>
             <button className={styles.profileDropdownItem} onClick={handleManageProfile}>
               <HiUserCircle />
-              <span>Manage Profile</span>
+              <span>Profile</span>
             </button>
-            {isAdmin && (
+            {hasAdminAccess && (
               <button
                 className={styles.profileDropdownItem}
                 onClick={() => {
@@ -145,7 +146,7 @@ const Header = () => {
                 style={{ color: '#1E3A8A', fontWeight: '600' }}
               >
                 <HiOutlineHome />
-                <span>Admin Panel</span>
+                <span>Admin</span>
               </button>
             )}
             <button className={`${styles.profileDropdownItem} ${styles.danger}`} onClick={handleLogout}>
@@ -169,7 +170,12 @@ const Header = () => {
               </div>
               <div className={styles.profileInfo}>
                 <span className={styles.profileName}>{user.name || 'User'}</span>
-                <span className={styles.profileStatus}>Online</span>
+                <span className={styles.profileStatus}>
+                  {(() => {
+                    const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
+                    return userRole.charAt(0).toUpperCase() + userRole.slice(1);
+                  })()}
+                </span>
               </div>
               <HiChevronUp className={`${styles.profileDropdownIcon} ${showProfileDropdown ? styles.open : ''}`} />
             </button>

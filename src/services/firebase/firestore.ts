@@ -572,7 +572,7 @@ export const rejectListing = async (listingId: string): Promise<void> => {
   });
 };
 
-// Toggle user admin status
+// Toggle user admin status (LEGACY - kept for backward compatibility)
 export const toggleUserAdmin = async (
   userId: string,
   isAdmin: boolean
@@ -584,7 +584,38 @@ export const toggleUserAdmin = async (
   });
 };
 
-// Toggle user verified status
+// Update user role (NEW - role-based access control)
+export const updateUserRole = async (
+  userId: string,
+  role: string, // UserRole enum value
+  adminUid: string
+): Promise<void> => {
+  const userRef = doc(db, 'users', userId);
+  await updateDoc(userRef, {
+    role,
+    // Keep isAdmin in sync for backward compatibility
+    isAdmin: role === 'admin',
+    updatedAt: serverTimestamp(),
+  });
+};
+
+// Verify user (NEW - enhanced verification system)
+export const verifyUser = async (
+  userId: string,
+  verificationType: string, // VerificationType enum value
+  adminUid: string
+): Promise<void> => {
+  const userRef = doc(db, 'users', userId);
+  await updateDoc(userRef, {
+    isVerified: true,
+    verificationType,
+    verifiedAt: serverTimestamp(),
+    verifiedBy: adminUid,
+    updatedAt: serverTimestamp(),
+  });
+};
+
+// Toggle user verified status (LEGACY - kept for backward compatibility)
 export const toggleUserVerified = async (
   userId: string,
   isVerified: boolean

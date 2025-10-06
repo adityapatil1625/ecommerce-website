@@ -3,10 +3,11 @@ import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import FeedCard from '@components/feed/FeedCard';
-import { HiPencil, HiCog, HiOutlineDocumentText, HiOutlineShoppingBag } from 'react-icons/hi2';
-import { getPostsByStatus } from '@services/firebase/firestore';
+import { HiPencil, HiCog, HiOutlineDocumentText, HiOutlineShoppingBag, HiTrash, HiEllipsisVertical } from 'react-icons/hi2';
+import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
+import toast from 'react-hot-toast';
 
 const Profile = () => {
   const { user, logout } = useAuth();
@@ -68,6 +69,24 @@ const Profile = () => {
       isVerified: post.isOfficial,
       isPinned: post.isPinned,
     };
+  };
+
+  const handleDeletePost = async (postId: string) => {
+    if (!user) return;
+
+    if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      await deletePost(postId, user.uid);
+      toast.success('Post deleted successfully');
+      // Remove from local state
+      setUserPosts(prev => prev.filter(post => post.id !== postId));
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      toast.error('Failed to delete post');
+    }
   };
 
   if (!user) {
@@ -132,11 +151,23 @@ const Profile = () => {
                       <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 truncate">
                         {user.name || 'No name set'}
                       </h1>
-                      {user.isAdmin && (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white shadow-sm">
-                          Admin
-                        </span>
-                      )}
+                      {(() => {
+                        const userRole = user.role || (user.isAdmin ? 'admin' : 'user');
+                        if (userRole === 'admin') {
+                          return (
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white shadow-sm">
+                              Admin
+                            </span>
+                          );
+                        } else if (userRole === 'manager') {
+                          return (
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-sm">
+                              Manager
+                            </span>
+                          );
+                        }
+                        return null;
+                      })()}
                     </div>
 
                     {/* Bio */}
@@ -286,7 +317,22 @@ const Profile = () => {
                 </div>
               ) : (
                 userPosts.map((post) => (
-                  <FeedCard key={post.id} feed={post} />
+                  <div key={post.id} className="relative group">
+                    <FeedCard feed={post} />
+                    {/* Post Management Actions */}
+                    <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-1">
+                        <button
+                          onClick={() => handleDeletePost(post.id)}
+                          className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors w-full text-left"
+                          title="Delete post"
+                        >
+                          <HiTrash className="text-lg" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 ))
               )}
             </div>
