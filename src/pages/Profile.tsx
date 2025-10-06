@@ -3,6 +3,7 @@ import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import FeedCard from '@components/feed/FeedCard';
+import EditPostModal from '@components/feed/EditPostModal';
 import { HiPencil, HiCog, HiOutlineDocumentText, HiOutlineShoppingBag, HiTrash, HiEllipsisVertical } from 'react-icons/hi2';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { Post } from '@/types/post';
@@ -15,12 +16,28 @@ const Profile = () => {
   const [activeTab, setActiveTab] = useState<'posts' | 'listings'>('posts');
   const [userPosts, setUserPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
       fetchUserPosts();
     }
   }, [user]);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (openMenuId) {
+        setOpenMenuId(null);
+      }
+    };
+
+    if (openMenuId) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [openMenuId]);
 
   const fetchUserPosts = async () => {
     if (!user) return;
@@ -78,6 +95,8 @@ const Profile = () => {
       return;
     }
 
+    setOpenMenuId(null);
+
     try {
       await deletePost(postId, user.uid);
       toast.success('Post deleted successfully');
@@ -87,6 +106,11 @@ const Profile = () => {
       console.error('Error deleting post:', error);
       toast.error('Failed to delete post');
     }
+  };
+
+  const handleEditPost = (postId: string) => {
+    setOpenMenuId(null);
+    setEditingPostId(postId);
   };
 
   if (!user) {
@@ -317,20 +341,59 @@ const Profile = () => {
                 </div>
               ) : (
                 userPosts.map((post) => (
-                  <div key={post.id} className="relative group">
+                  <div key={post.id} className="relative bg-white rounded-2xl border border-gray-200 shadow-sm overflow-visible">
                     <FeedCard feed={post} />
-                    {/* Post Management Actions */}
-                    <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-1">
-                        <button
-                          onClick={() => handleDeletePost(post.id)}
-                          className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors w-full text-left"
-                          title="Delete post"
-                        >
-                          <HiTrash className="text-lg" />
-                          <span>Delete</span>
-                        </button>
-                      </div>
+
+                    {/* 3-Dot Menu - Better positioned to avoid overlap */}
+                    <div className="absolute top-3 right-3 z-20">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenMenuId(openMenuId === post.id ? null : post.id);
+                        }}
+                        className="p-2.5 bg-white/95 backdrop-blur-sm rounded-full shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all border border-gray-200"
+                        title="Post options"
+                      >
+                        <HiEllipsisVertical className="w-5 h-5 text-gray-700" />
+                      </button>
+
+                      {/* Dropdown Menu */}
+                      {openMenuId === post.id && (
+                        <>
+                          {/* Backdrop to close menu */}
+                          <div
+                            className="fixed inset-0 z-30"
+                            onClick={() => setOpenMenuId(null)}
+                          />
+                          {/* Menu dropdown */}
+                          <div
+                            className="absolute top-12 right-0 z-40 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 min-w-[180px] overflow-hidden"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditPost(post.id);
+                              }}
+                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
+                            >
+                              <HiPencil className="text-lg flex-shrink-0" />
+                              <span className="font-medium">Edit Post</span>
+                            </button>
+                            <div className="h-px bg-gray-200 my-1"></div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeletePost(post.id);
+                              }}
+                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
+                            >
+                              <HiTrash className="text-lg flex-shrink-0" />
+                              <span className="font-medium">Delete Post</span>
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))
@@ -358,6 +421,18 @@ const Profile = () => {
           onClose={() => setShowEditForm(false)}
           onSuccess={() => {
             setShowEditForm(false);
+            fetchUserPosts();
+          }}
+        />
+      )}
+
+      {editingPostId && (
+        <EditPostModal
+          postId={editingPostId}
+          isOpen={!!editingPostId}
+          onClose={() => setEditingPostId(null)}
+          onSuccess={() => {
+            setEditingPostId(null);
             fetchUserPosts();
           }}
         />
