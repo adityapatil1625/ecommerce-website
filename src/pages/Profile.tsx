@@ -128,8 +128,8 @@ const Profile = () => {
   return (
     <>
       <div className="min-h-screen bg-gray-50">
-        {/* Cover Banner */}
-        <div className="relative">
+        {/* Cover Banner - Full width */}
+        <div className="relative -mx-4 md:-mx-8 lg:-mx-12">
           <div
             className="h-56 md:h-72 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden"
             style={{

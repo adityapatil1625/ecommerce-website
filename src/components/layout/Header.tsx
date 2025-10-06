@@ -80,7 +80,7 @@ const Header = () => {
       {/* ========================================
           MOBILE TOP HEADER
           ======================================== */}
-      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-2 shadow-sm md:hidden">
+      <header className="md:hidden sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-2 shadow-sm">
         <div className="flex justify-between items-center h-12">
           <Link to="/" className="text-xl font-bold text-blue-900 tracking-tight">
             Humnabad
@@ -110,7 +110,8 @@ const Header = () => {
       {/* ========================================
           DESKTOP SIDEBAR
           ======================================== */}
-      <div className="hidden md:flex flex-col fixed top-0 left-0 h-screen w-64 lg:w-72 z-40 bg-white border-r border-gray-200 py-6 px-4 lg:px-6 overflow-y-auto shadow-sm">
+      <aside className="hidden md:block fixed top-0 left-0 h-screen w-64 lg:w-72 z-40 bg-white border-r border-gray-200 shadow-sm">
+        <div className="flex flex-col h-full py-6 px-4 lg:px-6 overflow-y-auto">
         {/* Logo Section */}
         <Link to="/" className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
           <div className="w-9 h-9 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-base shadow-lg">
@@ -245,15 +246,16 @@ const Header = () => {
             </button>
           )}
         </div>
-      </div>
+        </div>
+      </aside>
 
       {/* ========================================
           MOBILE BOTTOM NAVIGATION
           ======================================== */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 flex justify-around py-2 shadow-lg md:hidden">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 flex justify-around py-2 shadow-lg">
         <Link
           to="/"
-          className={`flex flex-col items-center gap-0.5 px-4 py-1 rounded-md min-w-[70px] transition-all ${
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
             isActive('/') ? 'text-blue-900' : 'text-gray-600'
           }`}
         >
@@ -263,7 +265,7 @@ const Header = () => {
 
         <Link
           to="/marketplace"
-          className={`flex flex-col items-center gap-0.5 px-4 py-1 rounded-md min-w-[70px] transition-all ${
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
             isActive('/marketplace') ? 'text-blue-900' : 'text-gray-600'
           }`}
         >
@@ -271,8 +273,18 @@ const Header = () => {
           <span className="text-xs font-medium mt-0.5">Market</span>
         </Link>
 
+        <Link
+          to="/about"
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
+            isActive('/about') ? 'text-blue-900' : 'text-gray-600'
+          }`}
+        >
+          {isActive('/about') ? <HiInformationCircle className="text-2xl" /> : <HiOutlineInformationCircle className="text-2xl" />}
+          <span className="text-xs font-medium mt-0.5">About</span>
+        </Link>
+
         <button
-          className={`flex flex-col items-center gap-0.5 px-4 py-1 rounded-md min-w-[70px] transition-all ${
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
             isActive('/profile') ? 'text-blue-900' : 'text-gray-600'
           }`}
           onClick={() => {

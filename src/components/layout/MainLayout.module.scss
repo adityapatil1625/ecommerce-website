@@ -34,14 +34,15 @@
 
   // Desktop: Left margin for floating sidebar + centered content
   @media (min-width: $breakpoint-md) {
-    margin-left: 280px; // Width of floating sidebar + spacing
+    margin-left: 256px; // Width of floating sidebar (w-64 = 256px)
     padding: $spacing-2xl $spacing-xl;
-    max-width: calc(1400px - 280px); // Max content width minus sidebar
+    max-width: calc(1400px - 256px); // Max content width minus sidebar
   }
 
   @media (min-width: $breakpoint-lg) {
-    margin-left: 300px;
+    margin-left: 288px; // Width of floating sidebar (w-72 = 288px)
     padding: $spacing-3xl $spacing-2xl;
+    max-width: calc(1400px - 288px); // Max content width minus sidebar
   }
 }
 
