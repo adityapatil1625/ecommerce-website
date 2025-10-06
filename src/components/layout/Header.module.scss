@@ -10,7 +10,7 @@
   z-index: $z-index-sticky;
   background: $color-white;
   border-bottom: 1px solid $color-border;
-  padding: $spacing-sm $spacing-md;
+  padding: $spacing-xs $spacing-md;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
   // Hide on desktop
@@ -24,6 +24,7 @@
   justify-content: space-between;
   align-items: center;
   max-width: 100%;
+  height: 48px;
 }
 
 .logo {
@@ -152,15 +153,15 @@
   display: flex;
   align-items: center;
   gap: $spacing-sm;
-  margin-bottom: $spacing-2xl;
-  padding-bottom: $spacing-lg;
+  margin-bottom: $spacing-lg;
+  padding-bottom: $spacing-md;
   border-bottom: 1px solid $color-border-light;
   text-decoration: none;
 }
 
 .logoIcon {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
   border-radius: $radius-lg;
   display: flex;
@@ -168,7 +169,7 @@
   justify-content: center;
   color: white;
   font-weight: $font-weight-bold;
-  font-size: $font-size-lg;
+  font-size: $font-size-base;
   box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
 }
 
@@ -278,8 +279,8 @@
 }
 
 .profileAvatar {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: $radius-lg;
   background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
   display: flex;
@@ -287,7 +288,7 @@
   justify-content: center;
   color: white;
   font-weight: $font-weight-bold;
-  font-size: $font-size-base;
+  font-size: $font-size-sm;
   flex-shrink: 0;
   overflow: hidden;
 
@@ -296,12 +297,19 @@
     height: 100%;
     object-fit: cover;
   }
+
+  svg {
+    font-size: 1.2rem;
+  }
 }
 
 .profileInfo {
   flex: 1;
   text-align: left;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .profileName {
@@ -312,11 +320,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
+  line-height: 1.3;
 }
 
 .profileStatus {
   font-size: $font-size-xs;
   color: $color-text-light;
+  line-height: 1.3;
 }
 
 .profileDropdownIcon {
