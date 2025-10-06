@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import MainLayout from '@components/layout/MainLayout';
 import AdminLayout from '@components/admin/layout/AdminLayout';
 import ProtectedRoute from '@components/auth/ProtectedRoute';
@@ -98,6 +98,7 @@ function AppContent() {
                   <Route path="/share" element={<ShareTarget />} />
                   <Route path="/marketplace" element={<Marketplace />} />
                   <Route path="/marketplace/create" element={<CreateListing />} />
+                  <Route path="/business" element={<Navigate to="/business/dashboard" replace />} />
                   <Route path="/business/dashboard" element={<BusinessDashboard />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/create-post" element={<CreatePost />} />

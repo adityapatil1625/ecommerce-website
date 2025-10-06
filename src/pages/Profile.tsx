@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import RegistrationForm from '@components/auth/RegistrationForm';
+import LoginModal from '@components/auth/LoginModal';
+import BusinessRegistrationForm from '@components/business/BusinessRegistrationForm';
 import FeedCard from '@components/feed/FeedCard';
 import EditPostModal from '@components/feed/EditPostModal';
 import { Pencil, Settings, FileText, ShoppingBag, Trash2, MoreVertical } from 'lucide-react';
@@ -12,18 +15,39 @@ import toast from 'react-hot-toast';
 
 const Profile = () => {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [showEditForm, setShowEditForm] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showBusinessRegistration, setShowBusinessRegistration] = useState(false);
   const [activeTab, setActiveTab] = useState<'posts' | 'listings'>('posts');
   const [userPosts, setUserPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
       fetchUserPosts();
     }
   }, [user]);
+
+  // Auto-open login/business registration modal if coming from RequireAuth
+  useEffect(() => {
+    const state = location.state as { from?: string; openAuth?: 'login' | 'business_owner' } | null;
+    if (state?.openAuth) {
+      if (state.openAuth === 'login' && !user) {
+        setShowLogin(true);
+        setRedirectAfterAuth(state.from || null);
+      } else if (state.openAuth === 'business_owner' && user) {
+        setShowBusinessRegistration(true);
+        setRedirectAfterAuth(state.from || null);
+      }
+      // Clear the state to prevent re-opening on navigation
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, user, navigate, location.pathname]);
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -111,6 +135,24 @@ const Profile = () => {
   const handleEditPost = (postId: string) => {
     setOpenMenuId(null);
     setEditingPostId(postId);
+  };
+
+  const handleLoginSuccess = () => {
+    // Check if user needs to complete profile
+    if (user && !isProfileComplete(user)) {
+      setShowEditForm(true);
+    } else if (redirectAfterAuth) {
+      navigate(redirectAfterAuth);
+      setRedirectAfterAuth(null);
+    }
+  };
+
+  const handleBusinessRegistrationSuccess = () => {
+    setShowBusinessRegistration(false);
+    if (redirectAfterAuth) {
+      navigate(redirectAfterAuth);
+      setRedirectAfterAuth(null);
+    }
   };
 
   if (!user) {
@@ -437,6 +479,18 @@ const Profile = () => {
           }}
         />
       )}
+
+      <LoginModal
+        isOpen={showLogin}
+        onClose={() => setShowLogin(false)}
+        onSuccess={handleLoginSuccess}
+      />
+
+      <BusinessRegistrationForm
+        isOpen={showBusinessRegistration}
+        onClose={() => setShowBusinessRegistration(false)}
+        onSuccess={handleBusinessRegistrationSuccess}
+      />
     </>
   );
 };

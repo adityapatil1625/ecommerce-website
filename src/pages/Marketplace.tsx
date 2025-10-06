@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, Filter, Plus, MapPin, IndianRupee, Eye, Tag } from 'lucide-react';
+import { Search, Filter, Plus, MapPin, IndianRupee, Eye, Tag, Briefcase, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { getApprovedListings } from '@services/firebase/marketplace';
 import { Listing, MarketplaceCategory } from '@/types/marketplace';
@@ -96,6 +96,68 @@ const Marketplace = () => {
           </Link>
         )}
       </div>
+
+      {/* Business Registration CTA - Show for non-business users */}
+      {user && userProfile?.role !== UserRole.BUSINESS_OWNER && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={styles.businessCTA}
+        >
+          <div className={styles.ctaContent}>
+            <div className={styles.ctaIcon}>
+              <Briefcase size={32} />
+            </div>
+            <div className={styles.ctaText}>
+              <h3>
+                {currentLanguage === 'en'
+                  ? 'Want to sell your products or services?'
+                  : 'ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಮಾರಾಟ ಮಾಡಲು ಬಯಸುವಿರಾ?'}
+              </h3>
+              <p>
+                {currentLanguage === 'en'
+                  ? 'Register your business and start reaching customers in Humnabad'
+                  : 'ನಿಮ್ಮ ವ್ಯಾಪಾರವನ್ನು ನೋಂದಾಯಿಸಿ ಮತ್ತು ಹುಮನಾಬಾದದಲ್ಲಿ ಗ್ರಾಹಕರನ್ನು ತಲುಪಲು ಪ್ರಾರಂಭಿಸಿ'}
+              </p>
+            </div>
+            <Link to="/profile" state={{ openAuth: 'business_owner' }} className={styles.ctaButton}>
+              <span>{currentLanguage === 'en' ? 'Register Business' : 'ವ್ಯಾಪಾರ ನೋಂದಣಿ'}</span>
+              <ArrowRight size={20} />
+            </Link>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Not logged in - Show login CTA */}
+      {!user && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={styles.businessCTA}
+        >
+          <div className={styles.ctaContent}>
+            <div className={styles.ctaIcon}>
+              <Briefcase size={32} />
+            </div>
+            <div className={styles.ctaText}>
+              <h3>
+                {currentLanguage === 'en'
+                  ? 'Sell your products & services to local customers'
+                  : 'ಸ್ಥಳೀಯ ಗ್ರಾಹಕರಿಗೆ ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಸೇವೆಗಳನ್ನು ಮಾರಾಟ ಮಾಡಿ'}
+              </h3>
+              <p>
+                {currentLanguage === 'en'
+                  ? 'Join hundreds of local businesses in Humnabad. Register for free!'
+                  : 'ಹುಮನಾಬಾದದಲ್ಲಿ ನೂರಾರು ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಗಳಿಗೆ ಸೇರಿ. ಉಚಿತವಾಗಿ ನೋಂದಾಯಿಸಿ!'}
+              </p>
+            </div>
+            <Link to="/profile" state={{ openAuth: 'login' }} className={styles.ctaButton}>
+              <span>{currentLanguage === 'en' ? 'Get Started' : 'ಪ್ರಾರಂಭಿಸಿ'}</span>
+              <ArrowRight size={20} />
+            </Link>
+          </div>
+        </motion.div>
+      )}
 
       {/* Search and Filters */}
       <div className={styles.searchSection}>

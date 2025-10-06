@@ -65,7 +65,7 @@ const RequireAuth = ({ type }: RequireAuthProps) => {
         <div className={styles.actions}>
           <Link
             to={config.buttonLink}
-            state={{ from: location.pathname }}
+            state={{ from: location.pathname, openAuth: type }}
             className={styles.primaryButton}
           >
             {config.buttonText[currentLanguage]}
