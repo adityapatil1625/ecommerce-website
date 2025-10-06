@@ -28,7 +28,7 @@ const RequireAuth = ({ type }: RequireAuthProps) => {
         en: 'Login / Register',
         kn: 'ಲಾಗಿನ್ / ನೋಂದಣಿ',
       },
-      buttonLink: '/profile',
+      buttonLink: '/login',
     },
     business_owner: {
       icon: Briefcase,
@@ -44,7 +44,7 @@ const RequireAuth = ({ type }: RequireAuthProps) => {
         en: 'Register Business',
         kn: 'ವ್ಯಾಪಾರ ನೋಂದಣಿ',
       },
-      buttonLink: '/profile', // Will show business registration option in profile
+      buttonLink: '/business/register',
     },
   };
 
@@ -65,7 +65,6 @@ const RequireAuth = ({ type }: RequireAuthProps) => {
         <div className={styles.actions}>
           <Link
             to={config.buttonLink}
-            state={{ from: location.pathname, openAuth: type }}
             className={styles.primaryButton}
           >
             {config.buttonText[currentLanguage]}

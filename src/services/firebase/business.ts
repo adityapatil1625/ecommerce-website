@@ -98,7 +98,7 @@ export const createBusinessRegistration = async (
       contact: data.contact,
 
       approvedCategories: [],
-      pendingCategories: data.categories.map((category) => ({
+      pendingCategories: (data.initialCategories || data.categories || []).map((category) => ({
         id: `${businessId}_${category}_${Date.now()}`,
         category,
         requestedAt: Timestamp.now(),

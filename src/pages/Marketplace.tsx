@@ -120,7 +120,7 @@ const Marketplace = () => {
                   : 'ನಿಮ್ಮ ವ್ಯಾಪಾರವನ್ನು ನೋಂದಾಯಿಸಿ ಮತ್ತು ಹುಮನಾಬಾದದಲ್ಲಿ ಗ್ರಾಹಕರನ್ನು ತಲುಪಲು ಪ್ರಾರಂಭಿಸಿ'}
               </p>
             </div>
-            <Link to="/profile" state={{ openAuth: 'business_owner' }} className={styles.ctaButton}>
+            <Link to="/business/register" className={styles.ctaButton}>
               <span>{currentLanguage === 'en' ? 'Register Business' : 'ವ್ಯಾಪಾರ ನೋಂದಣಿ'}</span>
               <ArrowRight size={20} />
             </Link>
@@ -151,7 +151,7 @@ const Marketplace = () => {
                   : 'ಹುಮನಾಬಾದದಲ್ಲಿ ನೂರಾರು ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಗಳಿಗೆ ಸೇರಿ. ಉಚಿತವಾಗಿ ನೋಂದಾಯಿಸಿ!'}
               </p>
             </div>
-            <Link to="/profile" state={{ openAuth: 'login' }} className={styles.ctaButton}>
+            <Link to="/business/register" className={styles.ctaButton}>
               <span>{currentLanguage === 'en' ? 'Get Started' : 'ಪ್ರಾರಂಭಿಸಿ'}</span>
               <ArrowRight size={20} />
             </Link>
