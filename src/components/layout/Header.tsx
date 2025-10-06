@@ -1,22 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
-  HiOutlineHome,
-  HiHome,
-  HiOutlineInformationCircle,
-  HiInformationCircle,
-  HiOutlinePlus,
-  HiOutlineShoppingBag,
-  HiShoppingBag,
-  HiOutlineUser,
-  HiUser,
-  HiChevronUp,
-  HiArrowRightOnRectangle,
-  HiUserCircle,
-  HiOutlineCog6Tooth,
-  HiOutlineBriefcase,
-  HiOutlineArrowsRightLeft,
-} from 'react-icons/hi2';
+  Home,
+  Info,
+  Plus,
+  ShoppingBag,
+  User,
+  ChevronUp,
+  LogOut,
+  UserCircle,
+  Settings,
+  Briefcase,
+} from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { UserRole, getRoleBadgeColor, BusinessStatus } from '@/types/enums';
 import LoginModal from '@components/auth/LoginModal';
@@ -94,7 +89,7 @@ const Header = () => {
             className="flex items-center gap-2 px-4 py-2 bg-blue-900 text-white rounded-lg font-medium text-sm shadow-md hover:bg-blue-950 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 transition-all"
             onClick={handleCreatePost}
           >
-            <HiOutlinePlus className="text-lg" />
+            <Plus className="text-lg" />
             <span className="hidden sm:inline">Post</span>
           </button>
         </div>
@@ -108,7 +103,7 @@ const Header = () => {
         onClick={handleCreatePost}
         title="Create Post"
       >
-        <HiOutlinePlus className="text-2xl" />
+        <Plus className="text-2xl" />
       </button>
 
       {/* ========================================
@@ -133,7 +128,7 @@ const Header = () => {
                 : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
             }`}
           >
-            {isActive('/') ? <HiHome className="text-xl flex-shrink-0" /> : <HiOutlineHome className="text-xl flex-shrink-0" />}
+            {isActive('/') ? <Home className="text-xl flex-shrink-0" /> : <Home className="text-xl flex-shrink-0" />}
             <span>Feed</span>
           </Link>
 
@@ -145,7 +140,7 @@ const Header = () => {
                 : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
             }`}
           >
-            {isActive('/marketplace') ? <HiShoppingBag className="text-xl flex-shrink-0" /> : <HiOutlineShoppingBag className="text-xl flex-shrink-0" />}
+            {isActive('/marketplace') ? <ShoppingBag className="text-xl flex-shrink-0" /> : <ShoppingBag className="text-xl flex-shrink-0" />}
             <span>Marketplace</span>
           </Link>
 
@@ -157,7 +152,7 @@ const Header = () => {
                 : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
             }`}
           >
-            {isActive('/about') ? <HiInformationCircle className="text-xl flex-shrink-0" /> : <HiOutlineInformationCircle className="text-xl flex-shrink-0" />}
+            {isActive('/about') ? <Info className="text-xl flex-shrink-0" /> : <Info className="text-xl flex-shrink-0" />}
             <span>About</span>
           </Link>
         </nav>
@@ -174,7 +169,7 @@ const Header = () => {
               className="flex items-center gap-3 px-4 py-3 w-full text-gray-900 font-medium hover:bg-blue-900/4 transition-all"
               onClick={handleManageProfile}
             >
-              <HiUserCircle className="text-xl text-gray-600" />
+              <UserCircle className="text-xl text-gray-600" />
               <span>Profile</span>
             </button>
             <button
@@ -184,7 +179,7 @@ const Header = () => {
                 navigate('/settings');
               }}
             >
-              <HiOutlineCog6Tooth className="text-xl text-gray-600" />
+              <Settings className="text-xl text-gray-600" />
               <span>Settings</span>
             </button>
 
@@ -199,7 +194,7 @@ const Header = () => {
                     navigate('/business/dashboard');
                   }}
                 >
-                  <HiOutlineBriefcase className="text-xl text-blue-900" />
+                  <Briefcase className="text-xl text-blue-900" />
                   <span>Business Dashboard</span>
                 </button>
               </>
@@ -216,7 +211,7 @@ const Header = () => {
                     setShowBusinessRegistration(true);
                   }}
                 >
-                  <HiOutlineBriefcase className="text-xl text-green-700" />
+                  <Briefcase className="text-xl text-green-700" />
                   <span>Register Business</span>
                 </button>
               </>
@@ -245,7 +240,7 @@ const Header = () => {
                     navigate('/admin');
                   }}
                 >
-                  <HiOutlineHome className="text-xl text-red-600" />
+                  <Home className="text-xl text-red-600" />
                   <span>Admin Panel</span>
                 </button>
               </>
@@ -256,7 +251,7 @@ const Header = () => {
               className="flex items-center gap-3 px-4 py-3 w-full text-red-600 font-medium hover:bg-red-50 transition-all"
               onClick={handleLogout}
             >
-              <HiArrowRightOnRectangle className="text-xl text-red-600" />
+              <LogOut className="text-xl text-red-600" />
               <span>Logout</span>
             </button>
           </div>
@@ -285,7 +280,7 @@ const Header = () => {
                   })()}
                 </span>
               </div>
-              <HiChevronUp className={`text-lg text-gray-400 transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
+              <ChevronUp className={`text-lg text-gray-400 transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
             </button>
           ) : (
             <button
@@ -293,7 +288,7 @@ const Header = () => {
               onClick={() => setShowLogin(true)}
             >
               <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold flex-shrink-0">
-                <HiUser className="text-lg" />
+                <User className="text-lg" />
               </div>
               <div className="flex-1 text-left min-w-0 flex flex-col justify-center">
                 <span className="text-sm font-semibold text-gray-900 leading-tight">Sign In</span>
@@ -314,7 +309,7 @@ const Header = () => {
             isActive('/') ? 'text-blue-900' : 'text-gray-600'
           }`}
         >
-          {isActive('/') ? <HiHome className="text-2xl" /> : <HiOutlineHome className="text-2xl" />}
+          {isActive('/') ? <Home className="text-2xl" /> : <Home className="text-2xl" />}
           <span className="text-xs font-medium mt-0.5">Feed</span>
         </Link>
 
@@ -324,7 +319,7 @@ const Header = () => {
             isActive('/marketplace') ? 'text-blue-900' : 'text-gray-600'
           }`}
         >
-          {isActive('/marketplace') ? <HiShoppingBag className="text-2xl" /> : <HiOutlineShoppingBag className="text-2xl" />}
+          {isActive('/marketplace') ? <ShoppingBag className="text-2xl" /> : <ShoppingBag className="text-2xl" />}
           <span className="text-xs font-medium mt-0.5">Market</span>
         </Link>
 
@@ -340,7 +335,7 @@ const Header = () => {
             }
           }}
         >
-          {isActive('/profile') ? <HiUser className="text-2xl" /> : <HiOutlineUser className="text-2xl" />}
+          {isActive('/profile') ? <User className="text-2xl" /> : <User className="text-2xl" />}
           <span className="text-xs font-medium mt-0.5">Profile</span>
         </button>
       </nav>
