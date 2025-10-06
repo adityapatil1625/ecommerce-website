@@ -7,6 +7,7 @@ import {
   BarChart3,
   Settings,
   ArrowLeft,
+  Briefcase,
 } from 'lucide-react';
 
 const AdminSidebar = () => {
@@ -14,6 +15,7 @@ const AdminSidebar = () => {
     { to: '/admin', icon: Home, label: 'Dashboard', end: true },
     { to: '/admin/posts', icon: FileText, label: 'Posts' },
     { to: '/admin/marketplace', icon: ShoppingBag, label: 'Marketplace' },
+    { to: '/admin/businesses', icon: Briefcase, label: 'Businesses' },
     { to: '/admin/users', icon: Users, label: 'Users' },
     { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
     { to: '/admin/settings', icon: Settings, label: 'Settings' },
