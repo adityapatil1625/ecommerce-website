@@ -19,14 +19,12 @@ const MainLayout = ({ children }: MainLayoutProps) => {
 
       <Header />
 
-      {/* Main content with proper spacing for sidebar and mobile nav */}
+      {/* Main content with proper spacing for top nav and mobile bottom nav */}
       <main
         id="main-content"
-        className="flex-1 w-full pb-20 md:pb-0 md:py-6 lg:py-8"
+        className="flex-1 w-full pb-20 md:pb-6 md:pt-20"
       >
-        <div className="md:ml-64 lg:ml-72">
-          {children}
-        </div>
+        {children}
       </main>
 
       <Footer />

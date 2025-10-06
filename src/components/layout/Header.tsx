@@ -2,18 +2,20 @@ import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Home,
-  Info,
   Plus,
   ShoppingBag,
   User,
-  ChevronUp,
+  ChevronDown,
   LogOut,
   UserCircle,
   Settings,
   Briefcase,
+  Search,
+  X,
+  Info,
 } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
-import { UserRole, getRoleBadgeColor, BusinessStatus } from '@/types/enums';
+import { UserRole } from '@/types/enums';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import BusinessRegistrationForm from '@components/business/BusinessRegistrationForm';
@@ -27,6 +29,7 @@ const Header = () => {
   const [showBusinessRegistration, setShowBusinessRegistration] = useState(false);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleCreatePost = () => {
     if (isAuthenticated) {
@@ -72,10 +75,215 @@ const Header = () => {
     navigate('/profile');
   };
 
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
+
+  const clearSearch = () => {
+    setSearchQuery('');
+  };
+
   const isActive = (path: string) => location.pathname === path;
 
   return (
     <>
+      {/* ========================================
+          DESKTOP TOP HEADER
+          ======================================== */}
+      <header className="hidden md:block fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+        <div className="flex items-center justify-between h-16 px-6 max-w-[1400px] mx-auto">
+          {/* Left: Logo + Marketplace */}
+          <div className="flex items-center gap-6">
+            <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <div className="w-9 h-9 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-base shadow-lg">
+                H
+              </div>
+              <span className="text-xl font-bold text-blue-900 tracking-tight">Humnabad</span>
+            </Link>
+
+            {/* Marketplace Icon */}
+            <Link
+              to="/marketplace"
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg font-medium transition-all ${
+                isActive('/marketplace')
+                  ? 'bg-blue-900/10 text-blue-900'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-blue-900'
+              }`}
+              title="Marketplace"
+            >
+              <ShoppingBag className="text-xl" />
+              <span className="text-sm font-semibold">Marketplace</span>
+            </Link>
+          </div>
+
+          {/* Center: Search Bar */}
+          <div className="flex-1 max-w-xl mx-6">
+            <form onSubmit={handleSearch} className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
+              <input
+                type="text"
+                placeholder="Search posts and people..."
+                value={searchQuery}
+                onChange={handleSearchChange}
+                className="w-full pl-10 pr-10 py-2.5 bg-gray-100 border-0 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white transition-all"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  <X className="text-lg" />
+                </button>
+              )}
+            </form>
+          </div>
+
+          {/* Right: Create Post + Profile */}
+          <div className="flex items-center gap-4">
+            <button
+              className="flex items-center gap-2 px-4 py-2 bg-blue-900 text-white rounded-lg font-medium text-sm shadow-md hover:bg-blue-950 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 transition-all"
+              onClick={handleCreatePost}
+            >
+              <Plus className="text-lg" />
+              <span>Post</span>
+            </button>
+
+            {/* Profile Section */}
+            <div className="relative">
+              {isAuthenticated && user ? (
+                <button
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-all"
+                  onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+                >
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 overflow-hidden">
+                    {user.photoURL ? (
+                      <img src={user.photoURL} alt={user.name} className="w-full h-full object-cover" />
+                    ) : (
+                      user.name?.charAt(0)?.toUpperCase() || 'U'
+                    )}
+                  </div>
+                  <span className="text-sm font-semibold text-gray-900 max-w-[120px] truncate">
+                    {user.name || 'User'}
+                  </span>
+                  <ChevronDown className={`text-lg text-gray-400 transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
+                </button>
+              ) : (
+                <button
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-all"
+                  onClick={() => setShowLogin(true)}
+                >
+                  <User className="text-lg text-gray-600" />
+                  <span className="text-sm font-semibold text-gray-900">Sign In</span>
+                </button>
+              )}
+
+              {/* Profile Dropdown Menu */}
+              {showProfileDropdown && (
+                <div className="absolute top-full right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden">
+                  <button
+                    className="flex items-center gap-3 px-4 py-3 w-full text-gray-900 font-medium hover:bg-blue-900/4 transition-all"
+                    onClick={handleManageProfile}
+                  >
+                    <UserCircle className="text-xl text-gray-600" />
+                    <span>Profile</span>
+                  </button>
+                  <button
+                    className="flex items-center gap-3 px-4 py-3 w-full text-gray-900 font-medium hover:bg-blue-900/4 transition-all"
+                    onClick={() => {
+                      setShowProfileDropdown(false);
+                      navigate('/settings');
+                    }}
+                  >
+                    <Settings className="text-xl text-gray-600" />
+                    <span>Settings</span>
+                  </button>
+
+                  {/* Business Owner Options */}
+                  {user && user.role === UserRole.BUSINESS_OWNER && user.businessId && (
+                    <>
+                      <div className="border-t border-gray-100 my-1" />
+                      <button
+                        className="flex items-center gap-3 px-4 py-3 w-full text-blue-900 font-semibold hover:bg-blue-900/4 transition-all"
+                        onClick={() => {
+                          setShowProfileDropdown(false);
+                          navigate('/business/dashboard');
+                        }}
+                      >
+                        <Briefcase className="text-xl text-blue-900" />
+                        <span>Business Dashboard</span>
+                      </button>
+                    </>
+                  )}
+
+                  {/* Register Business (for regular users) */}
+                  {user && user.role === UserRole.USER && !user.hasPendingBusinessRegistration && !user.businessId && (
+                    <>
+                      <div className="border-t border-gray-100 my-1" />
+                      <button
+                        className="flex items-center gap-3 px-4 py-3 w-full text-green-700 font-semibold hover:bg-green-50 transition-all"
+                        onClick={() => {
+                          setShowProfileDropdown(false);
+                          setShowBusinessRegistration(true);
+                        }}
+                      >
+                        <Briefcase className="text-xl text-green-700" />
+                        <span>Register Business</span>
+                      </button>
+                    </>
+                  )}
+
+                  {/* Pending Business Application */}
+                  {user && user.hasPendingBusinessRegistration && (
+                    <>
+                      <div className="border-t border-gray-100 my-1" />
+                      <div className="px-4 py-3 bg-yellow-50">
+                        <p className="text-xs text-yellow-800 font-medium">
+                          Business registration pending approval
+                        </p>
+                      </div>
+                    </>
+                  )}
+
+                  {/* Admin Panel */}
+                  {hasAdminAccess && (
+                    <>
+                      <div className="border-t border-gray-100 my-1" />
+                      <button
+                        className="flex items-center gap-3 px-4 py-3 w-full text-red-600 font-semibold hover:bg-red-50 transition-all"
+                        onClick={() => {
+                          setShowProfileDropdown(false);
+                          navigate('/admin');
+                        }}
+                      >
+                        <Home className="text-xl text-red-600" />
+                        <span>Admin Panel</span>
+                      </button>
+                    </>
+                  )}
+
+                  <div className="border-t border-gray-100 my-1" />
+                  <button
+                    className="flex items-center gap-3 px-4 py-3 w-full text-red-600 font-medium hover:bg-red-50 transition-all"
+                    onClick={handleLogout}
+                  >
+                    <LogOut className="text-xl text-red-600" />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
       {/* ========================================
           MOBILE TOP HEADER
           ======================================== */}
@@ -94,212 +302,6 @@ const Header = () => {
           </button>
         </div>
       </header>
-
-      {/* ========================================
-          DESKTOP FLOATING CREATE BUTTON
-          ======================================== */}
-      <button
-        className="hidden md:flex items-center justify-center fixed bottom-8 right-8 w-14 h-14 bg-blue-900 text-white rounded-full shadow-2xl hover:bg-blue-950 hover:-translate-y-1 hover:scale-105 active:-translate-y-0.5 active:scale-100 transition-all z-50"
-        onClick={handleCreatePost}
-        title="Create Post"
-      >
-        <Plus className="text-2xl" />
-      </button>
-
-      {/* ========================================
-          DESKTOP SIDEBAR
-          ======================================== */}
-      <aside className="hidden md:block fixed top-0 left-0 h-screen w-64 lg:w-72 z-40 bg-white border-r border-gray-200 shadow-sm">
-        <div className="flex flex-col h-full py-6 px-4 lg:px-6 overflow-y-auto">
-        {/* Logo Section */}
-        <Link to="/" className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100">
-          <div className="w-9 h-9 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-base shadow-lg">
-            H
-          </div>
-          <span className="text-xl font-bold text-blue-900 tracking-tight">Humnabad</span>
-        </Link>
-
-        {/* Navigation */}
-        <nav className="flex flex-col gap-1 flex-1 pb-4">
-          <Link
-            to="/"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-medium transition-all relative ${
-              isActive('/')
-                ? 'bg-gradient-to-r from-blue-900/8 to-blue-500/8 text-blue-900 font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-0.5 before:h-3/5 before:bg-blue-900 before:rounded-r'
-                : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
-            }`}
-          >
-            {isActive('/') ? <Home className="text-xl flex-shrink-0" /> : <Home className="text-xl flex-shrink-0" />}
-            <span>Feed</span>
-          </Link>
-
-          <Link
-            to="/marketplace"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-medium transition-all relative ${
-              isActive('/marketplace')
-                ? 'bg-gradient-to-r from-blue-900/8 to-blue-500/8 text-blue-900 font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-0.5 before:h-3/5 before:bg-blue-900 before:rounded-r'
-                : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
-            }`}
-          >
-            {isActive('/marketplace') ? <ShoppingBag className="text-xl flex-shrink-0" /> : <ShoppingBag className="text-xl flex-shrink-0" />}
-            <span>Marketplace</span>
-          </Link>
-
-          <Link
-            to="/about"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-md font-medium transition-all relative ${
-              isActive('/about')
-                ? 'bg-gradient-to-r from-blue-900/8 to-blue-500/8 text-blue-900 font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-0.5 before:h-3/5 before:bg-blue-900 before:rounded-r'
-                : 'text-gray-600 hover:bg-blue-900/4 hover:text-blue-900 hover:translate-x-0.5'
-            }`}
-          >
-            {isActive('/about') ? <Info className="text-xl flex-shrink-0" /> : <Info className="text-xl flex-shrink-0" />}
-            <span>About</span>
-          </Link>
-        </nav>
-
-        {/* Profile Section - Bottom of Sidebar */}
-        <div className="mt-auto pt-4 border-t border-gray-100 relative">
-          {/* Profile Dropdown Menu */}
-          <div
-            className={`absolute bottom-full left-4 right-4 mb-2 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden transition-all ${
-              showProfileDropdown ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible translate-y-2'
-            }`}
-          >
-            <button
-              className="flex items-center gap-3 px-4 py-3 w-full text-gray-900 font-medium hover:bg-blue-900/4 transition-all"
-              onClick={handleManageProfile}
-            >
-              <UserCircle className="text-xl text-gray-600" />
-              <span>Profile</span>
-            </button>
-            <button
-              className="flex items-center gap-3 px-4 py-3 w-full text-gray-900 font-medium hover:bg-blue-900/4 transition-all"
-              onClick={() => {
-                setShowProfileDropdown(false);
-                navigate('/settings');
-              }}
-            >
-              <Settings className="text-xl text-gray-600" />
-              <span>Settings</span>
-            </button>
-
-            {/* Business Owner Options */}
-            {user && user.role === UserRole.BUSINESS_OWNER && user.businessId && (
-              <>
-                <div className="border-t border-gray-100 my-1" />
-                <button
-                  className="flex items-center gap-3 px-4 py-3 w-full text-blue-900 font-semibold hover:bg-blue-900/4 transition-all"
-                  onClick={() => {
-                    setShowProfileDropdown(false);
-                    navigate('/business/dashboard');
-                  }}
-                >
-                  <Briefcase className="text-xl text-blue-900" />
-                  <span>Business Dashboard</span>
-                </button>
-              </>
-            )}
-
-            {/* Register Business (for regular users) */}
-            {user && user.role === UserRole.USER && !user.hasPendingBusinessRegistration && !user.businessId && (
-              <>
-                <div className="border-t border-gray-100 my-1" />
-                <button
-                  className="flex items-center gap-3 px-4 py-3 w-full text-green-700 font-semibold hover:bg-green-50 transition-all"
-                  onClick={() => {
-                    setShowProfileDropdown(false);
-                    setShowBusinessRegistration(true);
-                  }}
-                >
-                  <Briefcase className="text-xl text-green-700" />
-                  <span>Register Business</span>
-                </button>
-              </>
-            )}
-
-            {/* Pending Business Application */}
-            {user && user.hasPendingBusinessRegistration && (
-              <>
-                <div className="border-t border-gray-100 my-1" />
-                <div className="px-4 py-3 bg-yellow-50">
-                  <p className="text-xs text-yellow-800 font-medium">
-                    Business registration pending approval
-                  </p>
-                </div>
-              </>
-            )}
-
-            {/* Admin Panel */}
-            {hasAdminAccess && (
-              <>
-                <div className="border-t border-gray-100 my-1" />
-                <button
-                  className="flex items-center gap-3 px-4 py-3 w-full text-red-600 font-semibold hover:bg-red-50 transition-all"
-                  onClick={() => {
-                    setShowProfileDropdown(false);
-                    navigate('/admin');
-                  }}
-                >
-                  <Home className="text-xl text-red-600" />
-                  <span>Admin Panel</span>
-                </button>
-              </>
-            )}
-
-            <div className="border-t border-gray-100 my-1" />
-            <button
-              className="flex items-center gap-3 px-4 py-3 w-full text-red-600 font-medium hover:bg-red-50 transition-all"
-              onClick={handleLogout}
-            >
-              <LogOut className="text-xl text-red-600" />
-              <span>Logout</span>
-            </button>
-          </div>
-
-          {/* Profile Button */}
-          {isAuthenticated && user ? (
-            <button
-              className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg hover:bg-blue-900/4 transition-all"
-              onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-            >
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 overflow-hidden">
-                {user.photoURL ? (
-                  <img src={user.photoURL} alt={user.name} className="w-full h-full object-cover" />
-                ) : (
-                  user.name?.charAt(0)?.toUpperCase() || 'U'
-                )}
-              </div>
-              <div className="flex-1 text-left min-w-0 flex flex-col justify-center">
-                <span className="text-sm font-semibold text-gray-900 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">
-                  {user.name || 'User'}
-                </span>
-                <span className="text-xs text-gray-500 leading-tight">
-                  {(() => {
-                    const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
-                    return userRole.charAt(0).toUpperCase() + userRole.slice(1);
-                  })()}
-                </span>
-              </div>
-              <ChevronUp className={`text-lg text-gray-400 transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
-            </button>
-          ) : (
-            <button
-              className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg hover:bg-blue-900/4 transition-all"
-              onClick={() => setShowLogin(true)}
-            >
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold flex-shrink-0">
-                <User className="text-lg" />
-              </div>
-              <div className="flex-1 text-left min-w-0 flex flex-col justify-center">
-                <span className="text-sm font-semibold text-gray-900 leading-tight">Sign In</span>
-                <span className="text-xs text-gray-500 leading-tight">Get started</span>
-              </div>
-            </button>
-          )}
-        </div>
-        </div>
-      </aside>
 
       {/* ========================================
           MOBILE BOTTOM NAVIGATION
