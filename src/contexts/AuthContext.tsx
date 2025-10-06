@@ -5,6 +5,7 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '@config/firebase';
+import { UserRole, UserStatus, VerificationType, hasAdminAccess } from '@/types/enums';
 
 // Development mode flag
 const IS_DEV_MODE = import.meta.env.DEV && !import.meta.env.VITE_FIREBASE_API_KEY;
@@ -18,7 +19,20 @@ export interface UserProfile {
   location?: string;
   gender?: 'male' | 'female' | 'other';
   dateOfBirth?: Date;
-  isAdmin: boolean;
+
+  // Role-based access control
+  role: UserRole;
+  status: UserStatus;
+
+  // Verification
+  isVerified: boolean;
+  verificationType: VerificationType;
+  verifiedAt: Date | null;
+  verifiedBy: string | null;
+
+  // Legacy field - keep for backward compatibility during migration
+  isAdmin?: boolean;
+
   createdAt: Date;
 }
 
@@ -36,7 +50,8 @@ interface AuthContextType {
   user: UserProfile | null;
   loading: boolean;
   isAuthenticated: boolean;
-  isAdmin: boolean;
+  isAdmin: boolean; // Keep for backward compatibility
+  hasAdminAccess: boolean; // New role-based check
   sendOTP: (phoneNumber: string) => Promise<ConfirmationResult | any>;
   verifyOTP: (code: string, confirmationResult?: ConfirmationResult | any) => Promise<void>;
   updateProfile: (data: Partial<UserProfile>) => Promise<void>;
@@ -81,6 +96,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
         if (userDoc.exists()) {
           const userData = userDoc.data() as UserProfile;
+
+          // Migration logic: If user has isAdmin but no role, set role based on isAdmin
+          if (userData.isAdmin && !userData.role) {
+            userData.role = UserRole.ADMIN;
+          } else if (!userData.role) {
+            userData.role = UserRole.USER;
+          }
+
+          // Set default values for new fields if missing
+          if (!userData.status) userData.status = UserStatus.ACTIVE;
+          if (userData.isVerified === undefined) userData.isVerified = false;
+          if (!userData.verificationType) userData.verificationType = VerificationType.NONE;
+          if (!userData.verifiedAt) userData.verifiedAt = null;
+          if (!userData.verifiedBy) userData.verifiedBy = null;
+
           // Ensure photoURL is included
           setUser({
             ...userData,
@@ -116,7 +146,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           name: 'Dev User',
           phoneNumber: confirmationResult.phoneNumber || '+919999999999',
           location: 'Humnabad',
-          isAdmin: true, // Dev users are admins
+          role: UserRole.ADMIN, // Dev users are admins
+          status: UserStatus.ACTIVE,
+          isVerified: true,
+          verificationType: VerificationType.PHONE,
+          verifiedAt: new Date(),
+          verifiedBy: null,
+          isAdmin: true, // Legacy field for backward compatibility
           createdAt: new Date(),
         };
         setUser(mockUser);
@@ -139,13 +175,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         name: '',
         phoneNumber: firebaseUser.phoneNumber || '',
         location: '',
-        isAdmin: false,
+        role: UserRole.USER, // Default to regular user
+        status: UserStatus.PENDING_VERIFICATION,
+        isVerified: false,
+        verificationType: VerificationType.NONE,
+        verifiedAt: null,
+        verifiedBy: null,
+        isAdmin: false, // Legacy field
         createdAt: new Date(),
       };
       await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
       setUser(newUser);
     } else {
-      setUser(userDoc.data() as UserProfile);
+      const userData = userDoc.data() as UserProfile;
+
+      // Migration logic: If user has isAdmin but no role, set role based on isAdmin
+      if (userData.isAdmin && !userData.role) {
+        userData.role = UserRole.ADMIN;
+      } else if (!userData.role) {
+        userData.role = UserRole.USER;
+      }
+
+      // Set default values for new fields if missing
+      if (!userData.status) userData.status = UserStatus.ACTIVE;
+      if (userData.isVerified === undefined) userData.isVerified = false;
+      if (!userData.verificationType) userData.verificationType = VerificationType.NONE;
+      if (!userData.verifiedAt) userData.verifiedAt = null;
+      if (!userData.verifiedBy) userData.verifiedBy = null;
+
+      setUser(userData);
     }
   };
 
@@ -185,7 +243,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         user,
         loading,
         isAuthenticated: !!user,
-        isAdmin: IS_DEV_MODE ? true : (user?.isAdmin || false), // DEV MODE: All users are admin
+        isAdmin: IS_DEV_MODE ? true : (user?.isAdmin || false), // Legacy, kept for backward compatibility
+        hasAdminAccess: IS_DEV_MODE ? true : (user ? hasAdminAccess(user.role) : false), // Role-based check
         sendOTP,
         verifyOTP,
         updateProfile,

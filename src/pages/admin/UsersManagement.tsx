@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
 import { HiMagnifyingGlass, HiShieldCheck, HiShieldExclamation, HiCheck, HiXMark } from 'react-icons/hi2';
 import { User } from '@/types/user';
-import { getUsers, toggleUserAdmin, toggleUserVerified } from '@services/firebase/firestore';
+import { UserRole, VerificationType, getRoleBadgeColor } from '@/types/enums';
+import { getUsers, updateUserRole, verifyUser, toggleUserVerified } from '@services/firebase/firestore';
+import { useAuth } from '@hooks/useAuth';
 import toast from 'react-hot-toast';
 
 const UsersManagement = () => {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'verified' | 'regular'>('all');
+  const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'manager' | 'verified' | 'regular'>('all');
 
   useEffect(() => {
     fetchUsers();
@@ -27,26 +30,35 @@ const UsersManagement = () => {
     }
   };
 
-  const handleToggleAdmin = async (userId: string, currentStatus: boolean, userName: string) => {
-    const action = currentStatus ? 'remove admin from' : 'make admin';
-    if (!confirm(`Are you sure you want to ${action} "${userName}"?`)) return;
+  const handleRoleChange = async (userId: string, newRole: UserRole, userName: string) => {
+    if (!currentUser) return;
+
+    if (!confirm(`Are you sure you want to change "${userName}"'s role to ${newRole}?`)) return;
 
     try {
-      await toggleUserAdmin(userId, !currentStatus);
-      toast.success(`Successfully ${currentStatus ? 'removed admin from' : 'made'} ${userName} ${currentStatus ? '' : 'an admin'}`);
+      await updateUserRole(userId, newRole, currentUser.uid);
+      toast.success(`Successfully changed ${userName}'s role to ${newRole}`);
       fetchUsers();
     } catch (error) {
-      console.error('Error toggling admin status:', error);
-      toast.error('Failed to update admin status');
+      console.error('Error updating role:', error);
+      toast.error('Failed to update role');
     }
   };
 
-  const handleToggleVerified = async (userId: string, currentStatus: boolean, userName: string) => {
+  const handleVerifyUser = async (userId: string, currentStatus: boolean, userName: string) => {
+    if (!currentUser) return;
+
     const action = currentStatus ? 'unverify' : 'verify';
     if (!confirm(`Are you sure you want to ${action} "${userName}"?`)) return;
 
     try {
-      await toggleUserVerified(userId, !currentStatus);
+      if (!currentStatus) {
+        // Verifying user
+        await verifyUser(userId, VerificationType.MANUAL, currentUser.uid);
+      } else {
+        // Unverifying user (using legacy function for now)
+        await toggleUserVerified(userId, false);
+      }
       toast.success(`Successfully ${currentStatus ? 'unverified' : 'verified'} ${userName}`);
       fetchUsers();
     } catch (error) {
@@ -73,12 +85,14 @@ const UsersManagement = () => {
       user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.location?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    // Role filter
+    // Role filter (support both new role field and legacy isAdmin)
+    const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
     const matchesRole =
       filterRole === 'all' ||
-      (filterRole === 'admin' && user.isAdmin) ||
-      (filterRole === 'verified' && user.isVerified && !user.isAdmin) ||
-      (filterRole === 'regular' && !user.isAdmin && !user.isVerified);
+      (filterRole === 'admin' && userRole === UserRole.ADMIN) ||
+      (filterRole === 'manager' && userRole === UserRole.MANAGER) ||
+      (filterRole === 'verified' && user.isVerified && userRole === UserRole.USER) ||
+      (filterRole === 'regular' && !user.isVerified && userRole === UserRole.USER);
 
     return matchesSearch && matchesRole;
   });
@@ -115,7 +129,7 @@ const UsersManagement = () => {
 
           {/* Role Filter */}
           <div className="flex gap-2">
-            {['all', 'admin', 'verified', 'regular'].map((role) => (
+            {['all', 'admin', 'manager', 'verified', 'regular'].map((role) => (
               <button
                 key={role}
                 onClick={() => setFilterRole(role as typeof filterRole)}
@@ -188,31 +202,37 @@ const UsersManagement = () => {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-2">
-                        {user.isAdmin && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Admin</span>
-                        )}
+                        {(() => {
+                          const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
+                          return (
+                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleBadgeColor(userRole)}`}>
+                              {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
+                            </span>
+                          );
+                        })()}
                         {user.isVerified && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Verified</span>
-                        )}
-                        {!user.isAdmin && !user.isVerified && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">Regular</span>
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            <HiCheck className="inline-block mr-1" />Verified
+                          </span>
                         )}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleToggleAdmin(user.uid, user.isAdmin, user.name)}
-                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
-                            user.isAdmin
-                              ? 'bg-red-100 text-red-700 hover:bg-red-200'
-                              : 'bg-blue-600 text-white hover:bg-blue-700'
-                          }`}
+                        {/* Role Dropdown */}
+                        <select
+                          value={user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER)}
+                          onChange={(e) => handleRoleChange(user.uid, e.target.value as UserRole, user.name)}
+                          className="px-3 py-1.5 rounded-md text-sm border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                         >
-                          {user.isAdmin ? <><HiXMark />Remove</> : <><HiShieldCheck />Admin</>}
-                        </button>
+                          <option value={UserRole.ADMIN}>Admin</option>
+                          <option value={UserRole.MANAGER}>Manager</option>
+                          <option value={UserRole.USER}>User</option>
+                        </select>
+
+                        {/* Verify Button */}
                         <button
-                          onClick={() => handleToggleVerified(user.uid, user.isVerified, user.name)}
+                          onClick={() => handleVerifyUser(user.uid, user.isVerified, user.name)}
                           className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-sm transition-colors ${
                             user.isVerified
                               ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -232,22 +252,35 @@ const UsersManagement = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg border border-gray-200 p-4">
           <p className="text-sm text-gray-600">Total Users</p>
           <p className="text-2xl font-bold text-gray-900">{users.length}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-4">
           <p className="text-sm text-gray-600">Admins</p>
-          <p className="text-2xl font-bold text-red-600">{users.filter(u => u.isAdmin).length}</p>
+          <p className="text-2xl font-bold text-red-600">
+            {users.filter(u => (u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER)) === UserRole.ADMIN).length}
+          </p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <p className="text-sm text-gray-600">Managers</p>
+          <p className="text-2xl font-bold text-blue-600">
+            {users.filter(u => u.role === UserRole.MANAGER).length}
+          </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-4">
           <p className="text-sm text-gray-600">Verified</p>
-          <p className="text-2xl font-bold text-blue-600">{users.filter(u => u.isVerified).length}</p>
+          <p className="text-2xl font-bold text-green-600">{users.filter(u => u.isVerified).length}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Regular</p>
-          <p className="text-2xl font-bold text-gray-600">{users.filter(u => !u.isAdmin && !u.isVerified).length}</p>
+          <p className="text-sm text-gray-600">Regular Users</p>
+          <p className="text-2xl font-bold text-gray-600">
+            {users.filter(u => {
+              const role = u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER);
+              return role === UserRole.USER && !u.isVerified;
+            }).length}
+          </p>
         </div>
       </div>
     </div>

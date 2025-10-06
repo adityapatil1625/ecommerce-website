@@ -16,13 +16,14 @@ import {
   HiOutlineCog6Tooth,
 } from 'react-icons/hi2';
 import { useAuth } from '@hooks/useAuth';
+import { UserRole, getRoleBadgeColor } from '@/types/enums';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
 
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { user, isAuthenticated, hasAdminAccess, logout } = useAuth();
   const [showLogin, setShowLogin] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
@@ -182,7 +183,7 @@ const Header = () => {
               <HiOutlineCog6Tooth className="text-xl text-gray-600" />
               <span>Settings</span>
             </button>
-            {isAdmin && (
+            {hasAdminAccess && (
               <button
                 className="flex items-center gap-3 px-4 py-3 w-full text-blue-900 font-semibold hover:bg-blue-900/4 transition-all"
                 onClick={() => {
@@ -220,7 +221,12 @@ const Header = () => {
                 <span className="text-sm font-semibold text-gray-900 whitespace-nowrap overflow-hidden text-ellipsis leading-tight">
                   {user.name || 'User'}
                 </span>
-                <span className="text-xs text-gray-500 leading-tight">Online</span>
+                <span className="text-xs text-gray-500 leading-tight">
+                  {(() => {
+                    const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
+                    return userRole.charAt(0).toUpperCase() + userRole.slice(1);
+                  })()}
+                </span>
               </div>
               <HiChevronUp className={`text-lg text-gray-400 transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
             </button>
