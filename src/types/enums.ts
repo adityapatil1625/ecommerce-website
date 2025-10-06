@@ -14,20 +14,22 @@
  * - Can create/edit/delete any content
  * - Has dashboard analytics access
  *
- * MANAGER: Limited admin portal access + public site
- * - Can manage their own business content
- * - Can view limited analytics for their listings
- * - Can respond to inquiries on their products/services
- * - Cannot manage other users or system settings
+ * BUSINESS_OWNER: Business dashboard access + public site
+ * - Can manage their own verified business
+ * - Can add/edit products and services
+ * - Can view analytics for their business
+ * - Can switch between USER and BUSINESS_OWNER roles
+ * - Cannot access admin features
  *
  * USER: Public site access only
  * - Can create posts and listings (subject to approval)
  * - Can interact with community content
- * - No admin portal access
+ * - Can apply to become business owner
+ * - No admin or business dashboard access
  */
 export enum UserRole {
   ADMIN = 'admin',
-  MANAGER = 'manager',
+  BUSINESS_OWNER = 'business_owner',
   USER = 'user',
 }
 
@@ -94,6 +96,77 @@ export enum ListingCategory {
   RENTALS = 'rentals',
   JOBS = 'jobs',
   OTHER = 'other',
+}
+
+// ============= BUSINESS/MERCHANT ENUMS =============
+
+/**
+ * Business Status - Verification and operational status
+ */
+export enum BusinessStatus {
+  PENDING_VERIFICATION = 'pending_verification',
+  VERIFIED = 'verified',
+  REJECTED = 'rejected',
+  SUSPENDED = 'suspended',
+  INACTIVE = 'inactive',
+}
+
+/**
+ * Business Category - Type of business
+ */
+export enum BusinessCategory {
+  GROCERY = 'grocery',
+  ELECTRONICS = 'electronics',
+  CLOTHING = 'clothing',
+  RESTAURANTS = 'restaurants',
+  MEDICAL = 'medical',
+  HARDWARE = 'hardware',
+  MOBILE_ACCESSORIES = 'mobile_accessories',
+  JEWELRY = 'jewelry',
+  FOOTWEAR = 'footwear',
+  BOOKS_STATIONERY = 'books_stationery',
+  PLUMBING = 'plumbing',
+  ELECTRICAL = 'electrical',
+  CARPENTRY = 'carpentry',
+  SALON_BEAUTY = 'salon_beauty',
+  PHOTOGRAPHY = 'photography',
+  TAILORING = 'tailoring',
+  AUTOMOBILE_SERVICE = 'automobile_service',
+  REAL_ESTATE = 'real_estate',
+  EDUCATION_TUITION = 'education_tuition',
+  OTHER = 'other',
+}
+
+/**
+ * Document Type - Business verification documents
+ */
+export enum DocumentType {
+  GST_CERTIFICATE = 'gst_certificate',
+  TRADE_LICENSE = 'trade_license',
+  SHOP_ACT = 'shop_act',
+  AADHAR_CARD = 'aadhar_card',
+  PAN_CARD = 'pan_card',
+  OTHER = 'other',
+}
+
+/**
+ * Category Approval Status - For additional category requests
+ */
+export enum CategoryApprovalStatus {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+}
+
+/**
+ * Pricing Type - How products/services are priced
+ */
+export enum PricingType {
+  FIXED = 'fixed',
+  STARTING_AT = 'starting_at',
+  CONTACT_FOR_PRICE = 'contact_for_price',
+  PER_HOUR = 'per_hour',
+  PER_DAY = 'per_day',
 }
 
 // ============= ADMIN ENUMS =============
@@ -165,7 +238,14 @@ export enum NotificationType {
  * Check if user has admin portal access
  */
 export const hasAdminAccess = (role: UserRole): boolean => {
-  return role === UserRole.ADMIN || role === UserRole.MANAGER;
+  return role === UserRole.ADMIN;
+};
+
+/**
+ * Check if user is business owner
+ */
+export const isBusinessOwner = (role: UserRole): boolean => {
+  return role === UserRole.BUSINESS_OWNER;
 };
 
 /**
@@ -184,13 +264,11 @@ export const getRolePermissions = (role: UserRole): Permission[] => {
       // Admins have all permissions
       return Object.values(Permission);
 
-    case UserRole.MANAGER:
-      // Managers have limited permissions
+    case UserRole.BUSINESS_OWNER:
+      // Business owners have limited permissions for their own business
       return [
-        Permission.VIEW_ALL_LISTINGS,
         Permission.MANAGE_OWN_LISTINGS,
         Permission.VIEW_OWN_ANALYTICS,
-        Permission.APPROVE_LISTINGS, // Can approve their own category listings
       ];
 
     case UserRole.USER:
@@ -217,10 +295,10 @@ export const getRoleLabel = (role: UserRole): string => {
   switch (role) {
     case UserRole.ADMIN:
       return 'Administrator';
-    case UserRole.MANAGER:
-      return 'Business Manager';
+    case UserRole.BUSINESS_OWNER:
+      return 'Business Owner';
     case UserRole.USER:
-      return 'Community Member';
+      return 'User';
     default:
       return 'Unknown';
   }
@@ -233,9 +311,58 @@ export const getRoleBadgeColor = (role: UserRole): string => {
   switch (role) {
     case UserRole.ADMIN:
       return 'bg-gradient-to-r from-red-500 to-pink-500 text-white';
-    case UserRole.MANAGER:
+    case UserRole.BUSINESS_OWNER:
       return 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white';
     case UserRole.USER:
+      return 'bg-gray-100 text-gray-700';
+    default:
+      return 'bg-gray-100 text-gray-600';
+  }
+};
+
+/**
+ * Get business category label
+ */
+export const getBusinessCategoryLabel = (category: BusinessCategory): string => {
+  const labels: Record<BusinessCategory, string> = {
+    [BusinessCategory.GROCERY]: 'Grocery & Provisions',
+    [BusinessCategory.ELECTRONICS]: 'Electronics',
+    [BusinessCategory.CLOTHING]: 'Clothing & Fashion',
+    [BusinessCategory.RESTAURANTS]: 'Restaurants & Food',
+    [BusinessCategory.MEDICAL]: 'Medical & Pharmacy',
+    [BusinessCategory.HARDWARE]: 'Hardware & Tools',
+    [BusinessCategory.MOBILE_ACCESSORIES]: 'Mobile & Accessories',
+    [BusinessCategory.JEWELRY]: 'Jewelry & Ornaments',
+    [BusinessCategory.FOOTWEAR]: 'Footwear',
+    [BusinessCategory.BOOKS_STATIONERY]: 'Books & Stationery',
+    [BusinessCategory.PLUMBING]: 'Plumbing Services',
+    [BusinessCategory.ELECTRICAL]: 'Electrical Services',
+    [BusinessCategory.CARPENTRY]: 'Carpentry & Furniture',
+    [BusinessCategory.SALON_BEAUTY]: 'Salon & Beauty',
+    [BusinessCategory.PHOTOGRAPHY]: 'Photography & Studio',
+    [BusinessCategory.TAILORING]: 'Tailoring & Alterations',
+    [BusinessCategory.AUTOMOBILE_SERVICE]: 'Automobile Service',
+    [BusinessCategory.REAL_ESTATE]: 'Real Estate',
+    [BusinessCategory.EDUCATION_TUITION]: 'Education & Tuition',
+    [BusinessCategory.OTHER]: 'Other',
+  };
+  return labels[category] || category;
+};
+
+/**
+ * Get business status badge color
+ */
+export const getBusinessStatusColor = (status: BusinessStatus): string => {
+  switch (status) {
+    case BusinessStatus.VERIFIED:
+      return 'bg-green-100 text-green-700';
+    case BusinessStatus.PENDING_VERIFICATION:
+      return 'bg-yellow-100 text-yellow-700';
+    case BusinessStatus.REJECTED:
+      return 'bg-red-100 text-red-700';
+    case BusinessStatus.SUSPENDED:
+      return 'bg-orange-100 text-orange-700';
+    case BusinessStatus.INACTIVE:
       return 'bg-gray-100 text-gray-700';
     default:
       return 'bg-gray-100 text-gray-600';

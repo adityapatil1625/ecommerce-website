@@ -1,0 +1,205 @@
+import { Timestamp } from 'firebase/firestore';
+import {
+  BusinessStatus,
+  BusinessCategory,
+  DocumentType,
+  CategoryApprovalStatus,
+  PricingType,
+} from './enums';
+
+/**
+ * Business Document - Verification documents uploaded by merchant
+ */
+export interface BusinessDocument {
+  type: DocumentType;
+  url: string;
+  fileName: string;
+  uploadedAt: Timestamp;
+  verifiedAt: Timestamp | null;
+  verifiedBy: string | null; // Admin user ID
+}
+
+/**
+ * Owner Aadhar Information
+ */
+export interface AadharInfo {
+  number: string; // Masked: XXXX-XXXX-1234
+  name: string;
+  address: string;
+  documentUrl: string;
+}
+
+/**
+ * Business Address
+ */
+export interface BusinessAddress {
+  street: string;
+  area: string;
+  city: string;
+  state: string;
+  pincode: string;
+  landmark?: string;
+}
+
+/**
+ * Business Contact Information
+ */
+export interface BusinessContact {
+  phone: string;
+  whatsapp: string;
+  email?: string;
+  website?: string;
+}
+
+/**
+ * Category Approval Request
+ */
+export interface CategoryRequest {
+  id: string;
+  category: BusinessCategory;
+  customCategory?: string; // If category is OTHER
+  requestedAt: Timestamp;
+  status: CategoryApprovalStatus;
+  approvedBy?: string; // Admin user ID
+  approvedAt?: Timestamp;
+  rejectedReason?: string;
+}
+
+/**
+ * Business Analytics
+ */
+export interface BusinessAnalytics {
+  totalViews: number;
+  totalContacts: number;
+  totalProducts: number;
+  activeProducts: number;
+  lastUpdated: Timestamp;
+}
+
+/**
+ * Business - Main business/merchant entity
+ */
+export interface Business {
+  id: string;
+  ownerId: string; // User ID of business owner
+  ownerName: string;
+  ownerPhone: string;
+  ownerEmail: string;
+
+  // Business Details
+  businessName: string;
+  address: BusinessAddress;
+  contact: BusinessContact;
+
+  // Categories
+  approvedCategories: BusinessCategory[];
+  pendingCategories: CategoryRequest[];
+
+  // Verification Documents
+  gstNumber?: string;
+  gstDocument?: BusinessDocument;
+  registrationDocument?: BusinessDocument;
+  ownerAadhar: AadharInfo;
+  additionalDocuments?: BusinessDocument[];
+
+  // Status
+  status: BusinessStatus;
+  verifiedAt: Timestamp | null;
+  verifiedBy: string | null; // Admin user ID
+  rejectedReason?: string;
+
+  // Analytics
+  analytics: BusinessAnalytics;
+
+  // Metadata
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  isActive: boolean;
+}
+
+/**
+ * Business Registration Data - For creating new business
+ */
+export interface BusinessRegistrationData {
+  // Owner Info
+  ownerName: string;
+  ownerPhone: string;
+  ownerEmail: string;
+  ownerAadhar: {
+    number: string;
+    name: string;
+    address: string;
+    document: File;
+  };
+
+  // Business Info
+  businessName: string;
+  address: BusinessAddress;
+  contact: BusinessContact;
+  categories: BusinessCategory[];
+
+  // Documents
+  gstNumber?: string;
+  gstDocument?: File;
+  registrationDocument?: File;
+  additionalDocuments?: File[];
+}
+
+/**
+ * Product/Service Listing
+ */
+export interface Product {
+  id: string;
+  businessId: string;
+  businessName: string;
+
+  // Product Details
+  name: string;
+  description: string;
+  category: BusinessCategory;
+  images: string[]; // Max 4 images
+
+  // Pricing
+  pricingType: PricingType;
+  price?: number;
+  currency: 'INR';
+
+  // Availability
+  isAvailable: boolean;
+  stock?: number; // Optional stock count
+
+  // Analytics
+  views: number;
+  contacts: number;
+
+  // Metadata
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+  createdBy: string; // User ID
+}
+
+/**
+ * Product Creation Data
+ */
+export interface ProductCreateData {
+  name: string;
+  description: string;
+  category: BusinessCategory;
+  images?: File[];
+  pricingType: PricingType;
+  price?: number;
+  stock?: number;
+}
+
+/**
+ * Product Update Data
+ */
+export interface ProductUpdateData {
+  name?: string;
+  description?: string;
+  images?: string[];
+  pricingType?: PricingType;
+  price?: number;
+  isAvailable?: boolean;
+  stock?: number;
+}
