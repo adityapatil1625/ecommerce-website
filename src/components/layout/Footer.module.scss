@@ -5,15 +5,6 @@
   background: linear-gradient(to bottom, $color-white, $color-bg-secondary);
   margin-top: $spacing-5xl;
   padding: $spacing-3xl 0 $spacing-xl;
-
-  // Add left margin on desktop to match sidebar layout
-  @media (min-width: $breakpoint-md) {
-    margin-left: 260px;
-  }
-
-  @media (min-width: $breakpoint-lg) {
-    margin-left: 280px;
-  }
 }
 
 .gradientBar {
