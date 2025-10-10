@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, Filter, Plus, MapPin, IndianRupee, Eye, Tag, Briefcase, ArrowRight, Home } from 'lucide-react';
+import { Search, Filter, Plus, MapPin, IndianRupee, Eye, Tag, Briefcase, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { getApprovedListings } from '@services/firebase/marketplace';
 import { Listing, MarketplaceCategory } from '@/types/marketplace';
 import { UserRole } from '@/types/enums';
 import { useAuth } from '@hooks/useAuth';
 import Loading from '@components/common/Loading';
+import ContentLayout from '@components/common/ContentLayout';
 import styles from './Marketplace.module.scss';
 
 const CATEGORIES: { value: MarketplaceCategory; label: { en: string; kn: string } }[] = [
@@ -78,18 +79,10 @@ const Marketplace = () => {
   }
 
   return (
-    <div className={styles.container}>
-      {/* Floating Back to Home Button */}
-      <Link
-        to="/"
-        className="hidden md:flex fixed bottom-6 right-6 z-40 items-center gap-2 px-5 py-3 bg-blue-900 text-white rounded-full shadow-lg hover:bg-blue-950 hover:shadow-xl transition-all"
-      >
-        <Home className="text-base" />
-        <span className="font-medium">Home</span>
-      </Link>
-
-      {/* Header */}
-      <div className={styles.header}>
+    <ContentLayout>
+      <div className={styles.container}>
+        {/* Header */}
+        <div className={styles.header}>
         <div className={styles.headerContent}>
           <h1>{currentLanguage === 'en' ? 'Marketplace' : 'ಮಾರುಕಟ್ಟೆ'}</h1>
           <p>
@@ -322,7 +315,8 @@ const Marketplace = () => {
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </ContentLayout>
   );
 };
 

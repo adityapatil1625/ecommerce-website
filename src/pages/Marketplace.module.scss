@@ -1,8 +1,6 @@
 .container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  min-height: calc(100vh - 140px);
+  // ContentLayout handles width and spacing, so we just need to ensure proper structure
+  width: 100%;
 }
 
 .header {

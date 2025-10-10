@@ -318,7 +318,7 @@ const Header = () => {
           }`}
         >
           {isActive('/') ? <Home className="text-2xl" /> : <Home className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">Feed</span>
+          <span className="text-xs font-medium mt-0.5">Feeds</span>
         </Link>
 
         <Link
