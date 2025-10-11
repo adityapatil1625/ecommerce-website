@@ -19,7 +19,10 @@ export interface Post {
   isOfficial: boolean; // admin posts
   isPinned: boolean;
   status: PostStatus;
-  eventDate: Timestamp | null; // events only
+  eventDate: Timestamp | null; // events only (deprecated - use eventStartDate/eventEndDate)
+  eventStartDate?: Timestamp | null; // event start date
+  eventEndDate?: Timestamp | null; // event end date
+  eventVenue?: string | null; // event venue
   location: string | null;
   likes: number;
   shares: number;
@@ -44,6 +47,9 @@ export interface CreatePostData {
   media?: File[];
   tags?: string[];
   eventDate?: Date;
+  eventStartDate?: Date;
+  eventEndDate?: Date;
+  eventVenue?: string;
   location: string;
   language: Language;
 }
@@ -54,4 +60,7 @@ export interface UpdatePostData {
   tags?: string[];
   location?: string;
   eventDate?: Date;
+  eventStartDate?: Date;
+  eventEndDate?: Date;
+  eventVenue?: string;
 }

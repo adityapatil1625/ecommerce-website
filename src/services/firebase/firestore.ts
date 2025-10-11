@@ -103,6 +103,9 @@ export const createPost = async (
     isPinned: false,
     status: 'pending', // Requires admin approval
     eventDate: postData.eventDate ? Timestamp.fromDate(postData.eventDate) : null,
+    eventStartDate: postData.eventStartDate ? Timestamp.fromDate(postData.eventStartDate) : null,
+    eventEndDate: postData.eventEndDate ? Timestamp.fromDate(postData.eventEndDate) : null,
+    eventVenue: postData.eventVenue || null,
     location: postData.location || null,
     likes: 0,
     shares: 0,
@@ -196,6 +199,14 @@ export const updatePost = async (
 
   if (updates.eventDate) {
     updateData.eventDate = Timestamp.fromDate(updates.eventDate);
+  }
+
+  if (updates.eventStartDate) {
+    updateData.eventStartDate = Timestamp.fromDate(updates.eventStartDate);
+  }
+
+  if (updates.eventEndDate) {
+    updateData.eventEndDate = Timestamp.fromDate(updates.eventEndDate);
   }
 
   await updateDoc(postRef, updateData);

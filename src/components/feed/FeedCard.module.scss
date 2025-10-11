@@ -37,7 +37,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: $spacing-lg;
+  padding: $spacing-md $spacing-lg;
   padding-bottom: 0;
 }
 
@@ -48,8 +48,8 @@
 }
 
 .avatar {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: $radius-full;
   overflow: hidden;
   flex-shrink: 0;
@@ -70,7 +70,7 @@
   background: $color-primary;
   color: white;
   font-weight: $font-weight-semibold;
-  font-size: $font-size-lg;
+  font-size: $font-size-base;
 }
 
 .authorDetails {
@@ -84,12 +84,12 @@
   gap: $spacing-xs;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
-  font-size: $font-size-md;
+  font-size: $font-size-sm;
 }
 
 .verifiedBadge {
   color: $color-primary;
-  font-size: 1.1em;
+  font-size: 1em;
   flex-shrink: 0;
 }
 
@@ -97,8 +97,8 @@
   display: flex;
   align-items: center;
   gap: $spacing-xs;
-  margin-top: $spacing-xs;
-  font-size: $font-size-sm;
+  margin-top: 2px;
+  font-size: $font-size-xs;
   color: $color-text-secondary;
 }
 
@@ -149,26 +149,26 @@
 
 // Content
 .content {
-  padding: $spacing-lg;
-  padding-top: $spacing-md;
+  padding: $spacing-md $spacing-lg;
 }
 
 .title {
-  font-size: $font-size-xl;
+  font-size: $font-size-lg;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
-  margin-bottom: $spacing-sm;
-  line-height: $line-height-tight;
+  margin-bottom: $spacing-xs;
+  line-height: 1.4;
 
   @include respond-to('mobile') {
-    font-size: $font-size-lg;
+    font-size: $font-size-base;
   }
 }
 
 .text {
-  font-size: $font-size-md;
+  font-size: $font-size-sm;
   color: $color-text-primary;
-  line-height: $line-height-relaxed;
+  line-height: 1.6;
+  font-weight: $font-weight-regular;
   white-space: pre-wrap;
   word-wrap: break-word;
 }
@@ -199,7 +199,7 @@
 .carousel {
   position: relative;
   width: 100%;
-  max-height: 600px;
+  max-height: 450px;
   overflow: hidden;
   background: #000;
   display: flex;
@@ -211,7 +211,7 @@
 .carouselVideo {
   width: 100%;
   height: auto;
-  max-height: 600px;
+  max-height: 450px;
   display: block;
   object-fit: contain;
 }
@@ -281,13 +281,13 @@
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: $spacing-sm;
-  padding: 0 $spacing-lg $spacing-md;
+  gap: $spacing-xs;
+  padding: 0 $spacing-lg $spacing-sm;
 }
 
 .tag {
   color: $color-primary;
-  font-size: $font-size-sm;
+  font-size: $font-size-xs;
   font-weight: $font-weight-medium;
   text-decoration: none;
   transition: color $transition-fast;
@@ -301,27 +301,35 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: $spacing-sm;
-  padding: $spacing-md $spacing-lg $spacing-lg;
+  justify-content: space-between;
+  gap: $spacing-xs;
+  padding: $spacing-sm $spacing-lg $spacing-md;
   border-top: 1px solid $color-gray;
+}
+
+.actionsLeft,
+.actionsRight {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
 }
 
 .actionBtn {
   display: flex;
   align-items: center;
-  gap: $spacing-xs;
-  padding: $spacing-sm $spacing-md;
+  gap: 4px;
+  padding: $spacing-xs $spacing-sm;
   background: transparent;
   border: none;
   border-radius: $radius-md;
   color: $color-text-secondary;
-  font-size: $font-size-sm;
+  font-size: $font-size-xs;
   font-weight: $font-weight-medium;
   cursor: pointer;
   transition: all $transition-fast;
 
   svg {
-    font-size: 1.3em;
+    font-size: 1.2em;
   }
 
   &:hover {
@@ -644,14 +652,20 @@
 // Announcement title styling
 .feedCard.announcement {
   .title {
-    font-size: $font-size-2xl;
-    font-weight: $font-weight-bold;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
     color: #991b1b; // red-800
+    line-height: 1.4;
+
+    @include respond-to('mobile') {
+      font-size: $font-size-base;
+    }
   }
 
   .text {
-    font-size: $font-size-md;
-    line-height: $line-height-relaxed;
+    font-size: $font-size-sm;
+    line-height: 1.6;
+    font-weight: $font-weight-regular;
   }
 }
 

@@ -96,7 +96,7 @@ const Profile = () => {
       feedType = 'image';
     }
 
-    return {
+    const feedPost: FeedPost = {
       id: post.id,
       type: feedType,
       category: feedCategory,
@@ -119,6 +119,26 @@ const Profile = () => {
       isVerified: post.isOfficial,
       isPinned: post.isPinned,
     };
+
+    // Add event details if it's an event post
+    if (post.type === 'event' && post.eventStartDate && post.eventEndDate) {
+      feedPost.eventDetails = {
+        startDate: post.eventStartDate,
+        endDate: post.eventEndDate,
+        venue: post.eventVenue || undefined,
+        rsvpGoing: 0,
+        rsvpInterested: 0,
+      };
+    }
+
+    // Add announcement details if it's an announcement post
+    if (post.type === 'announcement') {
+      feedPost.announcementDetails = {
+        expiryDate: undefined, // Can be added if needed
+      };
+    }
+
+    return feedPost;
   };
 
   const handleDeletePost = async (postId: string) => {

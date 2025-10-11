@@ -240,13 +240,6 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
           </div>
         </div>
 
-        {feed.type !== 'text' && feed.category === 'post' && (
-          <div className={styles.feedType}>
-            <span className={`${styles.typeTag} ${styles[feed.type]}`}>
-              {feed.type}
-            </span>
-          </div>
-        )}
       </div>
 
       {/* Category-Specific Components */}
@@ -346,9 +339,37 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
 
       {/* Actions */}
       <div className={styles.actions}>
-        {/* Event RSVP Buttons */}
+        <div className={styles.actionsLeft}>
+          {/* Standard Like Button */}
+          <button
+            className={`${styles.actionBtn} ${liked ? styles.liked : ''}`}
+            onClick={handleLike}
+            disabled={loading}
+          >
+            <Heart size={18} />
+            <span>
+              {likeCount > 0 ? (
+                <>
+                  {likeCount}
+                  {latestLikers.length > 0 && (
+                    <span className={styles.likerName}> · {latestLikers[0]}{latestLikers.length > 1 ? ` +${latestLikers.length - 1}` : ''}</span>
+                  )}
+                </>
+              ) : (
+                'Like'
+              )}
+            </span>
+          </button>
+
+          <button className={styles.actionBtn} onClick={handleShare}>
+            <Share2 size={18} />
+            <span>Share</span>
+          </button>
+        </div>
+
+        {/* Event RSVP Buttons - Right aligned */}
         {feed.category === 'event' && (
-          <>
+          <div className={styles.actionsRight}>
             <button
               className={`${styles.actionBtn} ${styles.rsvpBtn} ${rsvpStatus === 'going' ? styles.active : ''}`}
               onClick={() => handleRSVP('going')}
@@ -371,34 +392,8 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
                 {rsvpInterested > 0 && ` (${rsvpInterested})`}
               </span>
             </button>
-          </>
+          </div>
         )}
-
-        {/* Standard Like Button */}
-        <button
-          className={`${styles.actionBtn} ${liked ? styles.liked : ''}`}
-          onClick={handleLike}
-          disabled={loading}
-        >
-          <Heart size={18} />
-          <span>
-            {likeCount > 0 ? (
-              <>
-                {likeCount}
-                {latestLikers.length > 0 && (
-                  <span className={styles.likerName}> · {latestLikers[0]}{latestLikers.length > 1 ? ` +${latestLikers.length - 1}` : ''}</span>
-                )}
-              </>
-            ) : (
-              'Like'
-            )}
-          </span>
-        </button>
-
-        <button className={styles.actionBtn} onClick={handleShare}>
-          <Share2 size={18} />
-          <span>Share</span>
-        </button>
       </div>
     </motion.article>
   );

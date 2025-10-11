@@ -23,6 +23,9 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
     title: '',
     content: '',
     tags: [] as string[],
+    eventStartDateTime: '',
+    eventEndDateTime: '',
+    eventVenue: '',
   });
   const [tagInput, setTagInput] = useState('');
   const [newImages, setNewImages] = useState<File[]>([]);
@@ -34,7 +37,7 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
     } else if (!isOpen) {
       // Reset state when modal closes
       setPost(null);
-      setFormData({ title: '', content: '', tags: [] });
+      setFormData({ title: '', content: '', tags: [], eventStartDateTime: '', eventEndDateTime: '', eventVenue: '' });
       setTagInput('');
       setNewImages([]);
       setExistingImages([]);
@@ -62,10 +65,26 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
       const postData = await getPost(postId);
       if (postData) {
         setPost(postData);
+
+        // Format event dates for datetime-local input
+        let eventStartDateTime = '';
+        let eventEndDateTime = '';
+        if (postData.eventStartDate) {
+          const startDate = postData.eventStartDate.toDate();
+          eventStartDateTime = startDate.toISOString().slice(0, 16);
+        }
+        if (postData.eventEndDate) {
+          const endDate = postData.eventEndDate.toDate();
+          eventEndDateTime = endDate.toISOString().slice(0, 16);
+        }
+
         setFormData({
           title: postData.title || '',
           content: postData.content,
           tags: postData.tags || [],
+          eventStartDateTime,
+          eventEndDateTime,
+          eventVenue: postData.eventVenue || '',
         });
         setExistingImages(postData.media || []);
       } else {
@@ -162,6 +181,19 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
         tags: formData.tags,
       };
 
+      // Add event-specific fields if it's an event
+      if (post?.type === 'event') {
+        if (formData.eventStartDateTime) {
+          updateData.eventStartDate = new Date(formData.eventStartDateTime);
+        }
+        if (formData.eventEndDateTime) {
+          updateData.eventEndDate = new Date(formData.eventEndDateTime);
+        }
+        if (formData.eventVenue) {
+          updateData.eventVenue = formData.eventVenue.trim();
+        }
+      }
+
       // Add media only if there are new images
       if (newImages.length > 0) {
         updateData.media = allMedia;
@@ -222,7 +254,7 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
               <form onSubmit={handleSubmit} className="p-6 space-y-6">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <p className="text-sm text-blue-800">
-                  <strong>Note:</strong> You can only edit title, description, tags, and add more images.
+                  <strong>Note:</strong> You can edit {post.type === 'event' ? 'title, event details, description' : 'title, description'}, tags, and add more images.
                   Location and post type cannot be changed.
                 </p>
               </div>
@@ -248,18 +280,60 @@ const EditPostModal = ({ postId, isOpen, onClose, onSuccess }: EditPostModalProp
               )}
 
               {post.type === 'event' && (
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Title
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Event title"
-                  />
-                </div>
+                <>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Title
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Event title"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Event Start Date & Time <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={formData.eventStartDateTime}
+                      onChange={(e) => setFormData({ ...formData, eventStartDateTime: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Event End Date & Time <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={formData.eventEndDateTime}
+                      onChange={(e) => setFormData({ ...formData, eventEndDateTime: e.target.value })}
+                      min={formData.eventStartDateTime}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Event Venue
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.eventVenue}
+                      onChange={(e) => setFormData({ ...formData, eventVenue: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter venue location"
+                    />
+                  </div>
+                </>
               )}
 
               <div>

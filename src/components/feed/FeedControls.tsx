@@ -47,7 +47,6 @@ const FeedControls = ({
       <div className={styles.filterSection}>
         <div className={styles.filterLabel}>
           <Filter size={16} />
-          <span>Filter:</span>
         </div>
         <div className={styles.categoryPills}>
           {categories.map((category) => (
@@ -68,7 +67,6 @@ const FeedControls = ({
       <div className={styles.sortSection}>
         <div className={styles.sortLabel}>
           <ArrowUpDown size={16} />
-          <span>Sort:</span>
         </div>
         <select
           className={styles.sortDropdown}

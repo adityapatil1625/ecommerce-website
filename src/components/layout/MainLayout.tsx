@@ -22,7 +22,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       {/* Main content with proper spacing for top nav and mobile bottom nav */}
       <main
         id="main-content"
-        className="flex-1 w-full pb-20 md:pb-0 md:pt-20"
+        className="flex-1 w-full pb-20 md:pb-0 md:pt-16"
       >
         {children}
       </main>

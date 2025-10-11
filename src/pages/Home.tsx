@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import FeedCard from '@components/feed/FeedCard';
 import FeedControls, { SortOption } from '@components/feed/FeedControls';
 import ContentLayout from '@components/common/ContentLayout';
-import { mockFeeds } from '@data/mockFeeds';
 import { getPosts } from '@services/firebase/firestore';
 import { Post } from '@/types/post';
 import { FeedPost, FeedType, FeedCategory } from '@/types/feed';
@@ -30,7 +29,7 @@ const Home = () => {
       feedType = 'image';
     }
 
-    return {
+    const feedPost: FeedPost = {
       id: post.id,
       type: feedType,
       category: feedCategory,
@@ -56,6 +55,19 @@ const Home = () => {
       isVerified: post.isOfficial,
       isPinned: post.isPinned,
     };
+
+    // Add event details if it's an event post
+    if (post.type === 'event' && post.eventStartDate && post.eventEndDate) {
+      feedPost.eventDetails = {
+        startDate: post.eventStartDate,
+        endDate: post.eventEndDate,
+        venue: post.eventVenue || undefined,
+        rsvpGoing: 0,
+        rsvpInterested: 0,
+      };
+    }
+
+    return feedPost;
   };
 
   // Fetch posts from Firestore on mount
@@ -65,12 +77,10 @@ const Home = () => {
         setLoading(true);
         const posts = await getPosts(20);
         const feedPosts = posts.map(convertPostToFeed);
-        // Combine Firestore posts (first) with mock feeds (after) for testing
-        setFeeds([...feedPosts, ...mockFeeds]);
+        setFeeds(feedPosts);
       } catch (error) {
         console.error('Error fetching posts:', error);
-        // On error, fallback to mock feeds only
-        setFeeds(mockFeeds);
+        setFeeds([]);
       } finally {
         setLoading(false);
       }
