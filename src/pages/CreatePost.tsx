@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, MapPin, Tag, X } from 'lucide-react';
+import { Camera, MapPin, Tag, X, FileText, Calendar, Megaphone } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import { createPost } from '@services/firebase/firestore';
@@ -28,9 +28,14 @@ const CreatePost = () => {
   const [tagInput, setTagInput] = useState('');
   const [location, setLocation] = useState('');
 
+  // Character limits
+  const TITLE_MAX_LENGTH = 100;
+  const CONTENT_MAX_LENGTH = 2000;
+
   // Event-specific state
-  const [eventDate, setEventDate] = useState('');
-  const [eventTime, setEventTime] = useState('');
+  const [eventStartDateTime, setEventStartDateTime] = useState('');
+  const [eventEndDateTime, setEventEndDateTime] = useState('');
+  const [eventVenue, setEventVenue] = useState('');
 
   // Show loading while checking auth
   if (loading) {
@@ -136,8 +141,13 @@ const CreatePost = () => {
       return;
     }
 
-    if (postType === 'event' && (!eventDate || !eventTime)) {
-      toast.error('Event date and time are required');
+    if (postType === 'event' && (!eventStartDateTime || !eventEndDateTime)) {
+      toast.error('Event start and end date/time are required');
+      return;
+    }
+
+    if (!location.trim()) {
+      toast.error('Location is required');
       return;
     }
 
@@ -161,8 +171,12 @@ const CreatePost = () => {
       };
 
       // Add event-specific data
-      if (postType === 'event' && eventDate && eventTime) {
-        postData.eventDate = new Date(`${eventDate}T${eventTime}`);
+      if (postType === 'event' && eventStartDateTime && eventEndDateTime) {
+        postData.eventStartDate = new Date(eventStartDateTime);
+        postData.eventEndDate = new Date(eventEndDateTime);
+        if (eventVenue.trim()) {
+          postData.eventVenue = eventVenue.trim();
+        }
       }
 
       // Create post with correct parameters
@@ -206,39 +220,42 @@ const CreatePost = () => {
               <button
                 type="button"
                 style={{
-                  backgroundColor: postType === 'post' ? '#EFF6FF' : 'white',
-                  borderColor: postType === 'post' ? '#1E3A8A' : '#D1D5DB',
-                  color: postType === 'post' ? '#1E3A8A' : '#4B5563',
+                  backgroundColor: postType === 'post' ? '#eff6ff' : 'transparent',
+                  borderColor: postType === 'post' ? '#3b82f6' : '#D1D5DB',
+                  color: postType === 'post' ? '#3b82f6' : '#4B5563',
                 }}
-                className="py-2 px-4 border-2 rounded-lg text-sm font-medium transition-all hover:border-primary hover:text-primary"
+                className="py-2 px-4 border-2 rounded-lg text-xs font-bold uppercase letter-spacing-[0.5px] transition-all flex items-center gap-2"
                 onClick={() => setPostType('post')}
               >
-                📝 Post
+                <FileText size={16} />
+                Post
               </button>
               <button
                 type="button"
                 style={{
-                  backgroundColor: postType === 'event' ? '#EFF6FF' : 'white',
-                  borderColor: postType === 'event' ? '#1E3A8A' : '#D1D5DB',
-                  color: postType === 'event' ? '#1E3A8A' : '#4B5563',
+                  backgroundColor: postType === 'event' ? '#fffbeb' : 'transparent',
+                  borderColor: postType === 'event' ? '#f59e0b' : '#D1D5DB',
+                  color: postType === 'event' ? '#f59e0b' : '#4B5563',
                 }}
-                className="py-2 px-4 border-2 rounded-lg text-sm font-medium transition-all hover:border-primary hover:text-primary"
+                className="py-2 px-4 border-2 rounded-lg text-xs font-bold uppercase letter-spacing-[0.5px] transition-all flex items-center gap-2"
                 onClick={() => setPostType('event')}
               >
-                📅 Event
+                <Calendar size={16} />
+                Event
               </button>
               {user?.isAdmin && (
                 <button
                   type="button"
                   style={{
-                    backgroundColor: postType === 'announcement' ? '#EFF6FF' : 'white',
-                    borderColor: postType === 'announcement' ? '#1E3A8A' : '#D1D5DB',
-                    color: postType === 'announcement' ? '#1E3A8A' : '#4B5563',
+                    backgroundColor: postType === 'announcement' ? '#fef2f2' : 'transparent',
+                    borderColor: postType === 'announcement' ? '#dc2626' : '#D1D5DB',
+                    color: postType === 'announcement' ? '#dc2626' : '#4B5563',
                   }}
-                  className="py-2 px-4 border-2 rounded-lg text-sm font-medium transition-all hover:border-primary hover:text-primary"
+                  className="py-2 px-4 border-2 rounded-lg text-xs font-bold uppercase letter-spacing-[0.5px] transition-all flex items-center gap-2"
                   onClick={() => setPostType('announcement')}
                 >
-                  📢 Announcement
+                  <Megaphone size={16} />
+                  Announcement
                 </button>
               )}
             </div>
@@ -246,13 +263,23 @@ const CreatePost = () => {
 
           {/* Title */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="title" className="text-sm font-semibold text-gray-900 flex items-center gap-2">Title *</label>
+            <label htmlFor="title" className="text-sm font-semibold text-gray-900 flex items-center justify-between">
+              <span>Title *</span>
+              <span className="text-xs font-normal text-gray-500">
+                {title.length}/{TITLE_MAX_LENGTH}
+              </span>
+            </label>
             <input
               id="title"
               type="text"
               placeholder="Enter a catchy title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                if (e.target.value.length <= TITLE_MAX_LENGTH) {
+                  setTitle(e.target.value);
+                }
+              }}
+              maxLength={TITLE_MAX_LENGTH}
               className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
               required
             />
@@ -260,12 +287,22 @@ const CreatePost = () => {
 
           {/* Content */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="content" className="text-sm font-semibold text-gray-900 flex items-center gap-2">Content *</label>
+            <label htmlFor="content" className="text-sm font-semibold text-gray-900 flex items-center justify-between">
+              <span>Content *</span>
+              <span className="text-xs font-normal text-gray-500">
+                {content.length}/{CONTENT_MAX_LENGTH}
+              </span>
+            </label>
             <textarea
               id="content"
               placeholder="What's on your mind?"
               value={content}
-              onChange={(e) => setContent(e.target.value)}
+              onChange={(e) => {
+                if (e.target.value.length <= CONTENT_MAX_LENGTH) {
+                  setContent(e.target.value);
+                }
+              }}
+              maxLength={CONTENT_MAX_LENGTH}
               className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base resize-y min-h-[120px] transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
               rows={6}
               required
@@ -274,25 +311,42 @@ const CreatePost = () => {
 
           {/* Event Date & Time */}
           {postType === 'event' && (
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-semibold text-gray-900 flex items-center gap-2">Event Date & Time *</label>
-              <div className="grid grid-cols-2 gap-3 max-[480px]:grid-cols-1">
+            <>
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-semibold text-gray-900 flex items-center gap-2">Event Start Date & Time *</label>
                 <input
-                  type="date"
-                  value={eventDate}
-                  onChange={(e) => setEventDate(e.target.value)}
-                  className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
-                  required
-                />
-                <input
-                  type="time"
-                  value={eventTime}
-                  onChange={(e) => setEventTime(e.target.value)}
+                  type="datetime-local"
+                  value={eventStartDateTime}
+                  onChange={(e) => setEventStartDateTime(e.target.value)}
                   className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
                   required
                 />
               </div>
-            </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-semibold text-gray-900 flex items-center gap-2">Event End Date & Time *</label>
+                <input
+                  type="datetime-local"
+                  value={eventEndDateTime}
+                  onChange={(e) => setEventEndDateTime(e.target.value)}
+                  min={eventStartDateTime}
+                  className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
+                  required
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="eventVenue" className="text-sm font-semibold text-gray-900">Event Venue</label>
+                <input
+                  id="eventVenue"
+                  type="text"
+                  placeholder="Enter venue location"
+                  value={eventVenue}
+                  onChange={(e) => setEventVenue(e.target.value)}
+                  className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
+                />
+              </div>
+            </>
           )}
 
           {/* Images */}
@@ -300,9 +354,10 @@ const CreatePost = () => {
             <label className="text-sm font-semibold text-gray-900 flex items-center gap-2">
               Photos ({images.length}/4) <span className="text-[13px] font-normal text-gray-600">Optional</span>
             </label>
-            <label className={`flex items-center justify-center gap-2 py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 font-medium text-sm cursor-pointer transition-all hover:border-primary hover:text-primary hover:bg-blue-50 ${images.length >= 4 ? 'opacity-50 cursor-not-allowed' : ''}`}>
+            <label className={`flex flex-col items-center justify-center gap-2 py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 font-medium text-sm cursor-pointer transition-all hover:border-primary hover:text-primary hover:bg-blue-50 ${images.length >= 4 ? 'opacity-50 cursor-not-allowed' : ''}`}>
               <Camera className="text-xl" />
               <span>Click to upload photos</span>
+              <span className="text-xs text-gray-500 font-normal">Recommended: 16:9 or 4:3 ratio. Max size: 5MB per image</span>
               <input
                 type="file"
                 accept="image/*"
@@ -333,17 +388,18 @@ const CreatePost = () => {
           {/* Location */}
           <div className="flex flex-col gap-2">
             <label htmlFor="location" className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              Location {user?.location && <span className="text-[13px] font-normal text-gray-600">(Default: {user.location})</span>}
+              Location *
             </label>
             <div className="flex items-center gap-3 py-3 px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
               <MapPin className="text-gray-600 text-lg flex-shrink-0" />
               <input
                 id="location"
                 type="text"
-                placeholder={user?.location || 'Enter location'}
+                placeholder="Enter location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 className="flex-1 border-0 outline-none text-base placeholder:text-gray-400"
+                required
               />
             </div>
           </div>

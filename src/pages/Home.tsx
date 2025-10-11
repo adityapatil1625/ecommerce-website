@@ -1,30 +1,39 @@
 import { useState, useEffect } from 'react';
 import FeedCard from '@components/feed/FeedCard';
+import FeedControls, { SortOption } from '@components/feed/FeedControls';
 import ContentLayout from '@components/common/ContentLayout';
-import FilterChips from '@components/common/FilterChips';
 import { mockFeeds } from '@data/mockFeeds';
 import { getPosts } from '@services/firebase/firestore';
 import { Post } from '@/types/post';
-import { FeedPost, FeedType } from '@/types/feed';
-
-type FeedFilter = 'all' | 'post' | 'event' | 'announcement';
+import { FeedPost, FeedType, FeedCategory } from '@/types/feed';
+import { processFeeds } from '@utils/feedUtils';
 
 const Home = () => {
   const [feeds, setFeeds] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState<FeedFilter>('all');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | FeedCategory>('all');
+  const [selectedSort, setSelectedSort] = useState<SortOption>('newest');
 
   // Convert Post to FeedPost
   const convertPostToFeed = (post: Post): FeedPost => {
-    // Map PostType to FeedType
+    // Map PostType to FeedType and FeedCategory
     let feedType: FeedType = 'text';
-    if (post.type === 'event') feedType = 'event';
-    else if (post.type === 'announcement') feedType = 'announcement';
-    else if (post.media && post.media.length > 0) feedType = 'image';
+    let feedCategory: FeedCategory = 'post';
+
+    if (post.type === 'event') {
+      feedType = 'event';
+      feedCategory = 'event';
+    } else if (post.type === 'announcement') {
+      feedType = 'announcement';
+      feedCategory = 'announcement';
+    } else if (post.media && post.media.length > 0) {
+      feedType = 'image';
+    }
 
     return {
       id: post.id,
       type: feedType,
+      category: feedCategory,
       title: post.title || undefined,
       content: post.content,
       author: {
@@ -70,15 +79,18 @@ const Home = () => {
     fetchPosts();
   }, []);
 
-  const filteredFeeds = feeds.filter((feed) => {
-    if (activeFilter === 'all') return true;
-    return feed.type === activeFilter;
-  });
+  // Process feeds with filtering, sorting, and pinning
+  const processedFeeds = processFeeds(feeds, selectedCategory, selectedSort);
 
   return (
     <ContentLayout>
-      {/* Filter Chips at the top */}
-      <FilterChips activeFilter={activeFilter} onFilterChange={setActiveFilter} />
+      {/* Feed Controls */}
+      <FeedControls
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
+        selectedSort={selectedSort}
+        onSortChange={setSelectedSort}
+      />
 
       {/* Feed Content */}
       <div className="space-y-4">
@@ -86,12 +98,16 @@ const Home = () => {
           <div className="flex items-center justify-center p-12 bg-white rounded-2xl text-center">
             <p className="text-gray-600">Loading posts...</p>
           </div>
-        ) : filteredFeeds.length === 0 ? (
+        ) : processedFeeds.length === 0 ? (
           <div className="flex items-center justify-center p-12 bg-white rounded-2xl text-center">
-            <p className="text-gray-600">No posts found</p>
+            <p className="text-gray-600">
+              {selectedCategory === 'all'
+                ? 'No posts found'
+                : `No ${selectedCategory}s found`}
+            </p>
           </div>
         ) : (
-          filteredFeeds.map((feed) => (
+          processedFeeds.map((feed) => (
             <FeedCard key={feed.id} feed={feed} />
           ))
         )}

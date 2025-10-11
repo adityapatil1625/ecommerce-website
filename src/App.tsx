@@ -5,6 +5,7 @@ import AdminLayout from '@components/admin/layout/AdminLayout';
 import ProtectedRoute from '@components/auth/ProtectedRoute';
 import Loading from '@components/common/Loading';
 import AuthLoader from '@components/common/AuthLoader';
+import FloatingActionButton from '@components/common/FloatingActionButton';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { useAuth } from '@/hooks/useAuth';
 import { usePWA } from '@/hooks/usePWA';
@@ -63,6 +64,9 @@ function AppContent() {
         isInstallable={pwaState.isInstallable}
         onInstall={pwaActions.install}
       />
+
+      {/* Floating Action Button for Create Post */}
+      <FloatingActionButton />
 
       <Suspense fallback={<Loading />}>
         <Routes>

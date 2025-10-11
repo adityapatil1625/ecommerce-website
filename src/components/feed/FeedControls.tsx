@@ -1,0 +1,89 @@
+import { Filter, ArrowUpDown } from 'lucide-react';
+import type { FeedCategory } from '@/types/feed';
+import styles from './FeedControls.module.scss';
+
+export type SortOption = 'newest' | 'mostLiked' | 'eventsByDate' | 'endingSoon';
+
+interface FeedControlsProps {
+  selectedCategory: 'all' | FeedCategory;
+  onCategoryChange: (category: 'all' | FeedCategory) => void;
+  selectedSort: SortOption;
+  onSortChange: (sort: SortOption) => void;
+}
+
+const FeedControls = ({
+  selectedCategory,
+  onCategoryChange,
+  selectedSort,
+  onSortChange,
+}: FeedControlsProps) => {
+  const categories: Array<{ value: 'all' | FeedCategory; label: string }> = [
+    { value: 'all', label: 'All' },
+    { value: 'post', label: 'Posts' },
+    { value: 'event', label: 'Events' },
+    { value: 'announcement', label: 'Announcements' },
+  ];
+
+  const getSortOptions = (): Array<{ value: SortOption; label: string }> => {
+    const baseOptions = [
+      { value: 'newest' as SortOption, label: 'Newest First' },
+      { value: 'mostLiked' as SortOption, label: 'Most Liked' },
+    ];
+
+    if (selectedCategory === 'event' || selectedCategory === 'all') {
+      return [
+        ...baseOptions,
+        { value: 'eventsByDate' as SortOption, label: 'Events by Date' },
+        { value: 'endingSoon' as SortOption, label: 'Ending Soon' },
+      ];
+    }
+
+    return baseOptions;
+  };
+
+  return (
+    <div className={styles.feedControls}>
+      {/* Category Filter Pills */}
+      <div className={styles.filterSection}>
+        <div className={styles.filterLabel}>
+          <Filter size={16} />
+          <span>Filter:</span>
+        </div>
+        <div className={styles.categoryPills}>
+          {categories.map((category) => (
+            <button
+              key={category.value}
+              className={`${styles.pill} ${
+                selectedCategory === category.value ? styles.active : ''
+              } ${styles[category.value]}`}
+              onClick={() => onCategoryChange(category.value)}
+            >
+              {category.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Sort Dropdown */}
+      <div className={styles.sortSection}>
+        <div className={styles.sortLabel}>
+          <ArrowUpDown size={16} />
+          <span>Sort:</span>
+        </div>
+        <select
+          className={styles.sortDropdown}
+          value={selectedSort}
+          onChange={(e) => onSortChange(e.target.value as SortOption)}
+        >
+          {getSortOptions().map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+};
+
+export default FeedControls;

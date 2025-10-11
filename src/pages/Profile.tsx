@@ -84,13 +84,22 @@ const Profile = () => {
 
   const convertPostToFeed = (post: Post): FeedPost => {
     let feedType: FeedType = 'text';
-    if (post.type === 'event') feedType = 'event';
-    else if (post.type === 'announcement') feedType = 'announcement';
-    else if (post.media && post.media.length > 0) feedType = 'image';
+    let feedCategory: 'post' | 'event' | 'announcement' = 'post';
+
+    if (post.type === 'event') {
+      feedType = 'event';
+      feedCategory = 'event';
+    } else if (post.type === 'announcement') {
+      feedType = 'announcement';
+      feedCategory = 'announcement';
+    } else if (post.media && post.media.length > 0) {
+      feedType = 'image';
+    }
 
     return {
       id: post.id,
       type: feedType,
+      category: feedCategory,
       title: post.title || undefined,
       content: post.content,
       author: {

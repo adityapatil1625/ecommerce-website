@@ -5,10 +5,17 @@ import {
   Share2,
   MapPin,
   BadgeCheck,
+  Calendar,
+  Star,
+  Megaphone,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
 import { togglePostLike, isPostLiked, getLatestLikers } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
+import EventCard from './EventCard';
+import AnnouncementCard from './AnnouncementCard';
 import styles from './FeedCard.module.scss';
 
 interface FeedCardProps {
@@ -23,6 +30,13 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
   const [likeCount, setLikeCount] = useState(feed.likes);
   const [latestLikers, setLatestLikers] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [showFullContent, setShowFullContent] = useState(false);
+
+  // RSVP states for events
+  const [rsvpStatus, setRsvpStatus] = useState<'going' | 'interested' | null>(null);
+  const [rsvpGoing, setRsvpGoing] = useState(feed.eventDetails?.rsvpGoing || 0);
+  const [rsvpInterested, setRsvpInterested] = useState(feed.eventDetails?.rsvpInterested || 0);
 
   useEffect(() => {
     if (user) {
@@ -106,6 +120,48 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
     }
   };
 
+  const handleRSVP = async (status: 'going' | 'interested') => {
+    if (!user) {
+      alert('Please log in to RSVP');
+      return;
+    }
+
+    if (loading) return;
+
+    setLoading(true);
+    try {
+      // If clicking same status, remove RSVP
+      const newStatus = rsvpStatus === status ? null : status;
+
+      // Optimistic update
+      if (rsvpStatus === 'going') {
+        setRsvpGoing(prev => prev - 1);
+      } else if (rsvpStatus === 'interested') {
+        setRsvpInterested(prev => prev - 1);
+      }
+
+      if (newStatus === 'going') {
+        setRsvpGoing(prev => prev + 1);
+      } else if (newStatus === 'interested') {
+        setRsvpInterested(prev => prev + 1);
+      }
+
+      setRsvpStatus(newStatus);
+
+      // TODO: Implement Firebase function to handle RSVP
+      // await toggleEventRSVP(feed.id, user.uid, user.name, newStatus);
+
+    } catch (error) {
+      console.error('Error updating RSVP:', error);
+      // Revert on error
+      setRsvpStatus(rsvpStatus);
+      setRsvpGoing(feed.eventDetails?.rsvpGoing || 0);
+      setRsvpInterested(feed.eventDetails?.rsvpInterested || 0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const formatTime = (timestamp: any) => {
     if (!timestamp) return '';
     const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
@@ -122,13 +178,34 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
     return date.toLocaleDateString();
   };
 
+  // Get category icon
+  const getCategoryIcon = () => {
+    switch (feed.category) {
+      case 'event':
+        return <Calendar className={styles.categoryIcon} />;
+      case 'announcement':
+        return <Megaphone className={styles.categoryIcon} />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <motion.article
-      className={`${styles.feedCard} ${styles[layout]}`}
+      className={`${styles.feedCard} ${styles[layout]} ${styles[feed.category]}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
+      data-category={feed.category}
     >
+      {/* Category Badge - Top Right */}
+      {feed.category !== 'post' && (
+        <div className={styles.categoryBadge}>
+          {getCategoryIcon()}
+          <span>{feed.category === 'event' ? 'Event' : 'Announcement'}</span>
+        </div>
+      )}
+
       {/* Author Header */}
       <div className={styles.authorHeader}>
         <div className={styles.authorInfo}>
@@ -154,7 +231,7 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
                 <>
                   <span className={styles.separator}>•</span>
                   <span className={styles.location}>
-                    <MapPin />
+                    <MapPin size={12} />
                     {feed.location}
                   </span>
                 </>
@@ -163,7 +240,7 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
           </div>
         </div>
 
-        {feed.type !== 'text' && (
+        {feed.type !== 'text' && feed.category === 'post' && (
           <div className={styles.feedType}>
             <span className={`${styles.typeTag} ${styles[feed.type]}`}>
               {feed.type}
@@ -172,50 +249,81 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
         )}
       </div>
 
+      {/* Category-Specific Components */}
+      {feed.category === 'event' && <EventCard feed={feed} />}
+      {feed.category === 'announcement' && <AnnouncementCard feed={feed} />}
+
       {/* Content */}
       <div className={styles.content}>
         {feed.title && <h3 className={styles.title}>{feed.title}</h3>}
-        <p className={styles.text}>{feed.content}</p>
+        <p className={styles.text}>
+          {showFullContent || feed.content.length <= 300
+            ? feed.content
+            : `${feed.content.substring(0, 300)}...`}
+        </p>
+        {feed.content.length > 300 && (
+          <button
+            className={styles.showMoreBtn}
+            onClick={() => setShowFullContent(!showFullContent)}
+          >
+            {showFullContent ? 'Show less' : 'Show more'}
+          </button>
+        )}
       </div>
 
-      {/* Media */}
+      {/* Media Carousel */}
       {feed.media && feed.media.length > 0 && (
         <div className={styles.mediaContainer}>
-          {feed.media.length === 1 ? (
-            <div className={styles.singleMedia}>
-              {feed.media[0].type === 'image' ? (
-                <img
-                  src={feed.media[0].url}
-                  alt={feed.media[0].alt || ''}
-                  className={styles.mediaImage}
-                />
-              ) : (
-                <video
-                  src={feed.media[0].url}
-                  controls
-                  className={styles.mediaVideo}
-                  poster={feed.media[0].thumbnail}
-                />
-              )}
-            </div>
-          ) : (
-            <div className={`${styles.multiMedia} ${styles[`count-${feed.media.length}`]}`}>
-              {feed.media.slice(0, 4).map((media, index) => (
-                <div key={index} className={styles.mediaItem}>
-                  {media.type === 'image' ? (
-                    <img src={media.url} alt={media.alt || ''} />
-                  ) : (
-                    <video src={media.url} poster={media.thumbnail} />
-                  )}
-                  {index === 3 && feed.media!.length > 4 && (
-                    <div className={styles.moreOverlay}>
-                      +{feed.media!.length - 4}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          <div className={styles.carousel}>
+            {feed.media[currentImageIndex].type === 'image' ? (
+              <img
+                src={feed.media[currentImageIndex].url}
+                alt={feed.media[currentImageIndex].alt || ''}
+                className={styles.carouselImage}
+              />
+            ) : (
+              <video
+                src={feed.media[currentImageIndex].url}
+                controls
+                className={styles.carouselVideo}
+                poster={feed.media[currentImageIndex].thumbnail}
+              />
+            )}
+
+            {/* Navigation Arrows */}
+            {feed.media.length > 1 && (
+              <>
+                <button
+                  className={`${styles.carouselNav} ${styles.carouselPrev}`}
+                  onClick={() => setCurrentImageIndex((prev) => (prev === 0 ? feed.media!.length - 1 : prev - 1))}
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+                <button
+                  className={`${styles.carouselNav} ${styles.carouselNext}`}
+                  onClick={() => setCurrentImageIndex((prev) => (prev === feed.media!.length - 1 ? 0 : prev + 1))}
+                  aria-label="Next image"
+                >
+                  <ChevronRight size={24} />
+                </button>
+              </>
+            )}
+
+            {/* Dots Indicator */}
+            {feed.media.length > 1 && (
+              <div className={styles.carouselDots}>
+                {feed.media.map((_, index) => (
+                  <button
+                    key={index}
+                    className={`${styles.dot} ${index === currentImageIndex ? styles.activeDot : ''}`}
+                    onClick={() => setCurrentImageIndex(index)}
+                    aria-label={`Go to image ${index + 1}`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -238,12 +346,41 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
 
       {/* Actions */}
       <div className={styles.actions}>
+        {/* Event RSVP Buttons */}
+        {feed.category === 'event' && (
+          <>
+            <button
+              className={`${styles.actionBtn} ${styles.rsvpBtn} ${rsvpStatus === 'going' ? styles.active : ''}`}
+              onClick={() => handleRSVP('going')}
+              disabled={loading}
+            >
+              <Calendar size={18} />
+              <span>
+                {rsvpStatus === 'going' ? 'Going' : 'RSVP Going'}
+                {rsvpGoing > 0 && ` (${rsvpGoing})`}
+              </span>
+            </button>
+            <button
+              className={`${styles.actionBtn} ${styles.interestedBtn} ${rsvpStatus === 'interested' ? styles.active : ''}`}
+              onClick={() => handleRSVP('interested')}
+              disabled={loading}
+            >
+              <Star size={18} />
+              <span>
+                {rsvpStatus === 'interested' ? 'Interested' : 'Interested'}
+                {rsvpInterested > 0 && ` (${rsvpInterested})`}
+              </span>
+            </button>
+          </>
+        )}
+
+        {/* Standard Like Button */}
         <button
           className={`${styles.actionBtn} ${liked ? styles.liked : ''}`}
           onClick={handleLike}
           disabled={loading}
         >
-          {liked ? <Heart /> : <Heart />}
+          <Heart size={18} />
           <span>
             {likeCount > 0 ? (
               <>
@@ -257,8 +394,9 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
             )}
           </span>
         </button>
+
         <button className={styles.actionBtn} onClick={handleShare}>
-          <Share2 />
+          <Share2 size={18} />
           <span>Share</span>
         </button>
       </div>

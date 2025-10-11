@@ -1,0 +1,170 @@
+@use '@styles/abstracts/variables' as *;
+@use '@styles/abstracts/mixins' as *;
+
+.feedControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-lg;
+  padding: $spacing-lg;
+  background: $color-bg-primary;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+  margin-bottom: $spacing-lg;
+  flex-wrap: wrap;
+
+  @include respond-to('mobile') {
+    flex-direction: column;
+    align-items: stretch;
+    gap: $spacing-md;
+  }
+}
+
+// Filter Section
+.filterSection {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  flex: 1;
+
+  @include respond-to('mobile') {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.filterLabel {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-secondary;
+  white-space: nowrap;
+
+  svg {
+    color: $color-primary;
+  }
+}
+
+.categoryPills {
+  display: flex;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+
+  @include respond-to('mobile') {
+    width: 100%;
+  }
+}
+
+.pill {
+  padding: $spacing-sm $spacing-lg;
+  border-radius: $radius-full;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  border: 2px solid $color-gray;
+  background: $color-bg-primary;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: all $transition-fast;
+  white-space: nowrap;
+
+  @include respond-to('mobile') {
+    flex: 1;
+    text-align: center;
+    padding: $spacing-sm $spacing-md;
+  }
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+    transform: translateY(-1px);
+  }
+
+  &.active {
+    background: $color-primary;
+    border-color: $color-primary;
+    color: white;
+    font-weight: $font-weight-semibold;
+
+    &.all {
+      background: $color-primary;
+      border-color: $color-primary;
+    }
+
+    &.post {
+      background: #3b82f6; // blue-500
+      border-color: #3b82f6;
+    }
+
+    &.event {
+      background: #f59e0b; // amber-500
+      border-color: #f59e0b;
+    }
+
+    &.announcement {
+      background: #ef4444; // red-500
+      border-color: #ef4444;
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// Sort Section
+.sortSection {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+
+  @include respond-to('mobile') {
+    width: 100%;
+  }
+}
+
+.sortLabel {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-secondary;
+  white-space: nowrap;
+
+  svg {
+    color: $color-primary;
+  }
+}
+
+.sortDropdown {
+  padding: $spacing-sm $spacing-md;
+  border: 2px solid $color-gray;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  background: $color-bg-primary;
+  cursor: pointer;
+  transition: all $transition-fast;
+  outline: none;
+  min-width: 160px;
+
+  @include respond-to('mobile') {
+    width: 100%;
+  }
+
+  &:hover {
+    border-color: $color-primary;
+  }
+
+  &:focus {
+    border-color: $color-primary;
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+  }
+
+  option {
+    padding: $spacing-sm;
+  }
+}

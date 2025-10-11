@@ -1,0 +1,201 @@
+import { useState, useEffect } from 'react';
+import { Clock, MapPin } from 'lucide-react';
+import type { FeedPost } from '@/types/feed';
+import { Timestamp } from 'firebase/firestore';
+import DynamicCalendarIcon from './DynamicCalendarIcon';
+import styles from './FeedCard.module.scss';
+
+interface EventCardProps {
+  feed: FeedPost;
+}
+
+const EventCard = ({ feed }: EventCardProps) => {
+  const [countdown, setCountdown] = useState<string>('');
+  const eventDetails = feed.eventDetails;
+
+  if (!eventDetails) return null;
+
+  const organizer = eventDetails.organizer || feed.author;
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date();
+      const startDate = eventDetails.startDate.toDate();
+      const endDate = eventDetails.endDate.toDate();
+      const startDiffMs = startDate.getTime() - now.getTime();
+      const endDiffMs = endDate.getTime() - now.getTime();
+
+      // Event has ended
+      if (endDiffMs <= 0) {
+        setCountdown('');
+        return;
+      }
+
+      // Event is ongoing (started but not ended)
+      if (startDiffMs <= 0 && endDiffMs > 0) {
+        const days = Math.floor(endDiffMs / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((endDiffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+        if (days > 0) {
+          setCountdown(`Ends in ${days} day${days > 1 ? 's' : ''}`);
+        } else if (hours > 0) {
+          setCountdown(`Ends in ${hours} hour${hours > 1 ? 's' : ''}`);
+        } else {
+          setCountdown('Ending soon');
+        }
+        return;
+      }
+
+      // Event hasn't started yet
+      const days = Math.floor(startDiffMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((startDiffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((startDiffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+      if (days > 0) {
+        setCountdown(`Starts in ${days} day${days > 1 ? 's' : ''}`);
+      } else if (hours > 0) {
+        setCountdown(`Starts in ${hours} hour${hours > 1 ? 's' : ''}`);
+      } else if (minutes > 0) {
+        setCountdown(`Starts in ${minutes} minute${minutes > 1 ? 's' : ''}`);
+      } else {
+        setCountdown('Starting soon');
+      }
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 60000); // Update every minute
+
+    return () => clearInterval(interval);
+  }, [eventDetails.startDate, eventDetails.endDate]);
+
+  const formatEventDate = (timestamp: Timestamp) => {
+    const date = timestamp.toDate();
+    return {
+      day: date.getDate(),
+      month: date.toLocaleString('default', { month: 'short' }).toUpperCase(),
+      time: date.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }),
+      fullDate: date.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }),
+    };
+  };
+
+  const getEventDuration = () => {
+    const startDate = eventDetails.startDate.toDate();
+    const endDate = eventDetails.endDate.toDate();
+    const diffMs = endDate.getTime() - startDate.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+    if (diffDays > 0) {
+      return `${diffDays + 1} day${diffDays > 0 ? 's' : ''}`;
+    } else if (diffHours > 0) {
+      return `${diffHours} hour${diffHours > 1 ? 's' : ''}`;
+    } else {
+      return 'Less than an hour';
+    }
+  };
+
+  const startDateInfo = formatEventDate(eventDetails.startDate);
+  const endDateInfo = formatEventDate(eventDetails.endDate);
+
+  const startDate = eventDetails.startDate.toDate();
+  const endDate = eventDetails.endDate.toDate();
+
+  // Check if dates are on same day
+  const isSameDay = startDate.toDateString() === endDate.toDateString();
+
+  // Check if dates are in same year
+  const isSameYear = startDate.getFullYear() === endDate.getFullYear();
+
+  // Check if dates are in same month
+  const isSameMonth = startDate.getMonth() === endDate.getMonth() && isSameYear;
+
+  // Format end date intelligently
+  const getEndDateDisplay = () => {
+    if (isSameDay) {
+      // Same day: just show end time
+      return endDateInfo.time;
+    } else if (isSameMonth) {
+      // Same month: show "Day DD at Time"
+      return `${endDate.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric' })} at ${endDateInfo.time}`;
+    } else if (isSameYear) {
+      // Same year: show "Month DD at Time"
+      return `${endDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} at ${endDateInfo.time}`;
+    } else {
+      // Different year: show full date
+      return `${endDateInfo.fullDate} at ${endDateInfo.time}`;
+    }
+  };
+
+  return (
+    <div className={styles['event-specific']}>
+      {/* Event Header with Dynamic Calendar Icon and Date Info */}
+      <div className={styles['event-header']}>
+        <DynamicCalendarIcon month={startDateInfo.month} day={startDateInfo.day} />
+
+        <div className={styles['event-info']}>
+          <div className={styles['event-info-main']}>
+            {/* Date Time Info */}
+            <div className={styles['event-datetime-compact']}>
+              <Clock size={14} />
+              <div className={styles['event-datetime-text']}>
+                <div>
+                  {startDateInfo.fullDate} at {startDateInfo.time}
+                </div>
+                <div className={styles['event-end-date']}>
+                  to {getEndDateDisplay()}
+                </div>
+              </div>
+            </div>
+
+            {/* Venue */}
+            {eventDetails.venue && (
+              <div className={styles['event-venue-compact']}>
+                <MapPin size={14} />
+                <span>{eventDetails.venue}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Countdown */}
+          {countdown && (
+            <div className={styles['event-countdown']}>
+              {countdown}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Organizer - Only if different from author */}
+      {eventDetails.organizer && eventDetails.organizer.id !== feed.author.id && (
+        <div className={styles['event-organizer']}>
+          <div className={styles['organizer-label']}>Organized by</div>
+          <div className={styles['organizer-info']}>
+            {organizer.avatar ? (
+              <img
+                src={organizer.avatar}
+                alt={organizer.name}
+                className={styles['organizer-avatar']}
+              />
+            ) : (
+              <div className={styles['organizer-avatar-placeholder']}>
+                {organizer.name.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <span className={styles['organizer-name']}>{organizer.name}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default EventCard;

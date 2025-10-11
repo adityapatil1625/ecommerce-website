@@ -1,6 +1,7 @@
 import { Timestamp } from 'firebase/firestore';
 
 export type FeedType = 'text' | 'image' | 'video' | 'event' | 'announcement';
+export type FeedCategory = 'post' | 'event' | 'announcement';
 
 export interface FeedAuthor {
   id: string;
@@ -16,9 +17,35 @@ export interface FeedMedia {
   alt?: string;
 }
 
+// Event-specific fields
+export interface EventDetails {
+  startDate: Timestamp;
+  endDate: Timestamp;
+  organizer?: FeedAuthor; // Optional, defaults to post author
+  venue?: string;
+  rsvpGoing: number;
+  rsvpInterested: number;
+  // Future scalability
+  capacity?: number;
+  isRecurring?: boolean;
+  recurringPattern?: string;
+  ticketUrl?: string;
+  registrationRequired?: boolean;
+}
+
+// Announcement-specific fields
+export interface AnnouncementDetails {
+  expiryDate?: Timestamp;
+  // Future scalability
+  priority?: 'normal' | 'important' | 'urgent';
+  targetAudience?: string[];
+  isRead?: boolean;
+}
+
 export interface FeedPost {
   id: string;
   type: FeedType;
+  category: FeedCategory; // Main category for filtering
   title?: string;
   content: string;
   author: FeedAuthor;
@@ -32,6 +59,10 @@ export interface FeedPost {
   shares: number;
   isVerified?: boolean; // For official announcements
   isPinned?: boolean;
+
+  // Category-specific details
+  eventDetails?: EventDetails;
+  announcementDetails?: AnnouncementDetails;
 }
 
 export interface FeedComment {
@@ -47,5 +78,15 @@ export interface FeedLike {
   id: string;
   feedId: string;
   userId: string;
+  createdAt: Timestamp;
+}
+
+// RSVP tracking for events
+export interface EventRSVP {
+  id: string;
+  feedId: string;
+  userId: string;
+  userName: string;
+  status: 'going' | 'interested';
   createdAt: Timestamp;
 }

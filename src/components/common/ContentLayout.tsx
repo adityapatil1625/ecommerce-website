@@ -17,7 +17,7 @@ const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => 
           {showSideNav && <SideNav />}
 
           {/* Main Content Area - Aligned with search bar */}
-          <div className="flex-1 max-w-[850px] ml-16">
+          <div className="flex-1 max-w-[850px] ml-28">
             {children}
           </div>
         </div>
