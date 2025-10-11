@@ -10,7 +10,6 @@ import {
   ShoppingBag,
   LogOut,
   UserCircle,
-  Settings,
   Briefcase,
   Shield,
 } from 'lucide-react';
@@ -217,17 +216,6 @@ const Header = () => {
                     >
                       <UserCircle className="text-lg" />
                       <span>My Profile</span>
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setShowProfileDropdown(false);
-                        navigate('/settings');
-                      }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                    >
-                      <Settings className="text-lg" />
-                      <span>Settings</span>
                     </button>
 
                     {user.role === UserRole.BUSINESS_OWNER && (
