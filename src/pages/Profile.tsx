@@ -215,18 +215,18 @@ const Profile = () => {
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="relative">
               {/* Profile Section - Compact */}
-              <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between -mt-12 pb-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm rounded-t-2xl shadow-lg">
-                <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 px-4 pt-4 pb-3 sm:pb-0 flex-1">
-                  {/* Avatar - Smaller */}
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-start -mt-12 pb-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm rounded-t-2xl shadow-lg relative">
+                <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 px-4 pt-4 pb-3 sm:pb-0 flex-1">
+                  {/* Avatar - Leftmost */}
                   <div className="relative flex-shrink-0">
                     {user.photoURL ? (
                       <img
                         src={user.photoURL}
                         alt={user.name}
-                        className="w-24 h-24 rounded-full border-4 border-white shadow-xl object-cover bg-white"
+                        className="w-24 h-24 rounded-full border-4 border-white shadow-lg object-cover bg-white"
                       />
                     ) : (
-                      <div className="w-24 h-24 rounded-full border-4 border-white shadow-xl bg-gradient-to-br from-blue-900 to-blue-700 text-white flex items-center justify-center text-3xl font-bold">
+                      <div className="w-24 h-24 rounded-full border-4 border-white shadow-lg bg-gradient-to-br from-blue-900 to-blue-700 text-white flex items-center justify-center text-3xl font-bold">
                         {user.name?.charAt(0)?.toUpperCase() || 'U'}
                       </div>
                     )}
@@ -239,10 +239,10 @@ const Profile = () => {
                     )}
                   </div>
 
-                  {/* Profile Info - Compact */}
-                  <div className="flex-1 text-center sm:text-left min-w-0">
-                    {/* Name, Badge, and Location in one line */}
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
+                  {/* Profile Info - Left Aligned */}
+                  <div className="text-center sm:text-left min-w-0">
+                    {/* Name and Badge */}
+                    <div className="flex flex-col sm:flex-row items-center sm:items-center gap-2 mb-2">
                       <h1 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">
                         {user.name || 'No name set'}
                       </h1>
@@ -250,13 +250,13 @@ const Profile = () => {
                         const userRole = user.role || (user.isAdmin ? 'admin' : 'user');
                         if (userRole === 'admin') {
                           return (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white">
                               Admin
                             </span>
                           );
                         } else if (userRole === 'manager') {
                           return (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
                               Manager
                             </span>
                           );
@@ -265,17 +265,7 @@ const Profile = () => {
                       })()}
                     </div>
 
-                    {/* Location */}
-                    {user.location && (
-                      <div className="flex items-center justify-center sm:justify-start gap-1 text-gray-600 mb-2">
-                        <svg className="w-3.5 h-3.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                        </svg>
-                        <span className="text-sm">{user.location}</span>
-                      </div>
-                    )}
-
-                    {/* Stats - Compact */}
+                    {/* Stats - Left Aligned */}
                     <div className="flex items-center justify-center sm:justify-start gap-4 text-sm">
                       <div className="flex items-baseline gap-1">
                         <span className="font-bold text-gray-900">{user.totalPosts || 0}</span>
@@ -290,16 +280,24 @@ const Profile = () => {
                   </div>
                 </div>
 
-                {/* Action Button - Icon Only */}
-                <div className="flex gap-2 px-4 pb-3 sm:pb-0 justify-center sm:justify-end">
-                  <button
-                    onClick={() => setShowEditForm(true)}
-                    className="inline-flex items-center justify-center p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all shadow-sm hover:shadow-md"
-                    title="Edit Profile"
-                  >
-                    <Pencil size={16} />
-                  </button>
-                </div>
+                {/* Location - Top Right Absolute */}
+                {user.location && (
+                  <div className="flex items-center gap-1 text-gray-600 absolute right-4 top-4">
+                    <svg className="w-3.5 h-3.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                    </svg>
+                    <span className="text-sm">{user.location}</span>
+                  </div>
+                )}
+
+                {/* Action Button - Bottom Right Absolute */}
+                <button
+                  onClick={() => setShowEditForm(true)}
+                  className="inline-flex items-center justify-center w-9 h-9 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg absolute right-4 bottom-4"
+                  title="Edit Profile"
+                >
+                  <Pencil size={16} />
+                </button>
               </div>
             </div>
           </div>
@@ -336,13 +334,13 @@ const Profile = () => {
             <nav className="flex">
               <button
                 onClick={() => setActiveTab('posts')}
-                className={`flex-1 flex items-center justify-center gap-2.5 py-4 font-semibold text-sm transition-all relative ${
+                className={`flex-1 flex items-center justify-center gap-2 py-3 font-semibold text-sm transition-all relative ${
                   activeTab === 'posts'
                     ? 'text-blue-600 bg-blue-50/50'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
-                <FileText className="text-xl" />
+                <FileText className="text-lg" />
                 <span>Posts</span>
                 {activeTab === 'posts' && (
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
@@ -351,13 +349,13 @@ const Profile = () => {
               <div className="w-px bg-gray-200"></div>
               <button
                 onClick={() => setActiveTab('listings')}
-                className={`flex-1 flex items-center justify-center gap-2.5 py-4 font-semibold text-sm transition-all relative ${
+                className={`flex-1 flex items-center justify-center gap-2 py-3 font-semibold text-sm transition-all relative ${
                   activeTab === 'listings'
                     ? 'text-blue-600 bg-blue-50/50'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
-                <ShoppingBag className="text-xl" />
+                <ShoppingBag className="text-lg" />
                 <span>Market</span>
                 {activeTab === 'listings' && (
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
@@ -394,20 +392,23 @@ const Profile = () => {
                 </div>
               ) : (
                 userPosts.map((post) => (
-                  <div key={post.id} className="relative bg-white rounded-2xl border border-gray-200 shadow-sm overflow-visible">
+                  <div
+                    key={post.id}
+                    className="relative bg-white rounded-2xl border border-gray-200 shadow-sm overflow-visible group hover:shadow-md transition-shadow"
+                  >
                     <FeedCard feed={post} />
 
-                    {/* 3-Dot Menu - Better positioned to avoid overlap */}
-                    <div className="absolute top-3 right-3 z-20">
+                    {/* 3-Dot Menu - Shows on hover */}
+                    <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setOpenMenuId(openMenuId === post.id ? null : post.id);
                         }}
-                        className="p-2.5 bg-white/95 backdrop-blur-sm rounded-full shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all border border-gray-200"
+                        className="p-2 bg-white/95 backdrop-blur-sm rounded-full shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all border border-gray-200"
                         title="Post options"
                       >
-                        <MoreVertical className="w-5 h-5 text-gray-700" />
+                        <MoreVertical className="w-4 h-4 text-gray-700" />
                       </button>
 
                       {/* Dropdown Menu */}
@@ -420,7 +421,7 @@ const Profile = () => {
                           />
                           {/* Menu dropdown */}
                           <div
-                            className="absolute top-12 right-0 z-40 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 min-w-[180px] overflow-hidden"
+                            className="absolute top-10 right-0 z-40 bg-white rounded-lg shadow-2xl border border-gray-200 py-1.5 min-w-[160px] overflow-hidden"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <button
@@ -428,20 +429,20 @@ const Profile = () => {
                                 e.stopPropagation();
                                 handleEditPost(post.id);
                               }}
-                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
+                              className="flex items-center gap-2.5 px-3 py-2 text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
                             >
-                              <Pencil className="text-lg flex-shrink-0" />
+                              <Pencil className="w-4 h-4 flex-shrink-0" />
                               <span className="font-medium">Edit Post</span>
                             </button>
-                            <div className="h-px bg-gray-200 my-1"></div>
+                            <div className="h-px bg-gray-200 my-0.5"></div>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleDeletePost(post.id);
                               }}
-                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
+                              className="flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
                             >
-                              <Trash2 className="text-lg flex-shrink-0" />
+                              <Trash2 className="w-4 h-4 flex-shrink-0" />
                               <span className="font-medium">Delete Post</span>
                             </button>
                           </div>

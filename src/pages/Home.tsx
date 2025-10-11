@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { DocumentSnapshot } from 'firebase/firestore';
 import FeedCard from '@components/feed/FeedCard';
 import FeedControls, { SortOption } from '@components/feed/FeedControls';
 import ContentLayout from '@components/common/ContentLayout';
-import { getPosts } from '@services/firebase/firestore';
+import { getPostsPaginated } from '@services/firebase/firestore';
 import { Post } from '@/types/post';
 import { FeedPost, FeedType, FeedCategory } from '@/types/feed';
 import { processFeeds } from '@utils/feedUtils';
@@ -10,8 +11,12 @@ import { processFeeds } from '@utils/feedUtils';
 const Home = () => {
   const [feeds, setFeeds] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<'all' | FeedCategory>('all');
   const [selectedSort, setSelectedSort] = useState<SortOption>('newest');
+  const observerTarget = useRef<HTMLDivElement>(null);
 
   // Convert Post to FeedPost
   const convertPostToFeed = (post: Post): FeedPost => {
@@ -70,17 +75,20 @@ const Home = () => {
     return feedPost;
   };
 
-  // Fetch posts from Firestore on mount
+  // Fetch initial posts from Firestore on mount
   useEffect(() => {
     const fetchPosts = async () => {
       try {
         setLoading(true);
-        const posts = await getPosts(20);
+        const { posts, lastDoc: newLastDoc } = await getPostsPaginated(20);
         const feedPosts = posts.map(convertPostToFeed);
         setFeeds(feedPosts);
+        setLastDoc(newLastDoc);
+        setHasMore(posts.length === 20); // If we got less than 20, no more to load
       } catch (error) {
         console.error('Error fetching posts:', error);
         setFeeds([]);
+        setHasMore(false);
       } finally {
         setLoading(false);
       }
@@ -88,6 +96,49 @@ const Home = () => {
 
     fetchPosts();
   }, []);
+
+  // Load more posts
+  const loadMorePosts = useCallback(async () => {
+    if (loadingMore || !hasMore || !lastDoc) return;
+
+    try {
+      setLoadingMore(true);
+      const { posts, lastDoc: newLastDoc } = await getPostsPaginated(20, lastDoc);
+      const feedPosts = posts.map(convertPostToFeed);
+
+      setFeeds(prev => [...prev, ...feedPosts]);
+      setLastDoc(newLastDoc);
+      setHasMore(posts.length === 20 && newLastDoc !== null);
+    } catch (error) {
+      console.error('Error loading more posts:', error);
+      setHasMore(false);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loadingMore, hasMore, lastDoc]);
+
+  // Intersection Observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !loadingMore) {
+          loadMorePosts();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    const currentTarget = observerTarget.current;
+    if (currentTarget) {
+      observer.observe(currentTarget);
+    }
+
+    return () => {
+      if (currentTarget) {
+        observer.unobserve(currentTarget);
+      }
+    };
+  }, [hasMore, loadingMore, loadMorePosts]);
 
   // Process feeds with filtering, sorting, and pinning
   const processedFeeds = processFeeds(feeds, selectedCategory, selectedSort);
@@ -106,7 +157,10 @@ const Home = () => {
       <div className="space-y-4">
         {loading ? (
           <div className="flex items-center justify-center p-12 bg-white rounded-2xl text-center">
-            <p className="text-gray-600">Loading posts...</p>
+            <div className="flex flex-col items-center gap-3">
+              <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+              <p className="text-gray-600">Loading posts...</p>
+            </div>
           </div>
         ) : processedFeeds.length === 0 ? (
           <div className="flex items-center justify-center p-12 bg-white rounded-2xl text-center">
@@ -117,9 +171,32 @@ const Home = () => {
             </p>
           </div>
         ) : (
-          processedFeeds.map((feed) => (
-            <FeedCard key={feed.id} feed={feed} />
-          ))
+          <>
+            {processedFeeds.map((feed) => (
+              <FeedCard key={feed.id} feed={feed} />
+            ))}
+
+            {/* Infinite Scroll Trigger */}
+            {hasMore && (
+              <div ref={observerTarget} className="flex items-center justify-center p-8">
+                {loadingMore && (
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+                    <p className="text-sm text-gray-500">Loading more posts...</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* End of Posts Message */}
+            {!hasMore && feeds.length > 0 && (
+              <div className="flex items-center justify-center p-8">
+                <p className="text-sm text-gray-500">
+                  🎉 You've reached the end! No more posts to load.
+                </p>
+              </div>
+            )}
+          </>
         )}
       </div>
     </ContentLayout>

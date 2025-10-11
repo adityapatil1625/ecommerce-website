@@ -187,6 +187,82 @@ export const getPosts = async (limitCount: number = 20): Promise<Post[]> => {
   }
 };
 
+// Paginated posts fetch with cursor
+export const getPostsPaginated = async (
+  limitCount: number = 20,
+  lastDoc?: DocumentSnapshot
+): Promise<{ posts: Post[]; lastDoc: DocumentSnapshot | null }> => {
+  const postsRef = collection(db, 'posts');
+
+  try {
+    // Try with composite index (for production)
+    let q = query(
+      postsRef,
+      where('status', '==', 'approved'),
+      orderBy('createdAt', 'desc'),
+      limit(limitCount)
+    );
+
+    if (lastDoc) {
+      q = query(
+        postsRef,
+        where('status', '==', 'approved'),
+        orderBy('createdAt', 'desc'),
+        startAfter(lastDoc),
+        limit(limitCount)
+      );
+    }
+
+    const querySnapshot = await getDocs(q);
+    const posts: Post[] = [];
+
+    querySnapshot.forEach((doc) => {
+      posts.push({ ...doc.data(), id: doc.id } as Post);
+    });
+
+    const lastVisible = querySnapshot.docs[querySnapshot.docs.length - 1] || null;
+
+    return { posts, lastDoc: lastVisible };
+  } catch (error: any) {
+    // Fallback for dev mode without indexes: fetch all and filter in memory
+    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
+      console.warn('⚠️ Firestore index missing, using fallback query (dev mode)');
+
+      const querySnapshot = await getDocs(postsRef);
+      const allPosts: Post[] = [];
+
+      querySnapshot.forEach((doc) => {
+        const data = doc.data() as Post;
+        if (data.status === 'approved') {
+          allPosts.push({ ...data, id: doc.id });
+        }
+      });
+
+      // Sort by createdAt descending
+      allPosts.sort((a, b) => {
+        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return bTime - aTime;
+      });
+
+      // Calculate offset based on lastDoc
+      let startIndex = 0;
+      if (lastDoc) {
+        const lastDocId = lastDoc.id;
+        const lastIndex = allPosts.findIndex(p => p.id === lastDocId);
+        startIndex = lastIndex >= 0 ? lastIndex + 1 : 0;
+      }
+
+      const posts = allPosts.slice(startIndex, startIndex + limitCount);
+      const lastVisible = posts.length > 0 ? querySnapshot.docs.find(d => d.id === posts[posts.length - 1].id) || null : null;
+
+      return { posts, lastDoc: lastVisible };
+    }
+
+    throw error;
+  }
+};
+
 export const updatePost = async (
   postId: string,
   updates: UpdatePostData
