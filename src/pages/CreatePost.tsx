@@ -215,7 +215,7 @@ const CreatePost = () => {
         <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-6">
           {/* Post Type Selection */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-semibold text-gray-900">Post Type</label>
+            <label className="text-sm font-medium text-gray-700">Post Type</label>
             <div className="flex gap-2 flex-wrap">
               <button
                 type="button"
@@ -263,7 +263,7 @@ const CreatePost = () => {
 
           {/* Title */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="title" className="text-sm font-semibold text-gray-900 flex items-center justify-between">
+            <label htmlFor="title" className="text-sm font-medium text-gray-700 flex items-center justify-between">
               <span>Title *</span>
               <span className="text-xs font-normal text-gray-500">
                 {title.length}/{TITLE_MAX_LENGTH}
@@ -287,7 +287,7 @@ const CreatePost = () => {
 
           {/* Content */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="content" className="text-sm font-semibold text-gray-900 flex items-center justify-between">
+            <label htmlFor="content" className="text-sm font-medium text-gray-700 flex items-center justify-between">
               <span>Content *</span>
               <span className="text-xs font-normal text-gray-500">
                 {content.length}/{CONTENT_MAX_LENGTH}
@@ -312,31 +312,33 @@ const CreatePost = () => {
           {/* Event Date & Time */}
           {postType === 'event' && (
             <>
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-semibold text-gray-900 flex items-center gap-2">Event Start Date & Time *</label>
-                <input
-                  type="datetime-local"
-                  value={eventStartDateTime}
-                  onChange={(e) => setEventStartDateTime(e.target.value)}
-                  className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
-                  required
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2">
+                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2">Starts At *</label>
+                  <input
+                    type="datetime-local"
+                    value={eventStartDateTime}
+                    onChange={(e) => setEventStartDateTime(e.target.value)}
+                    className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
+                    required
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2">Ends At *</label>
+                  <input
+                    type="datetime-local"
+                    value={eventEndDateTime}
+                    onChange={(e) => setEventEndDateTime(e.target.value)}
+                    min={eventStartDateTime}
+                    className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
+                    required
+                  />
+                </div>
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-semibold text-gray-900 flex items-center gap-2">Event End Date & Time *</label>
-                <input
-                  type="datetime-local"
-                  value={eventEndDateTime}
-                  onChange={(e) => setEventEndDateTime(e.target.value)}
-                  min={eventStartDateTime}
-                  className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
-                  required
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label htmlFor="eventVenue" className="text-sm font-semibold text-gray-900">Event Venue</label>
+                <label htmlFor="eventVenue" className="text-sm font-medium text-gray-700">Venue</label>
                 <input
                   id="eventVenue"
                   type="text"
@@ -351,7 +353,7 @@ const CreatePost = () => {
 
           {/* Images */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
               Photos ({images.length}/4) <span className="text-[13px] font-normal text-gray-600">Optional</span>
             </label>
             <label className={`flex flex-col items-center justify-center gap-2 py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 font-medium text-sm cursor-pointer transition-all hover:border-primary hover:text-primary hover:bg-blue-50 ${images.length >= 4 ? 'opacity-50 cursor-not-allowed' : ''}`}>
@@ -387,7 +389,7 @@ const CreatePost = () => {
 
           {/* Location */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="location" className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <label htmlFor="location" className="text-sm font-medium text-gray-700 flex items-center gap-2">
               Location *
             </label>
             <div className="flex items-center gap-3 py-3 px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
@@ -406,7 +408,7 @@ const CreatePost = () => {
 
           {/* Tags */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
               Tags <span className="text-[13px] font-normal text-gray-600">Optional</span>
             </label>
             <div className="flex gap-2 items-center py-3 px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
