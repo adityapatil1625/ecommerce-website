@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Clock, MapPin } from 'lucide-react';
+import { Clock, MapPin, Calendar, Star } from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
 import { Timestamp } from 'firebase/firestore';
 import DynamicCalendarIcon from './DynamicCalendarIcon';
@@ -7,9 +7,14 @@ import styles from './FeedCard.module.scss';
 
 interface EventCardProps {
   feed: FeedPost;
+  rsvpStatus: 'going' | 'interested' | null;
+  rsvpGoing: number;
+  rsvpInterested: number;
+  onRSVP: (status: 'going' | 'interested') => void;
+  loading: boolean;
 }
 
-const EventCard = ({ feed }: EventCardProps) => {
+const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loading }: EventCardProps) => {
   const [countdown, setCountdown] = useState<string>('');
   const eventDetails = feed.eventDetails;
 
@@ -139,38 +144,61 @@ const EventCard = ({ feed }: EventCardProps) => {
     <div className={styles['event-specific']}>
       {/* Event Header with Dynamic Calendar Icon and Date Info */}
       <div className={styles['event-header']}>
-        <DynamicCalendarIcon month={startDateInfo.month} day={startDateInfo.day} />
+        <div className={styles['event-header-content']}>
+          <DynamicCalendarIcon month={startDateInfo.month} day={startDateInfo.day} />
 
-        <div className={styles['event-info']}>
-          <div className={styles['event-info-main']}>
-            {/* Date Time Info */}
-            <div className={styles['event-datetime-compact']}>
-              <Clock size={14} />
-              <div className={styles['event-datetime-text']}>
-                <div>
-                  {startDateInfo.fullDate} at {startDateInfo.time}
-                </div>
-                <div className={styles['event-end-date']}>
-                  to {getEndDateDisplay()}
+          <div className={styles['event-info']}>
+            <div className={styles['event-info-main']}>
+              {/* Date Time Info */}
+              <div className={styles['event-datetime-compact']}>
+                <Clock size={14} />
+                <div className={styles['event-datetime-text']}>
+                  <div>
+                    {startDateInfo.fullDate} at {startDateInfo.time}
+                  </div>
+                  <div className={styles['event-end-date']}>
+                    to {getEndDateDisplay()}
+                  </div>
                 </div>
               </div>
+
+              {/* Venue */}
+              {eventDetails.venue && (
+                <div className={styles['event-venue-compact']}>
+                  <MapPin size={14} />
+                  <span>{eventDetails.venue}</span>
+                </div>
+              )}
             </div>
-
-            {/* Venue */}
-            {eventDetails.venue && (
-              <div className={styles['event-venue-compact']}>
-                <MapPin size={14} />
-                <span>{eventDetails.venue}</span>
-              </div>
-            )}
           </div>
+        </div>
 
-          {/* Countdown */}
+        {/* RSVP Section */}
+        <div className={styles['event-rsvp-section']}>
+          {/* Countdown inline with buttons */}
           {countdown && (
             <div className={styles['event-countdown']}>
               {countdown}
             </div>
           )}
+          <button
+            className={`${styles['rsvp-button']} ${styles['rsvp-going']} ${rsvpStatus === 'going' ? styles.active : ''}`}
+            onClick={() => onRSVP('going')}
+            disabled={loading}
+          >
+            <Calendar size={14} />
+            <span>Going</span>
+            {rsvpGoing > 0 && <span className={styles['rsvp-count']}>{rsvpGoing}</span>}
+          </button>
+          <button
+            className={`${styles['rsvp-button']} ${styles['rsvp-interested']} ${rsvpStatus === 'interested' ? styles.active : ''}`}
+            onClick={() => onRSVP('interested')}
+            disabled={loading}
+          >
+            <Star size={14} />
+            <span>Interested</span>
+            {rsvpInterested > 0 && <span className={styles['rsvp-count']}>{rsvpInterested}</span>}
+          </button>
         </div>
       </div>
 

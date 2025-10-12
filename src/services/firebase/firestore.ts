@@ -110,6 +110,8 @@ export const createPost = async (
     likes: 0,
     shares: 0,
     reports: 0,
+    rsvpGoing: 0,
+    rsvpInterested: 0,
     createdAt: serverTimestamp() as Timestamp,
     updatedAt: serverTimestamp() as Timestamp,
     approvedAt: null,
@@ -828,4 +830,129 @@ export const getLatestLikers = async (postId: string): Promise<string[]> => {
   });
 
   return likers;
+};
+
+/**
+ * Toggle RSVP status for an event
+ * @param postId - The event post ID
+ * @param userId - The user ID
+ * @param userName - The user's display name
+ * @param status - The RSVP status ('going' | 'interested')
+ * @returns The new status (null if removed, status if added/updated)
+ */
+export const toggleEventRSVP = async (
+  postId: string,
+  userId: string,
+  userName: string,
+  status: 'going' | 'interested'
+): Promise<'going' | 'interested' | null> => {
+  const rsvpRef = doc(db, 'posts', postId, 'rsvps', userId);
+  const rsvpDoc = await getDoc(rsvpRef);
+
+  if (rsvpDoc.exists()) {
+    const currentStatus = rsvpDoc.data().status as 'going' | 'interested';
+
+    // If clicking the same status, remove RSVP
+    if (currentStatus === status) {
+      await deleteDoc(rsvpRef);
+      const postRef = doc(db, 'posts', postId);
+      await updateDoc(postRef, {
+        rsvpGoing: increment(status === 'going' ? -1 : 0),
+        rsvpInterested: increment(status === 'interested' ? -1 : 0),
+      });
+      return null;
+    }
+
+    // If switching status, update RSVP document and counts
+    await updateDoc(rsvpRef, {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+    const postRef = doc(db, 'posts', postId);
+    await updateDoc(postRef, {
+      rsvpGoing: increment(currentStatus === 'going' ? -1 : status === 'going' ? 1 : 0),
+      rsvpInterested: increment(currentStatus === 'interested' ? -1 : status === 'interested' ? 1 : 0),
+    });
+    return status;
+  } else {
+    // Add new RSVP
+    await setDoc(rsvpRef, {
+      userId,
+      userName,
+      status,
+      createdAt: serverTimestamp(),
+    });
+    const postRef = doc(db, 'posts', postId);
+    await updateDoc(postRef, {
+      rsvpGoing: increment(status === 'going' ? 1 : 0),
+      rsvpInterested: increment(status === 'interested' ? 1 : 0),
+    });
+    return status;
+  }
+};
+
+/**
+ * Get user's RSVP status for an event
+ * @param postId - The event post ID
+ * @param userId - The user ID
+ * @returns The RSVP status or null if not RSVP'd
+ */
+export const getUserRSVPStatus = async (
+  postId: string,
+  userId: string
+): Promise<'going' | 'interested' | null> => {
+  const rsvpRef = doc(db, 'posts', postId, 'rsvps', userId);
+  const rsvpDoc = await getDoc(rsvpRef);
+
+  if (rsvpDoc.exists()) {
+    return rsvpDoc.data().status as 'going' | 'interested';
+  }
+
+  return null;
+};
+
+/**
+ * Get the latest RSVPs for an event (up to 3 going, 3 interested)
+ * @param postId - The event post ID
+ * @returns Object with arrays of user names who RSVP'd
+ */
+export const getLatestRSVPs = async (postId: string): Promise<{
+  going: string[];
+  interested: string[];
+}> => {
+  const rsvpsRef = collection(db, 'posts', postId, 'rsvps');
+
+  // Get going RSVPs
+  const goingQuery = query(
+    rsvpsRef,
+    where('status', '==', 'going'),
+    orderBy('createdAt', 'desc'),
+    limit(3)
+  );
+  const goingSnapshot = await getDocs(goingQuery);
+  const going: string[] = [];
+  goingSnapshot.forEach((doc) => {
+    const data = doc.data();
+    if (data.userName) {
+      going.push(data.userName);
+    }
+  });
+
+  // Get interested RSVPs
+  const interestedQuery = query(
+    rsvpsRef,
+    where('status', '==', 'interested'),
+    orderBy('createdAt', 'desc'),
+    limit(3)
+  );
+  const interestedSnapshot = await getDocs(interestedQuery);
+  const interested: string[] = [];
+  interestedSnapshot.forEach((doc) => {
+    const data = doc.data();
+    if (data.userName) {
+      interested.push(data.userName);
+    }
+  });
+
+  return { going, interested };
 };

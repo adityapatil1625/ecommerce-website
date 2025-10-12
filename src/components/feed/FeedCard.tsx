@@ -12,7 +12,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
-import { togglePostLike, isPostLiked, getLatestLikers } from '@services/firebase/firestore';
+import { togglePostLike, isPostLiked, getLatestLikers, toggleEventRSVP, getUserRSVPStatus } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
 import EventCard from './EventCard';
 import AnnouncementCard from './AnnouncementCard';
@@ -42,8 +42,11 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
     if (user) {
       checkLikeStatus();
       fetchLatestLikers();
+      if (feed.category === 'event') {
+        checkRSVPStatus();
+      }
     }
-  }, [feed.id, user]);
+  }, [feed.id, user, feed.category]);
 
   const checkLikeStatus = async () => {
     if (!user) return;
@@ -61,6 +64,16 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
       setLatestLikers(likers);
     } catch (error) {
       console.error('Error fetching latest likers:', error);
+    }
+  };
+
+  const checkRSVPStatus = async () => {
+    if (!user) return;
+    try {
+      const status = await getUserRSVPStatus(feed.id, user.uid);
+      setRsvpStatus(status);
+    } catch (error) {
+      console.error('Error checking RSVP status:', error);
     }
   };
 
@@ -129,11 +142,14 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
     if (loading) return;
 
     setLoading(true);
+    const previousStatus = rsvpStatus;
+    const previousGoing = rsvpGoing;
+    const previousInterested = rsvpInterested;
+
     try {
-      // If clicking same status, remove RSVP
+      // Optimistic update
       const newStatus = rsvpStatus === status ? null : status;
 
-      // Optimistic update
       if (rsvpStatus === 'going') {
         setRsvpGoing(prev => prev - 1);
       } else if (rsvpStatus === 'interested') {
@@ -148,15 +164,16 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
 
       setRsvpStatus(newStatus);
 
-      // TODO: Implement Firebase function to handle RSVP
-      // await toggleEventRSVP(feed.id, user.uid, user.name, newStatus);
+      // Update Firebase
+      await toggleEventRSVP(feed.id, user.uid, user.name, status);
 
     } catch (error) {
       console.error('Error updating RSVP:', error);
       // Revert on error
-      setRsvpStatus(rsvpStatus);
-      setRsvpGoing(feed.eventDetails?.rsvpGoing || 0);
-      setRsvpInterested(feed.eventDetails?.rsvpInterested || 0);
+      setRsvpStatus(previousStatus);
+      setRsvpGoing(previousGoing);
+      setRsvpInterested(previousInterested);
+      alert('Failed to update RSVP. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -242,13 +259,23 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
 
       </div>
 
-      {/* Category-Specific Components */}
-      {feed.category === 'event' && <EventCard feed={feed} />}
-      {feed.category === 'announcement' && <AnnouncementCard feed={feed} />}
-
       {/* Content */}
       <div className={styles.content}>
         {feed.title && <h3 className={styles.title}>{feed.title}</h3>}
+
+        {/* Category-Specific Components - Event after title */}
+        {feed.category === 'event' && (
+          <EventCard
+            feed={feed}
+            rsvpStatus={rsvpStatus}
+            rsvpGoing={rsvpGoing}
+            rsvpInterested={rsvpInterested}
+            onRSVP={handleRSVP}
+            loading={loading}
+          />
+        )}
+        {feed.category === 'announcement' && <AnnouncementCard feed={feed} />}
+
         <p className={styles.text}>
           {showFullContent || feed.content.length <= 300
             ? feed.content
@@ -366,34 +393,6 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
             <span>Share</span>
           </button>
         </div>
-
-        {/* Event RSVP Buttons - Right aligned */}
-        {feed.category === 'event' && (
-          <div className={styles.actionsRight}>
-            <button
-              className={`${styles.actionBtn} ${styles.rsvpBtn} ${rsvpStatus === 'going' ? styles.active : ''}`}
-              onClick={() => handleRSVP('going')}
-              disabled={loading}
-            >
-              <Calendar size={18} />
-              <span>
-                {rsvpStatus === 'going' ? 'Going' : 'RSVP Going'}
-                {rsvpGoing > 0 && ` (${rsvpGoing})`}
-              </span>
-            </button>
-            <button
-              className={`${styles.actionBtn} ${styles.interestedBtn} ${rsvpStatus === 'interested' ? styles.active : ''}`}
-              onClick={() => handleRSVP('interested')}
-              disabled={loading}
-            >
-              <Star size={18} />
-              <span>
-                {rsvpStatus === 'interested' ? 'Interested' : 'Interested'}
-                {rsvpInterested > 0 && ` (${rsvpInterested})`}
-              </span>
-            </button>
-          </div>
-        )}
       </div>
     </motion.article>
   );

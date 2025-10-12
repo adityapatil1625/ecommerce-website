@@ -27,6 +27,8 @@ export interface Post {
   likes: number;
   shares: number;
   reports: number;
+  rsvpGoing: number; // count of users going to event
+  rsvpInterested: number; // count of users interested in event
   createdAt: Timestamp;
   updatedAt: Timestamp;
   approvedAt: Timestamp | null;

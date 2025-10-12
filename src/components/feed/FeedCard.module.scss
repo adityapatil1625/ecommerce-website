@@ -301,10 +301,8 @@
 .actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: $spacing-xs;
   padding: $spacing-sm $spacing-lg $spacing-md;
-  border-top: 1px solid $color-gray;
 }
 
 .actionsLeft,
@@ -361,11 +359,11 @@
   font-weight: $font-weight-regular;
 }
 
-// Category Badge (Top Right)
+// Category Badge (Top Right Ribbon)
 .categoryBadge {
   position: absolute;
-  top: $spacing-md;
-  right: $spacing-md;
+  top: 0;
+  right: 0;
   z-index: 2;
 
   .feedCard.event & {
@@ -373,18 +371,18 @@
     align-items: center;
     gap: $spacing-xs;
     padding: $spacing-xs $spacing-md;
-    background: transparent;
-    color: #f59e0b; // amber-500
-    border: 1.5px solid #f59e0b;
-    border-radius: $radius-md;
+    background: #f59e0b; // amber-500
+    color: white;
     font-size: $font-size-xs;
     font-weight: $font-weight-bold;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    border-radius: 0 $radius-lg 0 $radius-lg; // ribbon effect
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
 
     .categoryIcon {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
     }
   }
 
@@ -393,33 +391,43 @@
     align-items: center;
     gap: $spacing-xs;
     padding: $spacing-xs $spacing-md;
-    background: transparent;
-    color: #dc2626; // red-600
-    border: 1.5px solid #dc2626;
-    border-radius: $radius-md;
+    background: #dc2626; // red-600
+    color: white;
     font-size: $font-size-xs;
     font-weight: $font-weight-bold;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    border-radius: 0 $radius-lg 0 $radius-lg; // ribbon effect
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
 
     .categoryIcon {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
     }
   }
 }
 
 // Event-specific styles
 .event-specific {
-  padding: $spacing-lg;
-  padding-top: 0;
-  margin: $spacing-md $spacing-lg 0;
-  padding-bottom: $spacing-md;
+  padding: 0;
+  margin: $spacing-md 0;
 
   .event-header {
     display: flex;
-    gap: $spacing-md;
-    align-items: flex-start;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: $spacing-lg;
+    padding: $spacing-md;
+    border: 1.5px solid #f59e0b;
+    border-radius: $radius-md;
+    background: #fffbeb; // light amber background
+
+    .event-header-content {
+      display: flex;
+      gap: $spacing-md;
+      align-items: flex-start;
+      flex: 1;
+    }
 
     .event-info {
       flex: 1;
@@ -435,6 +443,61 @@
       display: flex;
       flex-direction: column;
       gap: $spacing-xs;
+    }
+
+    .event-rsvp-section {
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+      flex-shrink: 0;
+    }
+
+    .rsvp-button {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: transparent;
+      border: 1.5px solid #f59e0b; // amber-500 outlined
+      border-radius: 100px; // pill shape
+      color: #d97706; // amber-600
+      font-size: $font-size-xs;
+      font-weight: $font-weight-medium;
+      cursor: pointer;
+      transition: all $transition-fast;
+      white-space: nowrap;
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      .rsvp-count {
+        font-weight: $font-weight-bold;
+        margin-left: 2px;
+      }
+
+      &:hover:not(:disabled) {
+        background: white;
+        border-color: #d97706; // amber-600
+        color: #d97706;
+      }
+
+      &.active {
+        background: #f59e0b; // amber-500
+        color: white;
+        border-color: #f59e0b;
+
+        &:hover {
+          background: #d97706; // darker amber on hover
+          border-color: #d97706;
+          color: white;
+        }
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
     }
   }
 
@@ -479,14 +542,14 @@
 
   .event-countdown {
     flex-shrink: 0;
-    align-self: flex-start;
-    padding: $spacing-xs $spacing-sm;
-    background: #fef3c7; // amber-100
-    color: #d97706; // amber-600
-    border-radius: $radius-sm;
+    padding: 4px 10px;
+    background: transparent;
+    color: #92400e; // darker amber for contrast
+    border-radius: 100px; // pill shape
     font-size: $font-size-xs;
     font-weight: $font-weight-semibold;
     white-space: nowrap;
+    border: 1px solid #fde68a; // subtle amber border
   }
 
   .event-organizer {

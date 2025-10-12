@@ -126,8 +126,8 @@ const Profile = () => {
         startDate: post.eventStartDate,
         endDate: post.eventEndDate,
         venue: post.eventVenue || undefined,
-        rsvpGoing: 0,
-        rsvpInterested: 0,
+        rsvpGoing: post.rsvpGoing || 0,
+        rsvpInterested: post.rsvpInterested || 0,
       };
     }
 
