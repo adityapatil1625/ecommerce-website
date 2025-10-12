@@ -202,17 +202,17 @@ const CreatePost = () => {
   return (
     <div className="max-w-2xl mx-auto w-full px-4 md:px-0">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <header className="flex items-center justify-between p-6 border-b border-gray-200">
-          <h1 className="text-2xl font-bold text-gray-900">Create Post</h1>
+        <header className="flex items-center justify-between p-4 md:p-6 border-b border-gray-200">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Create Post</h1>
           <button
             onClick={() => navigate('/')}
-            className="flex items-center justify-center w-10 h-10 bg-transparent border-0 rounded-full cursor-pointer transition-all text-gray-400 hover:bg-gray-100 hover:text-gray-900"
+            className="flex items-center justify-center w-9 h-9 md:w-10 md:h-10 bg-transparent border-0 rounded-full cursor-pointer transition-all text-gray-400 hover:bg-gray-100 hover:text-gray-900"
           >
-            <X className="text-2xl" />
+            <X className="text-xl md:text-2xl" />
           </button>
         </header>
 
-        <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="p-4 md:p-6 flex flex-col gap-4 md:gap-6">
           {/* Post Type Selection */}
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium text-gray-700">Post Type</label>
@@ -263,7 +263,7 @@ const CreatePost = () => {
 
           {/* Title */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="title" className="text-sm font-medium text-gray-700 flex items-center justify-between">
+            <label htmlFor="title" className="text-xs md:text-sm font-medium text-gray-700 flex items-center justify-between">
               <span>Title *</span>
               <span className="text-xs font-normal text-gray-500">
                 {title.length}/{TITLE_MAX_LENGTH}
@@ -280,14 +280,14 @@ const CreatePost = () => {
                 }
               }}
               maxLength={TITLE_MAX_LENGTH}
-              className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
+              className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
               required
             />
           </div>
 
           {/* Content */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="content" className="text-sm font-medium text-gray-700 flex items-center justify-between">
+            <label htmlFor="content" className="text-xs md:text-sm font-medium text-gray-700 flex items-center justify-between">
               <span>Content *</span>
               <span className="text-xs font-normal text-gray-500">
                 {content.length}/{CONTENT_MAX_LENGTH}
@@ -303,7 +303,7 @@ const CreatePost = () => {
                 }
               }}
               maxLength={CONTENT_MAX_LENGTH}
-              className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base resize-y min-h-[120px] transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
+              className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base resize-y min-h-[100px] md:min-h-[120px] transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
               rows={6}
               required
             />
@@ -312,40 +312,40 @@ const CreatePost = () => {
           {/* Event Date & Time */}
           {postType === 'event' && (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2">Starts At *</label>
+                  <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">Starts At *</label>
                   <input
                     type="datetime-local"
                     value={eventStartDateTime}
                     onChange={(e) => setEventStartDateTime(e.target.value)}
-                    className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
+                    className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base transition-colors focus:outline-none focus:border-primary"
                     required
                   />
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2">Ends At *</label>
+                  <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">Ends At *</label>
                   <input
                     type="datetime-local"
                     value={eventEndDateTime}
                     onChange={(e) => setEventEndDateTime(e.target.value)}
                     min={eventStartDateTime}
-                    className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary"
+                    className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base transition-colors focus:outline-none focus:border-primary"
                     required
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="eventVenue" className="text-sm font-medium text-gray-700">Venue</label>
+                <label htmlFor="eventVenue" className="text-xs md:text-sm font-medium text-gray-700">Venue</label>
                 <input
                   id="eventVenue"
                   type="text"
                   placeholder="Enter venue location"
                   value={eventVenue}
                   onChange={(e) => setEventVenue(e.target.value)}
-                  className="w-full py-3 px-4 bg-white border border-gray-300 rounded-lg text-base transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
+                  className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
                 />
               </div>
             </>
@@ -353,13 +353,13 @@ const CreatePost = () => {
 
           {/* Images */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-              Photos ({images.length}/4) <span className="text-[13px] font-normal text-gray-600">Optional</span>
+            <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">
+              Photos ({images.length}/4) <span className="text-xs md:text-[13px] font-normal text-gray-600">Optional</span>
             </label>
-            <label className={`flex flex-col items-center justify-center gap-2 py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 font-medium text-sm cursor-pointer transition-all hover:border-primary hover:text-primary hover:bg-blue-50 ${images.length >= 4 ? 'opacity-50 cursor-not-allowed' : ''}`}>
-              <Camera className="text-xl" />
+            <label className={`flex flex-col items-center justify-center gap-2 py-5 md:py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 font-medium text-xs md:text-sm cursor-pointer transition-all hover:border-primary hover:text-primary hover:bg-blue-50 ${images.length >= 4 ? 'opacity-50 cursor-not-allowed' : ''}`}>
+              <Camera className="text-lg md:text-xl" />
               <span>Click to upload photos</span>
-              <span className="text-xs text-gray-500 font-normal">Recommended: 16:9 or 4:3 ratio. Max size: 5MB per image</span>
+              <span className="text-[11px] md:text-xs text-gray-500 font-normal">Recommended: 16:9 or 4:3 ratio. Max size: 5MB per image</span>
               <input
                 type="file"
                 accept="image/*"
@@ -389,18 +389,18 @@ const CreatePost = () => {
 
           {/* Location */}
           <div className="flex flex-col gap-2">
-            <label htmlFor="location" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+            <label htmlFor="location" className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">
               Location *
             </label>
-            <div className="flex items-center gap-3 py-3 px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
-              <MapPin className="text-gray-600 text-lg flex-shrink-0" />
+            <div className="flex items-center gap-2 md:gap-3 py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
+              <MapPin className="text-gray-600 text-base md:text-lg flex-shrink-0" />
               <input
                 id="location"
                 type="text"
                 placeholder="Enter location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="flex-1 border-0 outline-none text-base placeholder:text-gray-400"
+                className="flex-1 border-0 outline-none text-sm md:text-base placeholder:text-gray-400"
                 required
               />
             </div>
@@ -408,11 +408,11 @@ const CreatePost = () => {
 
           {/* Tags */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-              Tags <span className="text-[13px] font-normal text-gray-600">Optional</span>
+            <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">
+              Tags <span className="text-xs md:text-[13px] font-normal text-gray-600">Optional</span>
             </label>
-            <div className="flex gap-2 items-center py-3 px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
-              <Tag className="text-gray-600 text-lg flex-shrink-0" />
+            <div className="flex gap-2 items-center py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
+              <Tag className="text-gray-600 text-base md:text-lg flex-shrink-0" />
               <input
                 type="text"
                 placeholder="Add tags (e.g., festival, agriculture)"
@@ -424,13 +424,13 @@ const CreatePost = () => {
                     addTag();
                   }
                 }}
-                className="flex-1 border-0 outline-none text-base placeholder:text-gray-400"
+                className="flex-1 border-0 outline-none text-sm md:text-base placeholder:text-gray-400"
               />
               <button
                 type="button"
                 onClick={addTag}
                 style={{ backgroundColor: '#1E3A8A', color: 'white' }}
-                className="py-1.5 px-4 border-0 rounded-md font-medium text-sm cursor-pointer transition-colors flex-shrink-0"
+                className="py-1.5 px-3 md:px-4 border-0 rounded-md font-medium text-xs md:text-sm cursor-pointer transition-colors flex-shrink-0"
                 onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E40AF'}
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1E3A8A'}
               >

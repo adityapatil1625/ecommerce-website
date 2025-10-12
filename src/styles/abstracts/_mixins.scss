@@ -2,7 +2,15 @@
 
 // Responsive breakpoints
 @mixin respond-to($breakpoint) {
-  @if $breakpoint == xs {
+  @if $breakpoint == mobile {
+    @media (max-width: calc($breakpoint-md - 1px)) {
+      @content;
+    }
+  } @else if $breakpoint == tablet {
+    @media (min-width: $breakpoint-md) and (max-width: calc($breakpoint-lg - 1px)) {
+      @content;
+    }
+  } @else if $breakpoint == xs {
     @media (min-width: $breakpoint-xs) {
       @content;
     }

@@ -272,20 +272,66 @@ const Header = () => {
       {/* ========================================
           MOBILE TOP HEADER
           ======================================== */}
-      <header className="md:hidden sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-2 shadow-sm">
+      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-gray-200 px-4 py-2 shadow-sm">
         <div className="flex justify-between items-center h-12">
           <Link to="/" className="text-xl font-bold text-blue-900 tracking-tight">
             Humnabad
           </Link>
 
           <button
-            className="flex items-center gap-2 px-4 py-2 bg-blue-900 text-white rounded-lg font-medium text-sm shadow-md hover:bg-blue-950 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 transition-all"
-            onClick={handleCreatePost}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            onClick={() => setShowSuggestions(true)}
           >
-            <Plus className="text-lg" />
-            <span className="hidden sm:inline">Post</span>
+            <Search className="text-xl text-gray-600" />
           </button>
         </div>
+
+        {/* Mobile Search Overlay */}
+        {showSuggestions && (
+          <div className="fixed inset-0 bg-white z-50 flex flex-col">
+            <div className="flex items-center gap-3 p-4 border-b border-gray-200">
+              <button
+                onClick={() => setShowSuggestions(false)}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <X className="text-xl text-gray-600" />
+              </button>
+              <form onSubmit={handleSearch} className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search people..."
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  autoFocus
+                  className="w-full pl-10 pr-10 py-2.5 bg-gray-100 border-0 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white transition-all"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    <X className="text-lg" />
+                  </button>
+                )}
+              </form>
+            </div>
+
+            {/* Search Suggestions */}
+            <div className="flex-1 overflow-y-auto">
+              <SearchSuggestions
+                suggestions={suggestions}
+                loading={loading}
+                onSelect={() => {
+                  handleSuggestionSelect();
+                  setShowSuggestions(false);
+                }}
+                query={searchQuery}
+              />
+            </div>
+          </div>
+        )}
       </header>
 
       {/* ========================================

@@ -9,6 +9,10 @@
   transition: all $transition-base;
   position: relative;
 
+  @include respond-to('mobile') {
+    overflow: visible;
+  }
+
   &:hover {
     box-shadow: $shadow-md;
   }
@@ -30,6 +34,14 @@
   &.post {
     // All categories use same styling, distinguished by top-right badge
   }
+
+  // Ensure media content respects rounded corners on mobile
+  @include respond-to('mobile') {
+    .mediaContainer {
+      overflow: hidden;
+      border-radius: $radius-md;
+    }
+  }
 }
 
 // Author Header
@@ -39,12 +51,20 @@
   align-items: flex-start;
   padding: $spacing-md $spacing-lg;
   padding-bottom: 0;
+
+  @include respond-to('mobile') {
+    padding: $spacing-sm $spacing-md;
+  }
 }
 
 .authorInfo {
   display: flex;
   gap: $spacing-md;
   flex: 1;
+
+  @include respond-to('mobile') {
+    gap: $spacing-sm;
+  }
 }
 
 .avatar {
@@ -53,6 +73,11 @@
   border-radius: $radius-full;
   overflow: hidden;
   flex-shrink: 0;
+
+  @include respond-to('mobile') {
+    width: 32px;
+    height: 32px;
+  }
 
   img {
     width: 100%;
@@ -85,6 +110,10 @@
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
   font-size: $font-size-sm;
+
+  @include respond-to('mobile') {
+    font-size: 13px;
+  }
 }
 
 .verifiedBadge {
@@ -100,6 +129,10 @@
   margin-top: 2px;
   font-size: $font-size-xs;
   color: $color-text-secondary;
+
+  @include respond-to('mobile') {
+    font-size: 11px;
+  }
 }
 
 .separator {
@@ -150,6 +183,10 @@
 // Content
 .content {
   padding: $spacing-md $spacing-lg;
+
+  @include respond-to('mobile') {
+    padding: $spacing-sm $spacing-md;
+  }
 }
 
 .title {
@@ -160,7 +197,8 @@
   line-height: 1.4;
 
   @include respond-to('mobile') {
-    font-size: $font-size-base;
+    font-size: 15px;
+    line-height: 1.3;
   }
 }
 
@@ -171,6 +209,11 @@
   font-weight: $font-weight-regular;
   white-space: pre-wrap;
   word-wrap: break-word;
+
+  @include respond-to('mobile') {
+    font-size: 13px;
+    line-height: 1.5;
+  }
 }
 
 .showMoreBtn {
@@ -205,6 +248,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
+  @include respond-to('mobile') {
+    max-height: 300px;
+  }
 }
 
 .carouselImage,
@@ -214,6 +261,10 @@
   max-height: 450px;
   display: block;
   object-fit: contain;
+
+  @include respond-to('mobile') {
+    max-height: 300px;
+  }
 }
 
 .carouselNav {
@@ -283,6 +334,10 @@
   flex-wrap: wrap;
   gap: $spacing-xs;
   padding: 0 $spacing-lg $spacing-sm;
+
+  @include respond-to('mobile') {
+    padding: 0 $spacing-md $spacing-xs;
+  }
 }
 
 .tag {
@@ -291,6 +346,10 @@
   font-weight: $font-weight-medium;
   text-decoration: none;
   transition: color $transition-fast;
+
+  @include respond-to('mobile') {
+    font-size: 11px;
+  }
 
   &:hover {
     color: $color-primary-dark;
@@ -303,6 +362,10 @@
   align-items: center;
   gap: $spacing-xs;
   padding: $spacing-sm $spacing-lg $spacing-md;
+
+  @include respond-to('mobile') {
+    padding: $spacing-xs $spacing-md $spacing-sm;
+  }
 }
 
 .actionsLeft,
@@ -326,8 +389,18 @@
   cursor: pointer;
   transition: all $transition-fast;
 
+  @include respond-to('mobile') {
+    font-size: 11px;
+    padding: 6px 10px;
+    gap: 3px;
+  }
+
   svg {
     font-size: 1.2em;
+
+    @include respond-to('mobile') {
+      font-size: 1.1em;
+    }
   }
 
   &:hover {
@@ -357,6 +430,10 @@
   font-size: $font-size-xs;
   color: $color-text-secondary;
   font-weight: $font-weight-regular;
+
+  @include respond-to('mobile') {
+    font-size: 11px;
+  }
 }
 
 // Category Badge (Top Right Ribbon)
@@ -364,25 +441,43 @@
   position: absolute;
   top: 0;
   right: 0;
-  z-index: 2;
+  z-index: 10;
+  transform: translate(0, 0);
+
+  @include respond-to('mobile') {
+    top: -1px;
+    right: -1px;
+  }
 
   .feedCard.event & {
     display: flex;
     align-items: center;
     gap: $spacing-xs;
-    padding: $spacing-xs $spacing-md;
+    padding: 6px 12px;
     background: #f59e0b; // amber-500
     color: white;
-    font-size: $font-size-xs;
+    font-size: 10px;
     font-weight: $font-weight-bold;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    border-radius: 0 $radius-lg 0 $radius-lg; // ribbon effect
+    border-radius: 0 $radius-lg 0 12px; // ribbon effect - matches card corner
     box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    margin: 0;
+
+    @include respond-to('mobile') {
+      font-size: 9px;
+      padding: 4px 8px;
+      gap: 2px;
+    }
 
     .categoryIcon {
       width: 14px;
       height: 14px;
+
+      @include respond-to('mobile') {
+        width: 12px;
+        height: 12px;
+      }
     }
   }
 
@@ -390,19 +485,31 @@
     display: flex;
     align-items: center;
     gap: $spacing-xs;
-    padding: $spacing-xs $spacing-md;
+    padding: 6px 12px;
     background: #dc2626; // red-600
     color: white;
-    font-size: $font-size-xs;
+    font-size: 10px;
     font-weight: $font-weight-bold;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    border-radius: 0 $radius-lg 0 $radius-lg; // ribbon effect
+    border-radius: 0 $radius-lg 0 12px; // ribbon effect - matches card corner
     box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+    margin: 0;
+
+    @include respond-to('mobile') {
+      font-size: 9px;
+      padding: 4px 8px;
+      gap: 2px;
+    }
 
     .categoryIcon {
       width: 14px;
       height: 14px;
+
+      @include respond-to('mobile') {
+        width: 12px;
+        height: 12px;
+      }
     }
   }
 }
@@ -411,6 +518,10 @@
 .event-specific {
   padding: 0;
   margin: $spacing-md 0;
+
+  @include respond-to('mobile') {
+    margin: $spacing-sm 0;
+  }
 
   .event-header {
     display: flex;
@@ -422,11 +533,24 @@
     border-radius: $radius-md;
     background: #fffbeb; // light amber background
 
+    @include respond-to('mobile') {
+      flex-direction: column;
+      align-items: stretch;
+      gap: $spacing-md;
+      padding: $spacing-sm;
+    }
+
     .event-header-content {
       display: flex;
       gap: $spacing-md;
       align-items: flex-start;
       flex: 1;
+
+      @include respond-to('mobile') {
+        gap: $spacing-sm;
+        flex-direction: row;
+        flex: 1;
+      }
     }
 
     .event-info {
@@ -436,6 +560,12 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: $spacing-md;
+
+      @include respond-to('mobile') {
+        flex-direction: column;
+        gap: $spacing-xs;
+        flex: 1;
+      }
     }
 
     .event-info-main {
@@ -443,6 +573,10 @@
       display: flex;
       flex-direction: column;
       gap: $spacing-xs;
+
+      @include respond-to('mobile') {
+        gap: $spacing-xs;
+      }
     }
 
     .event-rsvp-section {
@@ -450,6 +584,13 @@
       align-items: center;
       gap: $spacing-sm;
       flex-shrink: 0;
+
+      @include respond-to('mobile') {
+        flex-direction: row;
+        gap: $spacing-xs;
+        align-items: center;
+        justify-content: flex-end;
+      }
     }
 
     .rsvp-button {
@@ -467,8 +608,19 @@
       transition: all $transition-fast;
       white-space: nowrap;
 
+      @include respond-to('mobile') {
+        font-size: 11px;
+        padding: 4px 8px;
+        gap: 3px;
+      }
+
       svg {
         flex-shrink: 0;
+
+        @include respond-to('mobile') {
+          width: 12px;
+          height: 12px;
+        }
       }
 
       .rsvp-count {
@@ -507,10 +659,20 @@
     gap: $spacing-sm;
     font-size: $font-size-sm;
 
+    @include respond-to('mobile') {
+      font-size: 12px;
+      gap: $spacing-xs;
+    }
+
     svg {
       color: #f59e0b;
       flex-shrink: 0;
       margin-top: 2px;
+
+      @include respond-to('mobile') {
+        width: 14px;
+        height: 14px;
+      }
     }
 
     .event-datetime-text {
@@ -519,10 +681,19 @@
       font-weight: $font-weight-medium;
       line-height: 1.4;
 
+      @include respond-to('mobile') {
+        font-size: 12px;
+        line-height: 1.3;
+      }
+
       .event-end-date {
         color: $color-text-secondary;
         font-size: $font-size-xs;
         margin-top: 2px;
+
+        @include respond-to('mobile') {
+          font-size: 11px;
+        }
       }
     }
   }
@@ -534,9 +705,18 @@
     font-size: $font-size-xs;
     color: $color-text-secondary;
 
+    @include respond-to('mobile') {
+      font-size: 11px;
+    }
+
     svg {
       color: #f59e0b;
       flex-shrink: 0;
+
+      @include respond-to('mobile') {
+        width: 12px;
+        height: 12px;
+      }
     }
   }
 
@@ -550,6 +730,11 @@
     font-weight: $font-weight-semibold;
     white-space: nowrap;
     border: 1px solid #fde68a; // subtle amber border
+
+    @include respond-to('mobile') {
+      font-size: 9px;
+      padding: 2px 6px;
+    }
   }
 
   .event-organizer {

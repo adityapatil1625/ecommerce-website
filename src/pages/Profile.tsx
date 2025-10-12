@@ -198,11 +198,11 @@ const Profile = () => {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50 -mt-14 md:mt-0 pt-14 md:pt-0">
         {/* Cover Banner - Compact */}
         <div className="relative -mx-4 md:-mx-8 lg:-mx-12">
           <div
-            className="h-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden"
+            className="h-24 md:h-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden"
             style={{
               backgroundImage: 'linear-gradient(135deg, #667eea Info%, #764ba2 100%)'
             }}
@@ -212,27 +212,27 @@ const Profile = () => {
           </div>
 
           {/* Profile Container - Compact */}
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
             <div className="relative">
               {/* Profile Section - Compact */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-start -mt-12 pb-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm rounded-t-2xl shadow-lg relative">
-                <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 px-4 pt-4 pb-3 sm:pb-0 flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-start -mt-10 md:-mt-12 pb-3 md:pb-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm rounded-t-2xl shadow-lg relative">
+                <div className="flex flex-row items-center gap-3 md:gap-4 px-3 md:px-4 pt-3 md:pt-4 pb-2 md:pb-3 sm:pb-0 flex-1">
                   {/* Avatar - Leftmost */}
                   <div className="relative flex-shrink-0">
                     {user.photoURL ? (
                       <img
                         src={user.photoURL}
                         alt={user.name}
-                        className="w-24 h-24 rounded-full border-4 border-white shadow-lg object-cover bg-white"
+                        className="w-20 h-20 md:w-24 md:h-24 rounded-full border-3 md:border-4 border-white shadow-lg object-cover bg-white"
                       />
                     ) : (
-                      <div className="w-24 h-24 rounded-full border-4 border-white shadow-lg bg-gradient-to-br from-blue-900 to-blue-700 text-white flex items-center justify-center text-3xl font-bold">
+                      <div className="w-20 h-20 md:w-24 md:h-24 rounded-full border-3 md:border-4 border-white shadow-lg bg-gradient-to-br from-blue-900 to-blue-700 text-white flex items-center justify-center text-2xl md:text-3xl font-bold">
                         {user.name?.charAt(0)?.toUpperCase() || 'U'}
                       </div>
                     )}
                     {user.isVerified && (
-                      <div className="absolute bottom-1 right-1 w-7 h-7 bg-blue-500 rounded-full border-3 border-white flex items-center justify-center shadow-lg">
-                        <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <div className="absolute bottom-0.5 right-0.5 md:bottom-1 md:right-1 w-6 h-6 md:w-7 md:h-7 bg-blue-500 rounded-full border-2 md:border-3 border-white flex items-center justify-center shadow-lg">
+                        <svg className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 Info1-1.414 0l-4-4a1 1 0 Info11.414-1.414L8 12.586l7.293-7.293a1 1 0 Info11.414 0z" clipRule="evenodd" />
                         </svg>
                       </div>
@@ -240,10 +240,10 @@ const Profile = () => {
                   </div>
 
                   {/* Profile Info - Left Aligned */}
-                  <div className="text-center sm:text-left min-w-0">
+                  <div className="text-left min-w-0">
                     {/* Name and Badge */}
-                    <div className="flex flex-col sm:flex-row items-center sm:items-center gap-2 mb-2">
-                      <h1 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">
+                    <div className="flex flex-row items-center gap-1.5 md:gap-2 mb-1.5 md:mb-2">
+                      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-900 truncate">
                         {user.name || 'No name set'}
                       </h1>
                       {(() => {
@@ -266,7 +266,7 @@ const Profile = () => {
                     </div>
 
                     {/* Stats - Left Aligned */}
-                    <div className="flex items-center justify-center sm:justify-start gap-4 text-sm">
+                    <div className="flex items-center justify-start gap-3 md:gap-4 text-xs md:text-sm">
                       <div className="flex items-baseline gap-1">
                         <span className="font-bold text-gray-900">{user.totalPosts || 0}</span>
                         <span className="text-gray-600">Posts</span>
@@ -282,21 +282,21 @@ const Profile = () => {
 
                 {/* Location - Top Right Absolute */}
                 {user.location && (
-                  <div className="flex items-center gap-1 text-gray-600 absolute right-4 top-4">
-                    <svg className="w-3.5 h-3.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+                  <div className="flex items-center gap-1 text-gray-600 absolute right-3 md:right-4 top-3 md:top-4">
+                    <svg className="w-3 h-3 md:w-3.5 md:h-3.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                     </svg>
-                    <span className="text-sm">{user.location}</span>
+                    <span className="text-xs md:text-sm">{user.location}</span>
                   </div>
                 )}
 
                 {/* Action Button - Bottom Right Absolute */}
                 <button
                   onClick={() => setShowEditForm(true)}
-                  className="inline-flex items-center justify-center w-9 h-9 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg absolute right-4 bottom-4"
+                  className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg absolute right-3 md:right-4 bottom-3 md:bottom-4"
                   title="Edit Profile"
                 >
-                  <Pencil size={16} />
+                  <Pencil size={14} className="md:w-4 md:h-4" />
                 </button>
               </div>
             </div>

@@ -8,6 +8,10 @@
   justify-content: center;
   overflow: hidden;
   background: linear-gradient(135deg, $color-bg-primary 0%, $color-bg-secondary 100%);
+
+  @include respond-to('mobile') {
+    min-height: 70vh;
+  }
 }
 
 .heroContent {
@@ -16,6 +20,10 @@
   text-align: center;
   max-width: 800px;
   padding: $spacing-xl;
+
+  @include respond-to('mobile') {
+    padding: $spacing-md $spacing-sm;
+  }
 }
 
 .welcomeBadge {
@@ -67,6 +75,15 @@
     font-size: $font-size-lg;
     color: $color-earth-medium;
     line-height: 1.8;
+
+    @include respond-to('mobile') {
+      font-size: $font-size-sm;
+      line-height: 1.6;
+    }
+  }
+
+  @include respond-to('mobile') {
+    margin-bottom: $spacing-lg;
   }
 }
 
@@ -76,6 +93,10 @@
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
+
+  @include respond-to('mobile') {
+    gap: $spacing-sm;
+  }
 }
 
 .primaryBtn,
@@ -93,6 +114,11 @@
   svg {
     font-size: 1.2em;
     transition: transform 0.3s ease;
+  }
+
+  @include respond-to('mobile') {
+    padding: $spacing-sm $spacing-md;
+    font-size: $font-size-sm;
   }
 }
 
