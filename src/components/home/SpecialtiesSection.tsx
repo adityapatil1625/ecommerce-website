@@ -14,24 +14,36 @@ const SpecialtiesSection = () => {
   const specialties = [
     {
       id: 1,
-      title: 'Spiritual Heritage',
-      description: 'Ancient temples and religious festivals that attract thousands of devotees from across South India',
+      title: t('home.specialties.spiritualHeritage'),
+      description: t('home.specialties.spiritualHeritageDesc'),
       icon: Sparkles,
-      items: ['Veerabhadreshwar Jatra', 'Temple Architecture', 'Classical Music Events'],
+      items: [
+        t('home.specialties.veerabhadreshwarJatra'),
+        t('home.specialties.templeArchitecture'),
+        t('home.specialties.classicalMusicEvents')
+      ],
     },
     {
       id: 2,
-      title: 'Cultural Richness',
-      description: 'A vibrant blend of traditions, languages, and communities living in harmony',
+      title: t('home.specialties.culturalRichness'),
+      description: t('home.specialties.culturalRichnessDesc'),
       icon: Star,
-      items: ['Diverse Communities', 'Folk Traditions', 'Local Festivals'],
+      items: [
+        t('home.specialties.diverseCommunities'),
+        t('home.specialties.folkTraditions'),
+        t('home.specialties.localFestivals')
+      ],
     },
     {
       id: 3,
-      title: 'Warm Hospitality',
-      description: 'Known for welcoming visitors with open hearts and traditional North Karnataka hospitality',
+      title: t('home.specialties.warmHospitality'),
+      description: t('home.specialties.warmHospitalityDesc'),
       icon: Heart,
-      items: ['Friendly Locals', 'Traditional Cuisine', 'Cultural Exchange'],
+      items: [
+        t('home.specialties.friendlyLocals'),
+        t('home.specialties.traditionalCuisine'),
+        t('home.specialties.culturalExchange')
+      ],
     },
   ];
 
@@ -44,9 +56,9 @@ const SpecialtiesSection = () => {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <h2 className={styles.sectionTitle}>What Makes Humnabad Special</h2>
+          <h2 className={styles.sectionTitle}>{t('home.specialties.title')}</h2>
           <p className={styles.sectionSubtitle}>
-            Discover the unique characteristics that define our city
+            {t('home.specialties.subtitle')}
           </p>
         </motion.div>
 

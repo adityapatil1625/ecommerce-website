@@ -1,5 +1,6 @@
 import { Filter, ArrowUpDown, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { FeedCategory } from '@/types/feed';
 import styles from './FeedControls.module.scss';
 
@@ -18,27 +19,28 @@ const FeedControls = ({
   selectedSort,
   onSortChange,
 }: FeedControlsProps) => {
+  const { t } = useTranslation();
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [showSortDropdown, setShowSortDropdown] = useState(false);
 
-  const categories: Array<{ value: 'all' | FeedCategory; label: string }> = [
-    { value: 'all', label: 'All' },
-    { value: 'post', label: 'Posts' },
-    { value: 'event', label: 'Events' },
-    { value: 'announcement', label: 'Announcements' },
+  const categories: Array<{ value: 'all' | FeedCategory; labelKey: string }> = [
+    { value: 'all', labelKey: 'feeds.categories.all' },
+    { value: 'post', labelKey: 'feeds.categories.posts' },
+    { value: 'event', labelKey: 'feeds.categories.events' },
+    { value: 'announcement', labelKey: 'feeds.categories.announcements' },
   ];
 
-  const getSortOptions = (): Array<{ value: SortOption; label: string }> => {
+  const getSortOptions = (): Array<{ value: SortOption; labelKey: string }> => {
     const baseOptions = [
-      { value: 'newest' as SortOption, label: 'Newest First' },
-      { value: 'mostLiked' as SortOption, label: 'Most Liked' },
+      { value: 'newest' as SortOption, labelKey: 'feeds.sort.newest' },
+      { value: 'mostLiked' as SortOption, labelKey: 'feeds.sort.mostLiked' },
     ];
 
     if (selectedCategory === 'event' || selectedCategory === 'all') {
       return [
         ...baseOptions,
-        { value: 'eventsByDate' as SortOption, label: 'Events by Date' },
-        { value: 'endingSoon' as SortOption, label: 'Ending Soon' },
+        { value: 'eventsByDate' as SortOption, labelKey: 'feeds.sort.eventsByDate' },
+        { value: 'endingSoon' as SortOption, labelKey: 'feeds.sort.endingSoon' },
       ];
     }
 
@@ -47,12 +49,12 @@ const FeedControls = ({
 
   const getCategoryLabel = () => {
     const category = categories.find(c => c.value === selectedCategory);
-    return category?.label || 'All';
+    return category ? t(category.labelKey) : t('feeds.categories.all');
   };
 
   const getSortLabel = () => {
     const option = getSortOptions().find(o => o.value === selectedSort);
-    return option?.label || 'Newest First';
+    return option ? t(option.labelKey) : t('feeds.sort.newest');
   };
 
   return (
@@ -71,7 +73,7 @@ const FeedControls = ({
               } ${styles[category.value]}`}
               onClick={() => onCategoryChange(category.value)}
             >
-              {category.label}
+              {t(category.labelKey)}
             </button>
           ))}
         </div>
@@ -102,7 +104,7 @@ const FeedControls = ({
                     setShowFilterDropdown(false);
                   }}
                 >
-                  {category.label}
+                  {t(category.labelKey)}
                 </button>
               ))}
             </div>
@@ -122,7 +124,7 @@ const FeedControls = ({
         >
           {getSortOptions().map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.labelKey)}
             </option>
           ))}
         </select>
@@ -153,7 +155,7 @@ const FeedControls = ({
                     setShowSortDropdown(false);
                   }}
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                 </button>
               ))}
             </div>

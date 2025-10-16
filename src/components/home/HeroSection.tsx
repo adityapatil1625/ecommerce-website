@@ -17,7 +17,7 @@ const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          Welcome to
+          {t('home.hero.welcomeTo')}
         </motion.div>
 
         {/* Main title */}
@@ -27,7 +27,7 @@ const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          Humnabad
+          {t('home.hero.cityName')}
         </motion.h1>
 
         {/* Tagline */}
@@ -37,7 +37,7 @@ const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          A Heritage City in the Heart of Karnataka
+          {t('home.hero.tagline')}
         </motion.p>
 
         {/* Quick intro */}
@@ -48,8 +48,7 @@ const HeroSection = () => {
           transition={{ duration: 0.6, delay: 0.6 }}
         >
           <p>
-            Discover the spiritual and cultural richness of Humnabad, home to magnificent temples,
-            vibrant markets, and warm hospitality. A perfect blend of ancient heritage and modern living.
+            {t('home.hero.quickIntro')}
           </p>
         </motion.div>
 
@@ -61,11 +60,11 @@ const HeroSection = () => {
           transition={{ duration: 0.6, delay: 0.8 }}
         >
           <Link to="/places" className={styles.primaryBtn}>
-            Explore Places
+            {t('home.hero.explorePlaces')}
             <ArrowRight />
           </Link>
           <Link to="/about" className={styles.secondaryBtn}>
-            Learn More
+            {t('common.learnMore')}
           </Link>
         </motion.div>
       </div>

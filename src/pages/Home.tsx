@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DocumentSnapshot } from 'firebase/firestore';
 import FeedCard from '@components/feed/FeedCard';
 import FeedControls, { SortOption } from '@components/feed/FeedControls';
@@ -9,6 +10,7 @@ import { FeedPost, FeedType, FeedCategory } from '@/types/feed';
 import { processFeeds } from '@utils/feedUtils';
 
 const Home = () => {
+  const { t } = useTranslation();
   const [feeds, setFeeds] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -159,7 +161,7 @@ const Home = () => {
           <div className="flex items-center justify-center p-12 bg-white rounded-2xl text-center">
             <div className="flex flex-col items-center gap-3">
               <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-              <p className="text-gray-600">Loading posts...</p>
+              <p className="text-gray-600">{t('feeds.loading')}</p>
             </div>
           </div>
         ) : processedFeeds.length === 0 ? (
@@ -172,8 +174,8 @@ const Home = () => {
           </div>
         ) : (
           <>
-            {processedFeeds.map((feed) => (
-              <FeedCard key={feed.id} feed={feed} />
+            {processedFeeds.map((feed, index) => (
+              <FeedCard key={feed.id} feed={feed} index={index} />
             ))}
 
             {/* Infinite Scroll Trigger */}
@@ -182,7 +184,7 @@ const Home = () => {
                 {loadingMore && (
                   <div className="flex flex-col items-center gap-3">
                     <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-                    <p className="text-sm text-gray-500">Loading more posts...</p>
+                    <p className="text-sm text-gray-500">{t('feeds.loadingMore')}</p>
                   </div>
                 )}
               </div>
@@ -192,7 +194,7 @@ const Home = () => {
             {!hasMore && feeds.length > 0 && (
               <div className="flex items-center justify-center p-8">
                 <p className="text-sm text-gray-500">
-                  🎉 You've reached the end! No more posts to load.
+                  {t('feeds.endMessage')}
                 </p>
               </div>
             )}

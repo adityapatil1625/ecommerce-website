@@ -54,9 +54,15 @@ const PlaceCard = ({ place }: PlaceCardProps) => {
       </div>
 
       <div className={styles.cardBody}>
-        <h3 className={styles.placeName}>{place.name}</h3>
+        <h3 className={styles.placeName}>
+          {place.nameKey ? t(place.nameKey) : place.name}
+        </h3>
         <p className={styles.description}>
-          {place.description.length > 100
+          {place.descriptionKey
+            ? t(place.descriptionKey).length > 100
+              ? `${t(place.descriptionKey).substring(0, 100)}...`
+              : t(place.descriptionKey)
+            : place.description.length > 100
             ? `${place.description.substring(0, 100)}...`
             : place.description}
         </p>

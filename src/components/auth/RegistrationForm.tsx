@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import { uploadProfilePhoto } from '@services/firebase/storage';
 import { villages } from '@data/villages';
@@ -13,6 +14,7 @@ interface RegistrationFormProps {
 }
 
 const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: RegistrationFormProps) => {
+  const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -29,7 +31,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        toast.error('Image size should be less than 5MB');
+        toast.error(t('auth.registration.imageError'));
         return;
       }
       setProfileImage(file);
@@ -115,8 +117,8 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
 
         {/* Scrollable Content */}
         <div className="p-10 pt-10 pb-8 overflow-y-auto">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">Complete Your Profile</h2>
-          <p className="text-sm text-gray-600 mb-8 text-center">Help us personalize your experience</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">{t('auth.registration.title')}</h2>
+          <p className="text-sm text-gray-600 mb-8 text-center">{t('auth.registration.subtitle')}</p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* Profile Image */}
@@ -148,7 +150,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                 onMouseLeave={(e) => e.currentTarget.style.color = '#1E3A8A'}
               >
                 <Camera className="text-lg" />
-                <span>Upload Photo (Optional)</span>
+                <span>{t('auth.registration.uploadPhoto')}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -164,7 +166,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
               <input
                 type="text"
                 name="name"
-                placeholder="Your Name *"
+                placeholder={t('auth.registration.namePlaceholder')}
                 value={formData.name}
                 onChange={handleChange}
                 required
@@ -179,7 +181,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
               <input
                 type="email"
                 name="email"
-                placeholder="Email (Optional)"
+                placeholder={t('auth.registration.emailPlaceholder')}
                 value={formData.email}
                 onChange={handleChange}
                 className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400"
@@ -202,7 +204,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                   backgroundSize: '16px'
                 }}
               >
-                <option value="">Select your village *</option>
+                <option value="">{t('auth.registration.selectVillage')}</option>
                 {villages.map((village) => (
                   <option key={village.id} value={village.name}>
                     {village.name}
@@ -227,10 +229,10 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                   backgroundSize: '16px'
                 }}
               >
-                <option value="">Select gender *</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other</option>
+                <option value="">{t('auth.registration.selectGender')}</option>
+                <option value="male">{t('auth.registration.genderMale')}</option>
+                <option value="female">{t('auth.registration.genderFemale')}</option>
+                <option value="other">{t('auth.registration.genderOther')}</option>
               </select>
             </div>
 
@@ -240,7 +242,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
               <input
                 type="date"
                 name="dateOfBirth"
-                placeholder="Date of Birth (Optional)"
+                placeholder={t('auth.registration.dateOfBirthPlaceholder')}
                 value={formData.dateOfBirth}
                 onChange={handleChange}
                 className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer"
@@ -268,10 +270,10 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                 <Bell className="text-xl text-gray-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <strong className="block text-gray-900 text-sm font-semibold mb-1 leading-normal">
-                    Email Notifications
+                    {t('auth.registration.emailNotificationsTitle')}
                   </strong>
                   <p className="text-[13px] text-gray-600 m-0 leading-relaxed">
-                    Receive updates about your posts and community activity
+                    {t('auth.registration.emailNotificationsDescription')}
                   </p>
                 </div>
               </label>
@@ -298,12 +300,12 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                 }
               }}
             >
-              {updateProfile?.isPending ? 'Saving...' : 'Continue'}
+              {updateProfile?.isPending ? t('auth.registration.saving') : t('auth.registration.continue')}
             </button>
           </form>
 
           <p className="text-xs text-gray-400 text-center mt-4 mb-0">
-            * Required fields • You can update this information later from your profile
+            {t('auth.registration.requiredFieldsNote')}
           </p>
         </div>
       </div>

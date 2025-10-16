@@ -24,9 +24,9 @@ const PopularPlacesSection = () => {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <h2 className={styles.sectionTitle}>Must-Visit Places</h2>
+          <h2 className={styles.sectionTitle}>{t('places.mustVisit')}</h2>
           <p className={styles.sectionSubtitle}>
-            Experience the spiritual and cultural landmarks of Humnabad
+            {t('places.mustVisitSubtitle')}
           </p>
         </motion.div>
 
@@ -47,12 +47,16 @@ const PopularPlacesSection = () => {
                   <div className={styles.placeNumber}>
                     {String(index + 1).padStart(2, '0')}
                   </div>
-                  <h3 className={styles.placeName}>{place.name}</h3>
+                  <h3 className={styles.placeName}>
+                    {place.nameKey ? t(place.nameKey) : place.name}
+                  </h3>
                   <p className={styles.placeDescription}>
-                    {place.description.substring(0, 120)}...
+                    {place.descriptionKey
+                      ? t(place.descriptionKey).substring(0, 120) + '...'
+                      : place.description.substring(0, 120) + '...'}
                   </p>
                   <Link to={`/places/${place.id}`} className={styles.placeLink}>
-                    View Details
+                    {t('places.viewDetails')}
                     <ArrowRight />
                   </Link>
                 </div>
@@ -71,7 +75,7 @@ const PopularPlacesSection = () => {
           transition={{ duration: 0.6, delay: 0.8 }}
         >
           <Link to="/places" className={styles.viewAllBtn}>
-            Explore All Places
+            {t('places.exploreAll')}
             <ArrowRight />
           </Link>
         </motion.div>

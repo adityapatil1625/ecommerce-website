@@ -11,19 +11,40 @@
     "cancel": "Cancel",
     "search": "Search",
     "filter": "Filter",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "yes": "Yes",
+    "no": "No",
+    "or": "or"
   },
   "nav": {
     "home": "Home",
-    "about": "About Humnabad",
+    "about": "About",
+    "aboutFull": "About Humnabad",
     "villages": "Villages",
     "places": "Places",
     "temples": "Temples",
     "shopping": "Shopping",
     "allPlaces": "All Places",
     "events": "Events",
-    "feeds": "News & Feeds",
-    "contact": "Contact Us"
+    "feeds": "Feeds",
+    "feedsFull": "News & Feeds",
+    "contact": "Contact Us",
+    "marketplace": "Marketplace",
+    "market": "Market",
+    "profile": "Profile",
+    "signIn": "Sign In",
+    "searchPeople": "Search people...",
+    "myProfile": "My Profile",
+    "businessDashboard": "Business Dashboard",
+    "adminPanel": "Admin Panel",
+    "logout": "Logout",
+    "createPost": "Create post",
+    "searching": "Searching...",
+    "noPeopleFound": "No people found for \"{{query}}\""
   },
   "footer": {
     "about": "About Humnabad",
@@ -31,13 +52,23 @@
     "quickLinks": "Quick Links",
     "connect": "Connect With Us",
     "copyright": "Humnabad City. All rights reserved.",
-    "builtWith": "Built with care for the people of Humnabad"
+    "builtWith": "Built with care for the people of Humnabad",
+    "madeWithIn": "Made with {heart} in {city}",
+    "followSocialMedia": "Follow us on social media for updates",
+    "location": "Humnabad, Karnataka",
+    "email": "info@humnabad.com",
+    "phone": "+91 XXXXX XXXXX"
   },
   "home": {
     "hero": {
+      "welcomeTo": "Welcome to",
+      "cityName": "Humnabad",
       "title": "Welcome to Humnabad",
       "subtitle": "Discover the Heart of Karnataka",
       "description": "Explore the rich heritage, vibrant culture, and beautiful villages of Humnabad",
+      "tagline": "A Heritage City in the Heart of Karnataka",
+      "quickIntro": "Discover the spiritual and cultural richness of Humnabad, home to magnificent temples, vibrant markets, and warm hospitality. A perfect blend of ancient heritage and modern living.",
+      "explorePlaces": "Explore Places",
       "exploreButton": "Explore Humnabad"
     },
     "stats": {
@@ -45,7 +76,8 @@
       "population": "Population",
       "villages": "Villages",
       "area": "Area (sq km)",
-      "elevation": "Elevation (m)"
+      "totalArea": "Total Area",
+      "elevation": "Elevation"
     },
     "about": {
       "title": "About Humnabad",
@@ -64,6 +96,25 @@
     "events": {
       "title": "Upcoming Events",
       "subtitle": "Stay updated with the latest events and festivals"
+    },
+    "specialties": {
+      "title": "What Makes Humnabad Special",
+      "subtitle": "Discover the unique characteristics that define our city",
+      "spiritualHeritage": "Spiritual Heritage",
+      "spiritualHeritageDesc": "Ancient temples and religious festivals that attract thousands of devotees from across South India",
+      "culturalRichness": "Cultural Richness",
+      "culturalRichnessDesc": "A vibrant blend of traditions, languages, and communities living in harmony",
+      "warmHospitality": "Warm Hospitality",
+      "warmHospitalityDesc": "Known for welcoming visitors with open hearts and traditional North Karnataka hospitality",
+      "veerabhadreshwarJatra": "Veerabhadreshwar Jatra",
+      "templeArchitecture": "Temple Architecture",
+      "classicalMusicEvents": "Classical Music Events",
+      "diverseCommunities": "Diverse Communities",
+      "folkTraditions": "Folk Traditions",
+      "localFestivals": "Local Festivals",
+      "friendlyLocals": "Friendly Locals",
+      "traditionalCuisine": "Traditional Cuisine",
+      "culturalExchange": "Cultural Exchange"
     }
   },
   "villages": {
@@ -82,14 +133,67 @@
   },
   "places": {
     "title": "Popular Places in Humnabad",
+    "mustVisit": "Must-Visit Places",
+    "mustVisitSubtitle": "Experience the spiritual and cultural landmarks of Humnabad",
+    "exploreAll": "Explore All Places",
+    "viewDetails": "View Details",
     "temples": "Temples",
     "shopping": "Shopping",
+    "shoppingAndMarkets": "Shopping & Markets",
+    "shoppingSubtitle": "Explore the vibrant markets and shopping destinations of Humnabad",
     "hotels": "Hotels",
     "streets": "Streets & Markets",
     "monuments": "Monuments",
     "all": "All Places",
     "timings": "Timings",
-    "address": "Address"
+    "address": "Address",
+    "shoppingAreas": {
+      "mainMarket": {
+        "name": "Main Market Street",
+        "description": "Vibrant mix of traditional shops selling clothing, jewelry, and local produce",
+        "highlights": {
+          "clothing": "Traditional Clothing",
+          "jewelry": "Jewelry",
+          "produce": "Local Produce"
+        }
+      },
+      "gandhiChowk": {
+        "name": "Gandhi Chowk",
+        "description": "Central hub surrounded by shops, eateries, and local businesses",
+        "highlights": {
+          "food": "Street Food",
+          "handicrafts": "Handicrafts",
+          "electronics": "Electronics"
+        }
+      },
+      "nh50": {
+        "name": "NH 50 Commercial Corridor",
+        "description": "Modern shops, restaurants, and service centers along the highway",
+        "highlights": {
+          "retail": "Modern Retail",
+          "restaurants": "Restaurants",
+          "services": "Services"
+        }
+      }
+    },
+    "featuredPlaces": {
+      "veerabhadreshwar": {
+        "name": "Shri Veerabhadreshwar Temple",
+        "description": "The magnificent Shri Veerabhadreshwar Temple, built by Raja Ramchandra Jadhav in 1725, features two stunning lamp pillars soaring 50 feet into the air. This ancient temple is the spiritual heart of Humnabad and hosts the famous 12-day Veerabhadreshwar Jatra Mahotsav every January 26th, attracting devotees from North Karnataka, Maharashtra, Andhra, and Telangana."
+      },
+      "manikPrabhu": {
+        "name": "Shri Manik Prabhu Devasthanam",
+        "description": "A revered spiritual destination and tourist magnet, especially during its annual festivities in December. The temple transforms with classical music performances by world-famous Indian musicians like Bhimsen Joshi and Zakir Hussain, making it a cultural landmark of the region."
+      },
+      "jaiBhavani": {
+        "name": "Jai Bhavani Temple",
+        "description": "A prominent temple dedicated to Goddess Bhavani, attracting devotees seeking blessings and spiritual solace. The temple is known for its serene atmosphere and traditional architecture."
+      },
+      "fort": {
+        "name": "Humnabad Fort Remains",
+        "description": "Historic fort remains built by Chalukya king Jayasimha in 1040 CE. The fort stands as a testament to the city's rich medieval history and strategic importance. Visitors can explore the ancient fortifications and imagine the glorious past of this historic structure."
+      }
+    }
   },
   "events": {
     "title": "Events in Humnabad",
@@ -101,7 +205,40 @@
   "feeds": {
     "title": "News & Updates",
     "subtitle": "Stay informed about the latest happenings in Humnabad",
-    "comingSoonMessage": "Daily news feeds and updates will be available soon!"
+    "comingSoonMessage": "Daily news feeds and updates will be available soon!",
+    "categories": {
+      "all": "All",
+      "posts": "Posts",
+      "events": "Events",
+      "announcements": "Announcements"
+    },
+    "sort": {
+      "newest": "Newest First",
+      "mostLiked": "Most Liked",
+      "eventsByDate": "Events by Date",
+      "endingSoon": "Ending Soon"
+    },
+    "badges": {
+      "event": "Event",
+      "announcement": "Announcement"
+    },
+    "buttons": {
+      "going": "Going",
+      "interested": "Interested",
+      "like": "Like",
+      "share": "Share",
+      "showMore": "Show more",
+      "showLess": "Show less"
+    },
+    "time": {
+      "justNow": "Just now",
+      "minutesAgo": "{{count}}m ago",
+      "hoursAgo": "{{count}}h ago",
+      "daysAgo": "{{count}}d ago"
+    },
+    "endMessage": "You've reached the end! No more posts to load.",
+    "loadingMore": "Loading more posts...",
+    "loading": "Loading posts..."
   },
   "contact": {
     "title": "Contact Us",
@@ -134,5 +271,111 @@
       "title": "Humnabad - Discover the Heart of Karnataka",
       "description": "Explore Humnabad city, its 86 villages, temples, popular places, and rich cultural heritage in Bidar district, Karnataka."
     }
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome to Humnabad",
+      "subtitle": "Sign in to continue",
+      "continueWithGoogle": "Continue with Google",
+      "continueWithPhone": "Continue with Phone",
+      "phoneNumberTitle": "Phone Number",
+      "phoneNumberSubtitle": "We'll send you a verification code",
+      "phonePrefix": "+91",
+      "phonePlaceholder": "Enter phone number",
+      "sendOTP": "Send OTP",
+      "sending": "Sending...",
+      "verifyOTPTitle": "Verify OTP",
+      "verifyOTPSubtitle": "Enter the code sent to +91{{phoneNumber}}",
+      "otpPlaceholder": "Enter 6-digit OTP",
+      "verifyOTP": "Verify OTP",
+      "verifying": "Verifying...",
+      "changeNumber": "Change Number"
+    },
+    "registration": {
+      "title": "Complete Your Profile",
+      "subtitle": "Help us personalize your experience",
+      "uploadPhoto": "Upload Photo (Optional)",
+      "namePlaceholder": "Your Name *",
+      "emailPlaceholder": "Email (Optional)",
+      "selectVillage": "Select your village *",
+      "selectGender": "Select gender *",
+      "genderMale": "Male",
+      "genderFemale": "Female",
+      "genderOther": "Other",
+      "dateOfBirthPlaceholder": "Date of Birth (Optional)",
+      "emailNotificationsTitle": "Email Notifications",
+      "emailNotificationsDescription": "Receive updates about your posts and community activity",
+      "continue": "Continue",
+      "saving": "Saving...",
+      "requiredFieldsNote": "* Required fields • You can update this information later from your profile",
+      "imageError": "Image size should be less than 5MB"
+    },
+    "protectedRoute": {
+      "accessDenied": "Access Denied",
+      "accessDeniedMessage": "This page requires {{role}} role. Your current role: {{userRole}}",
+      "noAdminPrivileges": "You don't have admin privileges to access this page.",
+      "goToHome": "Go to Home"
+    }
+  },
+  "profile": {
+    "loginPrompt": "Please log in",
+    "admin": "Admin",
+    "manager": "Manager",
+    "posts": "Posts",
+    "listings": "Listings",
+    "location": "Location",
+    "editProfile": "Edit Profile",
+    "completeProfileTitle": "Complete Your Profile",
+    "completeProfileMessage": "Please complete your profile to start creating posts and connecting with the community.",
+    "completeNow": "Complete Now",
+    "noPostsTitle": "No Posts Yet",
+    "noPostsMessage": "Share your thoughts, events, and announcements with the community.",
+    "createFirstPost": "Create Your First Post",
+    "loadingPosts": "Loading your posts...",
+    "editPost": "Edit Post",
+    "deletePost": "Delete Post",
+    "deleteConfirmation": "Are you sure you want to delete this post? This action cannot be undone.",
+    "postDeletedSuccess": "Post deleted successfully",
+    "postDeletedError": "Failed to delete post",
+    "marketplaceComingSoon": "Marketplace Coming Soon",
+    "marketplaceDescription": "List your products and services to reach your community.",
+    "postOptions": "Post options"
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle": "Discover local products and services",
+    "createListing": "Create Listing",
+    "searchPlaceholder": "Search products, services...",
+    "filters": "Filters",
+    "all": "All",
+    "sold": "SOLD",
+    "contactForPrice": "Contact for price",
+    "resultsCount": "{{count}} listings found",
+    "resultsCount_one": "{{count}} listing found",
+    "noListingsTitle": "No listings found",
+    "noListingsMessage": "Try adjusting your search or filters",
+    "categories": {
+      "products": "Products",
+      "services": "Services",
+      "localGoods": "Local Goods",
+      "other": "Other"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "emailInvalid": "Please enter a valid email address",
+    "phoneInvalid": "Please enter a valid phone number",
+    "minLength": "Minimum {{length}} characters required",
+    "maxLength": "Maximum {{length}} characters allowed",
+    "numberOnly": "Only numbers are allowed",
+    "imageOnly": "Only image files are allowed",
+    "fileSizeExceeded": "File size must be less than {{size}}MB"
+  },
+  "errors": {
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "networkError": "Network error. Please check your connection.",
+    "unauthorized": "You are not authorized to perform this action.",
+    "notFound": "The requested resource was not found.",
+    "serverError": "Server error. Please try again later."
   }
 }

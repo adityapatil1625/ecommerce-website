@@ -13,6 +13,7 @@ import {
   Briefcase,
   Shield,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import { UserRole } from '@/types/enums';
 import { useSearchSuggestions } from '@/hooks/useSearchSuggestions';
@@ -20,8 +21,10 @@ import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import BusinessRegistrationForm from '@components/business/BusinessRegistrationForm';
 import SearchSuggestions from '@components/search/SearchSuggestions';
+import LanguageSwitcher from '@components/common/LanguageSwitcher';
 
 const Header = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, hasAdminAccess, logout } = useAuth();
@@ -133,7 +136,7 @@ const Header = () => {
             <div className="w-9 h-9 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-base shadow-lg">
               H
             </div>
-            <span className="text-xl font-bold text-blue-900 tracking-tight">Humnabad</span>
+            <span className="text-xl font-bold text-blue-900 tracking-tight">{t('home.hero.cityName')}</span>
           </Link>
 
           {/* Center: Search Bar */}
@@ -142,7 +145,7 @@ const Header = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
               <input
                 type="text"
-                placeholder="Search people..."
+                placeholder={t('nav.searchPeople')}
                 value={searchQuery}
                 onChange={handleSearchChange}
                 onFocus={() => searchQuery.length >= 2 && setShowSuggestions(true)}
@@ -170,8 +173,10 @@ const Header = () => {
             </form>
           </div>
 
-          {/* Right: Profile */}
-          <div className="flex items-center gap-4">
+          {/* Right: Language Switcher + Profile */}
+          <div className="flex items-center gap-2">
+            {/* Language Switcher */}
+            <LanguageSwitcher />
 
             {/* Profile Dropdown - Avatar only, menu appears on click */}
             {isAuthenticated && user ? (
@@ -215,7 +220,7 @@ const Header = () => {
                       className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       <UserCircle className="text-lg" />
-                      <span>My Profile</span>
+                      <span>{t('nav.myProfile')}</span>
                     </button>
 
                     {user.role === UserRole.BUSINESS_OWNER && (
@@ -227,7 +232,7 @@ const Header = () => {
                         className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Briefcase className="text-lg" />
-                        <span>Business Dashboard</span>
+                        <span>{t('nav.businessDashboard')}</span>
                       </button>
                     )}
 
@@ -240,7 +245,7 @@ const Header = () => {
                         className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Shield className="text-lg" />
-                        <span>Admin Panel</span>
+                        <span>{t('nav.adminPanel')}</span>
                       </button>
                     )}
 
@@ -251,7 +256,7 @@ const Header = () => {
                       className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
                     >
                       <LogOut className="text-lg" />
-                      <span>Logout</span>
+                      <span>{t('nav.logout')}</span>
                     </button>
                   </div>
                 )}
@@ -262,7 +267,7 @@ const Header = () => {
                 onClick={() => setShowLogin(true)}
               >
                 <User className="text-lg text-gray-600" />
-                <span className="text-sm font-semibold text-gray-900">Sign In</span>
+                <span className="text-sm font-semibold text-gray-900">{t('nav.signIn')}</span>
               </button>
             )}
           </div>
@@ -275,15 +280,20 @@ const Header = () => {
       <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-gray-200 px-4 py-2 shadow-sm">
         <div className="flex justify-between items-center h-12">
           <Link to="/" className="text-xl font-bold text-blue-900 tracking-tight">
-            Humnabad
+            {t('home.hero.cityName')}
           </Link>
 
-          <button
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            onClick={() => setShowSuggestions(true)}
-          >
-            <Search className="text-xl text-gray-600" />
-          </button>
+          <div className="flex items-center gap-1">
+            {/* Language Switcher for Mobile */}
+            <LanguageSwitcher />
+
+            <button
+              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              onClick={() => setShowSuggestions(true)}
+            >
+              <Search className="text-xl text-gray-600" />
+            </button>
+          </div>
         </div>
 
         {/* Mobile Search Overlay */}
@@ -300,7 +310,7 @@ const Header = () => {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Search people..."
+                  placeholder={t('nav.searchPeople')}
                   value={searchQuery}
                   onChange={handleSearchChange}
                   autoFocus
@@ -345,7 +355,7 @@ const Header = () => {
           }`}
         >
           {isActive('/') ? <Home className="text-2xl" /> : <Home className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">Feeds</span>
+          <span className="text-xs font-medium mt-0.5">{t('nav.feeds')}</span>
         </Link>
 
         <Link
@@ -355,7 +365,7 @@ const Header = () => {
           }`}
         >
           {isActive('/marketplace') ? <ShoppingBag className="text-2xl" /> : <ShoppingBag className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">Market</span>
+          <span className="text-xs font-medium mt-0.5">{t('nav.market')}</span>
         </Link>
 
         <Link
@@ -365,7 +375,7 @@ const Header = () => {
           }`}
         >
           {isActive('/about') ? <Info className="text-2xl" /> : <Info className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">About</span>
+          <span className="text-xs font-medium mt-0.5">{t('nav.about')}</span>
         </Link>
 
         <button
@@ -381,7 +391,7 @@ const Header = () => {
           }}
         >
           {isActive('/profile') ? <User className="text-2xl" /> : <User className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">Profile</span>
+          <span className="text-xs font-medium mt-0.5">{t('nav.profile')}</span>
         </button>
       </nav>
 

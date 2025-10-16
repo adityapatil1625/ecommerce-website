@@ -16,25 +16,25 @@ const StatsSection = () => {
     {
       icon: Users,
       value: cityInfo.statistics.population.toLocaleString(),
-      label: 'Population',
+      label: t('home.stats.population'),
       color: '#FInfo9D22',
     },
     {
       icon: MapPin,
       value: `${cityInfo.statistics.area} km²`,
-      label: 'Total Area',
+      label: t('home.stats.totalArea'),
       color: '#A86645',
     },
     {
       icon: Home,
       value: cityInfo.statistics.villages.toString(),
-      label: 'Villages',
+      label: t('home.stats.villages'),
       color: '#C99A7B',
     },
     {
       icon: Globe,
       value: `${cityInfo.statistics.elevation}m`,
-      label: 'Elevation',
+      label: t('home.stats.elevation'),
       color: '#4A3027',
     },
   ];
@@ -48,7 +48,7 @@ const StatsSection = () => {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          Humnabad at a Glance
+          {t('home.stats.title')}
         </motion.h2>
 
         {/* Flowing river layout - stats flow like a river */}

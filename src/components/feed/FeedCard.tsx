@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   Heart,
   Share2,
@@ -22,10 +23,13 @@ interface FeedCardProps {
   feed: FeedPost;
   layout?: 'default' | 'compact' | 'featured';
   onLike?: (feedId: string, increment: boolean) => void;
+  index?: number;
+  disableAnimation?: boolean;
 }
 
-const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
+const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimation = false }: FeedCardProps) => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(feed.likes);
   const [latestLikers, setLatestLikers] = useState<string[]>([]);
@@ -188,10 +192,10 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
 
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
+    if (diffMins < 1) return t('feeds.time.justNow');
+    if (diffMins < 60) return t('feeds.time.minutesAgo', { count: diffMins });
+    if (diffHours < 24) return t('feeds.time.hoursAgo', { count: diffHours });
+    if (diffDays < 7) return t('feeds.time.daysAgo', { count: diffDays });
     return date.toLocaleDateString();
   };
 
@@ -210,16 +214,24 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
   return (
     <motion.article
       className={`${styles.feedCard} ${styles[layout]} ${styles[feed.category]}`}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      initial={disableAnimation ? false : { opacity: 0, y: 20 }}
+      animate={disableAnimation ? false : { opacity: 1, y: 0 }}
+      transition={disableAnimation ? {} : {
+        duration: 0.1,
+        delay: index * 0.05,
+        ease: [0.25, 0.46, 0.45, 0.94]
+      }}
       data-category={feed.category}
     >
       {/* Category Badge - Top Right */}
       {feed.category !== 'post' && (
         <div className={styles.categoryBadge}>
           {getCategoryIcon()}
-          <span>{feed.category === 'event' ? 'Event' : 'Announcement'}</span>
+          <span>
+            {feed.category === 'event'
+              ? t('feeds.badges.event')
+              : t('feeds.badges.announcement')}
+          </span>
         </div>
       )}
 
@@ -286,7 +298,7 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
             className={styles.showMoreBtn}
             onClick={() => setShowFullContent(!showFullContent)}
           >
-            {showFullContent ? 'Show less' : 'Show more'}
+            {showFullContent ? t('feeds.buttons.showLess') : t('feeds.buttons.showMore')}
           </button>
         )}
       </div>
@@ -383,14 +395,14 @@ const FeedCard = ({ feed, layout = 'default', onLike }: FeedCardProps) => {
                   )}
                 </>
               ) : (
-                'Like'
+                t('feeds.buttons.like')
               )}
             </span>
           </button>
 
           <button className={styles.actionBtn} onClick={handleShare}>
             <Share2 size={18} />
-            <span>Share</span>
+            <span>{t('feeds.buttons.share')}</span>
           </button>
         </div>
       </div>
