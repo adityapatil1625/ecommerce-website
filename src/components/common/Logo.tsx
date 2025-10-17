@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import styles from './Logo.module.scss';
 
 interface LogoProps {
@@ -5,9 +6,11 @@ interface LogoProps {
 }
 
 const Logo = ({ size = 'md' }: LogoProps) => {
+  const { t } = useTranslation();
+
   return (
     <div className={`${styles.logo} ${styles[size]}`}>
-      <span className={styles.text}>HUMNABAD</span>
+      <span className={styles.text}>{t('home.hero.cityName').toUpperCase()}</span>
     </div>
   );
 };

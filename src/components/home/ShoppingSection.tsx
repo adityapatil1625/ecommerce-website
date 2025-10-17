@@ -14,24 +14,36 @@ const ShoppingSection = () => {
   const shoppingAreas = [
     {
       id: 1,
-      name: 'Main Market Street',
-      description: 'Vibrant mix of traditional shops selling clothing, jewelry, and local produce',
+      nameKey: 'places.shoppingAreas.mainMarket.name',
+      descriptionKey: 'places.shoppingAreas.mainMarket.description',
       icon: ShoppingBag,
-      highlights: ['Traditional Clothing', 'Jewelry', 'Local Produce'],
+      highlightKeys: [
+        'places.shoppingAreas.mainMarket.highlights.clothing',
+        'places.shoppingAreas.mainMarket.highlights.jewelry',
+        'places.shoppingAreas.mainMarket.highlights.produce'
+      ],
     },
     {
       id: 2,
-      name: 'Gandhi Chowk',
-      description: 'Central hub surrounded by shops, eateries, and local businesses',
+      nameKey: 'places.shoppingAreas.gandhiChowk.name',
+      descriptionKey: 'places.shoppingAreas.gandhiChowk.description',
       icon: MapPin,
-      highlights: ['Street Food', 'Handicrafts', 'Electronics'],
+      highlightKeys: [
+        'places.shoppingAreas.gandhiChowk.highlights.food',
+        'places.shoppingAreas.gandhiChowk.highlights.handicrafts',
+        'places.shoppingAreas.gandhiChowk.highlights.electronics'
+      ],
     },
     {
       id: 3,
-      name: 'NH 50 Commercial Corridor',
-      description: 'Modern shops, restaurants, and service centers along the highway',
+      nameKey: 'places.shoppingAreas.nh50.name',
+      descriptionKey: 'places.shoppingAreas.nh50.description',
       icon: Store,
-      highlights: ['Modern Retail', 'Restaurants', 'Services'],
+      highlightKeys: [
+        'places.shoppingAreas.nh50.highlights.retail',
+        'places.shoppingAreas.nh50.highlights.restaurants',
+        'places.shoppingAreas.nh50.highlights.services'
+      ],
     },
   ];
 
@@ -44,9 +56,9 @@ const ShoppingSection = () => {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <h2 className={styles.sectionTitle}>Shopping & Markets</h2>
+          <h2 className={styles.sectionTitle}>{t('places.shoppingAndMarkets')}</h2>
           <p className={styles.sectionSubtitle}>
-            Explore the vibrant markets and shopping destinations of Humnabad
+            {t('places.shoppingSubtitle')}
           </p>
         </motion.div>
 
@@ -66,13 +78,13 @@ const ShoppingSection = () => {
                 <div className={styles.areaIcon}>
                   <Icon />
                 </div>
-                <h3 className={styles.areaName}>{area.name}</h3>
-                <p className={styles.areaDescription}>{area.description}</p>
+                <h3 className={styles.areaName}>{t(area.nameKey)}</h3>
+                <p className={styles.areaDescription}>{t(area.descriptionKey)}</p>
 
                 <div className={styles.highlights}>
-                  {area.highlights.map((highlight, idx) => (
+                  {area.highlightKeys.map((highlightKey, idx) => (
                     <span key={idx} className={styles.highlightTag}>
-                      {highlight}
+                      {t(highlightKey)}
                     </span>
                   ))}
                 </div>

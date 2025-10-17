@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import enTranslation from './locales/en/translation.json';
 import knTranslation from './locales/kn/translation.json';
+import hiTranslation from './locales/hi/translation.json';
 
 // Get saved language from localStorage or default to 'en'
 const savedLanguage = typeof window !== 'undefined'
@@ -17,6 +18,9 @@ i18n
       },
       kn: {
         translation: knTranslation,
+      },
+      hi: {
+        translation: hiTranslation,
       },
     },
     lng: savedLanguage,

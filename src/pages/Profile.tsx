@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import RegistrationForm from '@components/auth/RegistrationForm';
@@ -14,6 +16,7 @@ import { FeedPost, FeedType } from '@/types/feed';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -251,13 +254,13 @@ const Profile = () => {
                         if (userRole === 'admin') {
                           return (
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white">
-                              Admin
+                              {t('profile.admin')}
                             </span>
                           );
                         } else if (userRole === 'manager') {
                           return (
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
-                              Manager
+                              {t('profile.manager')}
                             </span>
                           );
                         }
@@ -269,12 +272,12 @@ const Profile = () => {
                     <div className="flex items-center justify-start gap-3 md:gap-4 text-xs md:text-sm">
                       <div className="flex items-baseline gap-1">
                         <span className="font-bold text-gray-900">{user.totalPosts || 0}</span>
-                        <span className="text-gray-600">Posts</span>
+                        <span className="text-gray-600">{t('profile.posts')}</span>
                       </div>
                       <span className="text-gray-300">•</span>
                       <div className="flex items-baseline gap-1">
                         <span className="font-bold text-gray-900">{user.totalListings || 0}</span>
-                        <span className="text-gray-600">Listings</span>
+                        <span className="text-gray-600">{t('profile.listings')}</span>
                       </div>
                     </div>
                   </div>
@@ -314,13 +317,13 @@ const Profile = () => {
                   </svg>
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-sm font-semibold text-amber-900 mb-1">Complete Your Profile</h3>
-                  <p className="text-sm text-amber-800 mb-3">Please complete your profile to start creating posts and connecting with the community.</p>
+                  <h3 className="text-sm font-semibold text-amber-900 mb-1">{t('profile.completeProfileTitle')}</h3>
+                  <p className="text-sm text-amber-800 mb-3">{t('profile.completeProfileMessage')}</p>
                   <button
                     onClick={() => setShowEditForm(true)}
                     className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-medium text-sm transition-all shadow-sm hover:shadow-md"
                   >
-                    Complete Now
+                    {t('profile.completeNow')}
                   </button>
                 </div>
               </div>
@@ -341,7 +344,7 @@ const Profile = () => {
                 }`}
               >
                 <FileText className="text-lg" />
-                <span>Posts</span>
+                <span>{t('profile.posts')}</span>
                 {activeTab === 'posts' && (
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
                 )}
@@ -356,7 +359,7 @@ const Profile = () => {
                 }`}
               >
                 <ShoppingBag className="text-lg" />
-                <span>Market</span>
+                <span>{t('nav.market')}</span>
                 {activeTab === 'listings' && (
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
                 )}
@@ -367,12 +370,20 @@ const Profile = () => {
 
         {/* Content */}
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {activeTab === 'posts' && (
-            <div className="space-y-4">
+          <AnimatePresence mode="wait">
+            {activeTab === 'posts' && (
+              <motion.div
+                key="posts"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="space-y-4"
+              >
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-20">
                   <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
-                  <p className="text-gray-600 font-medium">Loading your posts...</p>
+                  <p className="text-gray-600 font-medium">{t('profile.loadingPosts')}</p>
                 </div>
               ) : userPosts.length === 0 ? (
                 <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm">
@@ -380,23 +391,23 @@ const Profile = () => {
                     <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
                       <FileText className="w-10 h-10 text-gray-400" />
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">No Posts Yet</h3>
-                    <p className="text-gray-500 mb-6">Share your thoughts, events, and announcements with the community.</p>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('profile.noPostsTitle')}</h3>
+                    <p className="text-gray-500 mb-6">{t('profile.noPostsMessage')}</p>
                     <button
                       onClick={() => window.location.href = '/'}
                       className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all shadow-md hover:shadow-lg"
                     >
-                      Create Your First Post
+                      {t('profile.createFirstPost')}
                     </button>
                   </div>
                 </div>
               ) : (
-                userPosts.map((post) => (
+                userPosts.map((post, index) => (
                   <div
                     key={post.id}
                     className="relative bg-white rounded-2xl border border-gray-200 shadow-sm overflow-visible group hover:shadow-md transition-shadow"
                   >
-                    <FeedCard feed={post} />
+                    <FeedCard feed={post} index={index} disableAnimation={true} />
 
                     {/* 3-Dot Menu - Shows on hover */}
                     <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -432,7 +443,7 @@ const Profile = () => {
                               className="flex items-center gap-2.5 px-3 py-2 text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
                             >
                               <Pencil className="w-4 h-4 flex-shrink-0" />
-                              <span className="font-medium">Edit Post</span>
+                              <span className="font-medium">{t('profile.editPost')}</span>
                             </button>
                             <div className="h-px bg-gray-200 my-0.5"></div>
                             <button
@@ -443,7 +454,7 @@ const Profile = () => {
                               className="flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
                             >
                               <Trash2 className="w-4 h-4 flex-shrink-0" />
-                              <span className="font-medium">Delete Post</span>
+                              <span className="font-medium">{t('profile.deletePost')}</span>
                             </button>
                           </div>
                         </>
@@ -452,20 +463,28 @@ const Profile = () => {
                   </div>
                 ))
               )}
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {activeTab === 'listings' && (
-            <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm">
+            {activeTab === 'listings' && (
+              <motion.div
+                key="listings"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm"
+              >
               <div className="max-w-sm mx-auto px-6">
                 <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
                   <ShoppingBag className="w-10 h-10 text-gray-400" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">Marketplace Coming Soon</h3>
-                <p className="text-gray-500">List your products and services to reach your community.</p>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('profile.marketplaceComingSoon')}</h3>
+                <p className="text-gray-500">{t('profile.marketplaceDescription')}</p>
               </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

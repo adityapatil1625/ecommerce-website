@@ -1,13 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Home, ShoppingBag, Info } from 'lucide-react';
 
 const SideNav = () => {
+  const { t } = useTranslation();
   const location = useLocation();
 
   const navItems = [
-    { label: 'Feeds', value: '/', icon: Home },
-    { label: 'Marketplace', value: '/marketplace', icon: ShoppingBag },
-    { label: 'About', value: '/about', icon: Info },
+    { label: t('nav.feeds'), value: '/', icon: Home },
+    { label: t('nav.marketplace'), value: '/marketplace', icon: ShoppingBag },
+    { label: t('nav.about'), value: '/about', icon: Info },
   ];
 
   const isActive = (path: string) => {

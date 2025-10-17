@@ -10,10 +10,10 @@ const About = () => {
   const { t } = useTranslation();
 
   return (
-    <ContentLayout showSideNav={false}>
-      <div className="space-y-8 -mx-4 md:-mx-6">
+    <ContentLayout showSideNav={true}>
+      <div className="space-y-8">
         <HeroSection />
-        <div className="px-4 md:px-6 space-y-8">
+        <div className="space-y-8">
           <StatsSection />
           <SpecialtiesSection />
           <PopularPlacesSection />

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Clock, MapPin, Calendar, Star } from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
 import { Timestamp } from 'firebase/firestore';
@@ -15,6 +16,7 @@ interface EventCardProps {
 }
 
 const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loading }: EventCardProps) => {
+  const { t, i18n } = useTranslation();
   const [countdown, setCountdown] = useState<string>('');
   const eventDetails = feed.eventDetails;
 
@@ -75,15 +77,17 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
 
   const formatEventDate = (timestamp: Timestamp) => {
     const date = timestamp.toDate();
+    const locale = i18n.language === 'kn' ? 'kn-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US';
+
     return {
       day: date.getDate(),
-      month: date.toLocaleString('default', { month: 'short' }).toUpperCase(),
-      time: date.toLocaleTimeString('en-US', {
+      month: date.toLocaleString(locale, { month: 'short' }).toUpperCase(),
+      time: date.toLocaleTimeString(locale, {
         hour: 'numeric',
         minute: '2-digit',
         hour12: true
       }),
-      fullDate: date.toLocaleDateString('en-US', {
+      fullDate: date.toLocaleDateString(locale, {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
@@ -125,15 +129,17 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
 
   // Format end date intelligently
   const getEndDateDisplay = () => {
+    const locale = i18n.language === 'kn' ? 'kn-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US';
+
     if (isSameDay) {
       // Same day: just show end time
       return endDateInfo.time;
     } else if (isSameMonth) {
       // Same month: show "Day DD at Time"
-      return `${endDate.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric' })} at ${endDateInfo.time}`;
+      return `${endDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric' })} at ${endDateInfo.time}`;
     } else if (isSameYear) {
       // Same year: show "Month DD at Time"
-      return `${endDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} at ${endDateInfo.time}`;
+      return `${endDate.toLocaleDateString(locale, { month: 'long', day: 'numeric' })} at ${endDateInfo.time}`;
     } else {
       // Different year: show full date
       return `${endDateInfo.fullDate} at ${endDateInfo.time}`;
@@ -187,7 +193,7 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
             disabled={loading}
           >
             <Calendar size={14} />
-            <span>Going</span>
+            <span>{t('feeds.buttons.going')}</span>
             {rsvpGoing > 0 && <span className={styles['rsvp-count']}>{rsvpGoing}</span>}
           </button>
           <button
@@ -196,7 +202,7 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
             disabled={loading}
           >
             <Star size={14} />
-            <span>Interested</span>
+            <span>{t('feeds.buttons.interested')}</span>
             {rsvpInterested > 0 && <span className={styles['rsvp-count']}>{rsvpInterested}</span>}
           </button>
         </div>

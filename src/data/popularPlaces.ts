@@ -4,27 +4,33 @@ export const popularPlaces: PopularPlace[] = [
   {
     id: '1',
     name: 'Shri Veerabhadreshwar Temple',
+    nameKey: 'places.featuredPlaces.veerabhadreshwar.name',
     category: 'temple',
     description:
       'The magnificent Shri Veerabhadreshwar Temple, built by Raja Ramchandra Jadhav in 1725, features two stunning lamp pillars soaring 50 feet into the air. This ancient temple is the spiritual heart of Humnabad and hosts the famous 12-day Veerabhadreshwar Jatra Mahotsav every January 26th, attracting devotees from North Karnataka, Maharashtra, Andhra, and Telangana.',
+    descriptionKey: 'places.featuredPlaces.veerabhadreshwar.description',
     featured: true,
     timings: 'Open daily, 6:00 AM - 12:00 PM, 4:00 PM - 9:00 PM',
   },
   {
     id: '2',
     name: 'Shri Manik Prabhu Devasthanam',
+    nameKey: 'places.featuredPlaces.manikPrabhu.name',
     category: 'temple',
     description:
       'A revered spiritual destination and tourist magnet, especially during its annual festivities in December. The temple transforms with classical music performances by world-famous Indian musicians like Bhimsen Joshi and Zakir Hussain, making it a cultural landmark of the region.',
+    descriptionKey: 'places.featuredPlaces.manikPrabhu.description',
     featured: true,
     timings: 'Open daily, early morning to late evening',
   },
   {
     id: '3',
     name: 'Jai Bhavani Temple',
+    nameKey: 'places.featuredPlaces.jaiBhavani.name',
     category: 'temple',
     description:
       'A prominent temple dedicated to Goddess Bhavani, attracting devotees seeking blessings and spiritual solace. The temple is known for its serene atmosphere and traditional architecture.',
+    descriptionKey: 'places.featuredPlaces.jaiBhavani.description',
     featured: true,
   },
   {
@@ -65,9 +71,11 @@ export const popularPlaces: PopularPlace[] = [
   {
     id: '9',
     name: 'Humnabad Fort Remains',
+    nameKey: 'places.featuredPlaces.fort.name',
     category: 'monument',
     description:
       'Historic fort remains built by Chalukya king Jayasimha in 1040 CE. The fort stands as a testament to the city\'s rich medieval history and strategic importance. Visitors can explore the ancient fortifications and imagine the glorious past of this historic structure.',
+    descriptionKey: 'places.featuredPlaces.fort.description',
     featured: true,
   },
   {

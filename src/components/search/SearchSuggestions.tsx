@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { User } from '@/types/user';
 import { Loader2 } from 'lucide-react';
 
@@ -10,6 +11,7 @@ interface SearchSuggestionsProps {
 }
 
 const SearchSuggestions = ({ suggestions, loading, onSelect, query }: SearchSuggestionsProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleUserClick = (userId: string) => {
@@ -26,13 +28,13 @@ const SearchSuggestions = ({ suggestions, loading, onSelect, query }: SearchSugg
       {loading && (
         <div className="flex items-center justify-center p-4">
           <Loader2 className="animate-spin text-blue-900" />
-          <span className="ml-2 text-sm text-gray-600">Searching...</span>
+          <span className="ml-2 text-sm text-gray-600">{t('nav.searching')}</span>
         </div>
       )}
 
       {!loading && suggestions.length === 0 && (
         <div className="p-4 text-center text-sm text-gray-500">
-          No people found for "{query}"
+          {t('nav.noPeopleFound', { query })}
         </div>
       )}
 

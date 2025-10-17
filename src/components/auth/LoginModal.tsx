@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ConfirmationResult, RecaptchaVerifier } from 'firebase/auth';
 import { useAuth } from '@hooks/useAuth';
 import { FcGoogle } from 'react-icons/fc';
@@ -14,6 +15,7 @@ interface LoginModalProps {
 type Step = 'choose' | 'phone' | 'otp';
 
 const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
+  const { t } = useTranslation();
   const { googleSignIn, sendOTP, verifyOTP, setupRecaptcha } = useAuth();
   const [step, setStep] = useState<Step>('choose');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -97,8 +99,8 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
         <div className={styles.content}>
           {step === 'choose' && (
             <>
-              <h2 className={styles.title}>Welcome to Humnabad</h2>
-              <p className={styles.subtitle}>Sign in to continue</p>
+              <h2 className={styles.title}>{t('auth.login.title')}</h2>
+              <p className={styles.subtitle}>{t('auth.login.subtitle')}</p>
 
               <div className={styles.methods}>
                 <button
@@ -107,11 +109,11 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                   disabled={googleSignIn?.isPending}
                 >
                   <FcGoogle className={styles.icon} />
-                  <span>Continue with Google</span>
+                  <span>{t('auth.login.continueWithGoogle')}</span>
                 </button>
 
                 <div className={styles.divider}>
-                  <span>or</span>
+                  <span>{t('common.or')}</span>
                 </div>
 
                 <button
@@ -119,7 +121,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                   onClick={() => setStep('phone')}
                 >
                   <Phone className={styles.icon} />
-                  <span>Continue with Phone</span>
+                  <span>{t('auth.login.continueWithPhone')}</span>
                 </button>
               </div>
             </>
@@ -127,15 +129,15 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
 
           {step === 'phone' && (
             <>
-              <h2 className={styles.title}>Phone Number</h2>
-              <p className={styles.subtitle}>We'll send you a verification code</p>
+              <h2 className={styles.title}>{t('auth.login.phoneNumberTitle')}</h2>
+              <p className={styles.subtitle}>{t('auth.login.phoneNumberSubtitle')}</p>
 
               <form onSubmit={handleSendOTP} className={styles.form}>
                 <div className={styles.inputGroup}>
-                  <span className={styles.prefix}>+91</span>
+                  <span className={styles.prefix}>{t('auth.login.phonePrefix')}</span>
                   <input
                     type="tel"
-                    placeholder="Enter phone number"
+                    placeholder={t('auth.login.phonePlaceholder')}
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     maxLength={10}
@@ -151,7 +153,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                   className={styles.submitButton}
                   disabled={sendOTP?.isPending || phoneNumber.length !== 10}
                 >
-                  {sendOTP?.isPending ? 'Sending...' : 'Send OTP'}
+                  {sendOTP?.isPending ? t('auth.login.sending') : t('auth.login.sendOTP')}
                 </button>
 
                 <button
@@ -159,7 +161,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                   className={styles.backButton}
                   onClick={() => setStep('choose')}
                 >
-                  Back
+                  {t('common.back')}
                 </button>
               </form>
             </>
@@ -167,15 +169,15 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
 
           {step === 'otp' && (
             <>
-              <h2 className={styles.title}>Verify OTP</h2>
+              <h2 className={styles.title}>{t('auth.login.verifyOTPTitle')}</h2>
               <p className={styles.subtitle}>
-                Enter the code sent to +91{phoneNumber}
+                {t('auth.login.verifyOTPSubtitle', { phoneNumber })}
               </p>
 
               <form onSubmit={handleVerifyOTP} className={styles.form}>
                 <input
                   type="text"
-                  placeholder="Enter 6-digit OTP"
+                  placeholder={t('auth.login.otpPlaceholder')}
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                   maxLength={6}
@@ -190,7 +192,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                   className={styles.submitButton}
                   disabled={verifyOTP?.isPending || otp.length !== 6}
                 >
-                  {verifyOTP?.isPending ? 'Verifying...' : 'Verify OTP'}
+                  {verifyOTP?.isPending ? t('auth.login.verifying') : t('auth.login.verifyOTP')}
                 </button>
 
                 <button
@@ -201,7 +203,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                     setOtp('');
                   }}
                 >
-                  Change Number
+                  {t('auth.login.changeNumber')}
                 </button>
               </form>
             </>

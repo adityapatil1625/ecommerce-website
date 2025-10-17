@@ -49,8 +49,10 @@ export interface Village {
 export interface PopularPlace {
   id: string;
   name: string;
+  nameKey?: string;
   category: 'temple' | 'shopping' | 'hotel' | 'mall' | 'street' | 'park' | 'monument' | 'other';
   description: string;
+  descriptionKey?: string;
   location?: Location;
   address?: string;
   image?: string;
@@ -95,12 +97,13 @@ export interface ContactForm {
 export interface NavigationItem {
   label: string;
   labelKn: string; // Kannada translation
+  labelHi?: string; // Hindi translation (optional)
   path: string;
   children?: NavigationItem[];
 }
 
 // i18n types
-export type Language = 'en' | 'kn';
+export type Language = 'en' | 'kn' | 'hi';
 
 export interface TranslationKeys {
   [key: string]: string | TranslationKeys;
