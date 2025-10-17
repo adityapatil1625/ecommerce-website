@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humnabad - Coming Soon | Your Community, Your Platform</title>
+    <meta name="description" content="Connect with your Humnabad community. A regional platform built for locals, by locals. Coming soon!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ============================================
+         CONFIGURATION SECTION
+         Edit these values to customize the brochure
+         ============================================ -->
+    <script>
+        // IMPORTANT: Edit these configuration values
+        const CONFIG = {
+            // Launch Configuration
+            LAUNCH_DATE: '2025-12-31', // Format: YYYY-MM-DD
+            DAYS_BEFORE_LAUNCH: 30, // Days before launch to show this brochure
+
+            // Website & Contact
+            WEBSITE_URL: 'https://humnabad.com',
+            CONTACT_EMAIL: 'hello@humnabad.com',
+            CONTACT_PHONE: '+91 9876543210',
+            INSTAGRAM_URL: 'https://instagram.com/humnabad',
+
+            // Brand Colors (can be modified)
+            PRIMARY_COLOR: '#1E3A8A',
+            ACCENT_COLOR: '#10B981',
+            SECONDARY_COLOR: '#64748B',
+
+            // QR Code (will be generated for WEBSITE_URL)
+            SHOW_QR_CODE: true
+        };
+    </script>
+
+    <!-- Flip Container -->
+    <div class="flip-container" id="flipContainer">
+        <div class="flipper" id="flipper">
+
+            <!-- ==================== FRONT SIDE - ENGLISH ==================== -->
+            <div class="front">
+                <!-- Header -->
+                <header class="header">
+                    <div class="logo">HUMNABAD</div>
+                    <button class="lang-toggle" onclick="flipCard()" aria-label="Switch to Kannada">
+                        <span>ಕನ್ನಡ</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2Z" stroke="currentColor" stroke-width="2"/>
+                            <path d="M2 10H18M10 2C11.5 4 12 7 12 10C12 13 11.5 16 10 18M10 2C8.5 4 8 7 8 10C8 13 8.5 16 10 18" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </button>
+                </header>
+
+                <!-- Hero Section -->
+                <section class="hero">
+                    <div class="badge">Coming Soon</div>
+                    <h1 class="hero-title">
+                        Your Community.<br/>
+                        <span class="gradient-text">Not Lost in the Crowd.</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Tired of disappearing in Facebook and Instagram's endless scroll?<br/>
+                        <strong>Welcome to Humnabad</strong> - where your voice actually matters.
+                    </p>
+
+                    <!-- Countdown -->
+                    <div class="countdown" id="countdown-en">
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="days-en">--</span>
+                            <span class="countdown-label">Days</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="hours-en">--</span>
+                            <span class="countdown-label">Hours</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="minutes-en">--</span>
+                            <span class="countdown-label">Minutes</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="seconds-en">--</span>
+                            <span class="countdown-label">Seconds</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Why Section -->
+                <section class="why-section">
+                    <h2 class="section-title">Why Humnabad?</h2>
+                    <p class="section-subtitle">Because giant platforms don't care about <em>your</em> neighborhood.</p>
+
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🔒</div>
+                            <h3>100% Verified Users</h3>
+                            <p>Aadhaar-verified accounts. No fake profiles, no spam. Just real people from your region.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">🛡️</div>
+                            <h3>End-to-End Security</h3>
+                            <p>Your posts, your data, protected. No selling your information to the highest bidder.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">👥</div>
+                            <h3>Local Community Feed</h3>
+                            <p>See what's happening in <em>your</em> circle. Events, announcements, and posts that actually matter to you.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">🏪</div>
+                            <h3>Marketplace for Local Business</h3>
+                            <p>Promote your products, services, and jobs to people who'll actually visit your shop. Not random strangers.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">📢</div>
+                            <h3>Product Marketing</h3>
+                            <p>Business owners can showcase products, post jobs, and reach the entire Humnabad taluk without getting lost in algorithms.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">🎯</div>
+                            <h3>Events & Announcements</h3>
+                            <p>Never miss local festivals, community events, or important announcements again.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mission Section -->
+                <section class="mission-section">
+                    <div class="mission-content">
+                        <h2>Built for Humnabad, By People Who Care</h2>
+                        <p>
+                            We're not here to make billions by selling your attention. We're here to give you a platform
+                            that actually serves <strong>your community</strong>. Connect with neighbors, support local businesses,
+                            and stay informed about what's happening around you—without the noise.
+                        </p>
+                        <p>
+                            This is just the beginning. Help us make Humnabad the place where our community thrives online,
+                            just like it does offline.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Screenshots Preview -->
+                <section class="screenshots-section">
+                    <h2 class="section-title">Sneak Peek</h2>
+                    <div class="screenshots-grid">
+                        <div class="screenshot-card">
+                            <div class="screenshot-placeholder">
+                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                            </div>
+                            <p class="screenshot-label">Community Feed</p>
+                        </div>
+                        <div class="screenshot-card">
+                            <div class="screenshot-placeholder">
+                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                            </div>
+                            <p class="screenshot-label">Local Marketplace</p>
+                        </div>
+                        <div class="screenshot-card">
+                            <div class="screenshot-placeholder">
+                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                    <path d="M22 11v-1a2 2 0 0 0-2-2h-2"></path>
+                                    <path d="M4 8H2a2 2 0 0 0-2 2v1"></path>
+                                </svg>
+                            </div>
+                            <p class="screenshot-label">Verified Profiles</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CTA Section -->
+                <section class="cta-section">
+                    <h2>Ready to Connect?</h2>
+                    <p>Scan the QR code or visit us online when we launch!</p>
+
+                    <div class="qr-container" id="qr-en">
+                        <!-- QR Code will be inserted here -->
+                    </div>
+
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                            </svg>
+                            <a href="#" id="website-link-en">humnabad.com</a>
+                        </div>
+                        <div class="contact-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="m22 7-10 6L2 7"></path>
+                            </svg>
+                            <a href="#" id="email-link-en">hello@humnabad.com</a>
+                        </div>
+                        <div class="contact-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <a href="#" id="phone-link-en">+91 9876543210</a>
+                        </div>
+                        <div class="contact-item contact-social">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                            <a href="#" id="instagram-link-en">@humnabad</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Footer -->
+                <footer class="footer">
+                    <p>Made with ❤️ for the people of Humnabad</p>
+                    <p class="footer-note">A platform by locals, for locals. No corporate nonsense.</p>
+                </footer>
+            </div>
+
+            <!-- ==================== BACK SIDE - KANNADA ==================== -->
+            <div class="back">
+                <!-- Header -->
+                <header class="header">
+                    <div class="logo">ಹುಮನಾಬಾದ್</div>
+                    <button class="lang-toggle" onclick="flipCard()" aria-label="Switch to English">
+                        <span>English</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2Z" stroke="currentColor" stroke-width="2"/>
+                            <path d="M2 10H18M10 2C11.5 4 12 7 12 10C12 13 11.5 16 10 18M10 2C8.5 4 8 7 8 10C8 13 8.5 16 10 18" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </button>
+                </header>
+
+                <!-- Hero Section -->
+                <section class="hero">
+                    <div class="badge">ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ</div>
+                    <h1 class="hero-title">
+                        ನಿಮ್ಮ ಸಮುದಾಯ.<br/>
+                        <span class="gradient-text">ಗುಂಪಿನಲ್ಲಿ ಕಳೆದುಹೋಗದೆ.</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Facebook ಮತ್ತು Instagram ನ ಅಂತ್ಯವಿಲ್ಲದ ಸ್ಕ್ರಾಲ್‌ನಲ್ಲಿ ಕಣ್ಮರೆಯಾಗುತ್ತಿದ್ದೀರಾ?<br/>
+                        <strong>ಹುಮನಾಬಾದ್‌ಗೆ ಸ್ವಾಗತ</strong> - ಇಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿ ನಿಜವಾಗಿಯೂ ಮುಖ್ಯವಾಗಿದೆ.
+                    </p>
+
+                    <!-- Countdown -->
+                    <div class="countdown" id="countdown-kn">
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="days-kn">--</span>
+                            <span class="countdown-label">ದಿನಗಳು</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="hours-kn">--</span>
+                            <span class="countdown-label">ಗಂಟೆಗಳು</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="minutes-kn">--</span>
+                            <span class="countdown-label">ನಿಮಿಷಗಳು</span>
+                        </div>
+                        <div class="countdown-item">
+                            <span class="countdown-number" id="seconds-kn">--</span>
+                            <span class="countdown-label">ಸೆಕೆಂಡುಗಳು</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Why Section -->
+                <section class="why-section">
+                    <h2 class="section-title">ಹುಮನಾಬಾದ್ ಯಾಕೆ?</h2>
+                    <p class="section-subtitle">ಏಕೆಂದರೆ ದೈತ್ಯ ವೇದಿಕೆಗಳು <em>ನಿಮ್ಮ</em> ನೆರೆಹೊರೆಯ ಬಗ್ಗೆ ಕಾಳಜಿ ವಹಿಸುವುದಿಲ್ಲ.</p>
+
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🔒</div>
+                            <h3>100% ಪರಿಶೀಲಿತ ಬಳಕೆದಾರರು</h3>
+                            <p>ಆಧಾರ್-ಪರಿಶೀಲಿತ ಖಾತೆಗಳು. ನಕಲಿ ಪ್ರೊಫೈಲ್‌ಗಳಿಲ್ಲ, ಸ್ಪ್ಯಾಮ್ ಇಲ್ಲ. ನಿಮ್ಮ ಪ್ರದೇಶದ ನಿಜವಾದ ಜನರು ಮಾತ್ರ.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">🛡️</div>
+                            <h3>ಎಂಡ್-ಟು-ಎಂಡ್ ಸುರಕ್ಷತೆ</h3>
+                            <p>ನಿಮ್ಮ ಪೋಸ್ಟ್‌ಗಳು, ನಿಮ್ಮ ಡೇಟಾ, ಸುರಕ್ಷಿತ. ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ಮಾರಾಟ ಮಾಡುವುದಿಲ್ಲ.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">👥</div>
+                            <h3>ಸ್ಥಳೀಯ ಸಮುದಾಯ ಫೀಡ್</h3>
+                            <p><em>ನಿಮ್ಮ</em> ವಲಯದಲ್ಲಿ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂದು ನೋಡಿ. ಈವೆಂಟ್‌ಗಳು, ಘೋಷಣೆಗಳು ಮತ್ತು ನಿಮಗೆ ಮುಖ್ಯವಾದ ಪೋಸ್ಟ್‌ಗಳು.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">🏪</div>
+                            <h3>ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಕ್ಕಾಗಿ ಮಾರುಕಟ್ಟೆ</h3>
+                            <p>ನಿಮ್ಮ ಅಂಗಡಿಗೆ ನಿಜವಾಗಿಯೂ ಭೇಟಿ ನೀಡುವ ಜನರಿಗೆ ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳು ಮತ್ತು ಉದ್ಯೋಗಗಳನ್ನು ಪ್ರಚಾರ ಮಾಡಿ.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">📢</div>
+                            <h3>ಉತ್ಪನ್ನ ಮಾರ್ಕೆಟಿಂಗ್</h3>
+                            <p>ವ್ಯಾಪಾರ ಮಾಲೀಕರು ಉತ್ಪನ್ನಗಳನ್ನು ಪ್ರದರ್ಶಿಸಬಹುದು, ಉದ್ಯೋಗಗಳನ್ನು ಪೋಸ್ಟ್ ಮಾಡಬಹುದು ಮತ್ತು ಇಡೀ ಹುಮನಾಬಾದ್ ತಾಲೂಕನ್ನು ತಲುಪಬಹುದು.</p>
+                        </div>
+
+                        <div class="feature-card">
+                            <div class="feature-icon">🎯</div>
+                            <h3>ಈವೆಂಟ್‌ಗಳು ಮತ್ತು ಘೋಷಣೆಗಳು</h3>
+                            <p>ಸ್ಥಳೀಯ ಹಬ್ಬಗಳು, ಸಮುದಾಯ ಕಾರ್ಯಕ್ರಮಗಳು ಅಥವಾ ಪ್ರಮುಖ ಘೋಷಣೆಗಳನ್ನು ಮತ್ತೆ ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mission Section -->
+                <section class="mission-section">
+                    <div class="mission-content">
+                        <h2>ಹುಮನಾಬಾದ್‌ಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ, ಕಾಳಜಿವಹಿಸುವ ಜನರಿಂದ</h2>
+                        <p>
+                            ನಿಮ್ಮ ಗಮನವನ್ನು ಮಾರಾಟ ಮಾಡುವ ಮೂಲಕ ಶತಕೋಟಿಗಳನ್ನು ಗಳಿಸಲು ನಾವು ಇಲ್ಲಿಲ್ಲ. ನಿಜವಾಗಿಯೂ <strong>ನಿಮ್ಮ ಸಮುದಾಯಕ್ಕೆ</strong> ಸೇವೆ ಸಲ್ಲಿಸುವ ವೇದಿಕೆಯನ್ನು ನೀಡಲು ನಾವು ಇಲ್ಲಿದ್ದೇವೆ.
+                            ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಸಂಪರ್ಕ ಸಾಧಿಸಿ, ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಗಳನ್ನು ಬೆಂಬಲಿಸಿ, ಮತ್ತು ನಿಮ್ಮ ಸುತ್ತಲೂ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂಬುದರ ಬಗ್ಗೆ ತಿಳಿದಿರಿ—ಶಬ್ದವಿಲ್ಲದೆ.
+                        </p>
+                        <p>
+                            ಇದು ಕೇವಲ ಆರಂಭ. ನಮ್ಮ ಸಮುದಾಯವು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಅಭಿವೃದ್ಧಿ ಹೊಂದುವ ಸ್ಥಳವನ್ನು ಹುಮನಾಬಾದ್ ಮಾಡಲು ನಮಗೆ ಸಹಾಯ ಮಾಡಿ.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Screenshots Preview -->
+                <section class="screenshots-section">
+                    <h2 class="section-title">ಸ್ನೀಕ್ ಪೀಕ್</h2>
+                    <div class="screenshots-grid">
+                        <div class="screenshot-card">
+                            <div class="screenshot-placeholder">
+                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                            </div>
+                            <p class="screenshot-label">ಸಮುದಾಯ ಫೀಡ್</p>
+                        </div>
+                        <div class="screenshot-card">
+                            <div class="screenshot-placeholder">
+                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                            </div>
+                            <p class="screenshot-label">ಸ್ಥಳೀಯ ಮಾರುಕಟ್ಟೆ</p>
+                        </div>
+                        <div class="screenshot-card">
+                            <div class="screenshot-placeholder">
+                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                    <path d="M22 11v-1a2 2 0 0 0-2-2h-2"></path>
+                                    <path d="M4 8H2a2 2 0 0 0-2 2v1"></path>
+                                </svg>
+                            </div>
+                            <p class="screenshot-label">ಪರಿಶೀಲಿತ ಪ್ರೊಫೈಲ್‌ಗಳು</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CTA Section -->
+                <section class="cta-section">
+                    <h2>ಸಂಪರ್ಕಿಸಲು ಸಿದ್ಧರಿದ್ದೀರಾ?</h2>
+                    <p>QR ಕೋಡ್ ಅನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ನಾವು ಪ್ರಾರಂಭಿಸಿದಾಗ ನಮ್ಮನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಭೇಟಿ ಮಾಡಿ!</p>
+
+                    <div class="qr-container" id="qr-kn">
+                        <!-- QR Code will be inserted here -->
+                    </div>
+
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                            </svg>
+                            <a href="#" id="website-link-kn">humnabad.com</a>
+                        </div>
+                        <div class="contact-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="m22 7-10 6L2 7"></path>
+                            </svg>
+                            <a href="#" id="email-link-kn">hello@humnabad.com</a>
+                        </div>
+                        <div class="contact-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <a href="#" id="phone-link-kn">+91 9876543210</a>
+                        </div>
+                        <div class="contact-item contact-social">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                            <a href="#" id="instagram-link-kn">@humnabad</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Footer -->
+                <footer class="footer">
+                    <p>ಹುಮನಾಬಾದ್ ಜನರಿಗಾಗಿ ❤️ ನೊಂದಿಗೆ ತಯಾರಿಸಲಾಗಿದೆ</p>
+                    <p class="footer-note">ಸ್ಥಳೀಯರಿಂದ, ಸ್ಥಳೀಯರಿಗಾಗಿ ಒಂದು ವೇದಿಕೆ. ಕಾರ್ಪೊರೇಟ್ ಅಸಂಬದ್ಧತೆ ಇಲ್ಲ.</p>
+                </footer>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
