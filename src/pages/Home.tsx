@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DocumentSnapshot } from 'firebase/firestore';
 import FeedCard from '@components/feed/FeedCard';
+import FeedCardSkeleton from '@components/feed/FeedCardSkeleton';
+import FeedListSkeleton from '@components/feed/FeedListSkeleton';
 import FeedControls, { SortOption } from '@components/feed/FeedControls';
 import ContentLayout from '@components/common/ContentLayout';
 import { getPostsPaginated } from '@services/firebase/firestore';
@@ -18,6 +20,7 @@ const Home = () => {
   const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<'all' | FeedCategory>('all');
   const [selectedSort, setSelectedSort] = useState<SortOption>('newest');
+  const [initialLoadCount, setInitialLoadCount] = useState(0);
   const observerTarget = useRef<HTMLDivElement>(null);
 
   // Convert Post to FeedPost
@@ -85,6 +88,7 @@ const Home = () => {
         const { posts, lastDoc: newLastDoc } = await getPostsPaginated(20);
         const feedPosts = posts.map(convertPostToFeed);
         setFeeds(feedPosts);
+        setInitialLoadCount(feedPosts.length);
         setLastDoc(newLastDoc);
         setHasMore(posts.length === 20); // If we got less than 20, no more to load
       } catch (error) {
@@ -105,12 +109,17 @@ const Home = () => {
 
     try {
       setLoadingMore(true);
+
       const { posts, lastDoc: newLastDoc } = await getPostsPaginated(20, lastDoc);
       const feedPosts = posts.map(convertPostToFeed);
 
       setFeeds(prev => [...prev, ...feedPosts]);
       setLastDoc(newLastDoc);
       setHasMore(posts.length === 20 && newLastDoc !== null);
+
+      // Keep skeleton visible for a bit longer to allow React to render new cards
+      // This prevents empty space flash before cards appear
+      await new Promise(resolve => setTimeout(resolve, 300));
     } catch (error) {
       console.error('Error loading more posts:', error);
       setHasMore(false);
@@ -158,12 +167,7 @@ const Home = () => {
       {/* Feed Content */}
       <div className="space-y-4">
         {loading ? (
-          <div className="flex items-center justify-center p-12 bg-white rounded-2xl text-center">
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-              <p className="text-gray-600">{t('feeds.loading')}</p>
-            </div>
-          </div>
+          <FeedListSkeleton count={5} />
         ) : processedFeeds.length === 0 ? (
           <div className="flex items-center justify-center p-12 bg-white rounded-2xl text-center">
             <p className="text-gray-600">
@@ -175,20 +179,24 @@ const Home = () => {
         ) : (
           <>
             {processedFeeds.map((feed, index) => (
-              <FeedCard key={feed.id} feed={feed} index={index} />
+              <FeedCard
+                key={feed.id}
+                feed={feed}
+                index={index}
+                disableAnimation={index >= initialLoadCount}
+              />
             ))}
 
-            {/* Infinite Scroll Trigger */}
-            {hasMore && (
-              <div ref={observerTarget} className="flex items-center justify-center p-8">
-                {loadingMore && (
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-                    <p className="text-sm text-gray-500">{t('feeds.loadingMore')}</p>
-                  </div>
-                )}
+            {/* Infinite Scroll Loading */}
+            {loadingMore && (
+              <div className="space-y-4" data-testid="loading-more-skeleton">
+                <FeedCardSkeleton />
+                <FeedCardSkeleton />
               </div>
             )}
+
+            {/* Infinite Scroll Trigger */}
+            {hasMore && <div ref={observerTarget} style={{ height: '20px' }} />}
 
             {/* End of Posts Message */}
             {!hasMore && feeds.length > 0 && (

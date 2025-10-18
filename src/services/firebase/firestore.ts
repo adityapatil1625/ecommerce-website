@@ -679,7 +679,43 @@ export const updateUserRole = async (
   role: string, // UserRole enum value
   adminUid: string
 ): Promise<void> => {
+  // Security: Prevent users from modifying their own role
+  if (userId === adminUid) {
+    throw new Error('You cannot modify your own role');
+  }
+
+  // Get target user to check their current role
   const userRef = doc(db, 'users', userId);
+  const userSnap = await getDoc(userRef);
+
+  if (!userSnap.exists()) {
+    throw new Error('User not found');
+  }
+
+  const targetUserData = userSnap.data();
+  const targetUserRole = targetUserData.role || (targetUserData.isAdmin ? 'admin' : 'user');
+
+  // Get admin user to verify permissions
+  const adminRef = doc(db, 'users', adminUid);
+  const adminSnap = await getDoc(adminRef);
+
+  if (!adminSnap.exists()) {
+    throw new Error('Admin user not found');
+  }
+
+  const adminData = adminSnap.data();
+  const adminRole = adminData.role || (adminData.isAdmin ? 'admin' : 'user');
+
+  // Security: Only admins can modify other admins
+  if (targetUserRole === 'admin' && adminRole !== 'admin') {
+    throw new Error('Only admins can modify another admin\'s role');
+  }
+
+  // Security: Prevent managers from modifying admins or other managers
+  if (adminRole === 'manager' && (targetUserRole === 'admin' || targetUserRole === 'manager')) {
+    throw new Error('Managers can only modify regular users');
+  }
+
   await updateDoc(userRef, {
     role,
     // Keep isAdmin in sync for backward compatibility
@@ -694,6 +730,11 @@ export const verifyUser = async (
   verificationType: string, // VerificationType enum value
   adminUid: string
 ): Promise<void> => {
+  // Security: Prevent users from verifying themselves
+  if (userId === adminUid) {
+    throw new Error('You cannot verify yourself');
+  }
+
   const userRef = doc(db, 'users', userId);
   await updateDoc(userRef, {
     isVerified: true,
@@ -707,8 +748,14 @@ export const verifyUser = async (
 // Toggle user verified status (LEGACY - kept for backward compatibility)
 export const toggleUserVerified = async (
   userId: string,
-  isVerified: boolean
+  isVerified: boolean,
+  adminUid?: string
 ): Promise<void> => {
+  // Security: Prevent users from toggling their own verification status
+  if (adminUid && userId === adminUid) {
+    throw new Error('You cannot modify your own verification status');
+  }
+
   const userRef = doc(db, 'users', userId);
   await updateDoc(userRef, {
     isVerified,

@@ -1,0 +1,199 @@
+@use '@styles/abstracts/variables' as *;
+@use '@styles/abstracts/mixins' as *;
+
+.skeletonCard {
+  background: $color-bg-primary;
+  border: 1px solid $color-gray;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  position: relative;
+
+  @include respond-to('mobile') {
+    overflow: visible;
+  }
+}
+
+// Shimmer animation
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 0%,
+    #e0e0e0 20%,
+    #f0f0f0 40%,
+    #f0f0f0 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+  border-radius: $radius-sm;
+}
+
+// Author Header
+.authorHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: $spacing-md $spacing-lg;
+  padding-bottom: 0;
+
+  @include respond-to('mobile') {
+    padding: $spacing-sm $spacing-md;
+  }
+}
+
+.authorInfo {
+  display: flex;
+  gap: $spacing-md;
+  flex: 1;
+
+  @include respond-to('mobile') {
+    gap: $spacing-sm;
+  }
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-full;
+  flex-shrink: 0;
+
+  @include respond-to('mobile') {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.authorDetails {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.authorName {
+  height: 14px;
+  width: 140px;
+  max-width: 60%;
+
+  @include respond-to('mobile') {
+    height: 13px;
+    width: 120px;
+  }
+}
+
+.postMeta {
+  height: 12px;
+  width: 100px;
+  max-width: 40%;
+
+  @include respond-to('mobile') {
+    height: 11px;
+    width: 80px;
+  }
+}
+
+// Content
+.content {
+  padding: $spacing-md $spacing-lg;
+
+  @include respond-to('mobile') {
+    padding: $spacing-sm $spacing-md;
+  }
+}
+
+.title {
+  height: 20px;
+  width: 70%;
+  margin-bottom: $spacing-sm;
+
+  @include respond-to('mobile') {
+    height: 18px;
+  }
+}
+
+.textLine {
+  height: 14px;
+  margin-bottom: 8px;
+
+  @include respond-to('mobile') {
+    height: 13px;
+    margin-bottom: 6px;
+  }
+}
+
+.textLineFull {
+  width: 100%;
+}
+
+.textLinePartial {
+  width: 75%;
+}
+
+// Media
+.mediaContainer {
+  margin: $spacing-md 0;
+}
+
+.media {
+  width: 100%;
+  height: 300px;
+  border-radius: 0;
+
+  @include respond-to('mobile') {
+    height: 200px;
+  }
+}
+
+// Tags
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+  padding: 0 $spacing-lg $spacing-sm;
+
+  @include respond-to('mobile') {
+    padding: 0 $spacing-md $spacing-xs;
+  }
+}
+
+.tag {
+  height: 18px;
+  width: 60px;
+
+  @include respond-to('mobile') {
+    height: 16px;
+    width: 50px;
+  }
+}
+
+// Actions
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-sm $spacing-lg $spacing-md;
+
+  @include respond-to('mobile') {
+    padding: $spacing-xs $spacing-md $spacing-sm;
+  }
+}
+
+.actionBtn {
+  height: 28px;
+  width: 70px;
+  border-radius: $radius-md;
+
+  @include respond-to('mobile') {
+    height: 26px;
+    width: 60px;
+  }
+}
