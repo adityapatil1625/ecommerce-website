@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import styles from './FloatingActionButton.module.scss';
@@ -7,9 +7,11 @@ import styles from './FloatingActionButton.module.scss';
 const FloatingActionButton = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated } = useAuth();
 
-  if (!isAuthenticated) return null;
+  // Hide on admin routes
+  if (!isAuthenticated || location.pathname.startsWith('/admin')) return null;
 
   const handleClick = () => {
     navigate('/create-post');

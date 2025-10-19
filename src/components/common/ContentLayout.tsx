@@ -14,7 +14,7 @@ const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => 
         {/* Layout: Sidebar + Content */}
         <div className="flex items-start gap-6">
           {/* Sticky Side Navigation - Hidden on mobile */}
-          {showSideNav && <div className="hidden md:block"><SideNav /></div>}
+          {showSideNav && <SideNav />}
 
           {/* Main Content Area - Full width on mobile, aligned with search bar on desktop */}
           <div className="flex-1 w-full md:max-w-[850px] md:ml-28">

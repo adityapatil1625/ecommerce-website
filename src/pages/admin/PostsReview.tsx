@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, X, Eye } from 'lucide-react';
+import { Check, X, Eye, Edit2, Trash2, MoreVertical } from 'lucide-react';
 import { Post, PostStatus } from '@/types/post';
-import { getPostsByStatus, approvePost, rejectPost } from '@services/firebase/firestore';
+import { getPostsByStatus, approvePost, rejectPost, deletePost } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
 import StatusBadge from '@components/admin/common/StatusBadge';
 import toast from 'react-hot-toast';
@@ -15,6 +15,7 @@ const PostsReview = () => {
   const [activeFilter, setActiveFilter] = useState<PostStatus>(
     (searchParams.get('status') as PostStatus) || 'pending'
   );
+  const [openMenuPostId, setOpenMenuPostId] = useState<string | null>(null);
 
   const filters: { label: string; value: PostStatus }[] = [
     { label: 'Pending', value: 'pending' },
@@ -25,6 +26,18 @@ const PostsReview = () => {
   useEffect(() => {
     fetchPosts();
   }, [activeFilter]);
+
+  // Close menu on outside click
+  useEffect(() => {
+    const handleClickOutside = () => {
+      if (openMenuPostId) {
+        setOpenMenuPostId(null);
+      }
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [openMenuPostId]);
 
   const fetchPosts = async () => {
     setLoading(true);
@@ -68,6 +81,24 @@ const PostsReview = () => {
       console.error('Error rejecting post:', error);
       toast.error('Failed to reject post');
     }
+  };
+
+  const handleDelete = async (postId: string, authorId: string) => {
+    if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) return;
+
+    try {
+      await deletePost(postId, authorId);
+      toast.success('Post deleted successfully');
+      fetchPosts();
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      toast.error('Failed to delete post');
+    }
+  };
+
+  const handleEdit = (postId: string) => {
+    // TODO: Implement edit modal or navigation to edit page
+    toast('Edit functionality coming soon', { icon: '⚠️' });
   };
 
   const formatDate = (timestamp: any) => {
@@ -173,34 +204,83 @@ const PostsReview = () => {
                     <td className="px-4 py-3 whitespace-nowrap">
                       <StatusBadge status={post.status} />
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm">
-                      <div className="flex items-center gap-2">
-                        {post.status === 'pending' && (
-                          <>
-                            <button
-                              onClick={() => handleApprove(post.id)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
-                              title="Approve"
-                            >
-                              <Check className="text-lg" />
-                              Approve
-                            </button>
-                            <button
-                              onClick={() => handleReject(post.id)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
-                              title="Reject"
-                            >
-                              <X className="text-lg" />
-                              Reject
-                            </button>
-                          </>
-                        )}
-                        <button
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors"
-                          title="View Details"
-                        >
-                          <Eye className="text-lg" />
-                        </button>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                        <div className="relative">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuPostId(openMenuPostId === post.id ? null : post.id);
+                            }}
+                            className="p-1.5 rounded-md hover:bg-gray-100 transition-colors"
+                            title="More actions"
+                          >
+                            <MoreVertical className="w-4 h-4 text-gray-600" />
+                          </button>
+
+                          {openMenuPostId === post.id && (
+                            <div className="absolute right-0 mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+                              <div className="py-1">
+                                <button
+                                  onClick={() => {
+                                    // View details action
+                                    setOpenMenuPostId(null);
+                                  }}
+                                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                  View Details
+                                </button>
+                                {post.status === 'pending' && (
+                                  <>
+                                    <div className="border-t border-gray-100 my-1" />
+                                    <button
+                                      onClick={() => {
+                                        handleApprove(post.id);
+                                        setOpenMenuPostId(null);
+                                      }}
+                                      className="w-full px-4 py-2 text-left text-sm text-green-600 hover:bg-green-50 flex items-center gap-2"
+                                    >
+                                      <Check className="w-4 h-4" />
+                                      Approve Post
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        handleReject(post.id);
+                                        setOpenMenuPostId(null);
+                                      }}
+                                      className="w-full px-4 py-2 text-left text-sm text-orange-600 hover:bg-orange-50 flex items-center gap-2"
+                                    >
+                                      <X className="w-4 h-4" />
+                                      Reject Post
+                                    </button>
+                                  </>
+                                )}
+                                <div className="border-t border-gray-100 my-1" />
+                                <button
+                                  onClick={() => {
+                                    handleEdit(post.id);
+                                    setOpenMenuPostId(null);
+                                  }}
+                                  className="w-full px-4 py-2 text-left text-sm text-blue-600 hover:bg-blue-50 flex items-center gap-2"
+                                >
+                                  <Edit2 className="w-4 h-4" />
+                                  Edit Post
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    handleDelete(post.id, post.authorId);
+                                    setOpenMenuPostId(null);
+                                  }}
+                                  className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  Delete Post
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </td>
                   </tr>
