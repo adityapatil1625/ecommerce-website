@@ -22,7 +22,6 @@ if (!IS_DEV_MODE && typeof window !== 'undefined' && 'serviceWorker' in navigato
  */
 export const requestNotificationPermission = async (): Promise<string | null> => {
   if (IS_DEV_MODE) {
-    console.log('🔧 DEV MODE: Mock notification permission granted');
     return 'mock-fcm-token-' + Date.now();
   }
 
@@ -35,18 +34,14 @@ export const requestNotificationPermission = async (): Promise<string | null> =>
     const permission = await Notification.requestPermission();
 
     if (permission === 'granted') {
-      console.log('✅ Notification permission granted');
-
       // Get FCM token
       const token = await getToken(messaging, {
         vapidKey: VAPID_KEY,
         serviceWorkerRegistration: await navigator.serviceWorker.ready,
       });
 
-      console.log('📱 FCM Token:', token);
       return token;
     } else {
-      console.log('❌ Notification permission denied');
       return null;
     }
   } catch (error) {
@@ -60,7 +55,6 @@ export const requestNotificationPermission = async (): Promise<string | null> =>
  */
 export const subscribeToCategory = async (category: 'events' | 'announcements' | 'posts'): Promise<void> => {
   if (IS_DEV_MODE) {
-    console.log('🔧 DEV MODE: Subscribed to category:', category);
     localStorage.setItem(`notification-${category}`, 'true');
     return;
   }
@@ -77,7 +71,6 @@ export const subscribeToCategory = async (category: 'events' | 'announcements' |
     // });
 
     localStorage.setItem(`notification-${category}`, 'true');
-    console.log('✅ Subscribed to category:', category);
   } catch (error) {
     console.error('❌ Failed to subscribe to category:', error);
   }
@@ -88,7 +81,6 @@ export const subscribeToCategory = async (category: 'events' | 'announcements' |
  */
 export const unsubscribeFromCategory = async (category: 'events' | 'announcements' | 'posts'): Promise<void> => {
   if (IS_DEV_MODE) {
-    console.log('🔧 DEV MODE: Unsubscribed from category:', category);
     localStorage.removeItem(`notification-${category}`);
     return;
   }
@@ -105,7 +97,6 @@ export const unsubscribeFromCategory = async (category: 'events' | 'announcement
     // });
 
     localStorage.removeItem(`notification-${category}`);
-    console.log('✅ Unsubscribed from category:', category);
   } catch (error) {
     console.error('❌ Failed to unsubscribe from category:', error);
   }
@@ -127,7 +118,6 @@ export const listenForMessages = (callback: (payload: any) => void): (() => void
   }
 
   const unsubscribe = onMessage(messaging, (payload) => {
-    console.log('📬 Foreground message received:', payload);
     callback(payload);
 
     // Show notification even in foreground
@@ -149,7 +139,6 @@ export const listenForMessages = (callback: (payload: any) => void): (() => void
  */
 export const saveFCMTokenToBackend = async (token: string, userId: string): Promise<void> => {
   if (IS_DEV_MODE) {
-    console.log('🔧 DEV MODE: FCM token saved locally:', token);
     localStorage.setItem('fcm-token', token);
     return;
   }
@@ -164,7 +153,6 @@ export const saveFCMTokenToBackend = async (token: string, userId: string): Prom
     // });
 
     localStorage.setItem('fcm-token', token);
-    console.log('✅ FCM token saved to backend');
   } catch (error) {
     console.error('❌ Failed to save FCM token:', error);
   }

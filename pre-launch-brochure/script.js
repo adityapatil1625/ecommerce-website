@@ -192,8 +192,6 @@ function checkAutoRedirect() {
     */
 
     // Log days until launch for debugging
-    console.log(`Days until launch: ${daysUntilLaunch}`);
-    console.log(`Show brochure if: ${daysUntilLaunch} <= ${CONFIG.DAYS_BEFORE_LAUNCH}`);
 }
 
 // ==================== KEYBOARD NAVIGATION ====================
@@ -254,7 +252,6 @@ function initializeSmoothScroll() {
 // ==================== ANALYTICS (OPTIONAL) ====================
 function trackFlip() {
     // If you have analytics, track flip events
-    console.log(`Card flipped to: ${isFlipped ? 'Kannada' : 'English'}`);
 
     // Example: Google Analytics
     // if (typeof gtag !== 'undefined') {
@@ -290,9 +287,6 @@ function initializeEasterEgg() {
 
 // ==================== INITIALIZE ON LOAD ====================
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('🚀 Humnabad Pre-Launch Brochure Loaded!');
-    console.log('Configuration:', CONFIG);
-
     // Apply configuration
     applyConfigColors();
     initializeQRCodes();
@@ -310,8 +304,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setupPrintView();
     initializeSmoothScroll();
     initializeEasterEgg();
-
-    console.log('✅ All systems ready!');
 });
 
 // ==================== SERVICE WORKER (OPTIONAL) ====================
@@ -327,6 +319,3 @@ if ('serviceWorker' in navigator) {
 */
 
 // ==================== CONSOLE EASTER EGG ====================
-console.log('%c🌟 Welcome to Humnabad! 🌟', 'color: #10B981; font-size: 24px; font-weight: bold;');
-console.log('%cA platform built by locals, for locals.', 'color: #1E3A8A; font-size: 14px;');
-console.log('%cInterested in joining our team? Email us at ' + CONFIG.CONTACT_EMAIL, 'color: #64748B; font-size: 12px;');

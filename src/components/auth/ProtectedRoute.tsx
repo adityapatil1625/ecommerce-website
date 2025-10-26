@@ -20,24 +20,11 @@ const ProtectedRoute = ({
 }: ProtectedRouteProps) => {
   const { isAuthenticated, hasAdminAccess, loading, user } = useAuth();
 
-  // Debug logging
-  if (requireAdmin || requireRole) {
-    console.log('ProtectedRoute - Access Check:', {
-      isAuthenticated,
-      hasAdminAccess,
-      loading,
-      userRole: user?.role,
-      requireAdmin,
-      requireRole,
-    });
-  }
-
   if (loading) {
     return <Loading />;
   }
 
   if (!isAuthenticated) {
-    console.log('ProtectedRoute - User not authenticated, redirecting to login');
     return (
       <>
         <LoginModal
@@ -65,7 +52,6 @@ const ProtectedRoute = ({
   }
 
   if (!hasAccess) {
-    console.log('ProtectedRoute - Access denied:', accessDeniedMessage);
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center p-8 bg-white rounded-lg shadow-md max-w-md">
