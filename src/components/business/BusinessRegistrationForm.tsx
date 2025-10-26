@@ -1,11 +1,6 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  X,
-  Upload,
-  CheckCircle,
-  AlertCircle,
-} from 'lucide-react';
+import {X, Upload, CheckCircle, AlertCircle,} from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory, getBusinessCategoryLabel } from '@/types/enums';
 import { createBusinessRegistration } from '@services/firebase/business';
@@ -38,6 +33,8 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   });
   const [contactPhone, setContactPhone] = useState('');
   const [contactWhatsApp, setContactWhatsApp] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const [whatsappError, setWhatsappError] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<BusinessCategory[]>([]);
   const [gstNumber, setGstNumber] = useState('');
   const [gstDocument, setGstDocument] = useState<File | null>(null);
@@ -50,6 +47,22 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   const gstFileRef = useRef<HTMLInputElement>(null);
   const registrationFileRef = useRef<HTMLInputElement>(null);
   const aadharFileRef = useRef<HTMLInputElement>(null);
+
+  // Phone validation handler
+  const handleNumberChange = (
+    value: string,
+    setter: React.Dispatch<React.SetStateAction<string>>,
+    errorSetter: React.Dispatch<React.SetStateAction<string>>
+  ) => {
+    setter(value);
+    if (!value) {
+      errorSetter('');
+    } else if (value.length < 10 || !/^[6-9]/.test(value)) {
+      errorSetter('Invalid number');
+    } else {
+      errorSetter('');
+    }
+  };
 
   const validateFile = (file: File): string | null => {
     if (file.size > MAX_FILE_SIZE) {
@@ -108,6 +121,14 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       setError('Contact phone and WhatsApp are required');
       return;
     }
+    if (phoneError) {
+      setError('Contact phone number is invalid');
+      return;
+    }
+    if (whatsappError) {
+      setError('WhatsApp number is invalid');
+      return;
+    }
     if (selectedCategories.length === 0) {
       setError('Select at least one business category');
       return;
@@ -129,7 +150,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         address,
         contact: {
           phone: contactPhone,
-          whatsApp: contactWhatsApp,
+          whatsapp: contactWhatsApp,
           email: user.email || '',
         },
         initialCategories: selectedCategories,
@@ -225,10 +246,16 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           <input
             type="tel"
             value={contactPhone}
-            onChange={(e) => setContactPhone(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            onChange={(e) => handleNumberChange(e.target.value, setContactPhone, setPhoneError)}
+            pattern="[0-9]*"
+            inputMode="numeric"
+            maxLength={10}
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              phoneError ? 'border-red-500' : 'border-gray-300'
+            }`}
             placeholder="Business phone"
           />
+          {phoneError && <p className="text-xs text-red-600 mt-1">{phoneError}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -237,17 +264,24 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           <input
             type="tel"
             value={contactWhatsApp}
-            onChange={(e) => setContactWhatsApp(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            onChange={(e) => handleNumberChange(e.target.value, setContactWhatsApp, setWhatsappError)}
+            pattern="[0-9]*"
+            inputMode="numeric"
+            maxLength={10}
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              whatsappError ? 'border-red-500' : 'border-gray-300'
+            }`}
             placeholder="WhatsApp number"
           />
+          {whatsappError && <p className="text-xs text-red-600 mt-1">{whatsappError}</p>}
         </div>
       </div>
 
       <div className="flex justify-end">
         <button
           onClick={() => setStep(2)}
-          className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors"
+          disabled={!!phoneError || !!whatsappError || !contactPhone || !contactWhatsApp}
+          className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Next
         </button>
