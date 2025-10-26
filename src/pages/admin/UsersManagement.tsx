@@ -91,25 +91,32 @@ const UsersManagement = () => {
     });
   };
 
-  const filteredUsers = users.filter((user) => {
-    // Search filter
-    const matchesSearch = searchQuery === '' ||
-      user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.phoneNumber?.includes(searchQuery) ||
-      user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.location?.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredUsers = users
+    .filter((user) => {
+      // Search filter
+      const matchesSearch = searchQuery === '' ||
+        user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.phoneNumber?.includes(searchQuery) ||
+        user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        user.location?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    // Role filter (support both new role field and legacy isAdmin)
-    const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
-    const matchesRole =
-      filterRole === 'all' ||
-      (filterRole === 'admin' && userRole === UserRole.ADMIN) ||
-      (filterRole === 'business_owner' && userRole === UserRole.BUSINESS_OWNER) ||
-      (filterRole === 'verified' && user.isVerified && userRole === UserRole.USER) ||
-      (filterRole === 'regular' && !user.isVerified && userRole === UserRole.USER);
+      // Role filter (support both new role field and legacy isAdmin)
+      const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
+      const matchesRole =
+        filterRole === 'all' ||
+        (filterRole === 'admin' && userRole === UserRole.ADMIN) ||
+        (filterRole === 'business_owner' && userRole === UserRole.BUSINESS_OWNER) ||
+        (filterRole === 'verified' && user.isVerified === true) ||
+        (filterRole === 'regular' && userRole === UserRole.USER);
 
-    return matchesSearch && matchesRole;
-  });
+      return matchesSearch && matchesRole;
+    })
+    .sort((a, b) => {
+      // Sort by creation date (newest first)
+      const aDate = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+      const bDate = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+      return bDate - aDate;
+    });
 
   return (
     <div className="space-y-6">
