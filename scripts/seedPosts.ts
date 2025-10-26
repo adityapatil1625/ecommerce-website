@@ -690,8 +690,6 @@ function getRandomEngagement(type: string) {
 
 // Main seeding function
 async function seedPosts() {
-  console.log('🌱 Starting to seed posts...\n');
-
   let successCount = 0;
   let failCount = 0;
 
@@ -743,26 +741,16 @@ async function seedPosts() {
       const postRef = doc(collection(db, 'posts'));
       await setDoc(postRef, post);
       successCount++;
-      console.log(`✅ [${successCount}/${samplePosts.length}] Created ${post.type}: ${post.content.substring(0, 50)}...`);
     } catch (error) {
       failCount++;
       console.error(`❌ Failed to create post ${i + 1}:`, error);
     }
   }
-
-  console.log('\n🎉 Seeding completed!');
-  console.log(`✅ Successfully created: ${successCount} posts`);
-  console.log(`❌ Failed: ${failCount} posts`);
-  console.log('\nBreakdown:');
-  console.log(`  - General Posts: ${samplePosts.filter(p => p.type === 'post').length}`);
-  console.log(`  - Events: ${samplePosts.filter(p => p.type === 'event').length}`);
-  console.log(`  - Announcements: ${samplePosts.filter(p => p.type === 'announcement').length}`);
 }
 
 // Run the seeding
 seedPosts()
   .then(() => {
-    console.log('\n✨ All done! You can now test the feed features.');
     process.exit(0);
   })
   .catch((error) => {

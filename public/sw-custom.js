@@ -28,7 +28,6 @@ const postSyncPlugin = new BackgroundSyncPlugin('post-queue', {
     while ((entry = await queue.shiftRequest())) {
       try {
         await fetch(entry.request.clone());
-        console.log('✅ Synced post:', entry.request.url);
       } catch (error) {
         console.error('❌ Failed to sync post:', error);
         await queue.unshiftRequest(entry);
@@ -67,8 +66,6 @@ registerRoute(
 // ==========================================
 
 self.addEventListener('push', (event) => {
-  console.log('📬 Push notification received:', event);
-
   let data = {
     title: 'Humnabad Community',
     body: 'New update available',
@@ -106,8 +103,6 @@ self.addEventListener('push', (event) => {
 
 // Handle notification clicks
 self.addEventListener('notificationclick', (event) => {
-  console.log('🔔 Notification clicked:', event);
-
   event.notification.close();
 
   if (event.action === 'close') {
@@ -138,8 +133,6 @@ self.addEventListener('notificationclick', (event) => {
 // ==========================================
 
 self.addEventListener('periodicsync', (event) => {
-  console.log('🔄 Periodic sync triggered:', event.tag);
-
   if (event.tag === 'sync-new-content') {
     event.waitUntil(syncNewContent());
   }
@@ -160,8 +153,6 @@ async function syncNewContent() {
       if (newPosts.length > 0 && 'setAppBadge' in navigator) {
         navigator.setAppBadge(newPosts.length);
       }
-
-      console.log('✅ Synced new content:', newPosts.length, 'posts');
     }
   } catch (error) {
     console.error('❌ Failed to sync new content:', error);
@@ -250,8 +241,6 @@ self.addEventListener('fetch', (event) => {
 // ==========================================
 
 self.addEventListener('message', (event) => {
-  console.log('📨 SW received message:', event.data);
-
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
@@ -283,8 +272,6 @@ self.addEventListener('message', (event) => {
 // ==========================================
 
 self.addEventListener('activate', (event) => {
-  console.log('🚀 Service Worker activated');
-
   event.waitUntil(
     Promise.all([
       // Claim all clients
@@ -304,5 +291,3 @@ self.addEventListener('activate', (event) => {
     ])
   );
 });
-
-console.log('✅ Humnabad Community Service Worker loaded');

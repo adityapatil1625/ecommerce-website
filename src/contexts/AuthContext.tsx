@@ -135,7 +135,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const sendOTP = async (phoneNumber: string): Promise<ConfirmationResult | any> => {
     if (IS_DEV_MODE) {
       // Dev mode: Return mock confirmation
-      console.log('🔧 DEV MODE: Mock OTP sent to', phoneNumber);
       return new MockConfirmationResult(phoneNumber);
     }
 
@@ -164,7 +163,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           createdAt: new Date(),
         };
         setUser(mockUser);
-        console.log('🔧 DEV MODE: Mock user logged in', mockUser);
         return;
       }
       throw new Error('Invalid OTP');
@@ -227,7 +225,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (IS_DEV_MODE) {
       // Dev mode: Just update local state
       setUser(updatedUser);
-      console.log('🔧 DEV MODE: Profile updated locally', updatedUser);
       return;
     }
 
@@ -240,7 +237,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (IS_DEV_MODE) {
       // Dev mode: Just clear local state
       setUser(null);
-      console.log('🔧 DEV MODE: User logged out');
       return;
     }
 

@@ -24,8 +24,6 @@ try {
 
   // Handle background messages
   messaging.onBackgroundMessage((payload) => {
-    console.log('📬 Background message received:', payload);
-
     const notificationTitle = payload.notification?.title || 'Humnabad Community';
     const notificationOptions = {
       body: payload.notification?.body || 'New update available',
@@ -43,8 +41,6 @@ try {
 
     self.registration.showNotification(notificationTitle, notificationOptions);
   });
-
-  console.log('✅ Firebase Messaging SW initialized');
 } catch (error) {
   console.error('❌ Firebase Messaging SW initialization failed:', error);
 }

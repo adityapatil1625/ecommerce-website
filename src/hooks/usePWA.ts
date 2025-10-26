@@ -29,8 +29,6 @@ export const usePWA = (): [PWAState, PWAActions] => {
     updateServiceWorker,
   } = useRegisterSW({
     onRegistered(registration) {
-      console.log('✅ SW Registered:', registration);
-
       // Register periodic background sync (every 12 hours)
       if (registration && 'periodicSync' in registration) {
         registerPeriodicSyncInternal(registration);
@@ -45,12 +43,10 @@ export const usePWA = (): [PWAState, PWAActions] => {
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
-      console.log('🌐 App is online');
     };
 
     const handleOffline = () => {
       setIsOnline(false);
-      console.log('📴 App is offline');
     };
 
     window.addEventListener('online', handleOnline);
@@ -74,7 +70,6 @@ export const usePWA = (): [PWAState, PWAActions] => {
       e.preventDefault();
       setDeferredPrompt(e);
       setIsInstallable(true);
-      console.log('📲 App is installable');
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -84,7 +79,6 @@ export const usePWA = (): [PWAState, PWAActions] => {
       setIsInstalled(true);
       setIsInstallable(false);
       setDeferredPrompt(null);
-      console.log('✅ App installed');
     });
 
     return () => {
@@ -101,12 +95,6 @@ export const usePWA = (): [PWAState, PWAActions] => {
 
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-
-    if (outcome === 'accepted') {
-      console.log('✅ User accepted install');
-    } else {
-      console.log('❌ User dismissed install');
-    }
 
     setDeferredPrompt(null);
     setIsInstallable(false);
@@ -129,7 +117,6 @@ export const usePWA = (): [PWAState, PWAActions] => {
         await registration.periodicSync.register('sync-new-content', {
           minInterval: 12 * 60 * 60 * 1000, // 12 hours
         });
-        console.log('✅ Periodic sync registered');
       }
     } catch (error) {
       console.error('❌ Periodic sync registration failed:', error);
@@ -144,7 +131,6 @@ export const usePWA = (): [PWAState, PWAActions] => {
     }
 
     const permission = await Notification.requestPermission();
-    console.log('🔔 Notification permission:', permission);
     return permission;
   };
 

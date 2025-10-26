@@ -65,8 +65,6 @@ const ContactForm = () => {
 
     try {
       // For MVP, just log the data
-      console.log('Contact Form Submission:', formData);
-
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
