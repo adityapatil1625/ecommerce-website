@@ -5,6 +5,7 @@ import { uploadProfilePhoto } from '@services/firebase/storage';
 import { villages } from '@data/villages';
 import { User, MapPin, Calendar, Camera, X, Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Timestamp } from 'firebase/firestore';
 
 interface RegistrationFormProps {
   isOpen: boolean;
@@ -16,12 +17,29 @@ interface RegistrationFormProps {
 const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: RegistrationFormProps) => {
   const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
+
+  
+  const formatTimestampForDateInput = (timestamp: Timestamp | { seconds: number, nanoseconds: number } | null | undefined): string => {
+    if (!timestamp || typeof timestamp.seconds !== 'number') {
+      return '';
+    }
+  
+    const date = new Date(timestamp.seconds * 1000);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const paddedMonth = String(month).padStart(2, '0');
+    const paddedDay = String(day).padStart(2, '0');
+  
+    return `${year}-${paddedMonth}-${paddedDay}`;
+  };
+
   const [formData, setFormData] = useState({
     name: user?.name || '',
     email: user?.email || '',
     location: user?.location || '',
     gender: user?.gender || '',
-    dateOfBirth: '',
+    dateOfBirth: formatTimestampForDateInput(user?.dateOfBirth as Timestamp | null | undefined) || '',
     emailNotifications: true,
   });
   const [profileImage, setProfileImage] = useState<File | null>(null);
@@ -38,6 +56,7 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
       setProfileImagePreview(URL.createObjectURL(file));
     }
   };
+
 
   const removeImage = () => {
     setProfileImage(null);

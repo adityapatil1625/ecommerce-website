@@ -192,6 +192,30 @@ export const getBusinessByOwnerId = async (userId: string): Promise<Business | n
 };
 
 /**
+ * Get ALL businesses owned by a user ID
+ */
+export const getBusinessesByOwnerId = async (userId: string): Promise<Business[]> => {
+  try {
+    const q = query(
+      collection(db, BUSINESSES_COLLECTION),
+      where('ownerId', '==', userId)
+      // Optional: Add orderBy if needed, e.g., orderBy('createdAt', 'desc')
+    );
+    const snapshot = await getDocs(q);
+
+    if (snapshot.empty) {
+      return []; // Return an empty array if no businesses found
+    }
+
+    // Map all found documents to Business objects
+    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Business));
+  } catch (error) {
+    console.error('Error getting businesses by owner:', error);
+    throw error;
+  }
+};
+
+/**
  * Get all pending businesses for admin review
  */
 export const getPendingBusinesses = async (): Promise<Business[]> => {

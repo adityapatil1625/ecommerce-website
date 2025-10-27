@@ -9,11 +9,15 @@ import LoginModal from '@components/auth/LoginModal';
 import BusinessRegistrationForm from '@components/business/BusinessRegistrationForm';
 import FeedCard from '@components/feed/FeedCard';
 import EditPostModal from '@components/feed/EditPostModal';
-import { Pencil, FileText, ShoppingBag, Trash2, MoreVertical } from 'lucide-react';
+import { getBusinessesByOwnerId } from '@services/firebase/business';
+import { Pencil, FileText, ShoppingBag, Trash2, MoreVertical, Check } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
+import { Business} from '@/types/business'; 
 import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
 import toast from 'react-hot-toast';
+import { ProfileBusinessCard } from '@/components/business/ProfileBusinessCard';
+
 
 const Profile = () => {
   const { t } = useTranslation();
@@ -29,10 +33,12 @@ const Profile = () => {
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
+  const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
 
   useEffect(() => {
     if (user) {
       fetchUserPosts();
+      fetchUserBusinesses();
     }
   }, [user]);
 
@@ -81,6 +87,24 @@ const Profile = () => {
     } catch (error) {
       console.error('Error fetching user posts:', error);
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchUserBusinesses = async () => {
+    if (!user) return;
+
+    setLoading(true); // Reuse loading state
+    try {
+      // Use the function to get ALL businesses by owner ID
+      const businesses = await getBusinessesByOwnerId(user.uid);
+      setUserBusinesses(businesses); // Store the array of businesses
+    } catch (error) {
+      console.error('Error fetching user business:', error);
+      toast.error('Failed to load your business information');
+    } finally {
+      // Only set loading false if both posts and businesses are done (or handle separately)
+      // For simplicity, we let the last one finish set it
       setLoading(false);
     }
   };
@@ -234,11 +258,14 @@ const Profile = () => {
                       </div>
                     )}
                     {user.isVerified && (
-                      <div className="absolute bottom-0.5 right-0.5 md:bottom-1 md:right-1 w-6 h-6 md:w-7 md:h-7 bg-blue-500 rounded-full border-2 md:border-3 border-white flex items-center justify-center shadow-lg">
-                        <svg className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 Info1-1.414 0l-4-4a1 1 0 Info11.414-1.414L8 12.586l7.293-7.293a1 1 0 Info11.414 0z" clipRule="evenodd" />
-                        </svg>
-                      </div>
+                     <div
+                     className="absolute bottom-0 right-0 md:bottom-0 md:right-0" 
+                     title="Verified" 
+                   >
+                     <Check
+                       className="w-6 h-6 md:w-7 md:h-7 text-white bg-blue-800 rounded-full p-px" 
+                     />
+                   </div>
                     )}
                   </div>
 
@@ -257,13 +284,14 @@ const Profile = () => {
                               {t('profile.admin')}
                             </span>
                           );
-                        } else if (userRole === 'manager') {
-                          return (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
-                              {t('profile.manager')}
-                            </span>
-                          );
                         }
+                        //  else if (userRole === 'manager') {
+                        //   return (
+                        //     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
+                        //       {t('profile.manager')}
+                        //     </span>
+                        //   );
+                        // }
                         return null;
                       })()}
                     </div>
@@ -271,13 +299,13 @@ const Profile = () => {
                     {/* Stats - Left Aligned */}
                     <div className="flex items-center justify-start gap-3 md:gap-4 text-xs md:text-sm">
                       <div className="flex items-baseline gap-1">
-                        <span className="font-bold text-gray-900">{user.totalPosts || 0}</span>
+                        <span className="font-bold text-gray-900">{userPosts.length || 0}</span>
                         <span className="text-gray-600">{t('profile.posts')}</span>
                       </div>
                       <span className="text-gray-300">•</span>
                       <div className="flex items-baseline gap-1">
-                        <span className="font-bold text-gray-900">{user.totalListings || 0}</span>
-                        <span className="text-gray-600">{t('profile.listings')}</span>
+                        <span className="font-bold text-gray-900">{userBusinesses.length || 0}</span>
+                        <span className="text-gray-600">{t('profile.businesses')}</span>
                       </div>
                     </div>
                   </div>
@@ -359,7 +387,7 @@ const Profile = () => {
                 }`}
               >
                 <ShoppingBag className="text-lg" />
-                <span>{t('nav.market')}</span>
+                <span>{t('nav.business')}</span>
                 {activeTab === 'listings' && (
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
                 )}
@@ -466,22 +494,53 @@ const Profile = () => {
               </motion.div>
             )}
 
-            {activeTab === 'listings' && (
+          {activeTab === 'listings' && (
               <motion.div
                 key="listings"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm"
               >
-              <div className="max-w-sm mx-auto px-6">
-                <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-                  <ShoppingBag className="w-10 h-10 text-gray-400" />
+                {/* --- Display Loading, Business Cards, or Register Prompt --- */}
+                <div className="space-y-4 md:space-y-6">
+                  {loading ? (
+                    <div className="flex flex-col items-center justify-center py-20">
+                      <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+                      <p className="text-gray-600 font-medium">{t('profile.loadingBusinesses')}</p> {/* UPDATE Translation key */}
+                    </div>
+                  ) : userBusinesses.length > 0 ? (
+                    // Grid layout for business cards - responsive
+                    <div className="grid grid-cols-1  gap-4 md:gap-6">
+                      {userBusinesses.map((business) => (
+                        <ProfileBusinessCard
+                          key={business.id}
+                          business={business}
+                          // Navigate to a specific business dashboard if needed, else a general one
+                          onClick={() => navigate(`/business-dashboard/${business.id}`)} // Example: route includes business ID
+                          // onClick={() => navigate('/dashboard')} // Or just go to a general dashboard
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    // Display prompt to register if no businesses found
+                    <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm">
+                      <div className="max-w-sm mx-auto px-6">
+                        <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+                          <ShoppingBag className="w-10 h-10 text-gray-400" />
+                        </div>
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('profile.noBusinessTitle')}</h3> {/* UPDATE Translation key */}
+                        <p className="text-gray-500 mb-6">{t('profile.noBusinessMessageMultiple')}</p> {/* UPDATE Translation key */}
+                        <button
+                          onClick={() => setShowBusinessRegistration(true)}
+                          className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all shadow-md hover:shadow-lg"
+                        >
+                          {t('profile.registerFirstBusiness')} {/* UPDATE Translation key */}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('profile.marketplaceComingSoon')}</h3>
-                <p className="text-gray-500">{t('profile.marketplaceDescription')}</p>
-              </div>
               </motion.div>
             )}
           </AnimatePresence>
