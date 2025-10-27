@@ -10,7 +10,7 @@ import BusinessRegistrationForm from '@components/business/BusinessRegistrationF
 import FeedCard from '@components/feed/FeedCard';
 import EditPostModal from '@components/feed/EditPostModal';
 import { getBusinessesByOwnerId } from '@services/firebase/business';
-import { Pencil, FileText, ShoppingBag, Trash2, MoreVertical } from 'lucide-react';
+import { Pencil, FileText, ShoppingBag, Trash2, MoreVertical, Check } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { Business} from '@/types/business'; 
 import { Post } from '@/types/post';
@@ -258,11 +258,14 @@ const Profile = () => {
                       </div>
                     )}
                     {user.isVerified && (
-                      <div className="absolute bottom-0.5 right-0.5 md:bottom-1 md:right-1 w-6 h-6 md:w-7 md:h-7 bg-blue-500 rounded-full border-2 md:border-3 border-white flex items-center justify-center shadow-lg">
-                        <svg className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 Info1-1.414 0l-4-4a1 1 0 Info11.414-1.414L8 12.586l7.293-7.293a1 1 0 Info11.414 0z" clipRule="evenodd" />
-                        </svg>
-                      </div>
+                     <div
+                     className="absolute bottom-0 right-0 md:bottom-0 md:right-0" 
+                     title="Verified" 
+                   >
+                     <Check
+                       className="w-6 h-6 md:w-7 md:h-7 text-white bg-blue-800 rounded-full p-px" 
+                     />
+                   </div>
                     )}
                   </div>
 
@@ -296,13 +299,13 @@ const Profile = () => {
                     {/* Stats - Left Aligned */}
                     <div className="flex items-center justify-start gap-3 md:gap-4 text-xs md:text-sm">
                       <div className="flex items-baseline gap-1">
-                        <span className="font-bold text-gray-900">{user.totalPosts || 0}</span>
+                        <span className="font-bold text-gray-900">{userPosts.length || 0}</span>
                         <span className="text-gray-600">{t('profile.posts')}</span>
                       </div>
                       <span className="text-gray-300">•</span>
                       <div className="flex items-baseline gap-1">
-                        <span className="font-bold text-gray-900">{user.totalListings || 0}</span>
-                        <span className="text-gray-600">{t('profile.listings')}</span>
+                        <span className="font-bold text-gray-900">{userBusinesses.length || 0}</span>
+                        <span className="text-gray-600">{t('profile.businesses')}</span>
                       </div>
                     </div>
                   </div>
