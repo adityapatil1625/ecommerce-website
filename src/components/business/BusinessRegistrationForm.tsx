@@ -24,23 +24,27 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   // Form state
   const [businessName, setBusinessName] = useState('');
   const [address, setAddress] = useState({
-    street: '',
-    village: '',
-    taluk: 'Humnabad',
-    district: 'Bidar',
-    state: 'Karnataka',
-    pincode: '',
+    //based on business address type in types defined
+    street: "",
+    area: "",
+    city: "Humnabad",
+    state: "Karnataka",
+    pincode: "",
   });
   const [contactPhone, setContactPhone] = useState('');
   const [contactWhatsApp, setContactWhatsApp] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [whatsappError, setWhatsappError] = useState('');
+  const [pincodeError, setPincodeError] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<BusinessCategory[]>([]);
   const [gstNumber, setGstNumber] = useState('');
+  const [gstError, setGstError] = useState('');
   const [gstDocument, setGstDocument] = useState<File | null>(null);
   const [registrationDocument, setRegistrationDocument] = useState<File | null>(null);
   const [aadharNumber, setAadharNumber] = useState('');
+  const [aadharError, setAadharError] = useState('');
   const [aadharName, setAadharName] = useState('');
+  const [aadharNameError, setAadharNameError] = useState('');
   const [aadharAddress, setAadharAddress] = useState('');
   const [aadharDocument, setAadharDocument] = useState<File | null>(null);
 
@@ -54,14 +58,121 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
     setter: React.Dispatch<React.SetStateAction<string>>,
     errorSetter: React.Dispatch<React.SetStateAction<string>>
   ) => {
-    setter(value);
-    if (!value) {
-      errorSetter('');
-    } else if (value.length < 10 || !/^[6-9]/.test(value)) {
-      errorSetter('Invalid number');
+    // Sanitize the input to allow only digits
+    const numericValue = value.replace(/[^0-9]/g, '');
+
+    // Enforce max length of 10 digits in the handler
+    const truncatedValue = numericValue.slice(0, 10);
+
+    // Set the state only with the sanitized, truncated value
+    setter(truncatedValue);
+
+    // Validate the new value
+    if (!truncatedValue) {
+      errorSetter('Number is required');
+    } else if (truncatedValue.length < 10 || !/^[6-9]/.test(truncatedValue)) {
+      errorSetter('Invalid number: Must be 10 digits');
     } else {
       errorSetter('');
     }
+  };
+
+  // Pincode validation handler
+  const handlePincodeChange = (value: string) => {
+    // Allow only numeric input
+    const numericValue = value.replace(/[^0-9]/g, '');
+
+    // Limit to 6 digits
+    if (numericValue.length <= 6) {
+      setAddress({ ...address, pincode: numericValue });
+
+      if (numericValue.length === 0) {
+        setPincodeError('Pincode is required');
+      } else if (numericValue.length < 6) {
+        setPincodeError('Pincode must be 6 digits');
+      } else {
+        setPincodeError('');
+      }
+    }
+  };
+
+  // GST validation handler
+  const handleGstChange = (value: string) => {
+    const upperValue = value.toUpperCase();
+    setGstNumber(upperValue);
+
+    if (!upperValue) {
+      setGstError('');
+    } else if (
+      !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(
+        upperValue
+      )
+    ) {
+      setGstError('Invalid GSTIN format (e.g., 22AAAAA0000A1Z5)');
+    } else {
+      setGstError('');
+    }
+  };
+
+  // Aadhar  numbervalidation handler
+  const handleAadharChange = (value: string) => {
+    // Allow only numeric input
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setAadharNumber(numericValue);
+
+    if (!numericValue) {
+      setAadharError('Aadhar number is required');
+    } else if (numericValue.length !== 12) {
+      setAadharError('Aadhar number must be exactly 12 digits');
+    } else {
+      setAadharError('');
+    }
+  };
+
+  // Aadhar Name validation handler
+  const handleAadharNameChange = (value: string) => {
+    setAadharName(value);
+
+    if (!value.trim()) {
+      setAadharNameError('Name on Aadhar is required');
+    } else if (!/^[a-zA-Z\s.]+$/.test(value)) {
+      setAadharNameError('Name can only contain letters, spaces, and dots');
+    } else {
+      setAadharNameError('');
+    }
+  };
+
+  const isStep1Valid = () => {
+    return (
+      businessName.trim().length > 0 &&
+      address.street.trim().length > 0 &&
+      address.area.trim().length > 0 &&
+      address.pincode.trim().length > 0 &&
+      !pincodeError &&
+      contactPhone.trim().length > 0 &&
+      !phoneError &&
+      contactWhatsApp.trim().length > 0 &&
+      !whatsappError
+    );
+  };
+
+  const isStep2Valid = () => {
+    return selectedCategories.length > 0;
+  };
+
+  const isStep3Valid = () => {
+    return !gstError;
+  };
+
+  const isStep4Valid = () => {
+    return (
+      aadharName.trim().length > 0 &&
+      !aadharNameError &&
+      aadharAddress.trim().length > 0 &&
+      aadharDocument !== null &&
+      aadharNumber.trim().length > 0 &&
+      !aadharError
+    );
   };
 
   const validateFile = (file: File): string | null => {
@@ -111,30 +222,47 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
     // Validate all required fields
     if (!businessName.trim()) {
       setError('Business name is required');
+      setStep(1);
       return;
     }
-    if (!address.street || !address.village || !address.pincode) {
+    if (!address.street || !address.area || !address.pincode) {
       setError('Complete address is required');
+      setStep(1);
       return;
     }
     if (!contactPhone || !contactWhatsApp) {
       setError('Contact phone and WhatsApp are required');
+      setStep(1);
       return;
     }
     if (phoneError) {
       setError('Contact phone number is invalid');
+      setStep(1);
       return;
     }
     if (whatsappError) {
       setError('WhatsApp number is invalid');
+      setStep(1);
+      return;
+    }
+    if (gstError) { 
+      setError('GST number is invalid. Please correct it or leave it blank.');
+      setStep(3); 
+      return;
+    }
+    if (aadharError) { 
+      setError('Aadhar number is invalid.');
+      setStep(4); 
       return;
     }
     if (selectedCategories.length === 0) {
       setError('Select at least one business category');
+      setStep(2);
       return;
     }
     if (!aadharNumber || !aadharName || !aadharAddress || !aadharDocument) {
       setError('Complete Aadhar information is required');
+      setStep(4);
       return;
     }
 
@@ -153,7 +281,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           whatsapp: contactWhatsApp,
           email: user.email || '',
         },
-        initialCategories: selectedCategories,
+        categories: selectedCategories,
         gstNumber: gstNumber || undefined,
         gstDocument: gstDocument || undefined,
         registrationDocument: registrationDocument || undefined,
@@ -219,23 +347,29 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           </label>
           <input
             type="text"
-            value={address.village}
-            onChange={(e) => setAddress({ ...address, village: e.target.value })}
+            value={address.area}
+            onChange={(e) => setAddress({ ...address, area: e.target.value })}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Pincode <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            value={address.pincode}
-            onChange={(e) => setAddress({ ...address, pincode: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            maxLength={6}
-          />
-        </div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Pincode <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="tel"
+            value={address.pincode}
+            onChange={(e) => handlePincodeChange(e.target.value)}
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              pincodeError ? 'border-red-500' : 'border-gray-300'
+            }`}
+            maxLength={6}
+            inputMode="numeric"
+            pattern="[0-9]*"
+            placeholder="XXXXXX"
+          />
+          {pincodeError && <p className="text-xs text-red-600 mt-1">{pincodeError}</p>}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -280,7 +414,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       <div className="flex justify-end">
         <button
           onClick={() => setStep(2)}
-          disabled={!!phoneError || !!whatsappError || !contactPhone || !contactWhatsApp}
+          disabled={!isStep1Valid()}
           className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Next
@@ -326,7 +460,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         </button>
         <button
           onClick={() => setStep(3)}
-          disabled={selectedCategories.length === 0}
+          disabled={!isStep2Valid()}
           className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Next
@@ -341,17 +475,21 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
 
       {/* GST (Optional) */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          GST Number (Optional)
-        </label>
-        <input
-          type="text"
-          value={gstNumber}
-          onChange={(e) => setGstNumber(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          placeholder="22AAAAA0000A1Z5"
-        />
-      </div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        GST Number (Optional)
+      </label>
+      <input
+        type="text"
+        value={gstNumber}
+        onChange={(e) => handleGstChange(e.target.value)}
+        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+          gstError ? 'border-red-500' : 'border-gray-300'
+        }`}
+        placeholder="22AAAAA0000A1Z5"
+        maxLength={15}
+      />
+      {gstError && <p className="text-xs text-red-600 mt-1">{gstError}</p>}
+    </div>
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -417,6 +555,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         </button>
         <button
           onClick={() => setStep(4)}
+          disabled={!isStep3Valid()}
           className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors"
         >
           Next
@@ -431,31 +570,41 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       <p className="text-sm text-gray-600">Required for verification</p>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Aadhar Number <span className="text-red-500">*</span>
-        </label>
-        <input
-          type="text"
-          value={aadharNumber}
-          onChange={(e) => setAadharNumber(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          placeholder="XXXX-XXXX-XXXX"
-          maxLength={12}
-        />
-      </div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        Aadhar Number <span className="text-red-500">*</span>
+      </label>
+      <input
+        type="tel" 
+        value={aadharNumber}
+        onChange={(e) => handleAadharChange(e.target.value)}
+        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+          aadharError ? 'border-red-500' : 'border-gray-300'
+        }`}
+        placeholder="XXXX XXXX XXXX"
+        maxLength={12}
+        pattern="[0-9]*"
+        inputMode="numeric"
+      />
+      {aadharError && <p className="text-xs text-red-600 mt-1">{aadharError}</p>}
+    </div>
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Name on Aadhar <span className="text-red-500">*</span>
-        </label>
-        <input
-          type="text"
-          value={aadharName}
-          onChange={(e) => setAadharName(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          placeholder="Full name as on Aadhar"
-        />
-      </div>
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        Name on Aadhar <span className="text-red-500">*</span>
+      </label>
+      <input
+        type="text"
+        value={aadharName}
+        onChange={(e) => handleAadharNameChange(e.target.value)}
+        className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+          aadharNameError ? 'border-red-500' : 'border-gray-300'
+        }`}
+        placeholder="Full name as on Aadhar"
+      />
+      {aadharNameError && (
+        <p className="text-xs text-red-600 mt-1">{aadharNameError}</p>
+      )}
+    </div>
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -506,7 +655,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         </button>
         <button
           onClick={handleSubmit}
-          disabled={loading || !aadharNumber || !aadharName || !aadharAddress || !aadharDocument}
+          disabled={!isStep4Valid()}
           className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {loading ? (

@@ -21,14 +21,14 @@ import {
   ProductCreateData,
   ProductUpdateData,
   CategoryRequest,
-} from '@types/business';
+} from '@/types/business';
 import {
   BusinessStatus,
   BusinessCategory,
   DocumentType,
   CategoryApprovalStatus,
   UserRole,
-} from '@types/enums';
+} from '@/types/enums';
 import { uploadBusinessDocument } from './storage';
 
 const BUSINESSES_COLLECTION = 'businesses';
@@ -98,16 +98,13 @@ export const createBusinessRegistration = async (
       contact: data.contact,
 
       approvedCategories: [],
-      pendingCategories: (data.initialCategories || data.categories || []).map((category) => ({
+      pendingCategories: (data.categories || []).map((category) => ({
         id: `${businessId}_${category}_${Date.now()}`,
         category,
         requestedAt: Timestamp.now(),
         status: CategoryApprovalStatus.PENDING,
       })),
 
-      gstNumber: data.gstNumber,
-      gstDocument,
-      registrationDocument,
       ownerAadhar: {
         number: maskAadhar(data.ownerAadhar.number),
         name: data.ownerAadhar.name,
@@ -130,6 +127,10 @@ export const createBusinessRegistration = async (
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
       isActive: true,
+
+      ...(data.gstNumber ? { gstNumber: data.gstNumber } : {}),
+      ...(gstDocument ? { gstDocument } : {}),
+      ...(registrationDocument ? { registrationDocument } : {}),
     };
 
     // Save business
@@ -299,7 +300,8 @@ export const getBusinessesByCategory = async (
 export const verifyBusiness = async (
   businessId: string,
   adminId: string,
-  approvedCategories: BusinessCategory[]
+  userRole: string,
+  categoriesToApprove: BusinessCategory[]
 ): Promise<void> => {
   try {
     const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
@@ -309,21 +311,19 @@ export const verifyBusiness = async (
       throw new Error('Business not found');
     }
 
-    // Update pending categories to approved
-    const updatedPendingCategories = business.pendingCategories.map((cat) =>
-      approvedCategories.includes(cat.category)
-        ? {
-            ...cat,
-            status: CategoryApprovalStatus.APPROVED,
-            approvedBy: adminId,
-            approvedAt: Timestamp.now(),
-          }
-        : cat
+    // 1. Merge new categories with existing ones, avoiding duplicates
+    const allApprovedCategories = [
+      ...new Set([...business.approvedCategories, ...categoriesToApprove]),
+    ];
+
+    // 2. Filter the pending list to *remove* the ones we just approved
+    const updatedPendingCategories = business.pendingCategories.filter(
+      (cat) => !categoriesToApprove.includes(cat.category)
     );
 
     await updateDoc(businessRef, {
       status: BusinessStatus.VERIFIED,
-      approvedCategories,
+      approvedCategories: allApprovedCategories,
       pendingCategories: updatedPendingCategories,
       verifiedAt: Timestamp.now(),
       verifiedBy: adminId,
@@ -333,7 +333,7 @@ export const verifyBusiness = async (
     // Update user role to BUSINESS_OWNER
     const userRef = doc(db, USERS_COLLECTION, business.ownerId);
     await updateDoc(userRef, {
-      role: UserRole.BUSINESS_OWNER,
+      role: userRole === UserRole.ADMIN ? UserRole.ADMIN :UserRole.BUSINESS_OWNER,
       hasPendingBusinessRegistration: false,
       updatedAt: serverTimestamp(),
     });

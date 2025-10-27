@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect,useRef } from 'react';
 import { useAuth } from '@hooks/useAuth';
 import {
   Store,
@@ -9,6 +9,8 @@ import {
   RefreshCw,
   Phone,
   Mail,
+  Link,
+  MoreVertical,
   MapPin,
   Calendar,
   Package,
@@ -26,7 +28,7 @@ import {
   unbanBusiness,
 } from '@services/firebase/business';
 import { Business } from '@/types/business';
-import { BusinessStatus, getBusinessStatusColor, getBusinessCategoryLabel } from '@/types/enums';
+import { BusinessStatus, getBusinessStatusColor, getBusinessCategoryLabel ,BusinessCategory} from '@/types/enums';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
 
@@ -43,6 +45,8 @@ const BusinessManagement = () => {
   const [showBanModal, setShowBanModal] = useState(false);
   const [banReason, setBanReason] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+  const [showApproveModal, setShowApproveModal] = useState(false);
+  const [categoriesToApprove, setCategoriesToApprove] = useState<BusinessCategory[]>([]);
 
   useEffect(() => {
     fetchBusinesses();
@@ -70,19 +74,22 @@ const BusinessManagement = () => {
     }
   };
 
-  const handleApprove = async (business: Business) => {
-    if (!user) return;
+  const handleApprove = async () => {
+    if (!user || !selectedBusiness) return;
 
     setActionLoading(true);
     try {
-      await verifyBusiness(business.id, user.uid);
-      toast.success(`${business.businessName} has been approved!`);
+      await verifyBusiness(selectedBusiness.id, user.uid,user.role, categoriesToApprove);
+      toast.success(`${selectedBusiness.businessName} has been approved!`);
       fetchBusinesses();
     } catch (error) {
       console.error('Error approving business:', error);
       toast.error('Failed to approve business');
     } finally {
       setActionLoading(false);
+      setShowApproveModal(false);
+      setSelectedBusiness(null);
+      setCategoriesToApprove([]);
     }
   };
 
@@ -150,6 +157,23 @@ const BusinessManagement = () => {
     setShowDetailModal(true);
   };
 
+  // to toggle categories during verification
+  const handleCategoryToggle = (category: BusinessCategory) => {
+    if (categoriesToApprove.includes(category)) {
+      setCategoriesToApprove(categoriesToApprove.filter((c) => c !== category));
+    } else {
+      setCategoriesToApprove([...categoriesToApprove, category]);
+    }
+  };
+
+  //to open approval modal
+  const openApproveModal = (business: Business) => {
+    setSelectedBusiness(business);
+    // Pre-select all pending categories by default
+    setCategoriesToApprove(business.pendingCategories.map(cat => cat.category));
+    setShowApproveModal(true);
+  };
+
   const filteredBusinesses = businesses.filter((business) => {
     const query = searchQuery.toLowerCase();
     return (
@@ -159,6 +183,8 @@ const BusinessManagement = () => {
       business.ownerEmail.toLowerCase().includes(query)
     );
   });
+
+  
 
   const stats = {
     pending: businesses.filter((b) => b.status === BusinessStatus.PENDING_VERIFICATION).length,
@@ -362,58 +388,17 @@ const BusinessManagement = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => openDetailModal(business)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="View Details"
-                        >
-                          <Eye size={18} />
-                        </button>
-
-                        {activeTab === 'pending' && (
-                          <>
-                            <button
-                              onClick={() => handleApprove(business)}
-                              disabled={actionLoading}
-                              className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors disabled:opacity-50"
-                              title="Approve"
-                            >
-                              <CheckCircle size={18} />
-                            </button>
-                            <button
-                              onClick={() => handleReject(business)}
-                              disabled={actionLoading}
-                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                              title="Reject"
-                            >
-                              <XCircle size={18} />
-                            </button>
-                          </>
-                        )}
-
-                        {activeTab === 'approved' && (
-                          <button
-                            onClick={() => openBanModal(business)}
-                            disabled={actionLoading}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                            title="Ban Business"
-                          >
-                            <Ban size={18} />
-                          </button>
-                        )}
-
-                        {activeTab === 'banned' && (
-                          <button
-                            onClick={() => handleUnban(business)}
-                            disabled={actionLoading}
-                            className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors disabled:opacity-50"
-                            title="Unban Business"
-                          >
-                            <RefreshCw size={18} />
-                          </button>
-                        )}
-                      </div>
+                      {/* /{/ action  button instead of actual icons in the table} */}
+                    <ActionMenu
+                        business={business}
+                        activeTab={activeTab}
+                        actionLoading={actionLoading}
+                        openDetailModal={openDetailModal}
+                        handleApprove={openApproveModal}
+                        handleReject={handleReject}
+                        openBanModal={openBanModal}
+                        handleUnban={handleUnban}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -473,6 +458,77 @@ const BusinessManagement = () => {
         </div>
       )}
 
+{/* Approve Categories Modal : to appove the categories before verifying the business*/}
+{showApproveModal && selectedBusiness && (
+  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="bg-white rounded-xl max-w-2xl w-full p-6">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+          <CheckCircle className="text-green-600" size={24} />
+        </div>
+        <div>
+          <h3 className="text-lg font-bold text-gray-900">Approve Categories</h3>
+          <p className="text-sm text-gray-600">{selectedBusiness.businessName}</p>
+        </div>
+      </div>
+
+      <div className="space-y-4 max-h-[60vh] overflow-y-auto p-1">
+        <p className="text-sm text-gray-600">
+          Select the pending categories to approve for this business.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {selectedBusiness.pendingCategories.length === 0 ? (
+            <p className="text-sm text-gray-500 col-span-2 text-center">
+              No pending categories to review.
+            </p>
+          ) : (
+            selectedBusiness.pendingCategories.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => handleCategoryToggle(cat.category)}
+                className={`px-4 py-3 rounded-lg border-2 transition-all text-left ${
+                  categoriesToApprove.includes(cat.category)
+                    ? 'border-blue-900 bg-blue-50 text-blue-900'
+                    : 'border-gray-200 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">
+                    {getBusinessCategoryLabel(cat.category)}
+                  </span>
+                  {categoriesToApprove.includes(cat.category) && (
+                    <CheckCircle className="text-blue-900" size={18} />
+                  )}
+                </div>
+              </button>
+            ))
+          )}
+        </div>
+      </div>
+
+      <div className="flex gap-3 mt-6">
+        <button
+          onClick={() => {
+            setShowApproveModal(false);
+            setSelectedBusiness(null);
+            setCategoriesToApprove([]);
+          }}
+          className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleApprove}
+          disabled={categoriesToApprove.length === 0 || actionLoading}
+          className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {actionLoading ? 'Approving...' : `Approve ${categoriesToApprove.length} Categories`}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
       {/* Detail Modal */}
       {showDetailModal && selectedBusiness && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
@@ -528,6 +584,16 @@ const BusinessManagement = () => {
                     <div>
                       <span className="text-gray-600">Aadhar:</span>
                       <span className="ml-2 font-medium">{selectedBusiness.ownerAadhar.number}</span>
+                      {/* linke to view to document */}
+                      <a
+                        href={selectedBusiness.ownerAadhar.documentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="View Aadhar Document"
+                        className="inline-flex items-center ml-2 p-1 text-blue-600 hover:bg-blue-100 rounded-md transition-colors"
+                      >
+                        <Link size={14} />
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -564,6 +630,37 @@ const BusinessManagement = () => {
                   </div>
                 </div>
 
+                {/* ADDED BUSINESS DOCUMENTS SECTION */}
+                {/* linke to view to document */}
+                <div className="col-span-2 bg-gray-50 rounded-lg p-4">
+                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                    <FileText size={18} />
+                    Business Documents
+                  </h3>
+                  <div className="space-y-2 text-sm">
+                    {selectedBusiness.gstDocument ? (
+                      <DocumentLink
+                        href={selectedBusiness.gstDocument.url}
+                        label="GST Certificate"
+                        fileName={selectedBusiness.gstDocument.fileName}
+                      />
+                    ) : null}
+                    
+                    {selectedBusiness.registrationDocument ? (
+                      <DocumentLink
+                        href={selectedBusiness.registrationDocument.url}
+                        label="Registration/License"
+                        fileName={selectedBusiness.registrationDocument.fileName}
+                      />
+                    ) : null}
+
+                    {/* This correctly handles businesses with no documents */}
+                    {!selectedBusiness.gstDocument && !selectedBusiness.registrationDocument ? (
+                      <span className="text-gray-500">No business documents uploaded</span>
+                    ) : null}
+                  </div>
+                </div>
+
                 {/* Categories */}
                 <div className="col-span-2">
                   <h3 className="font-semibold text-gray-900 mb-3">Approved Categories</h3>
@@ -575,6 +672,24 @@ const BusinessManagement = () => {
                     ))}
                     {selectedBusiness.approvedCategories.length === 0 && (
                       <span className="text-gray-500 text-sm">No approved categories yet</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* ADDED PENDING CATEGORIES SECTION */}
+                <div className="col-span-2">
+                  <h3 className="font-semibold text-gray-900 mb-3">Pending Categories</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedBusiness.pendingCategories.map((cat) => (
+                      <span
+                        key={cat.id}
+                        className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-lg text-sm font-medium"
+                      >
+                        {getBusinessCategoryLabel(cat.category)}
+                      </span>
+                    ))}
+                    {selectedBusiness.pendingCategories.length === 0 && (
+                      <span className="text-gray-500 text-sm">No pending categories</span>
                     )}
                   </div>
                 </div>
@@ -624,5 +739,168 @@ const BusinessManagement = () => {
     </div>
   );
 };
+
+/* ADDED HELPER COMPONENT FOR DOCUMENT LINKS */
+const DocumentLink = ({
+  href,
+  label,
+  fileName,
+}: {
+  href: string;
+  label: string;
+  fileName?: string;
+}) => (
+  <div className="flex items-center gap-4">
+    <span className="text-gray-600 w-32">{label}:</span>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-medium text-blue-600 hover:underline flex items-center gap-1.5 truncate"
+      title={fileName || 'View document'}
+    >
+      <Link size={14} />
+    </a>
+  </div>
+);
+
+
+// action menu component for the actions to perform in the  table
+interface ActionMenuProps {
+  business: Business;
+  activeTab: 'pending' | 'approved' | 'banned';
+  actionLoading: boolean;
+  // --- Handlers ---
+  openDetailModal: (business: Business) => void;
+  handleApprove: (business: Business) => void;
+  handleReject: (business: Business) => void;
+  openBanModal: (business: Business) => void;
+  handleUnban: (business: Business) => void;
+}
+
+const ActionMenu: React.FC<ActionMenuProps> = ({
+  business,
+  activeTab,
+  actionLoading,
+  openDetailModal,
+  handleApprove,
+  handleReject,
+  openBanModal,
+  handleUnban,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+
+  // Close menu on click outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const handleActionClick = (action: (business: Business) => void) => {
+    action(business);
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="relative inline-block text-left" ref={menuRef}>
+      {/* 3-dot Button */}
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+        title="Actions"
+      >
+        <MoreVertical size={18} />
+      </button>
+
+      {/* Dropdown Menu */}
+      {isOpen && (
+        <div className="origin-top-right absolute right-0 mt-2 w-56 rounded-lg shadow-xl bg-white ring-1 ring-black ring-opacity-5 z-10">
+          <div className="py-1" role="menu" aria-orientation="vertical">
+            {/* View Details (Always available) */}
+            <MenuItem
+              icon={<Eye size={18} className="text-blue-600" />}
+              label="View Details"
+              onClick={() => handleActionClick(openDetailModal)}
+            />
+
+            {/* --- Pending Actions --- */}
+            {activeTab === 'pending' && (
+              <>
+                <MenuItem
+                  icon={<CheckCircle size={18} className="text-green-600" />}
+                  label="Approve"
+                  onClick={() => handleActionClick(handleApprove)}
+                  disabled={actionLoading}
+                />
+                <MenuItem
+                  icon={<XCircle size={18} className="text-red-600" />}
+                  label="Reject"
+                  onClick={() => handleActionClick(handleReject)}
+                  disabled={actionLoading}
+                />
+              </>
+            )}
+
+            {/* --- Approved Action --- */}
+            {activeTab === 'approved' && (
+              <MenuItem
+                icon={<Ban size={18} className="text-red-600" />}
+                label="Ban Business"
+                onClick={() => handleActionClick(openBanModal)}
+                disabled={actionLoading}
+              />
+            )}
+
+            {/* --- Banned Action --- */}
+            {activeTab === 'banned' && (
+              <MenuItem
+                icon={<RefreshCw size={18} className="text-green-600" />}
+                label="Unban Business"
+                onClick={() => handleActionClick(handleUnban)}
+                disabled={actionLoading}
+              />
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// --- Helper component for styling menu items ---
+interface MenuItemProps {
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+const MenuItem: React.FC<MenuItemProps> = ({
+  icon,
+  label,
+  onClick,
+  disabled,
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+    role="menuitem"
+  >
+    {icon}
+    <span>{label}</span>
+  </button>
+);
 
 export default BusinessManagement;
