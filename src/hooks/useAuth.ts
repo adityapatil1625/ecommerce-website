@@ -105,6 +105,7 @@ export const useAuth = () => {
     sendOTP: sendOTPMutation,
     verifyOTP: verifyOTPMutation,
     updateProfile,
+    user: context.user,
     signOut,
     setupRecaptcha,
   };

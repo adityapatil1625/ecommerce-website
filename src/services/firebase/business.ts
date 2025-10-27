@@ -21,14 +21,14 @@ import {
   ProductCreateData,
   ProductUpdateData,
   CategoryRequest,
-} from '@types/business';
+} from '@/types/business';
 import {
   BusinessStatus,
   BusinessCategory,
   DocumentType,
   CategoryApprovalStatus,
   UserRole,
-} from '@types/enums';
+} from '@/types/enums';
 import { uploadBusinessDocument } from './storage';
 
 const BUSINESSES_COLLECTION = 'businesses';
@@ -98,16 +98,13 @@ export const createBusinessRegistration = async (
       contact: data.contact,
 
       approvedCategories: [],
-      pendingCategories: (data.initialCategories || data.categories || []).map((category) => ({
+      pendingCategories: (data.categories || []).map((category) => ({
         id: `${businessId}_${category}_${Date.now()}`,
         category,
         requestedAt: Timestamp.now(),
         status: CategoryApprovalStatus.PENDING,
       })),
 
-      gstNumber: data.gstNumber,
-      gstDocument,
-      registrationDocument,
       ownerAadhar: {
         number: maskAadhar(data.ownerAadhar.number),
         name: data.ownerAadhar.name,
@@ -130,6 +127,10 @@ export const createBusinessRegistration = async (
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
       isActive: true,
+
+      ...(data.gstNumber ? { gstNumber: data.gstNumber } : {}),
+      ...(gstDocument ? { gstDocument } : {}),
+      ...(registrationDocument ? { registrationDocument } : {}),
     };
 
     // Save business
