@@ -52,10 +52,12 @@ const AdminTopbar = () => {
 
                 {/* Menu */}
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-20">
-                  {/* User 0 */}
+                  {/* User Info */}
                   <div className="px-4 py-3 border-b border-gray-100">
-                    <p className="text-sm font-medium text-gray-900">{user?.name || 'Admin'}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{user?.email || 'admin@humnabad.com'}</p>
+                    <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                    {user?.role && (
+                      <p className="text-xs text-gray-500 mt-0.5 capitalize">{user.role}</p>
+                    )}
                   </div>
 
                   {/* Menu Items */}
