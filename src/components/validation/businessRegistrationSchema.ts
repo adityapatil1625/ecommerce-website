@@ -51,7 +51,7 @@ export const businessRegistrationSchema = z.object({
 
       // Step 2
       categories: z
-            .array(z.nativeEnum(BusinessCategory))
+            .array(z.enum(BusinessCategory))
             .min(1, "Select at least one category")
             .max(5, "Maximum 5 categories allowed"),
 

@@ -350,6 +350,25 @@ export const getBusinessCategoryLabel = (category: BusinessCategory): string => 
   return labels[category] || category;
 };
 
+export const getPricingTypeLabel = (type: PricingType): string => {
+  switch (type) {
+    case PricingType.FIXED:
+      return 'Fixed Price';
+    case PricingType.STARTING_AT:
+      return 'Starting At';
+    case PricingType.CONTACT_FOR_PRICE:
+      return 'Contact for Price';
+    case PricingType.PER_HOUR:
+      return 'Per Hour';
+    case PricingType.PER_DAY:
+      return 'Per Day';
+    default:
+      // This helps catch any missing enum values during development
+      const exhaustiveCheck: never = type;
+      return type;
+  }
+};
+
 /**
  * Get business status badge color
  */
