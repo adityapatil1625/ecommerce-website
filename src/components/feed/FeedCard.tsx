@@ -13,10 +13,11 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
-import { togglePostLike, isPostLiked, getLatestLikers, toggleEventRSVP, getUserRSVPStatus } from '@services/firebase/firestore';
+import { togglePostLike, isPostLiked, getLatestLikers, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
 import EventCard from './EventCard';
 import AnnouncementCard from './AnnouncementCard';
+import LikesModal from './LikesModal';
 import styles from './FeedCard.module.scss';
 
 interface FeedCardProps {
@@ -33,9 +34,16 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(feed.likes);
   const [latestLikers, setLatestLikers] = useState<string[]>([]);
+  const [latestLikersWithPhotos, setLatestLikersWithPhotos] = useState<Array<{
+    uid: string;
+    name: string;
+    photoURL: string | null;
+  }>>([]);
   const [loading, setLoading] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showFullContent, setShowFullContent] = useState(false);
+  const [showLikesModal, setShowLikesModal] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   // RSVP states for events
   const [rsvpStatus, setRsvpStatus] = useState<'going' | 'interested' | null>(null);
@@ -66,6 +74,10 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     try {
       const likers = await getLatestLikers(feed.id);
       setLatestLikers(likers);
+
+      // Also fetch likers with photos for display
+      const likersWithPhotos = await getLatestLikersWithPhotos(feed.id, 3);
+      setLatestLikersWithPhotos(likersWithPhotos);
     } catch (error) {
       console.error('Error fetching latest likers:', error);
     }
@@ -88,6 +100,10 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     }
 
     if (loading) return;
+
+    // Trigger animation
+    setIsAnimating(true);
+    setTimeout(() => setIsAnimating(false), 400);
 
     setLoading(true);
     try {
@@ -380,25 +396,47 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       <div className={styles.actions}>
         <div className={styles.actionsLeft}>
           {/* Standard Like Button */}
-          <button
-            className={`${styles.actionBtn} ${liked ? styles.liked : ''}`}
-            onClick={handleLike}
-            disabled={loading}
-          >
-            <Heart size={18} />
-            <span>
-              {likeCount > 0 ? (
-                <>
-                  {likeCount}
-                  {latestLikers.length > 0 && (
-                    <span className={styles.likerName}> · {latestLikers[0]}{latestLikers.length > 1 ? ` +${latestLikers.length - 1}` : ''}</span>
-                  )}
-                </>
-              ) : (
-                t('feeds.buttons.like')
-              )}
-            </span>
-          </button>
+          <div className={styles.likeButtonWrapper}>
+            <button
+              className={`${styles.actionBtn} ${liked ? styles.liked : ''}`}
+              onClick={handleLike}
+              disabled={loading}
+            >
+              <Heart size={18} className={isAnimating ? styles.heartAnimation : ''} />
+              <span>
+                {likeCount > 0 ? (
+                  <span className={styles.likeCount} onClick={(e) => {
+                    e.stopPropagation();
+                    setShowLikesModal(true);
+                  }}>
+                    {likeCount}
+                  </span>
+                ) : (
+                  t('feeds.buttons.like')
+                )}
+              </span>
+            </button>
+
+            {likeCount > 0 && latestLikersWithPhotos.length > 0 && (
+              <div className={styles.likerAvatars} onClick={() => setShowLikesModal(true)}>
+                {latestLikersWithPhotos.map((liker, index) => (
+                  <div
+                    key={liker.uid}
+                    className={styles.likerAvatar}
+                    style={{ zIndex: latestLikersWithPhotos.length - index }}
+                  >
+                    {liker.photoURL ? (
+                      <img src={liker.photoURL} alt={liker.name} />
+                    ) : (
+                      <div className={styles.likerAvatarPlaceholder}>
+                        {liker.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           <button className={styles.actionBtn} onClick={handleShare}>
             <Share2 size={18} />
@@ -406,6 +444,14 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
           </button>
         </div>
       </div>
+
+      {/* Likes Modal */}
+      <LikesModal
+        isOpen={showLikesModal}
+        onClose={() => setShowLikesModal(false)}
+        postId={feed.id}
+        totalLikes={likeCount}
+      />
     </motion.article>
   );
 };
