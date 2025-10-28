@@ -1,17 +1,66 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Clock } from 'lucide-react';
-import { doc, getDoc } from 'firebase/firestore';
+import { ArrowLeft, MapPin } from 'lucide-react';
+import { doc, getDoc, collection, query, where, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
 import { UserRole, UserStatus, VerificationType } from '@/types/enums';
+import { Post } from '@/types/post';
+import { FeedPost, FeedType } from '@/types/feed';
+import FeedCard from '@components/feed/FeedCard';
+import ContentLayout from '@components/common/ContentLayout';
 
 const UserProfile = () => {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingPosts, setLoadingPosts] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Convert Post to FeedPost
+  const convertPostToFeed = (post: Post): FeedPost => {
+    let feedType: FeedType = 'text';
+    let feedCategory: 'post' | 'event' | 'announcement' = 'post';
+
+    if (post.type === 'event') {
+      feedType = 'event';
+      feedCategory = 'event';
+    } else if (post.type === 'announcement') {
+      feedType = 'announcement';
+      feedCategory = 'announcement';
+    } else if (post.media && post.media.length > 0) {
+      feedType = 'image';
+    }
+
+    return {
+      id: post.id,
+      type: feedType,
+      category: feedCategory,
+      title: post.title || undefined,
+      content: post.content,
+      author: {
+        id: post.authorId,
+        name: post.authorName,
+        avatar: post.authorPhoto || undefined,
+        role: post.isOfficial ? 'Admin' : 'Community Member',
+      },
+      media: post.media?.map((url) => ({
+        type: 'image' as const,
+        url,
+      })),
+      tags: post.tags,
+      location: post.location || undefined,
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
+      likes: post.likes,
+      comments: 0,
+      shares: post.shares,
+      isVerified: post.isOfficial,
+      isPinned: post.isPinned,
+    };
+  };
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -73,58 +122,122 @@ const UserProfile = () => {
     fetchUser();
   }, [userId]);
 
+  // Fetch user's posts
+  useEffect(() => {
+    const fetchUserPosts = async () => {
+      if (!userId) return;
+
+      try {
+        setLoadingPosts(true);
+
+        // Query all posts by this author
+        const postsQuery = query(
+          collection(db, 'posts'),
+          where('authorId', '==', userId)
+        );
+
+        const postsSnapshot = await getDocs(postsQuery);
+
+        // Filter for approved posts and sort in memory
+        const userPosts = postsSnapshot.docs
+          .map((doc) => {
+            const data = doc.data();
+            return {
+              id: doc.id,
+              title: data.title || '',
+              content: data.content || '',
+              type: data.type || 'post',
+              authorId: data.authorId,
+              authorName: data.authorName,
+              authorPhoto: data.authorPhoto,
+              media: data.media || [],
+              tags: data.tags || [],
+              location: data.location,
+              status: data.status,
+              isOfficial: data.isOfficial || false,
+              isPinned: data.isPinned || false,
+              likes: data.likes || 0,
+              shares: data.shares || 0,
+              createdAt: data.createdAt,
+              updatedAt: data.updatedAt,
+            } as Post;
+          })
+          .filter((post) => post.status === 'approved')
+          .sort((a, b) => {
+            const aTime = a.createdAt?.toMillis?.() || 0;
+            const bTime = b.createdAt?.toMillis?.() || 0;
+            return bTime - aTime;
+          });
+
+        setPosts(userPosts.map(convertPostToFeed));
+        console.log(`Found ${userPosts.length} posts for user ${userId}`);
+      } catch (err) {
+        console.error('Error fetching user posts:', err);
+      } finally {
+        setLoadingPosts(false);
+      }
+    };
+
+    fetchUserPosts();
+  }, [userId]);
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-900 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading profile...</p>
+      <ContentLayout showSideNav={true}>
+        <div className="flex items-center justify-center py-20">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-900 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading profile...</p>
+          </div>
         </div>
-      </div>
+      </ContentLayout>
     );
   }
 
   if (error || !user) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center max-w-md mx-auto px-4">
-          <div className="bg-white rounded-2xl p-8 shadow-sm">
-            <p className="text-red-600 mb-4">{error || 'User not found'}</p>
-            <button
-              onClick={() => navigate('/')}
-              className="px-6 py-2 bg-blue-900 text-white rounded-lg font-medium hover:bg-blue-950 transition-all"
-            >
-              Go to Home
-            </button>
+      <ContentLayout showSideNav={true}>
+        <div className="flex items-center justify-center py-20">
+          <div className="text-center max-w-md mx-auto px-4">
+            <div className="bg-white rounded-2xl p-8 shadow-sm">
+              <p className="text-red-600 mb-4">{error || 'User not found'}</p>
+              <button
+                onClick={() => navigate('/')}
+                className="px-6 py-2 bg-blue-900 text-white rounded-lg font-medium hover:bg-blue-950 transition-all"
+              >
+                Go to Home
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </ContentLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-3xl mx-auto px-4 md:px-6 py-6">
+    <ContentLayout showSideNav={true}>
+      <div className="max-w-3xl mx-auto">
         {/* Back Button */}
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-gray-600 hover:text-blue-900 mb-6 transition-colors"
+          className="flex items-center gap-2 text-gray-600 hover:text-blue-900 mb-4 transition-colors"
         >
           <ArrowLeft className="text-lg" />
           <span className="font-medium">Back</span>
         </button>
 
         {/* Profile Card */}
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-6">
           {/* Header Section */}
-          <div className="bg-gradient-to-br from-blue-900 to-blue-600 h-32"></div>
+          <div className="bg-gradient-to-br from-blue-900 to-blue-600 h-24 md:h-32"></div>
 
           {/* Profile Info */}
-          <div className="px-6 pb-6">
-            {/* Avatar */}
-            <div className="relative -mt-16 mb-4">
-              <div className="w-32 h-32 rounded-full bg-white p-2 shadow-lg">
-                <div className="w-full h-full rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-4xl overflow-hidden">
+          <div className="px-4 md:px-6 pb-6">
+            {/* Avatar and Name Section */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 md:gap-6 -mt-12 md:-mt-16">
+              {/* Avatar */}
+              <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-white p-2 shadow-lg flex-shrink-0">
+                <div className="w-full h-full rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-3xl md:text-4xl overflow-hidden">
                   {user.photoURL ? (
                     <img
                       src={user.photoURL}
@@ -136,35 +249,53 @@ const UserProfile = () => {
                   )}
                 </div>
               </div>
-            </div>
 
-            {/* Name */}
-            <h1 className="text-2xl font-bold text-gray-900 mb-1">
-              {user.name}
-            </h1>
-
-            {/* Location */}
-            {user.location && (
-              <p className="text-gray-600 mb-6">📍 {user.location}</p>
-            )}
-
-            {/* Coming Soon Message */}
-            <div className="bg-blue-50 border border-blue-100 rounded-lg p-6 text-center mt-6">
-              <Clock className="text-blue-900 mx-auto mb-3" size={48} />
-              <h2 className="text-xl font-bold text-blue-900 mb-2">
-                Coming Soon
-              </h2>
-              <p className="text-gray-600">
-                Full user profiles with posts, business listings, and social features are being carefully designed with your privacy and security in mind.
-              </p>
-              <p className="text-sm text-gray-500 mt-4">
-                We're working hard to bring you a complete profile experience!
-              </p>
+              {/* Name and Info */}
+              <div className="flex-1 sm:pt-8 md:pt-0">
+                <h1 className="text-xl md:text-2xl font-bold text-white mb-1 md:mb-2">
+                  {user.name}
+                </h1>
+                {user.location && (
+                  <p className="text-gray-600 flex items-center gap-1 text-sm md:text-base">
+                    <MapPin className="w-4 h-4" />
+                    <span>{user.location}</span>
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
+
+        {/* User Feeds Section */}
+        <div className="mb-6">
+          <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4 px-4 md:px-0">
+            Feeds
+          </h2>
+
+          {loadingPosts && (
+            <div className="bg-white rounded-2xl p-8 text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-900 mx-auto mb-3"></div>
+              <p className="text-gray-600">Loading posts...</p>
+            </div>
+          )}
+
+          {!loadingPosts && posts.length === 0 && (
+            <div className="bg-white rounded-2xl p-8 text-center">
+              <p className="text-gray-600">No feeds yet</p>
+              <p className="text-sm text-gray-500 mt-1">This user hasn't posted anything</p>
+            </div>
+          )}
+
+          {!loadingPosts && posts.length > 0 && (
+            <div className="space-y-4">
+              {posts.map((post) => (
+                <FeedCard key={post.id} feed={post} />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </ContentLayout>
   );
 };
 

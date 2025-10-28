@@ -16,6 +16,10 @@ const SideNav = () => {
     if (path === '/') {
       return location.pathname === '/' || location.pathname === '/feeds';
     }
+    // Handle marketplace routes
+    if (path === '/marketplace') {
+      return location.pathname.startsWith('/marketplace');
+    }
     return location.pathname === path;
   };
 

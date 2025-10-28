@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { User } from '@/types/user';
-import { Loader2 } from 'lucide-react';
+import { Loader2, MapPin } from 'lucide-react';
 
 interface SearchSuggestionsProps {
   suggestions: User[];
@@ -65,8 +65,9 @@ const SearchSuggestions = ({ suggestions, loading, onSelect, query }: SearchSugg
                   {user.name || 'Unknown User'}
                 </p>
                 {user.location && (
-                  <p className="text-sm text-gray-500 truncate">
-                    📍 {user.location}
+                  <p className="text-sm text-gray-500 truncate flex items-center gap-1">
+                    <MapPin className="w-3 h-3 flex-shrink-0" />
+                    <span>{user.location}</span>
                   </p>
                 )}
               </div>

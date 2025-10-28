@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { searchUsersByName } from '@services/firebase/users';
 import { User } from '@/types/user';
 
@@ -18,41 +18,38 @@ export const useSearchSuggestions = (
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const searchUsers = useCallback(async (searchTerm: string) => {
-    if (searchTerm.length < minChars) {
-      setSuggestions([]);
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-      const results = await searchUsersByName(searchTerm, 8);
-      setSuggestions(results);
-    } catch (err) {
-      console.error('Search error:', err);
-      setError('Failed to search users');
-      setSuggestions([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [minChars]);
-
   useEffect(() => {
     // Clear suggestions if query is too short
     if (query.length < minChars) {
       setSuggestions([]);
       setLoading(false);
+      setError(null);
       return;
     }
 
+    // Set loading immediately
+    setLoading(true);
+
     // Debounce the search
-    const timeoutId = setTimeout(() => {
-      searchUsers(query);
+    const timeoutId = setTimeout(async () => {
+      try {
+        setError(null);
+        const results = await searchUsersByName(query, 8);
+        setSuggestions(results);
+      } catch (err) {
+        console.error('Search error:', err);
+        setError('Failed to search users');
+        setSuggestions([]);
+      } finally {
+        setLoading(false);
+      }
     }, debounceMs);
 
-    return () => clearTimeout(timeoutId);
-  }, [query, minChars, debounceMs, searchUsers]);
+    return () => {
+      clearTimeout(timeoutId);
+      setLoading(false);
+    };
+  }, [query, minChars, debounceMs]);
 
   return { suggestions, loading, error };
 };
