@@ -101,7 +101,7 @@ export const createPost = async (
     language: postData.language,
     isOfficial: false, // Only admins can set this
     isPinned: false,
-    status: 'pending', // Requires admin approval
+    status: 'approved', // Auto-approve posts
     eventDate: postData.eventDate ? Timestamp.fromDate(postData.eventDate) : null,
     eventStartDate: postData.eventStartDate ? Timestamp.fromDate(postData.eventStartDate) : null,
     eventEndDate: postData.eventEndDate ? Timestamp.fromDate(postData.eventEndDate) : null,
@@ -114,8 +114,8 @@ export const createPost = async (
     rsvpInterested: 0,
     createdAt: serverTimestamp() as Timestamp,
     updatedAt: serverTimestamp() as Timestamp,
-    approvedAt: null,
-    approvedBy: null,
+    approvedAt: serverTimestamp() as Timestamp,
+    approvedBy: 'auto', // Auto-approved
   };
 
   await setDoc(postRef, newPost);
@@ -877,6 +877,53 @@ export const getLatestLikers = async (postId: string): Promise<string[]> => {
   });
 
   return likers;
+};
+
+/**
+ * Helper: Fetch liker profiles with their photos
+ * @private
+ */
+const fetchLikerProfiles = async (likeDocs: any[], includeTimestamp = false) => {
+  const likerPromises = likeDocs.map(async (likeDoc) => {
+    const likeData = likeDoc.data();
+    try {
+      const userDoc = await getDoc(doc(db, 'users', likeDoc.id));
+      if (userDoc.exists()) {
+        const userData = userDoc.data();
+        const profile: any = {
+          uid: likeDoc.id,
+          name: userData.name || likeData.userName || 'Unknown User',
+          photoURL: userData.photoURL || null,
+        };
+        if (includeTimestamp) profile.likedAt = likeData.createdAt;
+        return profile;
+      }
+    } catch (error) {
+      console.error(`Error fetching user ${likeDoc.id}:`, error);
+    }
+    return null;
+  });
+
+  const results = await Promise.all(likerPromises);
+  return results.filter((liker): liker is NonNullable<typeof liker> => liker !== null);
+};
+
+/**
+ * Get all users who liked a post with their profile information
+ */
+export const getAllLikers = async (postId: string) => {
+  const likesRef = collection(db, 'posts', postId, 'likes');
+  const querySnapshot = await getDocs(query(likesRef, orderBy('createdAt', 'desc')));
+  return fetchLikerProfiles(querySnapshot.docs, true);
+};
+
+/**
+ * Get latest likers with photos (for display on post)
+ */
+export const getLatestLikersWithPhotos = async (postId: string, limitCount = 3) => {
+  const likesRef = collection(db, 'posts', postId, 'likes');
+  const querySnapshot = await getDocs(query(likesRef, orderBy('createdAt', 'desc'), limit(limitCount)));
+  return fetchLikerProfiles(querySnapshot.docs, false);
 };
 
 /**

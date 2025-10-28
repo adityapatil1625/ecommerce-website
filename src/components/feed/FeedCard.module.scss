@@ -426,14 +426,86 @@
   }
 }
 
-.likerName {
-  font-size: $font-size-xs;
-  color: $color-text-secondary;
-  font-weight: $font-weight-regular;
+.heartAnimation {
+  animation: likeZoom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes likeZoom {
+  0% {
+    transform: scale(1.2);
+  }
+  50% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1.4);
+  }
+}
+
+.likeButtonWrapper {
+  display: flex;
+  align-items: center;
+}
+
+.likeCount {
+  cursor: pointer;
+  font-weight: $font-weight-semibold;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.likerAvatars {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 4px;
+  margin-left: -4px;
+  border-radius: 12px;
+  transition: background 0.2s;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.likerAvatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid white;
+  margin-left: -8px;
+  position: relative;
+
+  &:first-child {
+    margin-left: 0;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
   @include respond-to('mobile') {
-    font-size: 11px;
+    width: 22px;
+    height: 22px;
+    border-width: 1.5px;
   }
+}
+
+.likerAvatarPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 // Category Badge (Top Right Ribbon)
