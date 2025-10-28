@@ -18,10 +18,10 @@ const AdminSidebar = () => {
   const{user} = useAuth();
 
   const navItems = user?.role === UserRole.ADMIN?[
-    { to: '/admin', icon: Home, label: 'Dashboard', end: true },
-    { to: '/admin/posts', icon: FileText, label: 'Posts' },
-    { to: '/admin/businesses', icon: Briefcase, label: 'Businesses' },
-    { to: '/admin/users', icon: Users, label: 'Users' },
+    { to: '/operations', icon: Home, label: 'Dashboard', end: true },
+    { to: '/operations/posts', icon: FileText, label: 'Posts' },
+    { to: '/operations/businesses', icon: Briefcase, label: 'Businesses' },
+    { to: '/operations/users', icon: Users, label: 'Users' },
   ] :[
     { to: '/manage/business-overview', icon: Home, label: 'Overview', end: true },
     { to: '/manage/businesses-owner', icon: FileText, label: 'Businesses' }, 

@@ -71,9 +71,9 @@ function AppContent() {
 
       <Suspense fallback={<Loading />}>
         <Routes>
-          {/* Admin Routes - Require admin access */}
+          {/* Operations Routes - Require admin access */}
           <Route
-            path="/admin/*"
+            path="/operations/*"
             element={
               <ProtectedRoute requireAdmin={true}>
                 <AdminLayout>

@@ -216,7 +216,7 @@ const AdminDashboard = () => {
                         </div>
                       </div>
                       <Link
-                        to={`/admin/posts?id=${post.id}`}
+                        to={`/operations/posts?id=${post.id}`}
                         className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1"
                       >
                         <Eye className="text-base" />
@@ -236,7 +236,7 @@ const AdminDashboard = () => {
           <div className="bg-gray-50 px-6 py-8 text-center">
             <p className="text-gray-600 mb-4">View and manage all business registrations</p>
             <Link
-              to="/admin/businesses"
+              to="/operations/businesses"
               className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
             >
               <Briefcase />

@@ -13,8 +13,8 @@ const FloatingActionButton = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMerging, setIsMerging] = useState(false);
 
-  // Hide on admin routes
-  if (!isAuthenticated || location.pathname.startsWith('/admin')) return null;
+  // Hide on operations routes
+  if (!isAuthenticated || location.pathname.startsWith('/operations')) return null;
 
   const handleMainClick = () => {
     setIsMenuOpen(!isMenuOpen);
