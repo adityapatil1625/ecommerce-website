@@ -100,7 +100,7 @@ const Marketplace = () => {
       </div>
 
       {/* Business Registration CTA - Show for non-business users */}
-      {user && userProfile?.role !== UserRole.BUSINESS_OWNER && (
+      {user && user?.role !== UserRole.ADMIN &&  (
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
