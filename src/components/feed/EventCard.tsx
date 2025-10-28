@@ -18,6 +18,8 @@ interface EventCardProps {
 const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loading }: EventCardProps) => {
   const { t, i18n } = useTranslation();
   const [countdown, setCountdown] = useState<string>('');
+  const [hasEnded, setHasEnded] = useState(false);
+  const [endedText, setEndedText] = useState<string>('');
   const eventDetails = feed.eventDetails;
 
   if (!eventDetails) return null;
@@ -34,9 +36,31 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
 
       // Event has ended
       if (endDiffMs <= 0) {
+        setHasEnded(true);
         setCountdown('');
+
+        // Calculate how long ago it ended
+        const daysSinceEnded = Math.abs(Math.floor(endDiffMs / (1000 * 60 * 60 * 24)));
+
+        if (daysSinceEnded === 0) {
+          setEndedText('Ended today');
+        } else if (daysSinceEnded === 1) {
+          setEndedText('Ended yesterday');
+        } else if (daysSinceEnded <= 7) {
+          setEndedText(`Ended ${daysSinceEnded} days ago`);
+        } else {
+          // For older events, show the date
+          const locale = i18n.language === 'kn' ? 'kn-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US';
+          setEndedText(`Ended on ${endDate.toLocaleDateString(locale, {
+            month: 'long',
+            day: 'numeric',
+            year: endDate.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+          })}`);
+        }
         return;
       }
+
+      setHasEnded(false);
 
       // Event is ongoing (started but not ended)
       if (startDiffMs <= 0 && endDiffMs > 0) {
@@ -73,7 +97,7 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
     const interval = setInterval(updateCountdown, 60000); // Update every minute
 
     return () => clearInterval(interval);
-  }, [eventDetails.startDate, eventDetails.endDate]);
+  }, [eventDetails.startDate, eventDetails.endDate, i18n.language]);
 
   const formatEventDate = (timestamp: Timestamp) => {
     const date = timestamp.toDate();
@@ -179,33 +203,41 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
           </div>
         </div>
 
-        {/* RSVP Section */}
-        <div className={styles['event-rsvp-section']}>
-          {/* Countdown inline with buttons */}
-          {countdown && (
-            <div className={styles['event-countdown']}>
-              {countdown}
+        {/* RSVP Section or Ended Status */}
+        {hasEnded ? (
+          <div className={styles['event-ended']}>
+            <div className={styles['event-ended-text']}>
+              {endedText}
             </div>
-          )}
-          <button
-            className={`${styles['rsvp-button']} ${styles['rsvp-going']} ${rsvpStatus === 'going' ? styles.active : ''}`}
-            onClick={() => onRSVP('going')}
-            disabled={loading}
-          >
-            <Calendar size={14} />
-            <span>{t('feeds.buttons.going')}</span>
-            {rsvpGoing > 0 && <span className={styles['rsvp-count']}>{rsvpGoing}</span>}
-          </button>
-          <button
-            className={`${styles['rsvp-button']} ${styles['rsvp-interested']} ${rsvpStatus === 'interested' ? styles.active : ''}`}
-            onClick={() => onRSVP('interested')}
-            disabled={loading}
-          >
-            <Star size={14} />
-            <span>{t('feeds.buttons.interested')}</span>
-            {rsvpInterested > 0 && <span className={styles['rsvp-count']}>{rsvpInterested}</span>}
-          </button>
-        </div>
+          </div>
+        ) : (
+          <div className={styles['event-rsvp-section']}>
+            {/* Countdown inline with buttons */}
+            {countdown && (
+              <div className={styles['event-countdown']}>
+                {countdown}
+              </div>
+            )}
+            <button
+              className={`${styles['rsvp-button']} ${styles['rsvp-going']} ${rsvpStatus === 'going' ? styles.active : ''}`}
+              onClick={() => onRSVP('going')}
+              disabled={loading}
+            >
+              <Calendar size={14} />
+              <span>{t('feeds.buttons.going')}</span>
+              {rsvpGoing > 0 && <span className={styles['rsvp-count']}>{rsvpGoing}</span>}
+            </button>
+            <button
+              className={`${styles['rsvp-button']} ${styles['rsvp-interested']} ${rsvpStatus === 'interested' ? styles.active : ''}`}
+              onClick={() => onRSVP('interested')}
+              disabled={loading}
+            >
+              <Star size={14} />
+              <span>{t('feeds.buttons.interested')}</span>
+              {rsvpInterested > 0 && <span className={styles['rsvp-count']}>{rsvpInterested}</span>}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Organizer - Only if different from author */}

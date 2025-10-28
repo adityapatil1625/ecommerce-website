@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin } from 'lucide-react';
-import { doc, getDoc, collection, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
 import { UserRole, UserStatus, VerificationType } from '@/types/enums';
@@ -59,6 +59,13 @@ const UserProfile = () => {
       shares: post.shares,
       isVerified: post.isOfficial,
       isPinned: post.isPinned,
+      eventDetails: post.type === 'event' && (post.eventStartDate || post.eventDate) ? {
+        startDate: (post.eventStartDate || post.eventDate)!,
+        endDate: (post.eventEndDate || post.eventStartDate || post.eventDate)!,
+        venue: post.eventVenue,
+        rsvpGoing: post.rsvpGoing || 0,
+        rsvpInterested: post.rsvpInterested || 0,
+      } : undefined,
     };
   };
 
@@ -160,6 +167,12 @@ const UserProfile = () => {
               shares: data.shares || 0,
               createdAt: data.createdAt,
               updatedAt: data.updatedAt,
+              eventDate: data.eventDate || null,
+              eventStartDate: data.eventStartDate || null,
+              eventEndDate: data.eventEndDate || null,
+              eventVenue: data.eventVenue || null,
+              rsvpGoing: data.rsvpGoing || 0,
+              rsvpInterested: data.rsvpInterested || 0,
             } as Post;
           })
           .filter((post) => post.status === 'approved')
@@ -256,7 +269,7 @@ const UserProfile = () => {
                   {user.name}
                 </h1>
                 {user.location && (
-                  <p className="text-gray-600 flex items-center gap-1 text-sm md:text-base">
+                  <p className="text-gray-600 flex items-center gap-1 text-sm">
                     <MapPin className="w-4 h-4" />
                     <span>{user.location}</span>
                   </p>

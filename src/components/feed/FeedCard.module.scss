@@ -877,6 +877,28 @@
     }
   }
 
+  .event-ended {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: $spacing-sm;
+
+    .event-ended-text {
+      padding: 6px 12px;
+      background: #f3f4f6; // light gray
+      color: #6b7280; // gray-500
+      border-radius: 100px; // pill shape
+      font-size: $font-size-xs;
+      font-weight: $font-weight-semibold;
+      white-space: nowrap;
+
+      @include respond-to('mobile') {
+        font-size: 10px;
+        padding: 4px 8px;
+      }
+    }
+  }
+
   .event-organizer {
     margin-bottom: $spacing-md;
 
