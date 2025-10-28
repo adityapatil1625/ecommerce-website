@@ -766,27 +766,21 @@ export const toggleUserVerified = async (
 // Get admin analytics/stats
 export const getAdminAnalytics = async (): Promise<{
   totalPosts: number;
-  totalListings: number;
   totalUsers: number;
   totalBusinesses: number;
   pendingPosts: number;
-  pendingListings: number;
   pendingBusinesses: number;
 }> => {
   // Get counts for all collections
   const [
     allPostsSnapshot,
     pendingPostsSnapshot,
-    allListingsSnapshot,
-    pendingListingsSnapshot,
     allUsersSnapshot,
     allBusinessesSnapshot,
     pendingBusinessesSnapshot,
   ] = await Promise.all([
     getDocs(collection(db, 'posts')),
     getDocs(query(collection(db, 'posts'), where('status', '==', 'pending'))),
-    getDocs(collection(db, 'listings')),
-    getDocs(query(collection(db, 'listings'), where('status', '==', 'pending'))),
     getDocs(collection(db, 'users')),
     getDocs(collection(db, 'businesses')),
     getDocs(query(collection(db, 'businesses'), where('status', '==', 'pending_verification'))),
@@ -794,11 +788,9 @@ export const getAdminAnalytics = async (): Promise<{
 
   return {
     totalPosts: allPostsSnapshot.size,
-    totalListings: allListingsSnapshot.size,
     totalUsers: allUsersSnapshot.size,
     totalBusinesses: allBusinessesSnapshot.size,
     pendingPosts: pendingPostsSnapshot.size,
-    pendingListings: pendingListingsSnapshot.size,
     pendingBusinesses: pendingBusinessesSnapshot.size,
   };
 };

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@hooks/useAuth';
-import { Bell, LogOut, UserCircle2, Settings, ChevronDown } from 'lucide-react';
+import { LogOut, UserCircle2, Settings, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { UserRole } from '@/types/enums';
 
@@ -20,18 +20,8 @@ const AdminTopbar = () => {
         {/* Left: Page title - Minimal */}
         <h2 className="text-sm font-semibold text-gray-900">{user?.role === UserRole.ADMIN? "Dashboard" : "overview"}</h2>
 
-        {/* Right: Notifications + User dropdown */}
+        {/* Right: User dropdown */}
         <div className="flex items-center gap-2">
-          {/* Notifications */}
-          <button
-            className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-md transition-colors relative"
-            aria-label="Notifications"
-          >
-            <Bell className="text-base" />
-            {/* Notification badge */}
-            <span className="absolute top-1 right-1 w-1.5 h-1.5 bg-red-500 rounded-full"></span>
-          </button>
-
           {/* User Dropdown */}
           <div className="relative">
             <button

@@ -2,11 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FileText,
-  ShoppingBag,
   Users,
   Clock,
-  ChevronDown,
-  ChevronRight,
   Eye,
   Briefcase,
   Store,
@@ -16,11 +13,9 @@ import { getAdminAnalytics } from '@services/firebase/firestore';
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
     totalPosts: 0,
-    totalListings: 0,
     totalUsers: 0,
     totalBusinesses: 0,
     pendingPosts: 0,
-    pendingListings: 0,
     pendingBusinesses: 0,
   });
   const [loading, setLoading] = useState(true);
@@ -60,11 +55,6 @@ const AdminDashboard = () => {
     { id: '3', title: 'New Temple Construction Update', author: 'Ram Kumar', time: '1 day ago' },
   ];
 
-  const pendingListings = [
-    { id: '1', title: 'Tractor for Sale - Good Condition', seller: 'Farmer Singh', time: '1 hour ago' },
-    { id: '2', title: 'Fresh Vegetables - Bulk Order', seller: 'Organic Farm', time: '3 hours ago' },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -76,7 +66,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Compact KPI Cards - Top Row */}
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-4 gap-4">
         {/* Pending Posts - Highlighted */}
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-200 p-4 hover:shadow-sm transition-all">
           <div className="flex items-center gap-3 mb-3">
@@ -89,20 +79,6 @@ const AdminDashboard = () => {
           </div>
           <p className="text-3xl font-bold text-gray-900 mb-1">{stats.pendingPosts}</p>
           <p className="text-sm text-gray-600">Pending Posts</p>
-        </div>
-
-        {/* Pending Listings - Highlighted */}
-        <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg border border-amber-200 p-4 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-amber-500 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Clock className="text-lg text-white" />
-            </div>
-            <span className="text-xs font-medium text-amber-700 bg-amber-200 px-2 py-0.5 rounded">
-              Urgent
-            </span>
-          </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.pendingListings}</p>
-          <p className="text-sm text-gray-600">Pending Listings</p>
         </div>
 
         {/* Pending Business Approvals - Highlighted */}
@@ -155,7 +131,7 @@ const AdminDashboard = () => {
             <h2 className="text-lg font-semibold text-gray-900">Action Required</h2>
           </div>
           <span className="text-sm font-medium text-red-600 bg-red-100 px-3 py-1 rounded-full">
-            {stats.pendingPosts + stats.pendingListings + stats.pendingBusinesses} items
+            {stats.pendingPosts + stats.pendingBusinesses} items
           </span>
         </div>
 
@@ -177,26 +153,6 @@ const AdminDashboard = () => {
             {stats.pendingPosts > 0 && (
               <span className="text-sm font-semibold text-orange-600 bg-orange-100 px-2.5 py-1 rounded-full">
                 {stats.pendingPosts}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => toggleAction('listings')}
-            className={`flex-1 px-6 py-4 flex items-center justify-center gap-3 border-r border-gray-200 transition-colors ${
-              expandedAction === 'listings' ? 'bg-amber-50 border-b-2 border-b-amber-500' : 'hover:bg-gray-50'
-            }`}
-          >
-            <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-              <ShoppingBag className="text-amber-600 text-xl" />
-            </div>
-            <div className="text-left">
-              <p className="font-medium text-gray-900">Approve Business Listing</p>
-              <p className="text-sm text-gray-600">{stats.pendingListings} pending</p>
-            </div>
-            {stats.pendingListings > 0 && (
-              <span className="text-sm font-semibold text-amber-600 bg-amber-100 px-2.5 py-1 rounded-full">
-                {stats.pendingListings}
               </span>
             )}
           </button>
@@ -272,44 +228,6 @@ const AdminDashboard = () => {
               </div>
             ) : (
               <div className="px-6 py-8 text-center text-gray-500">No pending posts</div>
-            )}
-          </div>
-        )}
-
-        {expandedAction === 'listings' && (
-          <div className="bg-gray-50">
-            {pendingListings.length > 0 ? (
-              <div className="divide-y divide-gray-200">
-                {pendingListings.map((listing) => (
-                  <div key={listing.id} className="px-6 py-4 hover:bg-white transition-colors">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-gray-900 mb-1">{listing.title}</h4>
-                        <div className="flex items-center gap-3 text-sm text-gray-600">
-                          <span className="flex items-center gap-1">
-                            <Users className="text-base" />
-                            {listing.seller}
-                          </span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="text-base" />
-                            {listing.time}
-                          </span>
-                        </div>
-                      </div>
-                      <Link
-                        to={`/admin/marketplace?id=${listing.id}`}
-                        className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1"
-                      >
-                        <Eye className="text-base" />
-                        Review
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="px-6 py-8 text-center text-gray-500">No pending listings</div>
             )}
           </div>
         )}

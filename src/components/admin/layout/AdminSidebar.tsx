@@ -3,7 +3,6 @@ import { NavLink, Link } from 'react-router-dom';
 import {
   Home,
   FileText,
-  ShoppingBag,
   Users,
   ArrowLeft,
   Briefcase,
@@ -21,7 +20,6 @@ const AdminSidebar = () => {
   const navItems = user?.role === UserRole.ADMIN?[
     { to: '/admin', icon: Home, label: 'Dashboard', end: true },
     { to: '/admin/posts', icon: FileText, label: 'Posts' },
-    { to: '/admin/marketplace', icon: ShoppingBag, label: 'Marketplace' },
     { to: '/admin/businesses', icon: Briefcase, label: 'Businesses' },
     { to: '/admin/users', icon: Users, label: 'Users' },
   ] :[
