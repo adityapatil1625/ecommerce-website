@@ -162,8 +162,10 @@ export const uploadBusinessDocument = async (
  */
 export const uploadProductImages = async (
   businessId: string,
+  productId: string,
   files: File[]
 ): Promise<string[]> => {
-  const basePath = `businesses/${businessId}/products`;
+  // Store images in a path like: businesses/BUSINESS_ID/products/PRODUCT_ID/image_name.jpg
+  const basePath = `businesses/${businessId}/products/${productId}`;
   return uploadMultipleImages(files, basePath);
 };
