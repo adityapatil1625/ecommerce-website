@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '@hooks/useAuth';
 import { Bell, LogOut, UserCircle2, Settings, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { UserRole } from '@/types/enums';
 
 const AdminTopbar = () => {
   const { user, signOut } = useAuth();
@@ -17,7 +18,7 @@ const AdminTopbar = () => {
     <header className="bg-white border-b border-gray-200 px-4 sticky top-0 z-20">
       <div className="flex items-center justify-between h-12">
         {/* Left: Page title - Minimal */}
-        <h2 className="text-sm font-semibold text-gray-900">Dashboard</h2>
+        <h2 className="text-sm font-semibold text-gray-900">{user?.role === UserRole.ADMIN? "Dashboard" : "overview"}</h2>
 
         {/* Right: Notifications + User dropdown */}
         <div className="flex items-center gap-2">
@@ -68,7 +69,8 @@ const AdminTopbar = () => {
                   </div>
 
                   {/* Menu Items */}
-                  <button
+                  {user?.role === UserRole.ADMIN ?
+                 ( <button
                     onClick={() => {
                       setShowUserDropdown(false);
                       navigate('/admin/profile');
@@ -78,8 +80,20 @@ const AdminTopbar = () => {
                     <UserCircle2 className="text-base text-gray-500" />
                     <span>Manage Profile</span>
                   </button>
+                  ): ( <button
+                  onClick={() => {
+                    setShowUserDropdown(false);
+                    navigate('/profile');
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  <UserCircle2 className="text-base text-gray-500" />
+                  <span>My Profile</span>
+                </button>
+                )}
 
-                  <button
+                {user?.role === UserRole.ADMIN ?
+                 (<button
                     onClick={() => {
                       setShowUserDropdown(false);
                       navigate('/admin/preferences');
@@ -89,6 +103,17 @@ const AdminTopbar = () => {
                     <Settings className="text-base text-gray-500" />
                     <span>Preferences</span>
                   </button>
+                  ):(
+                  <button
+                  onClick={() => {
+                    setShowUserDropdown(false);
+                    navigate('/manage/business-overview');
+                  }}
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  <Settings className="text-base text-gray-500" />
+                  <span>Business Dashboard</span>
+                </button>)}
 
                   <div className="border-t border-gray-100 mt-1 pt-1">
                     <button

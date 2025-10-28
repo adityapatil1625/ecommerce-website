@@ -11,12 +11,16 @@ import {
   Briefcase,
   ChevronLeft,
   ChevronRight,
+  Package
 } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { UserRole } from '@/types/enums';
 
 const AdminSidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const{user} = useAuth();
 
-  const navItems = [
+  const navItems = user?.role === UserRole.ADMIN?[
     { to: '/admin', icon: Home, label: 'Dashboard', end: true },
     { to: '/admin/posts', icon: FileText, label: 'Posts' },
     { to: '/admin/marketplace', icon: ShoppingBag, label: 'Marketplace' },
@@ -24,6 +28,11 @@ const AdminSidebar = () => {
     { to: '/admin/users', icon: Users, label: 'Users' },
     { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
     { to: '/admin/settings', icon: Settings, label: 'Settings' },
+  ] :[
+    { to: '/manage/business-overview', icon: Home, label: 'Overview', end: true },
+    { to: '/manage/businesses-owner', icon: FileText, label: 'Businesses' }, 
+    { to: '/manage/business-products', icon: Package, label: 'Products' },
+    { to: '/manage/business-services', icon: Briefcase, label: 'Services' },
   ];
 
   return (

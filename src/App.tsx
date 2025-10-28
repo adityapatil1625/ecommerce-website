@@ -12,6 +12,7 @@ import { usePWA } from '@/hooks/usePWA';
 import InstallPrompt from '@/components/pwa/InstallPrompt';
 import OfflineIndicator from '@/components/pwa/OfflineIndicator';
 import UpdateBanner from '@/components/pwa/UpdateBanner';
+import ProtectedRouteBusiness from '@components/auth/ProtectedRouteBusiness';
 
 // Lazy load pages for code splitting
 const Home = lazy(() => import('@pages/Home'));
@@ -41,6 +42,9 @@ const BusinessManagement = lazy(() => import('@pages/admin/BusinessManagement'))
 const UsersManagement = lazy(() => import('@pages/admin/UsersManagement'));
 const Analytics = lazy(() => import('@pages/admin/Analytics'));
 const Settings = lazy(() => import('@pages/admin/Settings'));
+
+//business management pages
+const ManageBusiness = lazy(() => import('@pages/ManageBusiness'));
 
 // Inner component that uses auth
 function AppContent() {
@@ -112,12 +116,26 @@ function AppContent() {
                   <Route path="/marketplace/create" element={<CreateListing />} />
                   <Route path="/business" element={<Navigate to="/business/dashboard" replace />} />
                   <Route path="/business/register" element={<RegisterBusiness />} />
-                  <Route path="/business/dashboard" element={<BusinessDashboard />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/create-post" element={<CreatePost />} />
                 </Routes>
               </MainLayout>
+            }
+          />
+           <Route
+            path="/manage/*"
+            element={
+              <ProtectedRouteBusiness>
+              <AdminLayout>
+                <Routes>
+                      <Route path="/business-overview" element={ <BusinessDashboard /> } />
+                       <Route path="/businesses-owner" element={<ManageBusiness/>} />
+                       <Route path="/business-products" element={<h1>Business Products</h1>} />
+                       <Route path="/business-services" element={<h1>Business Services</h1>} />
+                </Routes>
+              </AdminLayout>
+              </ProtectedRouteBusiness>
             }
           />
         </Routes>

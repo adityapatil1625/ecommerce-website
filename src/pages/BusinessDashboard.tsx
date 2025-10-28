@@ -32,7 +32,7 @@ const BusinessDashboard = () => {
   const currentLanguage = i18n.language as 'en' | 'kn';
 
   useEffect(() => {
-    if (user && userProfile?.role === UserRole.BUSINESS_OWNER) {
+    if (user && user?.role === UserRole.BUSINESS_OWNER) {
       fetchListings();
     }
   }, [user, userProfile]);
@@ -91,7 +91,7 @@ const BusinessDashboard = () => {
     return <RequireAuth type="login" />;
   }
 
-  if (userProfile?.role !== UserRole.BUSINESS_OWNER) {
+  if (user?.role !== UserRole.BUSINESS_OWNER) {
     return <RequireAuth type="business_owner" />;
   }
 

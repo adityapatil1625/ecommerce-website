@@ -517,7 +517,7 @@ const Profile = () => {
                           key={business.id}
                           business={business}
                           // Navigate to a specific business dashboard if needed, else a general one
-                          onClick={() => navigate(`/business-dashboard/${business.id}`)} // Example: route includes business ID
+                          onClick={() => navigate(`/manage/businesses-owner?id=${business.id}`)}// Example: route includes business ID
                           // onClick={() => navigate('/dashboard')} // Or just go to a general dashboard
                         />
                       ))}
