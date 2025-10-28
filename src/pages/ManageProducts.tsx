@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@hooks/useAuth';
 import { Link } from 'react-router-dom'; // Assuming you use react-router
 import {
@@ -10,6 +10,7 @@ import {
   Store,
   Eye, // Added for consistency if needed later
   ChevronDown,
+  MoreVertical,
 } from 'lucide-react';
 import { getBusinessesByOwnerId } from '@services/firebase/business';
 import { getProductsByUserId, deleteProduct } from '@services/firebase/products'; // Added deleteProduct
@@ -53,6 +54,9 @@ const ManageProducts = () => {
   const [loadingBusinesses, setLoadingBusinesses] = useState(true);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [deletingProductId, setDeletingProductId] = useState<string | null>(null); // State for delete loading
+
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   // --- Data Fetching ---
 
@@ -128,7 +132,34 @@ const ManageProducts = () => {
     setFilteredProducts(productsToFilter);
   }, [allProducts, selectedBusinessId, searchQuery]);
 
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node)
+      ) {
+        setOpenMenuId(null);
+      }
+    };
+
+    if (openMenuId) {
+      document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [openMenuId]);
+
   // --- Actions ---
+  const handleView = (productId: string) => {
+    // Navigate to public product page
+    // Example: navigate(`/product/${productId}`);
+    toast('View functionality not yet implemented.', { icon: '🚧' });
+  }
 
   const handleEdit = (productId: string) => {
     // Navigate to edit page or open edit modal
@@ -140,10 +171,12 @@ const ManageProducts = () => {
     if (!user?.uid) return;
     // Optional: Add a confirmation dialog here
     if (!window.confirm('Are you sure you want to delete this product? This cannot be undone.')) {
-        return;
+      setOpenMenuId(null); 
+      return;
     }
 
     setDeletingProductId(productId); // Show loading state for the specific product
+    setOpenMenuId(null);
     try {
       await deleteProduct(productId, user.uid);
       toast.success('Product deleted successfully!');
@@ -201,6 +234,52 @@ const ManageProducts = () => {
       );
     }
 
+    const renderActionsMenu = (product: Product) => (
+      <div className="relative">
+        {deletingProductId === product.id ? (
+          <div className="p-2">
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-400"></div>
+          </div>
+        ) : (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpenMenuId(openMenuId === product.id ? null : product.id);
+            }}
+            className="p-2 text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100"
+          >
+            <MoreVertical size={18} />
+          </button>
+        )}
+
+        {openMenuId === product.id && (
+          <div
+            ref={menuRef}
+            className="absolute right-0 top-full mt-1 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-20"
+          >
+            <button
+              onClick={() => { handleView(product.id); setOpenMenuId(null); }}
+              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              <Eye size={16} /> View
+            </button>
+            <button
+              onClick={() => { handleEdit(product.id); setOpenMenuId(null); }}
+              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              <Edit size={16} /> Edit
+            </button>
+            <button
+              onClick={() => handleDelete(product.id)}
+              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+            >
+              <Trash2 size={16} /> Delete
+            </button>
+          </div>
+        )}
+      </div>
+    );
+
     return (
       <>
         {/* Mobile/Tablet Card View (hidden on md screens and up) */}
@@ -238,30 +317,9 @@ const ManageProducts = () => {
                  </div>
 
               {/* Actions */}
-              <div className="flex justify-end items-center gap-2">
-                 <button
-                      onClick={() => handleEdit(product.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 disabled:opacity-50"
-                      disabled={deletingProductId === product.id}
-                    >
-                      <Edit size={16} /> Edit
-                 </button>
-                  <button
-                      onClick={() => handleDelete(product.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm font-medium hover:bg-red-200 disabled:opacity-50"
-                      disabled={deletingProductId === product.id}
-                   >
-                     {deletingProductId === product.id ? (
-                        <>
-                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-700"></div> Deleting...
-                        </>
-                     ) : (
-                         <>
-                         <Trash2 size={16} /> Delete
-                         </>
-                     )}
-                   </button>
-              </div>
+              <div className="flex-shrink-0 -mr-2">
+                       {renderActionsMenu(product)}
+                    </div>
             </div>
           ))}
         </div>
@@ -340,26 +398,9 @@ const ManageProducts = () => {
                         {product.createdAt ? formatDistanceToNow(product.createdAt.toDate(), { addSuffix: true }) : 'N/A'}
                     </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                     <button
-                          onClick={() => handleEdit(product.id)}
-                          className="text-indigo-600 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Edit Product"
-                           disabled={deletingProductId === product.id}
-                     >
-                       <Edit size={18} className="inline-block" />
-                     </button>
-                    <button
-                        onClick={() => handleDelete(product.id)}
-                        className="text-red-600 hover:text-red-900 disabled:opacity-50 disabled:cursor-not-allowed"
-                        title="Delete Product"
-                        disabled={deletingProductId === product.id}
-                     >
-                        {deletingProductId === product.id ? (
-                           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-700 inline-block"></div>
-                        ) : (
-                          <Trash2 size={18} className="inline-block" />
-                        )}
-                     </button>
+                  <div className="flex justify-end">
+                       {renderActionsMenu(product)}
+                     </div>
                   </td>
                 </tr>
               ))}
