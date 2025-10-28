@@ -128,7 +128,7 @@ function AppContent() {
            <Route
             path="/manage/*"
             element={
-              // <ProtectedRouteBusiness>
+              <ProtectedRouteBusiness>
               <AdminLayout>
                 <Routes>
                       <Route path="/business-overview" element={ <BusinessDashboard /> } />

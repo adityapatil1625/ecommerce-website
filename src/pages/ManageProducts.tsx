@@ -17,8 +17,10 @@ import { getProductsByUserId, deleteProduct } from '@services/firebase/products'
 import { Product, Business } from '@/types/business';
 import {
   BusinessCategory,
+  BusinessStatus,
   PricingType,
   getBusinessCategoryLabel,
+  
 } from '@/types/enums';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
@@ -70,7 +72,10 @@ const ManageProducts = () => {
       setLoadingBusinesses(true);
       try {
         const businesses = await getBusinessesByOwnerId(user.uid);
-        setUserBusinesses(businesses);
+        const verifiedBusinesses = businesses.filter(
+          (b) => b.status === BusinessStatus.VERIFIED
+            );
+          setUserBusinesses(verifiedBusinesses);
       } catch (error) {
         console.error('Error fetching user businesses:', error);
         toast.error('Failed to load your businesses.');
