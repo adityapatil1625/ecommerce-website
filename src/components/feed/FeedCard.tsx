@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import toast from 'react-hot-toast';
 import {
   Heart,
   Share2,
@@ -11,6 +12,8 @@ import {
   Megaphone,
   ChevronLeft,
   ChevronRight,
+  Copy,
+  Facebook,
 } from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
 import { togglePostLike, isPostLiked, getLatestLikers, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus } from '@services/firebase/firestore';
@@ -44,6 +47,8 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [showFullContent, setShowFullContent] = useState(false);
   const [showLikesModal, setShowLikesModal] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
 
   // RSVP states for events
   const [rsvpStatus, setRsvpStatus] = useState<'going' | 'interested' | null>(null);
@@ -59,6 +64,23 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       }
     }
   }, [feed.id, user, feed.category]);
+
+  // Close share menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
+        setShowShareMenu(false);
+      }
+    };
+
+    if (showShareMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showShareMenu]);
 
   const checkLikeStatus = async () => {
     if (!user) return;
@@ -132,25 +154,27 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     }
   };
 
-  const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/feed/${feed.id}`;
-    const shareData = {
-      title: feed.title || 'Humnabad Community Post',
-      text: feed.content.substring(0, 100) + '...',
-      url: shareUrl,
-    };
+  const handleShare = () => {
+    setShowShareMenu(!showShareMenu);
+  };
 
+  const handleCopyLink = async () => {
+    const shareUrl = `${window.location.origin}/feed/${feed.id}`;
     try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else {
-        // Fallback: Copy to clipboard
-        await navigator.clipboard.writeText(shareUrl);
-        alert('Link copied to clipboard!');
-      }
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('Link copied to clipboard!');
+      setShowShareMenu(false);
     } catch (error) {
-      console.error('Error sharing:', error);
+      console.error('Error copying link:', error);
+      toast.error('Failed to copy link');
     }
+  };
+
+  const handleShareToFacebook = () => {
+    const shareUrl = `${window.location.origin}/feed/${feed.id}`;
+    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+    window.open(facebookShareUrl, '_blank', 'width=600,height=400');
+    setShowShareMenu(false);
   };
 
   const handleRSVP = async (status: 'going' | 'interested') => {
@@ -438,10 +462,31 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
             )}
           </div>
 
-          <button className={styles.actionBtn} onClick={handleShare}>
-            <Share2 size={18} />
-            <span>{t('feeds.buttons.share')}</span>
-          </button>
+          <div className={styles.shareButtonWrapper} ref={shareMenuRef}>
+            <button className={styles.actionBtn} onClick={handleShare}>
+              <Share2 size={18} />
+              <span>{t('feeds.buttons.share')}</span>
+            </button>
+
+            {showShareMenu && (
+              <div className={styles.shareMenu}>
+                <button
+                  className={styles.shareMenuItem}
+                  onClick={handleShareToFacebook}
+                >
+                  <Facebook size={18} />
+                  <span>Share to Facebook</span>
+                </button>
+                <button
+                  className={styles.shareMenuItem}
+                  onClick={handleCopyLink}
+                >
+                  <Copy size={18} />
+                  <span>Copy Link</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

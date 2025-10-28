@@ -447,6 +447,74 @@
   align-items: center;
 }
 
+.shareButtonWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.shareMenu {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 8px;
+  background: white;
+  border: 1px solid $color-gray;
+  border-radius: $radius-md;
+  box-shadow: $shadow-lg;
+  overflow: hidden;
+  z-index: 100;
+  animation: slideUp 0.2s ease-out;
+  min-width: 200px;
+
+  @include respond-to('mobile') {
+    min-width: 180px;
+  }
+}
+
+.shareMenuItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  width: 100%;
+  padding: $spacing-sm $spacing-md;
+  background: transparent;
+  border: none;
+  color: $color-text-primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+  transition: all $transition-fast;
+  text-align: left;
+
+  @include respond-to('mobile') {
+    font-size: $font-size-xs;
+    padding: $spacing-xs $spacing-sm;
+  }
+
+  svg {
+    flex-shrink: 0;
+    color: $color-text-secondary;
+  }
+
+  &:hover {
+    background: $color-bg-secondary;
+    color: $color-primary;
+
+    svg {
+      color: $color-primary;
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:not(:last-child) {
+    border-bottom: 1px solid $color-gray;
+  }
+}
+
 .likeCount {
   cursor: pointer;
   font-weight: $font-weight-semibold;
