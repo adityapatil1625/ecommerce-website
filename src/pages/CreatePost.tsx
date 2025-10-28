@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Camera, MapPin, Tag, X, FileText, Calendar, Megaphone } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Camera, MapPin, Tag, X } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import { createPost } from '@services/firebase/firestore';
@@ -14,12 +14,21 @@ import Loading from '@components/common/Loading';
 
 const CreatePost = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, isAuthenticated, loading } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showRegistration, setShowRegistration] = useState(false);
 
-  // Form state
-  const [postType, setPostType] = useState<PostType>('post');
+  // Get postType from URL params, default to 'post'
+  const postTypeParam = searchParams.get('postType') as PostType | null;
+  const [postType, setPostType] = useState<PostType>(postTypeParam || 'post');
+
+  // Update postType when URL params change
+  useEffect(() => {
+    if (postTypeParam && ['post', 'event', 'announcement'].includes(postTypeParam)) {
+      setPostType(postTypeParam);
+    }
+  }, [postTypeParam]);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [images, setImages] = useState<File[]>([]);
@@ -213,54 +222,6 @@ const CreatePost = () => {
         </header>
 
         <form onSubmit={handleSubmit} className="p-4 md:p-6 flex flex-col gap-4 md:gap-6">
-          {/* Post Type Selection */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-gray-700">Post Type</label>
-            <div className="flex gap-2 flex-wrap">
-              <button
-                type="button"
-                style={{
-                  backgroundColor: postType === 'post' ? '#eff6ff' : 'transparent',
-                  borderColor: postType === 'post' ? '#3b82f6' : '#D1D5DB',
-                  color: postType === 'post' ? '#3b82f6' : '#4B5563',
-                }}
-                className="py-2 px-4 border-2 rounded-lg text-xs font-bold uppercase letter-spacing-[0.5px] transition-all flex items-center gap-2"
-                onClick={() => setPostType('post')}
-              >
-                <FileText size={16} />
-                Post
-              </button>
-              <button
-                type="button"
-                style={{
-                  backgroundColor: postType === 'event' ? '#fffbeb' : 'transparent',
-                  borderColor: postType === 'event' ? '#f59e0b' : '#D1D5DB',
-                  color: postType === 'event' ? '#f59e0b' : '#4B5563',
-                }}
-                className="py-2 px-4 border-2 rounded-lg text-xs font-bold uppercase letter-spacing-[0.5px] transition-all flex items-center gap-2"
-                onClick={() => setPostType('event')}
-              >
-                <Calendar size={16} />
-                Event
-              </button>
-              {user?.isAdmin && (
-                <button
-                  type="button"
-                  style={{
-                    backgroundColor: postType === 'announcement' ? '#fef2f2' : 'transparent',
-                    borderColor: postType === 'announcement' ? '#dc2626' : '#D1D5DB',
-                    color: postType === 'announcement' ? '#dc2626' : '#4B5563',
-                  }}
-                  className="py-2 px-4 border-2 rounded-lg text-xs font-bold uppercase letter-spacing-[0.5px] transition-all flex items-center gap-2"
-                  onClick={() => setPostType('announcement')}
-                >
-                  <Megaphone size={16} />
-                  Announcement
-                </button>
-              )}
-            </div>
-          </div>
-
           {/* Title */}
           <div className="flex flex-col gap-2">
             <label htmlFor="title" className="text-xs md:text-sm font-medium text-gray-700 flex items-center justify-between">
