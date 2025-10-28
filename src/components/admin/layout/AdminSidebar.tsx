@@ -5,8 +5,6 @@ import {
   FileText,
   ShoppingBag,
   Users,
-  BarChart3,
-  Settings,
   ArrowLeft,
   Briefcase,
   ChevronLeft,
@@ -26,8 +24,6 @@ const AdminSidebar = () => {
     { to: '/admin/marketplace', icon: ShoppingBag, label: 'Marketplace' },
     { to: '/admin/businesses', icon: Briefcase, label: 'Businesses' },
     { to: '/admin/users', icon: Users, label: 'Users' },
-    { to: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
-    { to: '/admin/settings', icon: Settings, label: 'Settings' },
   ] :[
     { to: '/manage/business-overview', icon: Home, label: 'Overview', end: true },
     { to: '/manage/businesses-owner', icon: FileText, label: 'Businesses' }, 
