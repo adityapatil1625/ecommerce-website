@@ -155,34 +155,43 @@ export interface BusinessRegistrationData {
 /**
  * Product/Service Listing
  */
+export interface PriceRange {
+  min: number;
+  max: number;
+}
+
+export interface specificationType {
+  key: string;
+  value: string;
+}
+
 export interface Product {
   id: string;
-  businessId: string;
-  businessName: string;
 
-  // Product Details
+  businessId: string;
+
   name: string;
   description: string;
-  category: BusinessCategory;
-  images: string[]; // Max 4 images
+  specification: specificationType[]; 
 
-  // Pricing
-  pricingType: PricingType;
-  price?: number;
-  currency: 'INR';
+  categories: BusinessCategory[];
+  tags: string[];
+  images: string[];
 
-  // Availability
+  priceRange: PriceRange;
+
   isAvailable: boolean;
-  stock?: number; // Optional stock count
+  active: boolean;
+  isEnabled: boolean;
 
-  // Analytics
-  views: number;
-  contacts: number;
+  inquiryCount: number;
+  inquiries: string[]
 
-  // Metadata
+  deletedAt: Timestamp | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
-  createdBy: string; // User ID
+
+  createdBy: string;
 }
 
 /**
@@ -191,11 +200,13 @@ export interface Product {
 export interface ProductCreateData {
   name: string;
   description: string;
-  category: BusinessCategory;
+  specification?: specificationType[]
+
+  categories: BusinessCategory[];
+  tags: string[];
   images?: File[];
-  pricingType: PricingType;
-  price?: number;
-  stock?: number;
+
+  priceRange: PriceRange; 
 }
 
 /**
@@ -204,9 +215,11 @@ export interface ProductCreateData {
 export interface ProductUpdateData {
   name?: string;
   description?: string;
+  specification?: specificationType[];
   images?: string[];
   pricingType?: PricingType;
   price?: number;
   isAvailable?: boolean;
+  active?: boolean;
   stock?: number;
 }

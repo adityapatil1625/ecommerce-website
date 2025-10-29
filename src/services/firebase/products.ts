@@ -12,6 +12,7 @@ import {
   increment,
   writeBatch,
   limit,
+  arrayUnion, // Added for inquiries
 } from 'firebase/firestore';
 import { db } from '@config/firebase';
 import {
@@ -34,8 +35,7 @@ const BUSINESSES_COLLECTION = 'businesses';
 export const createProduct = async (
   businessId: string,
   userId: string,
-  data: ProductCreateData,
-  images: File[]
+  data: ProductCreateData
 ): Promise<string> => {
   try {
     const productRef = doc(collection(db, PRODUCTS_COLLECTION));
@@ -52,27 +52,35 @@ export const createProduct = async (
 
     // Upload images
     let imageUrls: string[] = [];
-    if (images.length > 0) {
-      imageUrls = await uploadProductImages(businessId, productId, images);
+    if (data.images && data.images.length > 0) {
+      imageUrls = await uploadProductImages(businessId, productId, data.images);
     }
 
-    // Create product object
+    // Create product object based on new schema
     const product: Omit<Product, 'id'> = {
       businessId,
-      businessName: business.businessName, // Denormalized for easier querying
+
       name: data.name,
       description: data.description,
-      category: data.category,
+      specification: data.specification || [],
+
+      categories: data.categories,
+      tags: data.tags,
       images: imageUrls,
-      pricingType: data.pricingType,
-      price: data.price, // Will be omitted if undefined
-      currency: 'INR',
+      
+      priceRange: data.priceRange,
+
       isAvailable: true,
-      stock: data.stock, // Will be omitted if undefined
-      views: 0,
-      contacts: 0,
+     active: true, 
+      isEnabled: true, 
+
+      inquiryCount: 0, 
+      inquiries: [], 
+
+      deletedAt: null, 
       createdAt: serverTimestamp() as Timestamp,
       updatedAt: serverTimestamp() as Timestamp,
+
       createdBy: userId,
     };
 
@@ -85,7 +93,7 @@ export const createProduct = async (
     const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
     batch.update(businessRef, {
       'analytics.totalProducts': increment(1),
-      'analytics.activeProducts': increment(1),
+      'analytics.activeProducts': increment(1), // New product isactive
       'analytics.lastUpdated': serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -105,7 +113,7 @@ export const createProduct = async (
 export const updateProduct = async (
   productId: string,
   userId: string,
-  data: ProductUpdateData,
+  data: ProductUpdateData, // Assuming ProductUpdateData is updated for new schema
   newImages: File[] = [],
   imagesToDelete: string[] = []
 ): Promise<void> => {
@@ -117,7 +125,7 @@ export const updateProduct = async (
       throw new Error('Product not found');
     }
 
-    const product = productSnap.data() as Product;
+    const product = { id: productSnap.id, ...productSnap.data() } as Product;
 
     // Verify ownership
     if (product.createdBy !== userId) {
@@ -153,11 +161,19 @@ export const updateProduct = async (
       updatedAt: serverTimestamp(),
     });
 
-    // 5. Update business analytics if availability changed
-    if (data.isAvailable !== undefined && data.isAvailable !== product.isAvailable) {
+    // 5. Update business analytics ifactivestatus changed
+    // Checks if the *combination* of isAvailable andactivehas changed
+    const wasActive = product.isAvailable && product.active;
+    
+    // Use new data value if present, otherwise fall back to existing product value
+    const newIsAvailable = data.isAvailable !== undefined ? data.isAvailable : product.isAvailable;
+    const newIsActive = data.active !== undefined ? data.active : product.active;
+    const isActive = newIsAvailable && newIsActive;
+
+    if (wasActive !== isActive) {
       const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
       await updateDoc(businessRef, {
-        'analytics.activeProducts': increment(data.isAvailable ? 1 : -1),
+        'analytics.activeProducts': increment(isActive ? 1 : -1),
         'analytics.lastUpdated': serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -169,7 +185,7 @@ export const updateProduct = async (
 };
 
 /**
- * Delete a product
+ * Delete a product (Soft Delete)
  */
 export const deleteProduct = async (
   productId: string,
@@ -190,21 +206,26 @@ export const deleteProduct = async (
       throw new Error('Unauthorized: You can only delete your own products');
     }
 
-    // Delete associated images from storage
-    if (product.images.length > 0) {
-      await deleteMultipleImages(product.images);
-    }
+    // Soft delete: Do NOT delete images from storage
 
-    // Use a batch write to delete product and update business analytics
+    // Use a batch write to update product and business analytics
     const batch = writeBatch(db);
 
-    batch.delete(productRef);
+    // 1. Mark product as inactive and set deletedAt timestamp
+    batch.update(productRef, {
+     active: false,
+      deletedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
 
-    // Update business analytics
+    // 2. Update business analytics
     const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
     batch.update(businessRef, {
-      'analytics.totalProducts': increment(-1),
-      'analytics.activeProducts': increment(product.isAvailable ? -1 : 0),
+      // Do not decrement totalProducts on soft delete
+      // 'analytics.totalProducts': increment(-1), 
+      
+      // DecrementactiveProducts only if it wasactiveand available
+      'analytics.activeProducts': increment(product.isAvailable && product.active ? -1 : 0),
       'analytics.lastUpdated': serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -227,7 +248,15 @@ export const getProduct = async (productId: string): Promise<Product | null> => 
     if (!productSnap.exists()) {
       return null;
     }
-    return { id: productSnap.id, ...productSnap.data() } as Product;
+
+    const product = { id: productSnap.id, ...productSnap.data() } as Product;
+
+    // Return null if product is soft-deleted
+    if (!product.active) {
+      return null;
+    }
+    
+    return product;
   } catch (error) {
     console.error('Error getting product:', error);
     throw error;
@@ -235,7 +264,7 @@ export const getProduct = async (productId: string): Promise<Product | null> => 
 };
 
 /**
- * Get all products for a specific business
+ * Get allactiveproducts for a specific business
  */
 export const getBusinessProducts = async (
   businessId: string
@@ -244,6 +273,7 @@ export const getBusinessProducts = async (
     const q = query(
       collection(db, PRODUCTS_COLLECTION),
       where('businessId', '==', businessId),
+      where('Active', '==', true), // Filter out soft-deleted
       orderBy('createdAt', 'desc')
     );
     const snapshot = await getDocs(q);
@@ -255,7 +285,7 @@ export const getBusinessProducts = async (
 };
 
 /**
- * Get all products owned by a specific user (across all their businesses)
+ * Get allactiveproducts owned by a specific user (across all their businesses)
  */
 export const getProductsByUserId = async (userId: string): Promise<Product[]> => {
   try {
@@ -277,7 +307,8 @@ export const getProductsByUserId = async (userId: string): Promise<Product[]> =>
 
       const q = query(
         collection(db, PRODUCTS_COLLECTION),
-        where('businessId', 'in', chunk)
+        where('businessId', 'in', chunk),
+        where('Active', '==', true) // Filter out soft-deleted
       );
 
       const snapshot = await getDocs(q);
@@ -303,7 +334,7 @@ export const getProductsByUserId = async (userId: string): Promise<Product[]> =>
 };
 
 /**
- * Get all products from all businesses (e.g., for a public search or admin panel)
+ * Get allactiveand available products from all businesses
  */
 export const getAllProducts = async (
   limitCount: number = 50
@@ -312,7 +343,8 @@ export const getAllProducts = async (
     const q = query(
       collection(db, PRODUCTS_COLLECTION),
       orderBy('createdAt', 'desc'),
-      where('isAvailable', '==', true), // Typically only want available products
+      where('isAvailable', '==', true),
+      where('Active', '==', true), // Filter out soft-deleted
       limit(limitCount)
     );
     const snapshot = await getDocs(q);
@@ -324,31 +356,28 @@ export const getAllProducts = async (
 };
 
 /**
- * Increment product view count
+ * Increment product inquiry count and optionally add user to inquiries list
  */
-export const incrementProductViews = async (productId: string): Promise<void> => {
+export const incrementProductInquiry = async (
+  productId: string,
+  userId?: string // Optional userId as requested
+): Promise<void> => {
   try {
     const productRef = doc(db, PRODUCTS_COLLECTION, productId);
-    await updateDoc(productRef, {
-      views: increment(1),
-    });
-  } catch (error) {
-    console.error('Error incrementing product views:', error);
-    // Non-critical, so we don't throw
-  }
-};
 
-/**
- * Increment product contact count
- */
-export const incrementProductContacts = async (productId: string): Promise<void> => {
-  try {
-    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
-    await updateDoc(productRef, {
-      contacts: increment(1),
-    });
+    // Prepare update payload
+    const updateData: { inquiryCount: any; inquiries?: any } = {
+      inquiryCount: increment(1),
+    };
+
+    // If userId is provided, add it to the inquiries array
+    if (userId) {
+      updateData.inquiries = arrayUnion(userId);
+    }
+
+    await updateDoc(productRef, updateData);
   } catch (error) {
-    console.error('Error incrementing product contacts:', error);
+    console.error('Error incrementing product inquiry:', error);
     // Non-critical, so we don't throw
   }
 };
