@@ -8,7 +8,6 @@ import {
   MapPin,
   BadgeCheck,
   Calendar,
-  Star,
   Megaphone,
   ChevronLeft,
   ChevronRight,
@@ -16,7 +15,7 @@ import {
   Facebook,
 } from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
-import { togglePostLike, isPostLiked, getLatestLikers, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus } from '@services/firebase/firestore';
+import { togglePostLike, isPostLiked, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
 import EventCard from './EventCard';
 import AnnouncementCard from './AnnouncementCard';
@@ -36,7 +35,6 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const { t } = useTranslation();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(feed.likes);
-  const [latestLikers, setLatestLikers] = useState<string[]>([]);
   const [latestLikersWithPhotos, setLatestLikersWithPhotos] = useState<Array<{
     uid: string;
     name: string;
@@ -94,10 +92,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
   const fetchLatestLikers = async () => {
     try {
-      const likers = await getLatestLikers(feed.id);
-      setLatestLikers(likers);
-
-      // Also fetch likers with photos for display
+      // Fetch likers with photos for display
       const likersWithPhotos = await getLatestLikersWithPhotos(feed.id, 3);
       setLatestLikersWithPhotos(likersWithPhotos);
     } catch (error) {
@@ -125,7 +120,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
     // Trigger animation
     setIsAnimating(true);
-    setTimeout(() => setIsAnimating(false), 400);
+    setTimeout(() => setIsAnimating(false), 200);
 
     setLoading(true);
     try {
@@ -420,45 +415,28 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       <div className={styles.actions}>
         <div className={styles.actionsLeft}>
           {/* Standard Like Button */}
-          <div className={styles.likeButtonWrapper}>
-            <button
-              className={`${styles.actionBtn} ${liked ? styles.liked : ''}`}
+          <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-50 transition-all duration-200">
+            <Heart
+              size={18}
+              className={`${isAnimating ? styles.heartAnimation : ''} ${
+                liked ? 'text-red-600 fill-current' : 'text-gray-600'
+              } cursor-pointer transition-colors duration-200`}
               onClick={handleLike}
-              disabled={loading}
-            >
-              <Heart size={18} className={isAnimating ? styles.heartAnimation : ''} />
-              <span>
-                {likeCount > 0 ? (
-                  <span className={styles.likeCount} onClick={(e) => {
-                    e.stopPropagation();
-                    setShowLikesModal(true);
-                  }}>
-                    {likeCount}
-                  </span>
+            />
+            {likeCount > 0 && latestLikersWithPhotos.length > 0 && (
+              <span
+                className="text-xs font-medium text-black cursor-pointer hover:underline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowLikesModal(true);
+                }}
+              >
+                {latestLikersWithPhotos[0].uid === user?.uid ? (
+                  <>You {likeCount > 1 && `+${likeCount - 1}`}</>
                 ) : (
-                  t('feeds.buttons.like')
+                  <>{latestLikersWithPhotos[0].name} {likeCount > 1 && `+${likeCount - 1}`}</>
                 )}
               </span>
-            </button>
-
-            {likeCount > 0 && latestLikersWithPhotos.length > 0 && (
-              <div className={styles.likerAvatars} onClick={() => setShowLikesModal(true)}>
-                {latestLikersWithPhotos.map((liker, index) => (
-                  <div
-                    key={liker.uid}
-                    className={styles.likerAvatar}
-                    style={{ zIndex: latestLikersWithPhotos.length - index }}
-                  >
-                    {liker.photoURL ? (
-                      <img src={liker.photoURL} alt={liker.name} />
-                    ) : (
-                      <div className={styles.likerAvatarPlaceholder}>
-                        {liker.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
             )}
           </div>
 
