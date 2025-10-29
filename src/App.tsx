@@ -34,6 +34,7 @@ const AdminDashboard = lazy(() => import('@pages/admin/AdminDashboard'));
 const PostsReview = lazy(() => import('@pages/admin/PostsReview'));
 const BusinessManagement = lazy(() => import('@pages/admin/BusinessManagement'));
 const UsersManagement = lazy(() => import('@pages/admin/UsersManagement'));
+const Analytics = lazy(() => import('@pages/admin/Analytics'));
 
 //business management pages
 const ManageBusiness = lazy(() => import('@pages/ManageBusiness'));
@@ -77,6 +78,7 @@ function AppContent() {
                     <Route path="/posts" element={<PostsReview />} />
                     <Route path="/businesses" element={<BusinessManagement />} />
                     <Route path="/users" element={<UsersManagement />} />
+                    <Route path="/analytics" element={<Analytics />} />
                   </Routes>
                 </AdminLayout>
               </ProtectedRoute>

@@ -9,7 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Package,
-  X
+  BarChart3
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { UserRole } from '@/types/enums';
@@ -21,6 +21,7 @@ const AdminSidebar = () => {
 
   const navItems = user?.role === UserRole.ADMIN ? [
     { to: '/operations', icon: Home, label: 'Dashboard', end: true },
+    { to: '/operations/analytics', icon: BarChart3, label: 'Analytics' },
     { to: '/operations/posts', icon: FileText, label: 'Posts' },
     { to: '/operations/businesses', icon: Briefcase, label: 'Businesses' },
     { to: '/operations/users', icon: Users, label: 'Users' },

@@ -4,22 +4,38 @@ import {
   FileText,
   Users,
   Clock,
-  Eye,
   Briefcase,
   Store,
+  Package,
+  TrendingUp,
+  Calendar,
+  Megaphone,
+  UserPlus,
+  CheckCircle,
+  Ban,
+  Plus,
 } from 'lucide-react';
-import { getAdminAnalytics } from '@services/firebase/firestore';
+import { getAdminAnalytics, getRecentActivity } from '@services/firebase/firestore';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
     totalPosts: 0,
+    totalEvents: 0,
+    totalAnnouncements: 0,
     totalUsers: 0,
     totalBusinesses: 0,
-    pendingPosts: 0,
     pendingBusinesses: 0,
+    totalProducts: 0,
+    activeProducts: 0,
+  });
+  const [recentActivity, setRecentActivity] = useState({
+    posts: { total: 0, events: 0, announcements: 0, regular: 0 },
+    businesses: { registered: 0, approved: 0, banned: 0 },
+    products: 0,
+    users: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [expandedAction, setExpandedAction] = useState<string | null>(null);
+  const [activityLoading, setActivityLoading] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -33,12 +49,20 @@ const AdminDashboard = () => {
       }
     };
 
-    fetchStats();
-  }, []);
+    const fetchActivity = async () => {
+      try {
+        const data = await getRecentActivity();
+        setRecentActivity(data);
+      } catch (error) {
+        console.error('Error fetching recent activity:', error);
+      } finally {
+        setActivityLoading(false);
+      }
+    };
 
-  const toggleAction = (action: string) => {
-    setExpandedAction(expandedAction === action ? null : action);
-  };
+    fetchStats();
+    fetchActivity();
+  }, []);
 
   if (loading) {
     return (
@@ -47,13 +71,6 @@ const AdminDashboard = () => {
       </div>
     );
   }
-
-  // Mock data for pending items (replace with real data from Firebase)
-  const pendingPosts = [
-    { id: '1', title: 'Village Festival Announcement', author: 'John Doe', time: '2 hours ago' },
-    { id: '2', title: 'Community Cleanup Drive', author: 'Jane Smith', time: '5 hours ago' },
-    { id: '3', title: 'New Temple Construction Update', author: 'Ram Kumar', time: '1 day ago' },
-  ];
 
   return (
     <div className="space-y-6">
@@ -65,197 +82,258 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Compact KPI Cards - 2x2 Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {/* Pending Posts - Highlighted */}
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-200 p-4 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Clock className="text-lg text-white" />
+      {/* Compact KPI Cards - 5 cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {/* Total Posts with Events & Announcements */}
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center justify-between mb-2">
+            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <FileText className="w-4 h-4 text-blue-600" />
             </div>
-            <span className="text-xs font-medium text-orange-700 bg-orange-200 px-2 py-0.5 rounded">
-              Urgent
-            </span>
+            <p className="text-3xl font-bold text-gray-900">{stats.totalPosts}</p>
           </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.pendingPosts}</p>
-          <p className="text-sm text-gray-600">Pending Posts</p>
-        </div>
-
-        {/* Pending Business Approvals - Highlighted */}
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200 p-4 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Briefcase className="text-lg text-white" />
+          <p className="text-xs text-gray-600 mb-2">Total Posts</p>
+          {/* Mini breakdown as flex */}
+          <div className="flex items-center gap-1.5 text-xs">
+            <div className="flex items-center gap-1 px-1.5 py-0.5 bg-purple-50 rounded flex-1 justify-center">
+              <Calendar className="w-3 h-3 text-purple-600" />
+              <span className="font-medium text-purple-700">{stats.totalEvents}</span>
             </div>
-            {stats.pendingBusinesses > 0 && (
-              <span className="text-xs font-medium text-blue-700 bg-blue-200 px-2 py-0.5 rounded">
-                Action Needed
-              </span>
-            )}
+            <div className="flex items-center gap-1 px-1.5 py-0.5 bg-orange-50 rounded flex-1 justify-center">
+              <Megaphone className="w-3 h-3 text-orange-600" />
+              <span className="font-medium text-orange-700">{stats.totalAnnouncements}</span>
+            </div>
           </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.pendingBusinesses}</p>
-          <p className="text-sm text-gray-600">Pending Businesses</p>
         </div>
 
         {/* Total Registered Businesses */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Store className="text-lg text-indigo-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center justify-between mb-2">
+            <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Store className="w-4 h-4 text-indigo-600" />
             </div>
+            <p className="text-3xl font-bold text-gray-900">{stats.totalBusinesses}</p>
           </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.totalBusinesses}</p>
-          <p className="text-sm text-gray-600">Registered Businesses</p>
+          <p className="text-xs text-gray-600">Businesses</p>
         </div>
 
         {/* Total Users */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Users className="text-lg text-green-600" />
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center justify-between mb-2">
+            <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Users className="w-4 h-4 text-green-600" />
             </div>
+            <p className="text-3xl font-bold text-gray-900">{stats.totalUsers}</p>
           </div>
-          <p className="text-3xl font-bold text-gray-900 mb-1">{stats.totalUsers}</p>
-          <p className="text-sm text-gray-600">Total Users</p>
+          <p className="text-xs text-gray-600">Total Users</p>
+        </div>
+
+        {/* Total Products */}
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center justify-between mb-2">
+            <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Package className="w-4 h-4 text-purple-600" />
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{stats.totalProducts}</p>
+          </div>
+          <p className="text-xs text-gray-600">Total Products</p>
+        </div>
+
+        {/* Active Products */}
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center justify-between mb-2">
+            <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Package className="w-4 h-4 text-emerald-600" />
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{stats.activeProducts}</p>
+          </div>
+          <p className="text-xs text-gray-600">Active Products</p>
         </div>
       </div>
 
-      {/* Action Required Section - Horizontal Submenu */}
+      {/* Action Required Section - Always visible */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         {/* Section Header */}
-        <div className="px-6 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div className={`px-6 py-4 border-b border-gray-200 flex items-center justify-between ${
+          stats.pendingBusinesses > 0
+            ? 'bg-gradient-to-r from-orange-50 to-orange-100'
+            : 'bg-gray-50'
+        }`}>
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
-              <Clock className="text-white text-lg" />
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+              stats.pendingBusinesses > 0 ? 'bg-orange-500' : 'bg-gray-300'
+            }`}>
+              <Clock className="text-white text-xl" />
             </div>
-            <h2 className="text-lg font-semibold text-gray-900">Action Required</h2>
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">Action Required</h2>
+              <p className="text-sm text-gray-600">
+                {stats.pendingBusinesses > 0
+                  ? 'Business registrations awaiting approval'
+                  : 'No pending actions'}
+              </p>
+            </div>
           </div>
-          <span className="text-sm font-medium text-red-600 bg-red-100 px-3 py-1 rounded-full">
-            {stats.pendingPosts + stats.pendingBusinesses} items
+          <span className={`text-sm font-medium px-3 py-1.5 rounded-full ${
+            stats.pendingBusinesses > 0
+              ? 'text-orange-600 bg-orange-200'
+              : 'text-gray-600 bg-gray-200'
+          }`}>
+            {stats.pendingBusinesses} {stats.pendingBusinesses === 1 ? 'business' : 'businesses'}
           </span>
         </div>
 
-        {/* Horizontal Menu Items */}
-        <div className="flex flex-col sm:flex-row border-b border-gray-200">
-          <button
-            onClick={() => toggleAction('posts')}
-            className={`flex-1 px-6 py-4 flex items-center justify-start sm:justify-center gap-3 border-b sm:border-b-0 sm:border-r border-gray-200 transition-colors ${
-              expandedAction === 'posts' ? 'bg-orange-50 border-b-2 border-b-orange-500' : 'hover:bg-gray-50'
-            }`}
-          >
-            <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-              <FileText className="text-orange-600 text-xl" />
+        {/* Business Approval Content */}
+        <div className="p-6 bg-gray-50 text-center">
+          <div className="max-w-md mx-auto">
+            <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${
+              stats.pendingBusinesses > 0 ? 'bg-blue-100' : 'bg-gray-100'
+            }`}>
+              <Briefcase className={`text-2xl ${
+                stats.pendingBusinesses > 0 ? 'text-blue-600' : 'text-gray-400'
+              }`} />
             </div>
-            <div className="text-left">
-              <p className="font-medium text-gray-900">Approve Posts</p>
-              <p className="text-sm text-gray-600">{stats.pendingPosts} pending</p>
-            </div>
-            {stats.pendingPosts > 0 && (
-              <span className="text-sm font-semibold text-orange-600 bg-orange-100 px-2.5 py-1 rounded-full">
-                {stats.pendingPosts}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => toggleAction('businesses')}
-            className={`flex-1 px-6 py-4 flex items-center justify-start sm:justify-center gap-3 border-b sm:border-b-0 sm:border-r border-gray-200 transition-colors ${
-              expandedAction === 'businesses' ? 'bg-blue-50 border-b-2 border-b-blue-500' : 'hover:bg-gray-50'
-            }`}
-          >
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Briefcase className="text-blue-600 text-xl" />
-            </div>
-            <div className="text-left">
-              <p className="font-medium text-gray-900">Approve Business</p>
-              <p className="text-sm text-gray-600">{stats.pendingBusinesses} pending</p>
-            </div>
-            {stats.pendingBusinesses > 0 && (
-              <span className="text-sm font-semibold text-blue-600 bg-blue-100 px-2.5 py-1 rounded-full">
-                {stats.pendingBusinesses}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => toggleAction('users')}
-            className={`flex-1 px-6 py-4 flex items-center justify-start sm:justify-center gap-3 border-b sm:border-b-0 sm:transition-colors ${
-              expandedAction === 'users' ? 'bg-gray-50 border-b-2 border-b-gray-500' : 'hover:bg-gray-50'
-            }`}
-          >
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Users className="text-blue-600 text-xl" />
-            </div>
-            <div className="text-left">
-              <p className="font-medium text-gray-900">Verify User</p>
-              <p className="text-sm text-gray-600">0 pending</p>
-            </div>
-          </button>
-        </div>
-
-        {/* Expanded Content Area */}
-        {expandedAction === 'posts' && (
-          <div className="bg-gray-50">
-            {pendingPosts.length > 0 ? (
-              <div className="divide-y divide-gray-200">
-                {pendingPosts.map((post) => (
-                  <div key={post.id} className="px-6 py-4 hover:bg-white transition-colors">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-gray-900 mb-1">{post.title}</h4>
-                        <div className="flex items-center gap-3 text-sm text-gray-600">
-                          <span className="flex items-center gap-1">
-                            <Users className="text-base" />
-                            {post.author}
-                          </span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="text-base" />
-                            {post.time}
-                          </span>
-                        </div>
-                      </div>
-                      <Link
-                        to={`/operations/posts?id=${post.id}`}
-                        className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-1"
-                      >
-                        <Eye className="text-base" />
-                        Review
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            {stats.pendingBusinesses > 0 ? (
+              <>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  {stats.pendingBusinesses} {stats.pendingBusinesses === 1 ? 'Business' : 'Businesses'} Pending Review
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  Review business registrations, verify documents, and approve categories
+                </p>
+                <Link
+                  to="/operations/businesses"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  <Briefcase />
+                  Review Businesses
+                </Link>
+              </>
             ) : (
-              <div className="px-6 py-8 text-center text-gray-500">No pending posts</div>
+              <>
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  All Caught Up!
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  No pending business registrations at this time
+                </p>
+                <Link
+                  to="/operations/businesses"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-300 transition-colors"
+                >
+                  <Briefcase />
+                  View All Businesses
+                </Link>
+              </>
             )}
           </div>
-        )}
-
-        {expandedAction === 'businesses' && (
-          <div className="bg-gray-50 px-6 py-8 text-center">
-            <p className="text-gray-600 mb-4">View and manage all business registrations</p>
-            <Link
-              to="/operations/businesses"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <Briefcase />
-              Manage Businesses
-            </Link>
-          </div>
-        )}
-
-        {expandedAction === 'users' && (
-          <div className="bg-gray-50 px-6 py-8 text-center text-gray-500">
-            No users pending verification
-          </div>
-        )}
+        </div>
       </div>
 
-      {/* Recent Activity */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h2>
-        <p className="text-gray-500 text-center py-8">Activity feed coming soon...</p>
+      {/* Recent Activity - Last 24 Hours - 2 Column Grid */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        {/* Header */}
+        <div className="px-4 py-3 border-b border-gray-200 bg-gray-50">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-blue-600" />
+            <h2 className="text-sm font-semibold text-gray-900">Recent Activity</h2>
+            <span className="text-xs text-gray-500">Last 24 Hours</span>
+          </div>
+        </div>
+
+        {activityLoading ? (
+          <div className="p-8 text-center">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto mb-2"></div>
+            <p className="text-gray-500 text-xs">Loading...</p>
+          </div>
+        ) : (
+          <div className="p-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {/* Posts Cell */}
+              <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <FileText className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900">Posts Created</p>
+                      <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                        <span className="inline-flex items-center gap-1 text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-100">
+                          <Calendar className="w-3 h-3" />
+                          {recentActivity.posts.events} Events
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs text-orange-600 bg-orange-50 px-2 py-0.5 rounded border border-orange-100">
+                          <Megaphone className="w-3 h-3" />
+                          {recentActivity.posts.announcements} Ann.
+                        </span>
+                        <span className="text-xs text-gray-500">{recentActivity.posts.regular} Reg</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-3xl font-bold text-gray-900 ml-3">{recentActivity.posts.total}</div>
+                </div>
+              </div>
+
+              {/* Business Cell */}
+              <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Store className="w-5 h-5 text-indigo-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900">Business Activity</p>
+                      <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                        <span className="inline-flex items-center gap-1 text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-100">
+                          <CheckCircle className="w-3 h-3" />
+                          {recentActivity.businesses.approved} App.
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-100">
+                          <Ban className="w-3 h-3" />
+                          {recentActivity.businesses.banned} Ban
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-3xl font-bold text-gray-900 ml-3">{recentActivity.businesses.registered}</div>
+                </div>
+              </div>
+
+              {/* Products Cell */}
+              <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <Package className="w-5 h-5 text-purple-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">Products Added</p>
+                      <p className="text-xs text-gray-500 mt-1">New marketplace listings</p>
+                    </div>
+                  </div>
+                  <div className="text-3xl font-bold text-gray-900 ml-3">{recentActivity.products}</div>
+                </div>
+              </div>
+
+              {/* Users Cell */}
+              <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors border border-gray-100">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <UserPlus className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">New Users</p>
+                      <p className="text-xs text-gray-500 mt-1">User registrations</p>
+                    </div>
+                  </div>
+                  <div className="text-3xl font-bold text-gray-900 ml-3">{recentActivity.users}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -766,32 +766,115 @@ export const toggleUserVerified = async (
 // Get admin analytics/stats
 export const getAdminAnalytics = async (): Promise<{
   totalPosts: number;
+  totalEvents: number;
+  totalAnnouncements: number;
   totalUsers: number;
   totalBusinesses: number;
-  pendingPosts: number;
   pendingBusinesses: number;
+  totalProducts: number;
+  activeProducts: number;
 }> => {
   // Get counts for all collections
   const [
     allPostsSnapshot,
-    pendingPostsSnapshot,
     allUsersSnapshot,
     allBusinessesSnapshot,
     pendingBusinessesSnapshot,
   ] = await Promise.all([
     getDocs(collection(db, 'posts')),
-    getDocs(query(collection(db, 'posts'), where('status', '==', 'pending'))),
     getDocs(collection(db, 'users')),
     getDocs(collection(db, 'businesses')),
     getDocs(query(collection(db, 'businesses'), where('status', '==', 'pending_verification'))),
   ]);
 
+  // Calculate total and active products from all businesses
+  let totalProducts = 0;
+  let activeProducts = 0;
+  allBusinessesSnapshot.forEach((doc) => {
+    const business = doc.data();
+    totalProducts += business.analytics?.totalProducts || 0;
+    activeProducts += business.analytics?.activeProducts || 0;
+  });
+
+  // Count posts by type
+  let totalEvents = 0;
+  let totalAnnouncements = 0;
+  allPostsSnapshot.forEach((doc) => {
+    const post = doc.data();
+    if (post.type === 'event') totalEvents++;
+    else if (post.type === 'announcement') totalAnnouncements++;
+  });
+
   return {
     totalPosts: allPostsSnapshot.size,
+    totalEvents,
+    totalAnnouncements,
     totalUsers: allUsersSnapshot.size,
     totalBusinesses: allBusinessesSnapshot.size,
-    pendingPosts: pendingPostsSnapshot.size,
     pendingBusinesses: pendingBusinessesSnapshot.size,
+    totalProducts,
+    activeProducts,
+  };
+};
+
+// Get recent activity (last 24 hours)
+export const getRecentActivity = async (): Promise<{
+  posts: { total: number; events: number; announcements: number; regular: number };
+  businesses: { registered: number; approved: number; banned: number };
+  products: number;
+  users: number;
+}> => {
+  const now = new Date();
+  const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const twentyFourHoursAgoTimestamp = Timestamp.fromDate(twentyFourHoursAgo);
+
+  // Fetch all recent data in parallel
+  const [
+    recentPostsSnapshot,
+    recentUsersSnapshot,
+    recentBusinessesSnapshot,
+    recentApprovedBusinessesSnapshot,
+    recentBannedBusinessesSnapshot,
+  ] = await Promise.all([
+    getDocs(query(collection(db, 'posts'), where('createdAt', '>=', twentyFourHoursAgoTimestamp))),
+    getDocs(query(collection(db, 'users'), where('createdAt', '>=', twentyFourHoursAgoTimestamp))),
+    getDocs(query(collection(db, 'businesses'), where('createdAt', '>=', twentyFourHoursAgoTimestamp))),
+    getDocs(query(collection(db, 'businesses'), where('verifiedAt', '>=', twentyFourHoursAgoTimestamp))),
+    getDocs(query(collection(db, 'businesses'), where('bannedAt', '>=', twentyFourHoursAgoTimestamp))),
+  ]);
+
+  // Count posts by type
+  let events = 0;
+  let announcements = 0;
+  let regular = 0;
+  recentPostsSnapshot.forEach((doc) => {
+    const post = doc.data();
+    if (post.type === 'event') events++;
+    else if (post.type === 'announcement') announcements++;
+    else regular++;
+  });
+
+  // Count products from recent businesses
+  let recentProducts = 0;
+  recentBusinessesSnapshot.forEach((doc) => {
+    const business = doc.data();
+    recentProducts += business.analytics?.totalProducts || 0;
+  });
+
+  return {
+    posts: {
+      total: recentPostsSnapshot.size,
+      events,
+      announcements,
+      regular,
+    },
+    businesses: {
+      registered: recentBusinessesSnapshot.size,
+      approved: recentApprovedBusinessesSnapshot.size,
+      banned: recentBannedBusinessesSnapshot.size,
+    },
+    products: recentProducts,
+    users: recentUsersSnapshot.size,
   };
 };
 

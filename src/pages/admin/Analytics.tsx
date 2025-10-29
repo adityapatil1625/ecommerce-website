@@ -1,0 +1,446 @@
+import { useState, useEffect } from 'react';
+import {
+  FileText,
+  Users,
+  Store,
+  Package,
+  Calendar,
+  Megaphone,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  BarChart3,
+  Activity,
+  ChevronDown,
+} from 'lucide-react';
+import { getAnalyticsData } from '@services/firebase/analytics';
+
+type DateRange = '7days' | '30days' | '90days' | 'all';
+
+interface AnalyticsMetric {
+  current: number;
+  previous: number;
+  percentageChange: number;
+  trend: 'up' | 'down' | 'neutral';
+}
+
+interface AnalyticsData {
+  posts: {
+    total: AnalyticsMetric;
+    events: AnalyticsMetric;
+    announcements: AnalyticsMetric;
+    regular: AnalyticsMetric;
+  };
+  businesses: {
+    total: AnalyticsMetric;
+    registered: AnalyticsMetric;
+    approved: AnalyticsMetric;
+    banned: AnalyticsMetric;
+  };
+  products: {
+    total: AnalyticsMetric;
+    active: AnalyticsMetric;
+  };
+  users: {
+    total: AnalyticsMetric;
+    active: AnalyticsMetric;
+  };
+}
+
+const Analytics = () => {
+  const [dateRange, setDateRange] = useState<DateRange>('7days');
+  const [loading, setLoading] = useState(true);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
+
+  const dateRangeOptions = [
+    { value: '7days' as DateRange, label: 'Last 7 Days', days: 7 },
+    { value: '30days' as DateRange, label: 'Last 30 Days', days: 30 },
+    { value: '90days' as DateRange, label: 'Last 90 Days', days: 90 },
+    { value: 'all' as DateRange, label: 'Since Launch (Aug 1)', days: null },
+  ];
+
+  useEffect(() => {
+    fetchAnalytics();
+  }, [dateRange]);
+
+  const fetchAnalytics = async () => {
+    setLoading(true);
+    try {
+      const data = await getAnalyticsData(dateRange);
+      setAnalyticsData(data);
+    } catch (error) {
+      console.error('Error fetching analytics:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const selectedOption = dateRangeOptions.find((opt) => opt.value === dateRange);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading analytics...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!analyticsData) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <p className="text-gray-600">Failed to load analytics data</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header with Date Range Selector */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+              <BarChart3 className="text-white w-5 h-5" />
+            </div>
+            Analytics Dashboard
+          </h1>
+          <p className="text-sm text-gray-600 mt-1">Track platform growth and user engagement metrics</p>
+        </div>
+
+        {/* Date Range Selector */}
+        <div className="relative">
+          <button
+            onClick={() => setShowDatePicker(!showDatePicker)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 rounded-lg hover:border-gray-400 transition-colors shadow-sm"
+          >
+            <Calendar className="w-4 h-4 text-gray-600" />
+            <span className="font-medium text-gray-900">{selectedOption?.label}</span>
+            <ChevronDown className={`w-4 h-4 text-gray-600 transition-transform ${showDatePicker ? 'rotate-180' : ''}`} />
+          </button>
+
+          {showDatePicker && (
+            <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-xl z-10">
+              {dateRangeOptions.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => {
+                    setDateRange(option.value);
+                    setShowDatePicker(false);
+                  }}
+                  className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                    dateRange === option.value ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-gray-700'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Posts Analytics */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-blue-200">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 bg-blue-600 rounded-xl flex items-center justify-center shadow-md">
+              <FileText className="text-white w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Posts Performance</h2>
+              <p className="text-sm text-gray-600">Content creation and engagement metrics</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <MetricCard
+              title="Total Posts"
+              icon={<FileText className="w-5 h-5 text-blue-600" />}
+              metric={analyticsData.posts.total}
+              color="blue"
+            />
+
+            <MetricCard
+              title="Events"
+              icon={<Calendar className="w-5 h-5 text-purple-600" />}
+              metric={analyticsData.posts.events}
+              color="purple"
+            />
+
+            <MetricCard
+              title="Announcements"
+              icon={<Megaphone className="w-5 h-5 text-orange-600" />}
+              metric={analyticsData.posts.announcements}
+              color="orange"
+            />
+
+            <MetricCard
+              title="Regular Posts"
+              icon={<FileText className="w-5 h-5 text-blue-600" />}
+              metric={analyticsData.posts.regular}
+              color="blue"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Business Analytics */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="px-6 py-4 bg-gradient-to-r from-indigo-50 to-indigo-100 border-b border-indigo-200">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 bg-indigo-600 rounded-xl flex items-center justify-center shadow-md">
+              <Store className="text-white w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Business Growth</h2>
+              <p className="text-sm text-gray-600">Merchant registration and verification trends</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <MetricCard
+              title="Total Businesses"
+              icon={<Store className="w-5 h-5 text-indigo-600" />}
+              metric={analyticsData.businesses.total}
+              color="indigo"
+            />
+
+            <MetricCard
+              title="New Registrations"
+              icon={<Activity className="w-5 h-5 text-indigo-600" />}
+              metric={analyticsData.businesses.registered}
+              color="indigo"
+            />
+
+            <MetricCard
+              title="Approved"
+              icon={<TrendingUp className="w-5 h-5 text-green-600" />}
+              metric={analyticsData.businesses.approved}
+              color="green"
+            />
+
+            <MetricCard
+              title="Banned"
+              icon={<TrendingDown className="w-5 h-5 text-red-600" />}
+              metric={analyticsData.businesses.banned}
+              color="red"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Products & Users */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Products */}
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-6 py-4 bg-gradient-to-r from-purple-50 to-purple-100 border-b border-purple-200">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-purple-600 rounded-xl flex items-center justify-center shadow-md">
+                <Package className="text-white w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">Product Listings</h2>
+                <p className="text-sm text-gray-600">Marketplace inventory growth</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <MetricCard
+                title="Total Products"
+                icon={<Package className="w-5 h-5 text-purple-600" />}
+                metric={analyticsData.products.total}
+                color="purple"
+              />
+              <MetricCard
+                title="Active Products"
+                icon={<Activity className="w-5 h-5 text-purple-600" />}
+                metric={analyticsData.products.active}
+                color="purple"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Users */}
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="px-6 py-4 bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-green-600 rounded-xl flex items-center justify-center shadow-md">
+                <Users className="text-white w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">User Growth</h2>
+                <p className="text-sm text-gray-600">Community expansion metrics</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <MetricCard
+                title="Total Users"
+                icon={<Users className="w-5 h-5 text-green-600" />}
+                metric={analyticsData.users.total}
+                color="green"
+              />
+              <MetricCard
+                title="Active Users"
+                icon={<Activity className="w-5 h-5 text-green-600" />}
+                metric={analyticsData.users.active}
+                color="green"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Insights Summary */}
+      <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl border border-blue-200 p-6">
+        <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <Activity className="w-5 h-5 text-blue-600" />
+          Key Insights
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <InsightCard
+            title="Content Growth"
+            value={analyticsData.posts.total.current}
+            subtitle="posts created"
+            trend={analyticsData.posts.total.trend}
+            percentage={analyticsData.posts.total.percentageChange}
+          />
+          <InsightCard
+            title="Business Ecosystem"
+            value={analyticsData.businesses.registered.current}
+            subtitle="new businesses joined"
+            trend={analyticsData.businesses.registered.trend}
+            percentage={analyticsData.businesses.registered.percentageChange}
+          />
+          <InsightCard
+            title="Marketplace Activity"
+            value={analyticsData.products.total.current}
+            subtitle="products listed"
+            trend={analyticsData.products.total.trend}
+            percentage={analyticsData.products.total.percentageChange}
+          />
+          <InsightCard
+            title="Community Growth"
+            value={analyticsData.users.total.current}
+            subtitle="users registered"
+            trend={analyticsData.users.total.trend}
+            percentage={analyticsData.users.total.percentageChange}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Metric Card Component
+interface MetricCardProps {
+  title: string;
+  icon: React.ReactNode;
+  metric: AnalyticsMetric;
+  color: 'blue' | 'indigo' | 'purple' | 'orange' | 'green' | 'red';
+  large?: boolean;
+}
+
+const MetricCard: React.FC<MetricCardProps> = ({ title, icon, metric, color, large = false }) => {
+  const getTrendColor = (trend: 'up' | 'down' | 'neutral') => {
+    if (trend === 'up') return 'text-green-600 bg-green-50 border-green-200';
+    if (trend === 'down') return 'text-red-600 bg-red-50 border-red-200';
+    return 'text-gray-600 bg-gray-50 border-gray-200';
+  };
+
+  const getTrendIcon = (trend: 'up' | 'down' | 'neutral') => {
+    if (trend === 'up') return <TrendingUp className="w-3.5 h-3.5" />;
+    if (trend === 'down') return <TrendingDown className="w-3.5 h-3.5" />;
+    return <Minus className="w-3.5 h-3.5" />;
+  };
+
+  const colorClasses = {
+    blue: 'bg-blue-50 border-blue-100',
+    indigo: 'bg-indigo-50 border-indigo-100',
+    purple: 'bg-purple-50 border-purple-100',
+    orange: 'bg-orange-50 border-orange-100',
+    green: 'bg-green-50 border-green-100',
+    red: 'bg-red-50 border-red-100',
+  };
+
+  return (
+    <div className={`${colorClasses[color]} rounded-lg p-4 border shadow-sm`}>
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          {icon}
+          <span className="text-sm font-semibold text-gray-700">{title}</span>
+        </div>
+      </div>
+
+      <div className={`${large ? 'text-4xl' : 'text-3xl'} font-bold text-gray-900 mb-2`}>
+        {metric.current.toLocaleString()}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <div className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold border ${getTrendColor(metric.trend)}`}>
+          {getTrendIcon(metric.trend)}
+          <span>{Math.abs(metric.percentageChange).toFixed(1)}%</span>
+        </div>
+        <span className="text-xs text-gray-600">vs previous period</span>
+      </div>
+
+      <div className="mt-2 text-xs text-gray-500">
+        Previous: <span className="font-semibold">{metric.previous.toLocaleString()}</span>
+      </div>
+    </div>
+  );
+};
+
+// Insight Card Component
+interface InsightCardProps {
+  title: string;
+  value: number;
+  subtitle: string;
+  trend: 'up' | 'down' | 'neutral';
+  percentage: number;
+}
+
+const InsightCard: React.FC<InsightCardProps> = ({ title, value, subtitle, trend, percentage }) => {
+  const getTrendColor = (trend: 'up' | 'down' | 'neutral') => {
+    if (trend === 'up') return 'text-green-600';
+    if (trend === 'down') return 'text-red-600';
+    return 'text-gray-600';
+  };
+
+  const getTrendIcon = (trend: 'up' | 'down' | 'neutral') => {
+    if (trend === 'up') return <TrendingUp className="w-4 h-4" />;
+    if (trend === 'down') return <TrendingDown className="w-4 h-4" />;
+    return <Minus className="w-4 h-4" />;
+  };
+
+  return (
+    <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+      <div className="flex items-start justify-between mb-3">
+        <div>
+          <h4 className="text-sm font-semibold text-gray-700 mb-1">{title}</h4>
+          <p className="text-2xl font-bold text-gray-900">{value.toLocaleString()}</p>
+          <p className="text-xs text-gray-600 mt-1">{subtitle}</p>
+        </div>
+        <div className={`flex items-center gap-1 ${getTrendColor(trend)}`}>
+          {getTrendIcon(trend)}
+          <span className="text-sm font-bold">{Math.abs(percentage).toFixed(1)}%</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Analytics;
