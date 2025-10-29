@@ -10,15 +10,15 @@ const AdminTopbar = () => {
   const [showUserDropdown, setShowUserDropdown] = useState(false);
 
   const handleSignOut = async () => {
-    await signOut();
+    await signOut.mutateAsync();
     navigate('/');
   };
 
   return (
-    <header className="bg-white border-b border-gray-200 px-4 sticky top-0 z-20">
-      <div className="flex items-center justify-between h-12">
-        {/* Left: Page title - Minimal */}
-        <h2 className="text-sm font-semibold text-gray-900">{user?.role === UserRole.ADMIN? "Dashboard" : "overview"}</h2>
+    <header className="bg-white border-b border-gray-200 px-5 md:px-8 sticky top-0 z-20">
+      <div className="flex items-center justify-between h-14 md:h-16">
+        {/* Left: Page title - Minimal, hidden on mobile when menu button is visible */}
+        <h2 className="text-lg md:text-xl font-semibold text-gray-900 ml-8 md:ml-0">{user?.role === UserRole.ADMIN ? "Dashboard" : "Overview"}</h2>
 
         {/* Right: User dropdown */}
         <div className="flex items-center gap-2">
@@ -31,14 +31,14 @@ const AdminTopbar = () => {
               <img
                 src={user?.photoURL || 'https://ui-avatars.com/api/?name=Admin&background=1E3A8A&color=fff'}
                 alt="Admin"
-                className="w-7 h-7 rounded-md"
+                className="w-9 h-9 rounded-full"
               />
               <div className="text-left hidden sm:block">
                 <p className="text-xs font-medium text-gray-900 leading-tight max-w-[120px] truncate">
                   {user?.name || 'Admin'}
                 </p>
               </div>
-              <ChevronDown className={`text-gray-400 text-sm transition-transform ${showUserDropdown ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`text-gray-400 w-5 h-5 transition-transform ${showUserDropdown ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Dropdown Menu */}

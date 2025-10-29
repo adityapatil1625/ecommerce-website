@@ -11,12 +11,22 @@ const FloatingActionButton = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMerging, setIsMerging] = useState(false);
 
-  // Hide on operations routes
-  if (!isAuthenticated || location.pathname.startsWith('/operations')) return null;
+  // Show FAB only on specific routes: '/', '/marketplace', '/about' (why page), and '/create-post'
+  const allowedRoutes = ['/', '/marketplace', '/about', '/create-post', '/profile'];
+  const isAllowedRoute = allowedRoutes.some(route => {
+    if (route === '/marketplace') {
+      return location.pathname.startsWith('/marketplace');
+    }
+    return location.pathname === route;
+  });
+
+  if(loading) return null;
+
+  if (!isAuthenticated || !isAllowedRoute) return null;
 
   const handleMainClick = () => {
     setIsMenuOpen(!isMenuOpen);

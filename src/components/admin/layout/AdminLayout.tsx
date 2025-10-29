@@ -13,12 +13,12 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
       <AdminSidebar />
 
       {/* Main content area */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col w-full md:w-auto">
         {/* Topbar */}
         <AdminTopbar />
 
-        {/* Page content */}
-        <main className="flex-1 p-4 overflow-y-auto">
+        {/* Page content with responsive padding */}
+        <main className="flex-1 p-3 md:p-4 overflow-y-auto overflow-x-hidden">
           {children}
         </main>
       </div>

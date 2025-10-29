@@ -6,6 +6,137 @@ import { getUsers, updateUserRole, verifyUser, toggleUserVerified } from '@servi
 import { useAuth } from '@hooks/useAuth';
 import toast from 'react-hot-toast';
 
+// UserCard Component - Reusable mobile card view
+const UserCard = ({
+  user,
+  currentUserId,
+  isMenuOpen,
+  onToggleMenu,
+  onViewDetails,
+  onRoleChange,
+  onVerifyToggle,
+}: {
+  user: User;
+  currentUserId?: string;
+  isMenuOpen: boolean;
+  onToggleMenu: () => void;
+  onViewDetails: () => void;
+  onRoleChange: (newRole: UserRole) => void;
+  onVerifyToggle: () => void;
+}) => {
+  const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
+
+  return (
+    <div className="p-4">
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm flex-shrink-0">
+            {user.photoURL ? (
+              <img src={user.photoURL} alt={user.name} className="w-10 h-10 rounded-full object-cover" />
+            ) : (
+              user.name?.charAt(0)?.toUpperCase() || 'U'
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-medium text-gray-900 truncate">{user.name}</p>
+            <p className="text-xs text-gray-500 truncate">{user.email || user.phoneNumber || 'No contact'}</p>
+          </div>
+        </div>
+        <div className="relative ml-2" onClick={(e) => e.stopPropagation()}>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleMenu();
+            }}
+            className="p-1.5 rounded-md hover:bg-gray-100 transition-colors"
+          >
+            <MoreVertical className="w-5 h-5 text-gray-600" />
+          </button>
+          {isMenuOpen && (
+            <div className="absolute right-0 mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+              <div className="py-1">
+                <button
+                  onClick={onViewDetails}
+                  className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                >
+                  <Eye className="w-4 h-4" />
+                  View Details
+                </button>
+                <div className="border-t border-gray-100 my-1" />
+                <div className="px-4 py-2">
+                  <label className="text-xs text-gray-500 block mb-1">Change Role</label>
+                  <select
+                    value={userRole}
+                    onChange={(e) => onRoleChange(e.target.value as UserRole)}
+                    disabled={user.uid === currentUserId}
+                    className={`w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary ${
+                      user.uid === currentUserId ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'
+                    }`}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <option value={UserRole.ADMIN}>Admin</option>
+                    <option value={UserRole.BUSINESS_OWNER}>Business Owner</option>
+                    <option value={UserRole.USER}>User</option>
+                  </select>
+                </div>
+                <div className="border-t border-gray-100 my-1" />
+                <button
+                  onClick={onVerifyToggle}
+                  disabled={user.uid === currentUserId}
+                  className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
+                    user.uid === currentUserId
+                      ? 'text-gray-400 cursor-not-allowed'
+                      : user.isVerified
+                      ? 'text-orange-600 hover:bg-orange-50'
+                      : 'text-green-600 hover:bg-green-50'
+                  }`}
+                >
+                  {user.isVerified ? (
+                    <>
+                      <ShieldAlert className="w-4 h-4" />
+                      Unverify User
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-4 h-4" />
+                      Verify User
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="space-y-2 text-sm">
+        <div className="flex items-center justify-between">
+          <span className="text-gray-600">Location:</span>
+          <span className="text-gray-900 font-medium">{user.location || 'N/A'}</span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-gray-600">Role:</span>
+          <span className={`px-2 py-1 rounded text-xs font-medium ${getRoleBadgeColor(userRole)}`}>
+            {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-gray-600">Status:</span>
+          <div className="flex items-center gap-2">
+            {user.isVerified && (
+              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-green-50 rounded-full">
+                <ShieldCheck className="w-3 h-3 text-green-600" />
+                <span className="text-xs font-medium text-green-700">Verified</span>
+              </div>
+            )}
+            {user.isPrivate && <Lock className="w-4 h-4 text-gray-400" />}
+            {!user.isVerified && !user.isPrivate && <span className="text-xs text-gray-400">—</span>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const UsersManagement = () => {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
@@ -178,8 +309,35 @@ const UsersManagement = () => {
             <p className="text-gray-500">No users found</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <>
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-gray-200">
+              {filteredUsers.map((user) => (
+                <UserCard
+                  key={user.uid}
+                  user={user}
+                  currentUserId={currentUser?.uid}
+                  isMenuOpen={openMenuUserId === user.uid}
+                  onToggleMenu={() => setOpenMenuUserId(openMenuUserId === user.uid ? null : user.uid)}
+                  onViewDetails={() => {
+                    setSelectedUser(user);
+                    setOpenMenuUserId(null);
+                  }}
+                  onRoleChange={(newRole) => {
+                    handleRoleChange(user.uid, newRole, user.name);
+                    setOpenMenuUserId(null);
+                  }}
+                  onVerifyToggle={() => {
+                    handleVerifyUser(user.uid, user.isVerified, user.name);
+                    setOpenMenuUserId(null);
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
@@ -320,7 +478,8 @@ const UsersManagement = () => {
                 })}
               </tbody>
             </table>
-          </div>
+            </div>
+          </>
         )}
       </div>
 
