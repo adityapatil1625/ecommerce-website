@@ -273,7 +273,7 @@ export const getBusinessProducts = async (
     const q = query(
       collection(db, PRODUCTS_COLLECTION),
       where('businessId', '==', businessId),
-      where('Active', '==', true), // Filter out soft-deleted
+      where('active', '==', true), // Filter out soft-deleted
       orderBy('createdAt', 'desc')
     );
     const snapshot = await getDocs(q);
@@ -308,7 +308,7 @@ export const getProductsByUserId = async (userId: string): Promise<Product[]> =>
       const q = query(
         collection(db, PRODUCTS_COLLECTION),
         where('businessId', 'in', chunk),
-        where('Active', '==', true) // Filter out soft-deleted
+        where('active', '==', true) // Filter out soft-deleted
       );
 
       const snapshot = await getDocs(q);
@@ -344,7 +344,7 @@ export const getAllProducts = async (
       collection(db, PRODUCTS_COLLECTION),
       orderBy('createdAt', 'desc'),
       where('isAvailable', '==', true),
-      where('Active', '==', true), // Filter out soft-deleted
+      where('active', '==', true), // Filter out soft-deleted
       limit(limitCount)
     );
     const snapshot = await getDocs(q);
