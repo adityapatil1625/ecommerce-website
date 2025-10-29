@@ -364,7 +364,7 @@ const Header = () => {
           }`}
         >
           {isActive('/marketplace') ? <ShoppingBag className="text-2xl" /> : <ShoppingBag className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">{t('nav.market')}</span>
+          <span className="text-xs font-medium mt-0.5">{t('nav.marketplace')}</span>
         </Link>
 
         <Link
