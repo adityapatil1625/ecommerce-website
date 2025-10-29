@@ -65,19 +65,19 @@ export const createProduct = async (
       specification: data.specification || [],
 
       categories: data.categories,
-      tags: data.tags,
+      tags: data.tags || [],
       images: imageUrls,
-      
+
       priceRange: data.priceRange,
 
       isAvailable: true,
-     active: true, 
-      isEnabled: true, 
+      active: true,
+      isEnabled: true,
 
-      inquiryCount: 0, 
-      inquiries: [], 
+      inquiryCount: 0,
+      inquiries: [],
 
-      deletedAt: null, 
+      deletedAt: null,
       createdAt: serverTimestamp() as Timestamp,
       updatedAt: serverTimestamp() as Timestamp,
 
@@ -164,7 +164,7 @@ export const updateProduct = async (
     // 5. Update business analytics ifactivestatus changed
     // Checks if the *combination* of isAvailable andactivehas changed
     const wasActive = product.isAvailable && product.active;
-    
+
     // Use new data value if present, otherwise fall back to existing product value
     const newIsAvailable = data.isAvailable !== undefined ? data.isAvailable : product.isAvailable;
     const newIsActive = data.active !== undefined ? data.active : product.active;
@@ -213,7 +213,7 @@ export const deleteProduct = async (
 
     // 1. Mark product as inactive and set deletedAt timestamp
     batch.update(productRef, {
-     active: false,
+      active: false,
       deletedAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -223,7 +223,7 @@ export const deleteProduct = async (
     batch.update(businessRef, {
       // Do not decrement totalProducts on soft delete
       // 'analytics.totalProducts': increment(-1), 
-      
+
       // DecrementactiveProducts only if it wasactiveand available
       'analytics.activeProducts': increment(product.isAvailable && product.active ? -1 : 0),
       'analytics.lastUpdated': serverTimestamp(),
@@ -255,7 +255,7 @@ export const getProduct = async (productId: string): Promise<Product | null> => 
     if (!product.active) {
       return null;
     }
-    
+
     return product;
   } catch (error) {
     console.error('Error getting product:', error);
@@ -297,7 +297,7 @@ export const getProductsByUserId = async (userId: string): Promise<Product[]> =>
 
     const businessIds = businesses.map((b) => b.id);
     const allProducts: Product[] = [];
-    
+
     // Firestore 'in' queries are limited to 30 items.
     // We must chunk the business IDs into groups of 30.
     const CHUNK_SIZE = 30;
@@ -326,7 +326,7 @@ export const getProductsByUserId = async (userId: string): Promise<Product[]> =>
     });
 
     return allProducts;
-    
+
   } catch (error) {
     console.error('Error getting products by user ID:', error);
     throw error;

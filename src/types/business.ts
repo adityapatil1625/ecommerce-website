@@ -157,7 +157,7 @@ export interface BusinessRegistrationData {
  */
 export interface PriceRange {
   min: number;
-  max: number;
+  max?: number;
 }
 
 export interface specificationType {
@@ -172,7 +172,7 @@ export interface Product {
 
   name: string;
   description: string;
-  specification: specificationType[]; 
+  specification: specificationType[];
 
   categories: BusinessCategory[];
   tags: string[];
@@ -203,10 +203,10 @@ export interface ProductCreateData {
   specification?: specificationType[]
 
   categories: BusinessCategory[];
-  tags: string[];
+  tags?: string[];
   images?: File[];
 
-  priceRange: PriceRange; 
+  priceRange: PriceRange;
 }
 
 /**
