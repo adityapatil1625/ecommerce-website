@@ -65,8 +65,8 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Compact KPI Cards - Top Row */}
-      <div className="grid grid-cols-4 gap-4">
+      {/* Compact KPI Cards - 2x2 Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {/* Pending Posts - Highlighted */}
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-200 p-4 hover:shadow-sm transition-all">
           <div className="flex items-center gap-3 mb-3">
@@ -136,10 +136,10 @@ const AdminDashboard = () => {
         </div>
 
         {/* Horizontal Menu Items */}
-        <div className="flex border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row border-b border-gray-200">
           <button
             onClick={() => toggleAction('posts')}
-            className={`flex-1 px-6 py-4 flex items-center justify-center gap-3 border-r border-gray-200 transition-colors ${
+            className={`flex-1 px-6 py-4 flex items-center justify-start sm:justify-center gap-3 border-b sm:border-b-0 sm:border-r border-gray-200 transition-colors ${
               expandedAction === 'posts' ? 'bg-orange-50 border-b-2 border-b-orange-500' : 'hover:bg-gray-50'
             }`}
           >
@@ -159,7 +159,7 @@ const AdminDashboard = () => {
 
           <button
             onClick={() => toggleAction('businesses')}
-            className={`flex-1 px-6 py-4 flex items-center justify-center gap-3 border-r border-gray-200 transition-colors ${
+            className={`flex-1 px-6 py-4 flex items-center justify-start sm:justify-center gap-3 border-b sm:border-b-0 sm:border-r border-gray-200 transition-colors ${
               expandedAction === 'businesses' ? 'bg-blue-50 border-b-2 border-b-blue-500' : 'hover:bg-gray-50'
             }`}
           >
@@ -179,7 +179,7 @@ const AdminDashboard = () => {
 
           <button
             onClick={() => toggleAction('users')}
-            className={`flex-1 px-6 py-4 flex items-center justify-center gap-3 transition-colors ${
+            className={`flex-1 px-6 py-4 flex items-center justify-start sm:justify-center gap-3 border-b sm:border-b-0 sm:transition-colors ${
               expandedAction === 'users' ? 'bg-gray-50 border-b-2 border-b-gray-500' : 'hover:bg-gray-50'
             }`}
           >

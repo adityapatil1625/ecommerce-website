@@ -12,11 +12,12 @@ import EditPostModal from '@components/feed/EditPostModal';
 import { getBusinessesByOwnerId } from '@services/firebase/business';
 import { Pencil, FileText, ShoppingBag, Trash2, MoreVertical, Check } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
-import { Business} from '@/types/business'; 
+import { Business} from '@/types/business';
 import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
 import toast from 'react-hot-toast';
 import { ProfileBusinessCard } from '@/components/business/ProfileBusinessCard';
+import ContentLayout from '@components/common/ContentLayout';
 
 
 const Profile = () => {
@@ -225,9 +226,9 @@ const Profile = () => {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 -mt-14 md:mt-0 pt-14 md:pt-0">
+      <ContentLayout showSideNav={false}>
         {/* Cover Banner - Compact */}
-        <div className="relative -mx-4 md:-mx-8 lg:-mx-12">
+        <div className="relative -mx-4 md:-mx-6">
           <div
             className="h-24 md:h-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden"
             style={{
@@ -397,7 +398,7 @@ const Profile = () => {
         </div>
 
         {/* Content */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-6 py-8">
           <AnimatePresence mode="wait">
             {activeTab === 'posts' && (
               <motion.div
@@ -545,7 +546,7 @@ const Profile = () => {
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </ContentLayout>
 
       {showEditForm && (
         <RegistrationForm

@@ -1,5 +1,11 @@
 import { Timestamp } from 'firebase/firestore';
 
+export enum PostType {
+  POST = 'post',
+  EVENT = 'event',
+  ANNOUNCEMENT = 'announcement',
+}
+
 export type FeedType = 'text' | 'image' | 'video' | 'event' | 'announcement';
 export type FeedCategory = 'post' | 'event' | 'announcement';
 

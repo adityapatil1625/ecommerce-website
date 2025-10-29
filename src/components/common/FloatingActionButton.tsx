@@ -4,23 +4,35 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import styles from './FloatingActionButton.module.scss';
+import { PostType } from '@/types/feed';
+
 
 const FloatingActionButton = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMerging, setIsMerging] = useState(false);
 
-  // Hide on operations routes
-  if (!isAuthenticated || location.pathname.startsWith('/operations')) return null;
+  // Show FAB only on specific routes: '/', '/marketplace', '/about' (why page), and '/create-post'
+  const allowedRoutes = ['/', '/marketplace', '/about', '/create-post', '/profile'];
+  const isAllowedRoute = allowedRoutes.some(route => {
+    if (route === '/marketplace') {
+      return location.pathname.startsWith('/marketplace');
+    }
+    return location.pathname === route;
+  });
+
+  if(loading) return null;
+
+  if (!isAuthenticated || !isAllowedRoute) return null;
 
   const handleMainClick = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  const handleMenuItemClick = (postType: 'post' | 'event' | 'announcement') => {
+  const handleMenuItemClick = (postType: PostType) => {
     setIsMerging(true);
     setTimeout(() => {
       navigate(`/create-post?postType=${postType}`);
@@ -34,35 +46,31 @@ const FloatingActionButton = () => {
   // Closing: Announcement (0ms) → Event (80ms) → Post (160ms)
   const menuItems = [
     {
-      type: 'post' as const,
-      icon: FileText,
-      label: 'Post',
+      type: PostType.ANNOUNCEMENT,
+      icon: Megaphone,
+      label: 'Announcement',
     },
     {
-      type: 'event' as const,
+      type: PostType.EVENT,
       icon: Calendar,
       label: 'Event',
     },
     {
-      type: 'announcement' as const,
-      icon: Megaphone,
-      label: 'Announcement',
+      type: PostType.POST,
+      icon: FileText,
+      label: 'Post',
     },
+    
+    
   ];
 
   return (
     <>
-      {/* Backdrop */}
-      {isMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/30 z-[998] animate-fadeIn"
-          onClick={() => setIsMenuOpen(false)}
-        />
-      )}
+  
 
       {/* Menu Items */}
       {isMenuOpen && (
-        <div className="fixed bottom-[94px] right-6 flex flex-col gap-3 z-[999] md:bottom-[94px] md:right-6 max-md:bottom-[138px] max-md:right-4">
+        <div className="fixed bottom-[94px] right-6 flex flex-col gap-3 z-[999] md:bottom-[94px] md:right-8 max-md:bottom-[138px] max-md:right-5">
           {menuItems.map((item, index) => {
             const Icon = item.icon;
             const delay = isMerging ? (menuItems.length - 1 - index) * 0.08 : index * 0.08;

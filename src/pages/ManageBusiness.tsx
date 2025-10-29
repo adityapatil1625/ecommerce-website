@@ -27,7 +27,7 @@ import toast from 'react-hot-toast';
 
 type TabType = BusinessStatus | 'all';
 
-// Helper component for Document Links (from BusinessManagement)
+// Helper component for Document Links (Mobile Responsive)
 const DocumentLink = ({
   href,
   label,
@@ -37,17 +37,17 @@ const DocumentLink = ({
   label: string;
   fileName?: string;
 }) => (
-  <div className="flex items-center gap-4">
-    <span className="text-gray-600 w-32 flex-shrink-0">{label}:</span>
+  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+    <span className="text-gray-600 sm:w-32 flex-shrink-0 text-xs sm:text-sm">{label}:</span>
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-medium text-blue-600 hover:underline flex items-center gap-1.5 truncate"
+      className="font-medium text-blue-600 hover:underline flex items-center gap-1.5 break-all text-xs sm:text-sm"
       title={fileName || 'View document'}
     >
-      <LinkIcon size={14} />
-      <span className="truncate">{fileName || 'View Document'}</span>
+      <LinkIcon size={14} className="flex-shrink-0" />
+      <span className="break-all">{fileName || 'View Document'}</span>
     </a>
   </div>
 );
@@ -168,7 +168,7 @@ const ManageBusiness = () => {
     rejected: 0,
     banned: 0,
   };
-  
+
   for (const { status } of allBusinesses) {
     switch (status) {
       case BusinessStatus.PENDING_VERIFICATION:
@@ -184,7 +184,7 @@ const ManageBusiness = () => {
         stats.banned++;
         break;
     }
-  
+  }
 
   // Renders the list of businesses.
   // Uses a responsive approach: cards on mobile, table on desktop.
@@ -532,23 +532,23 @@ const ManageBusiness = () => {
         {renderBusinessList()}
       </div>
 
-      {/* Detail Modal (Copied from BusinessManagement) */}
+      {/* Detail Modal (Responsive and Mobile-Optimized) */}
       {showDetailModal && selectedBusiness && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-xl max-w-4xl w-full my-8">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center">
-                    <Store className="text-blue-600" size={32} />
+          <div className="bg-white rounded-xl max-w-4xl w-full my-4 md:my-8 max-h-[95vh] overflow-hidden flex flex-col">
+            <div className="p-4 md:p-6 border-b border-gray-200 flex-shrink-0">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3 md:gap-4 flex-1 min-w-0">
+                  <div className="w-12 h-12 md:w-16 md:h-16 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Store className="text-blue-600" size={24} />
                   </div>
-                  <div>
-                    <h2 className="text-2xl font-bold text-gray-900">
+                  <div className="flex-1 min-w-0">
+                    <h2 className="text-lg md:text-2xl font-bold text-gray-900 break-words">
                       {selectedBusiness.businessName}
                     </h2>
-                    <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
                       <span
-                        className={`px-3 py-1 rounded-full text-sm font-medium ${getBusinessStatusColor(
+                        className={`px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs md:text-sm font-medium ${getBusinessStatusColor(
                           selectedBusiness.status
                         )}`}
                       >
@@ -562,41 +562,41 @@ const ManageBusiness = () => {
                     setShowDetailModal(false);
                     setSelectedBusiness(null);
                   }}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-gray-400 hover:text-gray-600 flex-shrink-0"
                 >
                   <XCircle size={24} />
                 </button>
               </div>
             </div>
 
-            <div className="p-6 max-h-[calc(100vh-200px)] overflow-y-auto">
+            <div className="p-4 md:p-6 overflow-y-auto flex-1">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Owner Information */}
-                <div className="md:col-span-2 bg-gray-50 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <div className="md:col-span-2 bg-gray-50 rounded-lg p-3 md:p-4">
+                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2 text-sm md:text-base">
                     <FileText size={18} />
                     Owner Information
                   </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                    <div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-xs md:text-sm">
+                    <div className="break-words">
                       <span className="text-gray-600">Name:</span>
                       <span className="ml-2 font-medium">
                         {selectedBusiness.ownerName}
                       </span>
                     </div>
-                    <div>
+                    <div className="break-words">
                       <span className="text-gray-600">Phone:</span>
                       <span className="ml-2 font-medium">
                         {selectedBusiness.ownerPhone}
                       </span>
                     </div>
-                    <div>
+                    <div className="break-words">
                       <span className="text-gray-600">Email:</span>
-                      <span className="ml-2 font-medium">
+                      <span className="ml-2 font-medium break-all">
                         {selectedBusiness.ownerEmail}
                       </span>
                     </div>
-                    <div>
+                    <div className="break-words">
                       <span className="text-gray-600">Aadhar:</span>
                       <span className="ml-2 font-medium">
                         {selectedBusiness.ownerAadhar.number}
@@ -615,15 +615,15 @@ const ManageBusiness = () => {
                 </div>
 
                 {/* Business Information */}
-                <div className="md:col-span-2 bg-gray-50 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <div className="md:col-span-2 bg-gray-50 rounded-lg p-3 md:p-4">
+                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2 text-sm md:text-base">
                     <Store size={18} />
                     Business Information
                   </h3>
-                  <div className="space-y-3 text-sm">
+                  <div className="space-y-3 text-xs md:text-sm">
                     <div>
                       <span className="text-gray-600">Address:</span>
-                      <p className="font-medium mt-1">
+                      <p className="font-medium mt-1 break-words">
                         {selectedBusiness.address.street},{' '}
                         {selectedBusiness.address.area}
                         <br />
@@ -632,22 +632,26 @@ const ManageBusiness = () => {
                         {selectedBusiness.address.pincode}
                       </p>
                     </div>
-                    <div className="flex items-center">
-                      <Phone size={14} className="text-gray-600 mr-2" />
-                      <span className="text-gray-600">Contact Phone:</span>
-                      <span className="ml-2 font-medium">
+                    <div className="flex items-start gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <Phone size={14} className="text-gray-600" />
+                        <span className="text-gray-600">Contact Phone:</span>
+                      </div>
+                      <span className="font-medium">
                         {selectedBusiness.contact.phone}
                       </span>
                     </div>
-                    <div className="flex items-center">
-                      <Mail size={14} className="text-gray-600 mr-2" />
-                      <span className="text-gray-600">Contact Email:</span>
-                      <span className="ml-2 font-medium">
+                    <div className="flex items-start gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <Mail size={14} className="text-gray-600" />
+                        <span className="text-gray-600">Contact Email:</span>
+                      </div>
+                      <span className="font-medium break-all">
                         {selectedBusiness.contact.email}
                       </span>
                     </div>
                     {selectedBusiness.gstNumber && (
-                      <div>
+                      <div className="break-words">
                         <span className="text-gray-600">GST Number:</span>
                         <span className="ml-2 font-medium">
                           {selectedBusiness.gstNumber}
@@ -658,12 +662,12 @@ const ManageBusiness = () => {
                 </div>
 
                 {/* Business Documents */}
-                <div className="md:col-span-2 bg-gray-50 rounded-lg p-4">
-                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <div className="md:col-span-2 bg-gray-50 rounded-lg p-3 md:p-4">
+                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2 text-sm md:text-base">
                     <FileText size={18} />
                     Business Documents
                   </h3>
-                  <div className="space-y-2 text-sm">
+                  <div className="space-y-2 text-xs md:text-sm">
                     {selectedBusiness.gstDocument ? (
                       <DocumentLink
                         href={selectedBusiness.gstDocument.url}
@@ -782,6 +786,4 @@ const ManageBusiness = () => {
   );
 };
 
-
-}
 export default ManageBusiness;
