@@ -102,9 +102,8 @@ const Header = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
+    // Don't navigate to posts search - this is people search only
+    // Keep the suggestions dropdown open for user to select a person
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {

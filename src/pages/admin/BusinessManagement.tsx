@@ -38,6 +38,7 @@ const BusinessManagement = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<TabType>('pending');
   const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [allBusinesses, setAllBusinesses] = useState<Business[]>([]); // Store all businesses for counts
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
@@ -48,9 +49,29 @@ const BusinessManagement = () => {
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [categoriesToApprove, setCategoriesToApprove] = useState<BusinessCategory[]>([]);
 
+  // Fetch all businesses on mount for counts
+  useEffect(() => {
+    fetchAllBusinessesForCounts();
+  }, []);
+
   useEffect(() => {
     fetchBusinesses();
   }, [activeTab]);
+
+  const fetchAllBusinessesForCounts = async () => {
+    try {
+      // Fetch all business types in parallel for accurate counts
+      const [pending, approved, banned] = await Promise.all([
+        getPendingBusinesses(),
+        getVerifiedBusinesses(),
+        getBannedBusinesses(),
+      ]);
+
+      setAllBusinesses([...pending, ...approved, ...banned]);
+    } catch (error) {
+      console.error('Error fetching all businesses for counts:', error);
+    }
+  };
 
   const fetchBusinesses = async () => {
     setLoading(true);
@@ -66,6 +87,9 @@ const BusinessManagement = () => {
       }
 
       setBusinesses(data);
+
+      // Also refresh all businesses for updated counts
+      fetchAllBusinessesForCounts();
     } catch (error) {
       console.error('Error fetching businesses:', error);
       toast.error('Failed to load businesses');
@@ -186,10 +210,11 @@ const BusinessManagement = () => {
 
   
 
+  // Calculate stats from allBusinesses, not just current tab
   const stats = {
-    pending: businesses.filter((b) => b.status === BusinessStatus.PENDING_VERIFICATION).length,
-    approved: businesses.filter((b) => b.status === BusinessStatus.VERIFIED).length,
-    banned: businesses.filter((b) => b.status === BusinessStatus.BANNED).length,
+    pending: allBusinesses.filter((b) => b.status === BusinessStatus.PENDING_VERIFICATION).length,
+    approved: allBusinesses.filter((b) => b.status === BusinessStatus.VERIFIED).length,
+    banned: allBusinesses.filter((b) => b.status === BusinessStatus.BANNED).length,
   };
 
   return (
