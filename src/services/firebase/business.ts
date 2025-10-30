@@ -17,10 +17,6 @@ import {
   Business,
   BusinessRegistrationData,
   BusinessDocument,
-  Product,
-  ProductCreateData,
-  ProductUpdateData,
-  CategoryRequest,
 } from '@/types/business';
 import {
   BusinessStatus,
@@ -236,9 +232,11 @@ export const getPendingBusinesses = async (): Promise<Business[]> => {
       const businesses: Business[] = [];
 
       allDocs.forEach((doc) => {
-        const data = doc.data() as Business;
+        const data = doc.data();
+
         if (data.status === BusinessStatus.PENDING_VERIFICATION) {
-          businesses.push({ id: doc.id, ...data });
+          // 2. Add 'as Business' to the final, combined object
+          businesses.push({ id: doc.id, ...data } as Business);
         }
       });
 
@@ -279,9 +277,11 @@ export const getVerifiedBusinesses = async (): Promise<Business[]> => {
       const businesses: Business[] = [];
 
       allDocs.forEach((doc) => {
-        const data = doc.data() as Business;
+        const data = doc.data();
+
         if (data.status === BusinessStatus.VERIFIED && data.isActive === true) {
-          businesses.push({ id: doc.id, ...data });
+          // 2. Add the 'as Business' cast to the final object
+          businesses.push({ id: doc.id, ...data } as Business);
         }
       });
 
@@ -357,7 +357,7 @@ export const verifyBusiness = async (
     // Update user role to BUSINESS_OWNER
     const userRef = doc(db, USERS_COLLECTION, business.ownerId);
     await updateDoc(userRef, {
-      role: userRole === UserRole.ADMIN ? UserRole.ADMIN :UserRole.BUSINESS_OWNER,
+      role: UserRole.BUSINESS_OWNER,
       hasPendingBusinessRegistration: false,
       updatedAt: serverTimestamp(),
     });
@@ -402,95 +402,6 @@ export const rejectBusiness = async (
   }
 };
 
-/**
- * Create product for a business
- */
-export const createProduct = async (
-  businessId: string,
-  userId: string,
-  data: ProductCreateData
-): Promise<string> => {
-  try {
-    const productRef = doc(collection(db, PRODUCTS_COLLECTION));
-    const business = await getBusiness(businessId);
-
-    if (!business) {
-      throw new Error('Business not found');
-    }
-
-    const product: Omit<Product, 'id'> = {
-      businessId,
-      businessName: business.businessName,
-      name: data.name,
-      description: data.description,
-      category: data.category,
-      images: [], // Images handled separately
-      pricingType: data.pricingType,
-      price: data.price,
-      currency: 'INR',
-      isAvailable: true,
-      stock: data.stock,
-      views: 0,
-      contacts: 0,
-      createdAt: Timestamp.now(),
-      updatedAt: Timestamp.now(),
-      createdBy: userId,
-    };
-
-    await setDoc(productRef, product);
-
-    // Update business analytics
-    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
-    await updateDoc(businessRef, {
-      'analytics.totalProducts': increment(1),
-      'analytics.activeProducts': increment(1),
-      'analytics.lastUpdated': Timestamp.now(),
-      updatedAt: Timestamp.now(),
-    });
-
-    return productRef.id;
-  } catch (error) {
-    console.error('Error creating product:', error);
-    throw error;
-  }
-};
-
-/**
- * Get products for a business
- */
-export const getBusinessProducts = async (businessId: string): Promise<Product[]> => {
-  try {
-    const q = query(
-      collection(db, PRODUCTS_COLLECTION),
-      where('businessId', '==', businessId),
-      orderBy('createdAt', 'desc')
-    );
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Product));
-  } catch (error) {
-    console.error('Error getting business products:', error);
-    throw error;
-  }
-};
-
-/**
- * Update product
- */
-export const updateProduct = async (
-  productId: string,
-  data: ProductUpdateData
-): Promise<void> => {
-  try {
-    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
-    await updateDoc(productRef, {
-      ...data,
-      updatedAt: Timestamp.now(),
-    });
-  } catch (error) {
-    console.error('Error updating product:', error);
-    throw error;
-  }
-};
 
 /**
  * Increment business view count
@@ -598,9 +509,11 @@ export const getBannedBusinesses = async (): Promise<Business[]> => {
       const businesses: Business[] = [];
 
       allDocs.forEach((doc) => {
-        const data = doc.data() as Business;
-        if (data.status === BusinessStatus.BANNED) {
-          businesses.push({ id: doc.id, ...data });
+        const data = doc.data();
+
+        if (data.status === BusinessStatus.PENDING_VERIFICATION) {
+          // 2. Cast the *final* object to Business, just like in the try block
+          businesses.push({ id: doc.id, ...data } as Business);
         }
       });
 
