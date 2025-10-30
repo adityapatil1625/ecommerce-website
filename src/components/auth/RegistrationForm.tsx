@@ -3,9 +3,24 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import { uploadProfilePhoto } from '@services/firebase/storage';
 import { villages } from '@data/villages';
-import { User, MapPin, Calendar, Camera, X, Bell } from 'lucide-react';
+import {
+  User,
+  MapPin,
+  Calendar,
+  Camera,
+  X,
+  Bell,
+  Phone,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Timestamp } from 'firebase/firestore';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  registrationFormSchema,
+  RegistrationFormData,
+} from '@/components/validation/RegistrationForm.schema';
+import { UpdateUserData } from '@/types/user';
 
 interface RegistrationFormProps {
   isOpen: boolean;
@@ -14,36 +29,82 @@ interface RegistrationFormProps {
   redirectPath?: string;
 }
 
-const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: RegistrationFormProps) => {
+const RegistrationForm = ({
+  isOpen,
+  onClose,
+  onSuccess,
+  redirectPath,
+}: RegistrationFormProps) => {
   const { t } = useTranslation();
   const { user, updateProfile } = useAuth();
 
-  
-  const formatTimestampForDateInput = (timestamp: Timestamp | { seconds: number, nanoseconds: number } | null | undefined): string => {
-    if (!timestamp || typeof timestamp.seconds !== 'number') {
+  const formatTimestampForDateInput = (
+    dateValue: any | null | undefined
+  ): string => {
+    let date: Date;
+
+    if (!dateValue) {
       return '';
     }
-  
-    const date = new Date(timestamp.seconds * 1000);
+
+    // 1. Check for plain {seconds, ...} object
+    if (
+      typeof dateValue === 'object' &&
+      dateValue !== null &&
+      typeof dateValue.seconds === 'number'
+    ) {
+      date = new Date(dateValue.seconds * 1000);
+    }
+    // 2. Check for Firebase Timestamp class instance
+    else if (typeof (dateValue as Timestamp).toDate === 'function') {
+      date = (dateValue as Timestamp).toDate();
+    }
+    // 3. Check for standard Date object
+    else if (dateValue instanceof Date) {
+      date = dateValue;
+    }
+    // Unrecognized format
+    else {
+      return '';
+    }
+
+    if (isNaN(date.getTime())) {
+      return '';
+    }
+
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
     const day = date.getDate();
     const paddedMonth = String(month).padStart(2, '0');
     const paddedDay = String(day).padStart(2, '0');
-  
+
     return `${year}-${paddedMonth}-${paddedDay}`;
   };
 
-  const [formData, setFormData] = useState({
-    name: user?.name || '',
-    email: user?.email || '',
-    location: user?.location || '',
-    gender: user?.gender || '',
-    dateOfBirth: formatTimestampForDateInput(user?.dateOfBirth as Timestamp | null | undefined) || '',
-    emailNotifications: true,
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<RegistrationFormData>({
+    resolver: zodResolver(registrationFormSchema),
+    defaultValues: {
+      name: user?.name || '',
+      phoneNumber: user?.phoneNumber || '',
+      email: user?.email || '',
+      location: user?.location || '',
+      gender: user?.gender || '',
+      dateOfBirth: formatTimestampForDateInput(user?.dateOfBirth) || '',
+      emailNotifications: user?.emailNotifications ?? true,
+    },
   });
+
   const [profileImage, setProfileImage] = useState<File | null>(null);
-  const [profileImagePreview, setProfileImagePreview] = useState<string | null>(user?.photoURL || null);
+  const [profileImagePreview, setProfileImagePreview] = useState<string | null>(
+    user?.photoURL || null
+  );
+
+  const emailNotifications = watch('emailNotifications');
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -57,38 +118,34 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
     }
   };
 
-
   const removeImage = () => {
     setProfileImage(null);
     setProfileImagePreview(user?.photoURL || null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const onSubmit = async (data: RegistrationFormData) => {
     try {
       let photoURL = user?.photoURL || null;
 
-      // Upload profile image if selected
       if (profileImage && user) {
         photoURL = await uploadProfilePhoto(user.uid, profileImage);
       }
 
-      // Prepare update data
-      const updateData: any = {
-        name: formData.name,
-        email: formData.email || null,
-        location: formData.location,
-        gender: formData.gender,
-        emailNotifications: formData.emailNotifications,
+      const updateData: UpdateUserData = {
+        name: data.name,
+        phoneNumber: data.phoneNumber,
+        email: data.email || null,
+        location: data.location,
+        gender: data.gender,
+        emailNotifications: data.emailNotifications,
       };
 
       if (photoURL) {
         updateData.photoURL = photoURL;
       }
 
-      if (formData.dateOfBirth) {
-        updateData.dateOfBirth = new Date(formData.dateOfBirth);
+      if (data.dateOfBirth) {
+        updateData.dateOfBirth = new Date(data.dateOfBirth);
       }
 
       await updateProfile.mutateAsync(updateData);
@@ -96,21 +153,12 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
       onSuccess?.();
       onClose();
 
-      // Redirect if path provided
       if (redirectPath) {
         window.location.href = redirectPath;
       }
     } catch (error) {
       // Error handled by mutation
     }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
-    });
   };
 
   if (!isOpen || !user) return null;
@@ -136,16 +184,24 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
 
         {/* Scrollable Content */}
         <div className="p-10 pt-10 pb-8 overflow-y-auto">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">{t('auth.registration.title')}</h2>
-          <p className="text-sm text-gray-600 mb-8 text-center">{t('auth.registration.subtitle')}</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2 text-center">
+            {t('auth.registration.title')}
+          </h2>
+          <p className="text-sm text-gray-600 mb-8 text-center">
+            {t('auth.registration.subtitle')}
+          </p>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             {/* Profile Image */}
             <div className="flex flex-col items-center gap-3 mb-2">
               <div className="w-24 h-24 rounded-full overflow-hidden relative border-3 border-gray-200">
                 {profileImagePreview ? (
                   <>
-                    <img src={profileImagePreview} alt="Profile" className="w-full h-full object-cover" />
+                    <img
+                      src={profileImagePreview}
+                      alt="Profile"
+                      className="w-full h-full object-cover"
+                    />
                     {profileImage && (
                       <button
                         type="button"
@@ -165,8 +221,8 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
               <label
                 style={{ color: '#1E3A8A' }}
                 className="flex items-center gap-1.5 text-sm font-medium cursor-pointer transition-colors"
-                onMouseEnter={(e) => e.currentTarget.style.color = '#1E40AF'}
-                onMouseLeave={(e) => e.currentTarget.style.color = '#1E3A8A'}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#1E40AF')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#1E3A8A')}
               >
                 <Camera className="text-lg" />
                 <span>{t('auth.registration.uploadPhoto')}</span>
@@ -180,112 +236,226 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
             </div>
 
             {/* Name */}
-            <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <User className="text-xl text-gray-600 flex-shrink-0" />
-              <input
-                type="text"
-                name="name"
-                placeholder={t('auth.registration.namePlaceholder')}
-                value={formData.name}
-                onChange={handleChange}
-                required
-                className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400"
-                autoFocus
-              />
+            <div>
+              <div
+                className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white"
+                style={{
+                  borderColor: errors.name ? '#EF4444' : '',
+                }}
+                onFocus={(e) =>
+                  (e.currentTarget.style.borderColor = '#1E3A8A')
+                }
+                onBlur={(e) =>
+                  (e.currentTarget.style.borderColor = errors.name
+                    ? '#EF4444'
+                    : '#E2E8F0')
+                }
+              >
+                <User className="text-xl text-gray-600 flex-shrink-0" />
+                <input
+                  type="text"
+                  placeholder={t('auth.registration.namePlaceholder')}
+                  {...register('name')}
+                  className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400"
+                  autoFocus
+                />
+              </div>
+              {errors.name && (
+                <p className="text-red-500 text-xs mt-1 pl-4">
+                  {errors.name.message}
+                </p>
+              )}
             </div>
 
-            {/* Email */}
-            <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <User className="text-xl text-gray-600 flex-shrink-0" />
-              <input
-                type="email"
-                name="email"
-                placeholder={t('auth.registration.emailPlaceholder')}
-                value={formData.email}
-                onChange={handleChange}
-                className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400"
-              />
+            {/* Phone Number (Compulsory) */}
+            <div>
+              <div
+                className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white"
+                style={{
+                  borderColor: errors.phoneNumber ? '#EF4444' : '',
+                }}
+                onFocus={(e) =>
+                  (e.currentTarget.style.borderColor = '#1E3A8A')
+                }
+                onBlur={(e) =>
+                  (e.currentTarget.style.borderColor = errors.phoneNumber
+                    ? '#EF4444'
+                    : '#E2E8F0')
+                }
+              >
+                <Phone className="text-xl text-gray-600 flex-shrink-0" />
+                <input
+                  type="tel"
+                  placeholder={t('auth.registration.phonePlaceholder')}
+                  {...register('phoneNumber')}
+                  maxLength={10}
+                  onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                  }}
+                  className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400"
+                />
+              </div>
+              {errors.phoneNumber && (
+                <p className="text-red-500 text-xs mt-1 pl-4">
+                  {errors.phoneNumber.message}
+                </p>
+              )}
+            </div>
+
+            {/* Email (Optional) */}
+            <div>
+              <div
+                className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white"
+                style={{
+                  borderColor: errors.email ? '#EF4444' : '',
+                }}
+                onFocus={(e) =>
+                  (e.currentTarget.style.borderColor = '#1E3A8A')
+                }
+                onBlur={(e) =>
+                  (e.currentTarget.style.borderColor = errors.email
+                    ? '#EF4444'
+                    : '#E2E8F0')
+                }
+              >
+                <User className="text-xl text-gray-600 flex-shrink-0" />
+                <input
+                  type="email"
+                  placeholder={t('auth.registration.emailPlaceholder')}
+                  {...register('email')}
+                  className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400"
+                />
+              </div>
+              {errors.email && (
+                <p className="text-red-500 text-xs mt-1 pl-4">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
 
             {/* Village */}
-            <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <MapPin className="text-xl text-gray-600 flex-shrink-0" />
-              <select
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                required
-                className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer appearance-none pr-8"
+            <div>
+              <div
+                className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white"
                 style={{
-                  backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")`,
-                  backgroundRepeat: 'no-repeat',
-                  backgroundPosition: 'right 8px center',
-                  backgroundSize: '16px'
+                  borderColor: errors.location ? '#EF4444' : '',
                 }}
+                onFocus={(e) =>
+                  (e.currentTarget.style.borderColor = '#1E3A8A')
+                }
+                onBlur={(e) =>
+                  (e.currentTarget.style.borderColor = errors.location
+                    ? '#EF4444'
+                    : '#E2E8F0')
+                }
               >
-                <option value="">{t('auth.registration.selectVillage')}</option>
-                {villages.map((village) => (
-                  <option key={village.id} value={village.name}>
-                    {village.name}
-                  </option>
-                ))}
-              </select>
+                <MapPin className="text-xl text-gray-600 flex-shrink-0" />
+                <select
+                  {...register('location')}
+                  required
+                  className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer appearance-none pr-8"
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")`,
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'right 8px center',
+                    backgroundSize: '16px',
+                  }}
+                >
+                  <option value="">{t('auth.registration.selectVillage')}</option>
+                  {villages.map((village) => (
+                    <option key={village.id} value={village.name}>
+                      {village.name}
+                    </option> 
+                  ))}
+                </select>
+              </div>
+              {errors.location && (
+                <p className="text-red-500 text-xs mt-1 pl-4">
+                  {errors.location.message}
+                </p>
+              )}
             </div>
 
             {/* Gender */}
-            <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <User className="text-xl text-gray-600 flex-shrink-0" />
-              <select
-                name="gender"
-                value={formData.gender}
-                onChange={handleChange}
-                required
-                className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer appearance-none pr-8"
+            <div>
+              <div
+                className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white"
                 style={{
-                  backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")`,
-                  backgroundRepeat: 'no-repeat',
-                  backgroundPosition: 'right 8px center',
-                  backgroundSize: '16px'
+                  borderColor: errors.gender ? '#EF4444' : '',
                 }}
+                onFocus={(e) =>
+                  (e.currentTarget.style.borderColor = '#1E3A8A')
+                }
+                onBlur={(e) =>
+                  (e.currentTarget.style.borderColor = errors.gender
+                    ? '#EF4444'
+                    : '#E2E8F0')
+                }
               >
-                <option value="">{t('auth.registration.selectGender')}</option>
-                <option value="male">{t('auth.registration.genderMale')}</option>
-                <option value="female">{t('auth.registration.genderFemale')}</option>
-                <option value="other">{t('auth.registration.genderOther')}</option>
-              </select>
+                <User className="text-xl text-gray-600 flex-shrink-0" />
+                <select
+                  {...register('gender')}
+                  required
+                  className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer appearance-none pr-8"
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")`,
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'right 8px center',
+                    backgroundSize: '16px',
+                  }}
+                >
+                  <option value="">{t('auth.registration.selectGender')}</option>
+                  <option value="male">{t('auth.registration.genderMale')}</option>
+                  <option value="female">{t('auth.registration.genderFemale')}</option>
+                  <option value="other">{t('auth.registration.genderOther')}</option>
+                </select>
+              </div>
+              {errors.gender && (
+                <p className="text-red-500 text-xs mt-1 pl-4">
+                  {errors.gender.message}
+                </p>
+              )}
             </div>
 
             {/* Date of Birth */}
-            <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white" style={{ borderColor: '' }} onFocus={(e) => e.currentTarget.style.borderColor = '#1E3A8A'} onBlur={(e) => e.currentTarget.style.borderColor = '#E2E8F0'}>
-              <Calendar className="text-xl text-gray-600 flex-shrink-0" />
-              <input
-                type="date"
-                name="dateOfBirth"
-                placeholder={t('auth.registration.dateOfBirthPlaceholder')}
-                value={formData.dateOfBirth}
-                onChange={handleChange}
-                className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer"
-                max={new Date().toISOString().split('T')[0]}
-              />
+            <div>
+              <div
+                className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white"
+                style={{ borderColor: '' }}
+                onFocus={(e) =>
+                  (e.currentTarget.style.borderColor = '#1E3A8A')
+                }
+                onBlur={(e) => (e.currentTarget.style.borderColor = '#E2E8F0')}
+              >
+                <Calendar className="text-xl text-gray-600 flex-shrink-0" />
+                <input
+                  type="date"
+                  placeholder={t('auth.registration.dateOfBirthPlaceholder')}
+                  {...register('dateOfBirth')}
+                  className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer"
+                  max={new Date().toISOString().split('T')[0]}
+                />
+              </div>
             </div>
 
             {/* Email Notifications */}
             <div
               className="flex items-start gap-3 p-4 bg-gray-50 border rounded-xl cursor-pointer transition-all hover:bg-white"
               style={{
-                borderColor: formData.emailNotifications ? '#1E3A8A' : '#E2E8F0'
+                borderColor: emailNotifications ? '#1E3A8A' : '#E2E8F0',
               }}
             >
               <input
                 type="checkbox"
                 id="emailNotifications"
-                name="emailNotifications"
-                checked={formData.emailNotifications}
-                onChange={handleChange}
+                {...register('emailNotifications')}
                 className="w-5 h-5 mt-0.5 cursor-pointer flex-shrink-0"
                 style={{ accentColor: '#1E3A8A' }}
               />
-              <label htmlFor="emailNotifications" className="flex items-start gap-3 cursor-pointer flex-1">
+              <label
+                htmlFor="emailNotifications"
+                className="flex items-start gap-3 cursor-pointer flex-1"
+              >
                 <Bell className="text-xl text-gray-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <strong className="block text-gray-900 text-sm font-semibold mb-1 leading-normal">
@@ -293,16 +463,20 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                   </strong>
                   <p className="text-[13px] text-gray-600 m-0 leading-relaxed">
                     {t('auth.registration.emailNotificationsDescription')}
-                  </p>
+                  </p> 
+                  {/* ^^^^ THE FIX (was </j>) ^^^^ */}
                 </div>
               </label>
             </div>
 
+            {/* Submit Button */}
             <button
               type="submit"
               style={{
-                backgroundColor: updateProfile?.isPending ? '#9CA3AF' : '#1E3A8A',
-                cursor: updateProfile?.isPending ? 'not-allowed' : 'pointer'
+                backgroundColor: updateProfile?.isPending
+                  ? '#9CA3AF'
+                  : '#1E3A8A',
+                cursor: updateProfile?.isPending ? 'not-allowed' : 'pointer',
               }}
               className="text-white border-0 rounded-xl py-3.5 px-6 text-base font-semibold transition-all mt-2 disabled:opacity-50"
               disabled={updateProfile?.isPending}
@@ -319,7 +493,9 @@ const RegistrationForm = ({ isOpen, onClose, onSuccess, redirectPath }: Registra
                 }
               }}
             >
-              {updateProfile?.isPending ? t('auth.registration.saving') : t('auth.registration.continue')}
+              {updateProfile?.isPending
+                ? t('auth.registration.saving')
+                : t('auth.registration.continue')}
             </button>
           </form>
 
