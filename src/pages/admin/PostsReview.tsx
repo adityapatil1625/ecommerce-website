@@ -13,7 +13,7 @@ const PostsReview = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<PostStatus>(
-    (searchParams.get('status') as PostStatus) || 'pending'
+    (searchParams.get('status') as PostStatus) || 'approved'
   );
   const [openMenuPostId, setOpenMenuPostId] = useState<string | null>(null);
 
@@ -113,29 +113,29 @@ const PostsReview = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Header with Filter Tabs */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Posts Review</h1>
           <p className="text-gray-600 mt-1">Review and moderate community posts</p>
         </div>
-      </div>
 
-      {/* Filter Tabs */}
-      <div className="bg-white rounded-lg border border-gray-200 p-1 inline-flex gap-1">
-        {filters.map((filter) => (
-          <button
-            key={filter.value}
-            onClick={() => handleFilterChange(filter.value)}
-            className={
-              activeFilter === filter.value
-                ? 'px-4 py-2 rounded-md text-sm font-medium transition-colors bg-blue-900 text-white hover:bg-blue-800 hover:text-white'
-                : 'px-4 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-            }
-          >
-            {filter.label}
-          </button>
-        ))}
+        {/* Filter Tabs - Moved to Top Right */}
+        <div className="bg-white rounded-lg border border-gray-200 p-1 flex gap-1">
+          {filters.map((filter) => (
+            <button
+              key={filter.value}
+              onClick={() => handleFilterChange(filter.value)}
+              className={
+                activeFilter === filter.value
+                  ? 'px-4 py-2 rounded-md text-sm font-medium transition-colors bg-blue-900 text-white hover:bg-blue-800'
+                  : 'px-4 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+              }
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Posts Table */}
