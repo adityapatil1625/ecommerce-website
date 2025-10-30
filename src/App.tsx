@@ -41,6 +41,7 @@ const Analytics = lazy(() => import('@pages/admin/Analytics'));
 const ManageBusiness = lazy(() => import('@pages/ManageBusiness'));
 const ManageProducts = lazy(() => import('@pages/ManageProducts'));
 const CreateProduct = lazy(() => import('@pages/CreateProduct'));
+const EditProduct = lazy(() => import('@pages/EditProduct'));
 
 // Inner component that uses auth
 function AppContent() {
@@ -124,6 +125,7 @@ function AppContent() {
                        <Route path="/business-products" element={<ManageProducts/>} />
                        <Route path="/business-services" element={<h1>Business Services</h1>} />
                        <Route path="/create-product" element={<CreateProduct/>} />
+                       <Route path="/edit-product" element={<EditProduct/>} />
                 </Routes>
               </AdminLayout>
               // </ProtectedRouteBusiness>

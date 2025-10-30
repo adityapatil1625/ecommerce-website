@@ -253,7 +253,7 @@ const ManageProducts = () => {
                   key={index}
                   className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
                 >
-                  #{tag}
+                  {tag}
                 </span>
               ))}
             </div>
@@ -332,29 +332,12 @@ const ManageProducts = () => {
             ref={menuRef}
             className="absolute right-0 top-full mt-1 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-20"
           >
-            {/* --- MODIFIED BLOCK --- */}
-            {/* View Button Removed */}
-            {/*
-            <button
-              onClick={() => {
-                handleView(product.id);
-                setOpenMenuId(null);
-              }}
-              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
-            >
-              <Eye size={16} /> View
-            </button>
-            */}
-            {/* --- END MODIFIED BLOCK --- */}
-            <button
-              onClick={() => {
-                handleEdit(product.id);
-                setOpenMenuId(null);
-              }}
+            <Link
+              to={`/manage/edit-product?productId=${product.id}`}
               className="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
             >
               <Edit size={16} /> Edit
-            </button>
+            </Link>
             <button
               onClick={() => handleDelete(product.id)}
               className="flex items-center gap-2 w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50"
@@ -607,18 +590,18 @@ const ManageProducts = () => {
             />
           </div>
           <div className="relative flex-1">
-            <Search
-              className="absolute left-3 top-1/V/2 -translate-y-1/2 text-gray-400"
-              size={20}
-            />
-            <input
-              type="text"
-              placeholder="Search by product, category, business..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
+    <Search
+        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+        size={20}
+    />
+    <input
+        type="text"
+        placeholder="Search by product, category, business..."
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+    />
+</div>
         </div>
 
         <div className="flex-shrink-0">
