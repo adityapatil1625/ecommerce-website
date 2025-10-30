@@ -15,6 +15,30 @@ interface AnalyticsMetric {
   trend: 'up' | 'down' | 'neutral';
 }
 
+export interface DailyBreakdown {
+  date: string; // ISO date string (YYYY-MM-DD)
+  posts: {
+    total: number;
+    events: number;
+    announcements: number;
+    regular: number;
+  };
+  businesses: {
+    total: number;
+    registered: number;
+    approved: number;
+    banned: number;
+  };
+  products: {
+    total: number;
+    active: number;
+  };
+  users: {
+    total: number;
+    active: number;
+  };
+}
+
 export interface AnalyticsData {
   posts: {
     total: AnalyticsMetric;
@@ -36,6 +60,8 @@ export interface AnalyticsData {
     total: AnalyticsMetric;
     active: AnalyticsMetric;
   };
+  dailyBreakdown: DailyBreakdown[];
+  granularity: 'daily' | 'weekly';
 }
 
 /**
@@ -272,6 +298,108 @@ export const getAnalyticsData = async (
     }
   });
 
+  // ==================== DAILY BREAKDOWN CALCULATION ====================
+
+  // Determine granularity based on date range
+  const daysInRange = Math.ceil((currentPeriodEnd.getTime() - currentPeriodStart.getTime()) / (1000 * 60 * 60 * 24));
+  const granularity: 'daily' | 'weekly' = daysInRange > 30 ? 'weekly' : 'daily';
+  const intervalDays = granularity === 'weekly' ? 7 : 1;
+
+  // Create date buckets
+  const dailyBreakdown: DailyBreakdown[] = [];
+  let currentDate = new Date(currentPeriodStart);
+
+  while (currentDate < currentPeriodEnd) {
+    const bucketStart = new Date(currentDate);
+    const bucketEnd = new Date(currentDate);
+    bucketEnd.setDate(bucketEnd.getDate() + intervalDays);
+
+    if (bucketEnd > currentPeriodEnd) {
+      bucketEnd.setTime(currentPeriodEnd.getTime());
+    }
+
+    const bucketStartTimestamp = Timestamp.fromDate(bucketStart);
+    const bucketEndTimestamp = Timestamp.fromDate(bucketEnd);
+
+    // Initialize counters for this bucket
+    let bucketPostsTotal = 0;
+    let bucketPostsEvents = 0;
+    let bucketPostsAnnouncements = 0;
+    let bucketPostsRegular = 0;
+    let bucketBusinessesTotal = 0;
+    let bucketBusinessesRegistered = 0;
+    let bucketBusinessesApproved = 0;
+    let bucketBusinessesBanned = 0;
+    let bucketProductsTotal = 0;
+    let bucketProductsActive = 0;
+    let bucketUsersTotal = 0;
+    let bucketUsersActive = 0;
+
+    // Count posts in this bucket
+    currentPosts.forEach((doc) => {
+      const data = doc.data();
+      if (data.createdAt >= bucketStartTimestamp && data.createdAt < bucketEndTimestamp && data.status === 'approved') {
+        bucketPostsTotal++;
+        if (data.type === 'event') bucketPostsEvents++;
+        else if (data.type === 'announcement') bucketPostsAnnouncements++;
+        else bucketPostsRegular++;
+      }
+    });
+
+    // Count businesses in this bucket
+    currentBusinesses.forEach((doc) => {
+      const data = doc.data();
+      if (data.createdAt >= bucketStartTimestamp && data.createdAt < bucketEndTimestamp) {
+        bucketBusinessesTotal++;
+        bucketBusinessesRegistered++;
+        if (data.status === 'verified') bucketBusinessesApproved++;
+        else if (data.status === 'banned') bucketBusinessesBanned++;
+
+        if (data.analytics) {
+          bucketProductsTotal += data.analytics.totalProducts || 0;
+          bucketProductsActive += data.analytics.activeProducts || 0;
+        }
+      }
+    });
+
+    // Count users in this bucket
+    currentUsers.forEach((doc) => {
+      const data = doc.data();
+      if (data.createdAt >= bucketStartTimestamp && data.createdAt < bucketEndTimestamp) {
+        bucketUsersTotal++;
+        if (data.lastActive && data.lastActive >= bucketStartTimestamp && data.lastActive < bucketEndTimestamp) {
+          bucketUsersActive++;
+        }
+      }
+    });
+
+    dailyBreakdown.push({
+      date: bucketStart.toISOString().split('T')[0],
+      posts: {
+        total: bucketPostsTotal,
+        events: bucketPostsEvents,
+        announcements: bucketPostsAnnouncements,
+        regular: bucketPostsRegular,
+      },
+      businesses: {
+        total: bucketBusinessesTotal,
+        registered: bucketBusinessesRegistered,
+        approved: bucketBusinessesApproved,
+        banned: bucketBusinessesBanned,
+      },
+      products: {
+        total: bucketProductsTotal,
+        active: bucketProductsActive,
+      },
+      users: {
+        total: bucketUsersTotal,
+        active: bucketUsersActive,
+      },
+    });
+
+    currentDate.setDate(currentDate.getDate() + intervalDays);
+  }
+
   // ==================== RETURN CALCULATED METRICS ====================
 
   return {
@@ -295,5 +423,7 @@ export const getAnalyticsData = async (
       total: calculateMetric(currentUsersTotal, previousUsersTotal),
       active: calculateMetric(currentUsersActive, previousUsersActive),
     },
+    dailyBreakdown,
+    granularity,
   };
 };

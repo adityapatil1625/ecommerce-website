@@ -14,6 +14,9 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { getAnalyticsData } from '@services/firebase/analytics';
+import DonutChart from '@/components/analytics/DonutChart';
+import StackedBarChart from '@/components/analytics/StackedBarChart';
+import AreaChart from '@/components/analytics/AreaChart';
 
 type DateRange = '7days' | '30days' | '90days' | 'custom';
 
@@ -209,7 +212,7 @@ const Analytics = () => {
 
       {/* Analytics Content with Loading Overlay */}
       {analyticsData && (
-        <div className="relative">
+        <div className="relative space-y-8">
           {/* Loading Overlay */}
           {loading && (
             <div className="absolute inset-0 bg-white bg-opacity-90 z-10 flex items-center justify-center">
@@ -221,7 +224,7 @@ const Analytics = () => {
           )}
 
           {/* Posts Analytics */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-blue-200">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 bg-blue-600 rounded-xl flex items-center justify-center shadow-md">
@@ -268,7 +271,7 @@ const Analytics = () => {
       </div>
 
       {/* Business Analytics */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <div className="px-6 py-4 bg-gradient-to-r from-indigo-50 to-indigo-100 border-b border-indigo-200">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 bg-indigo-600 rounded-xl flex items-center justify-center shadow-md">
@@ -317,7 +320,7 @@ const Analytics = () => {
       {/* Products & Users */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Products */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
           <div className="px-6 py-4 bg-gradient-to-r from-purple-50 to-purple-100 border-b border-purple-200">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 bg-purple-600 rounded-xl flex items-center justify-center shadow-md">
@@ -349,7 +352,7 @@ const Analytics = () => {
         </div>
 
         {/* Users */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
           <div className="px-6 py-4 bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 bg-green-600 rounded-xl flex items-center justify-center shadow-md">
@@ -382,7 +385,7 @@ const Analytics = () => {
       </div>
 
       {/* Insights Summary */}
-      <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl border border-blue-200 p-6">
+      <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl border border-blue-200 p-6 shadow-sm">
         <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
           <Activity className="w-5 h-5 text-blue-600" />
           Key Insights
@@ -416,6 +419,150 @@ const Analytics = () => {
             trend={analyticsData.users.total.trend}
             percentage={analyticsData.users.total.percentageChange}
           />
+        </div>
+      </div>
+
+      {/* Visual Analytics - Charts Section */}
+      <div className="space-y-8 mt-8">
+        <div className="flex items-center gap-3 border-b border-gray-200 pb-4">
+          <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+            <BarChart3 className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">Visual Analytics</h2>
+            <p className="text-sm text-gray-600">Detailed chart visualizations</p>
+          </div>
+        </div>
+
+        {/* Daily Posts Breakdown - Stacked Bar Chart */}
+        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+          <StackedBarChart
+            title={`${analyticsData.granularity === 'daily' ? 'Daily' : 'Weekly'} Posts by Type`}
+            labels={analyticsData.dailyBreakdown.map(d => {
+              const date = new Date(d.date);
+              const month = date.toLocaleDateString('en-US', { month: 'short' });
+              const day = date.getDate();
+              return analyticsData.granularity === 'daily'
+                ? `${month} ${day}`
+                : `${month} ${day}`;
+            })}
+            datasets={[
+              {
+                label: 'Events',
+                data: analyticsData.dailyBreakdown.map(d => d.posts.events),
+                color: '#8b5cf6',
+              },
+              {
+                label: 'Announcements',
+                data: analyticsData.dailyBreakdown.map(d => d.posts.announcements),
+                color: '#f97316',
+              },
+              {
+                label: 'Regular',
+                data: analyticsData.dailyBreakdown.map(d => d.posts.regular),
+                color: '#3b82f6',
+              },
+            ]}
+            height={350}
+          />
+        </div>
+
+        {/* Daily Trends - Area Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Daily Business Growth */}
+          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <AreaChart
+              title={`${analyticsData.granularity === 'daily' ? 'Daily' : 'Weekly'} Business Growth`}
+              labels={analyticsData.dailyBreakdown.map(d => {
+                const date = new Date(d.date);
+                const month = date.toLocaleDateString('en-US', { month: 'short' });
+                const day = date.getDate();
+                return `${month} ${day}`;
+              })}
+              datasets={[
+                {
+                  label: 'Total Registered',
+                  data: analyticsData.dailyBreakdown.map(d => d.businesses.total),
+                  color: '#6366f1',
+                },
+                {
+                  label: 'Approved',
+                  data: analyticsData.dailyBreakdown.map(d => d.businesses.approved),
+                  color: '#10b981',
+                },
+              ]}
+              height={350}
+            />
+          </div>
+
+          {/* Daily User Growth */}
+          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <AreaChart
+              title={`${analyticsData.granularity === 'daily' ? 'Daily' : 'Weekly'} User Growth`}
+              labels={analyticsData.dailyBreakdown.map(d => {
+                const date = new Date(d.date);
+                const month = date.toLocaleDateString('en-US', { month: 'short' });
+                const day = date.getDate();
+                return `${month} ${day}`;
+              })}
+              datasets={[
+                {
+                  label: 'New Users',
+                  data: analyticsData.dailyBreakdown.map(d => d.users.total),
+                  color: '#10b981',
+                },
+                {
+                  label: 'Active Users',
+                  data: analyticsData.dailyBreakdown.map(d => d.users.active),
+                  color: '#3b82f6',
+                },
+              ]}
+              height={350}
+            />
+          </div>
+        </div>
+
+        {/* Products and Users Donut Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Products Distribution */}
+          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <DonutChart
+              title="Product Distribution"
+              data={[
+                {
+                  label: 'Active Products',
+                  value: analyticsData.products.active.current,
+                  color: '#8b5cf6',
+                },
+                {
+                  label: 'Inactive Products',
+                  value: Math.max(0, analyticsData.products.total.current - analyticsData.products.active.current),
+                  color: '#d1d5db',
+                },
+              ]}
+              height={280}
+            />
+          </div>
+
+          {/* Users Distribution */}
+          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <DonutChart
+              title="User Engagement"
+              data={[
+                {
+                  label: 'Active Users',
+                  value: analyticsData.users.active.current,
+                  color: '#10b981',
+                },
+                {
+                  label: 'Inactive Users',
+                  value: Math.max(0, analyticsData.users.total.current - analyticsData.users.active.current),
+                  color: '#d1d5db',
+                },
+              ]}
+              height={280}
+            />
+          </div>
         </div>
       </div>
         </div>
