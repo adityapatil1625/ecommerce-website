@@ -226,7 +226,7 @@ const Profile = () => {
 
   return (
     <>
-      <ContentLayout showSideNav={false}>
+      <ContentLayout showSideNav={true}>
         {/* Cover Banner - Compact */}
         <div className="relative -mx-4 md:-mx-6">
           <div

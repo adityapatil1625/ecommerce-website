@@ -13,6 +13,7 @@ import InstallPrompt from '@/components/pwa/InstallPrompt';
 import OfflineIndicator from '@/components/pwa/OfflineIndicator';
 import UpdateBanner from '@/components/pwa/UpdateBanner';
 import ProtectedRouteBusiness from '@components/auth/ProtectedRouteBusiness';
+import MobileBlocker from '@components/admin/MobileBlocker';
 
 // Lazy load pages for code splitting
 const Home = lazy(() => import('@pages/Home'));
@@ -69,21 +70,23 @@ function AppContent() {
 
       <Suspense fallback={<Loading />}>
         <Routes>
-          {/* Operations Routes - Require admin access */}
+          {/* Operations Routes - Require admin access and desktop only */}
           <Route
             path="/operations/*"
             element={
-              <ProtectedRoute requireAdmin={true}>
-                <AdminLayout>
-                  <Routes>
-                    <Route path="/" element={<AdminDashboard />} />
-                    <Route path="/posts" element={<PostsReview />} />
-                    <Route path="/businesses" element={<BusinessManagement />} />
-                    <Route path="/users" element={<UsersManagement />} />
-                    <Route path="/analytics" element={<Analytics />} />
-                  </Routes>
-                </AdminLayout>
-              </ProtectedRoute>
+              <MobileBlocker>
+                <ProtectedRoute requireAdmin={true}>
+                  <AdminLayout>
+                    <Routes>
+                      <Route path="/" element={<AdminDashboard />} />
+                      <Route path="/posts" element={<PostsReview />} />
+                      <Route path="/businesses" element={<BusinessManagement />} />
+                      <Route path="/users" element={<UsersManagement />} />
+                      <Route path="/analytics" element={<Analytics />} />
+                    </Routes>
+                  </AdminLayout>
+                </ProtectedRoute>
+              </MobileBlocker>
             }
           />
 
