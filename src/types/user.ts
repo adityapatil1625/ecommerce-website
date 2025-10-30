@@ -51,6 +51,7 @@ export interface UserProfile extends Omit<User, 'createdAt' | 'lastActive' | 'up
   lastActive: Date;
   updatedAt: Date;
   verifiedAt: Date | null;
+  emailNotifications: boolean;
 }
 
 export interface CreateUserData {
@@ -64,6 +65,8 @@ export interface CreateUserData {
 }
 
 export interface UpdateUserData {
+  phoneNumber?: string; // <-- ADD THIS LINE
+  email?: string | null;  // <-- ADD THIS LINE
   name?: string;
   bio?: string;
   location?: string;

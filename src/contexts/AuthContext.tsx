@@ -19,6 +19,9 @@ export interface UserProfile {
   location?: string;
   gender?: 'male' | 'female' | 'other';
   dateOfBirth?: Date;
+  emailNotifications?: boolean;
+
+  // Legacy fields
 
   // Role-based access control
   role: UserRole;
@@ -45,6 +48,7 @@ export const isProfileComplete = (user: UserProfile | null): boolean => {
   if (!user) return false;
   return !!(
     user.name &&
+    user.phoneNumber &&
     user.location &&
     user.gender
   );

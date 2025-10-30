@@ -297,6 +297,7 @@
       "uploadPhoto": "Upload Photo (Optional)",
       "namePlaceholder": "Your Name *",
       "emailPlaceholder": "Email (Optional)",
+      "phonePlaceholder": "Phone Number",
       "selectVillage": "Select your village *",
       "selectGender": "Select gender *",
       "genderMale": "Male",
