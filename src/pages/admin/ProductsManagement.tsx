@@ -59,6 +59,7 @@ const ProductsManagement = () => {
 
   // Filters and search
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchInput, setSearchInput] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<boolean | undefined>(undefined);
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'createdAt' | 'updatedAt'>('createdAt');
@@ -71,6 +72,16 @@ const ProductsManagement = () => {
   useEffect(() => {
     fetchAnalytics();
   }, []);
+
+  // Debounce search input
+  useEffect(() => {
+    const debounceTimer = setTimeout(() => {
+      setSearchTerm(searchInput);
+      setCurrentPage(1);
+    }, 400);
+
+    return () => clearTimeout(debounceTimer);
+  }, [searchInput]);
 
   useEffect(() => {
     fetchProducts();
@@ -260,10 +271,9 @@ const ProductsManagement = () => {
             <input
               type="text"
               placeholder="Search products..."
-              value={searchTerm}
+              value={searchInput}
               onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setCurrentPage(1);
+                setSearchInput(e.target.value);
               }}
               className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
             />
