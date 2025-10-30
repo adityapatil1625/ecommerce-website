@@ -84,7 +84,8 @@ export const createPost = async (
   authorPhoto: string | null,
   village: string,
   postData: CreatePostData,
-  mediaUrls: string[] = []
+  mediaUrls: string[] = [],
+  videoUrl: string | null = null
 ): Promise<string> => {
   const postRef = doc(collection(db, 'posts'));
 
@@ -97,6 +98,7 @@ export const createPost = async (
     title: postData.title || null,
     content: postData.content,
     media: mediaUrls,
+    videoUrl: videoUrl || null,
     tags: postData.tags || [],
     language: postData.language,
     isOfficial: false, // Only admins can set this

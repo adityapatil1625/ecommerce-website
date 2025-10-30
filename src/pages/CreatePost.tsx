@@ -4,13 +4,16 @@ import { Camera, MapPin, Tag, X } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import { createPost } from '@services/firebase/firestore';
-import { uploadPostImages } from '@services/firebase/storage';
+import { uploadPostImages, uploadPostVideo } from '@services/firebase/storage';
 import { compressImage } from '@services/imageCompression';
 import toast from 'react-hot-toast';
 import type { PostType, CreatePostData } from '@/types/post';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import Loading from '@components/common/Loading';
+import VideoUpload from '@components/common/VideoUpload';
+import SubmissionBlocker from '@components/common/SubmissionBlocker';
+import MediaPreview from '@components/common/MediaPreview';
 
 const CreatePost = () => {
   const navigate = useNavigate();
@@ -33,6 +36,8 @@ const CreatePost = () => {
   const [content, setContent] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [video, setVideo] = useState<File | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [location, setLocation] = useState('');
@@ -129,6 +134,19 @@ const CreatePost = () => {
     setImagePreviews(imagePreviews.filter((_, i) => i !== index));
   };
 
+  const handleVideoSelect = (file: File | null) => {
+    if (file) {
+      setVideo(file);
+      setVideoPreview(URL.createObjectURL(file));
+    } else {
+      setVideo(null);
+      if (videoPreview) {
+        URL.revokeObjectURL(videoPreview);
+      }
+      setVideoPreview(null);
+    }
+  };
+
   const addTag = () => {
     if (tagInput.trim() && !tags.includes(tagInput.trim())) {
       setTags([...tags, tagInput.trim()]);
@@ -169,6 +187,15 @@ const CreatePost = () => {
         imageUrls = await uploadPostImages(user.uid, images);
       }
 
+      // Upload video if present
+      let videoUrl: string | null = null;
+      if (video) {
+        toast.loading('Uploading video...');
+        videoUrl = await uploadPostVideo(user.uid, video);
+        toast.dismiss();
+        toast.success('Video uploaded successfully!');
+      }
+
       // Prepare post data
       const postData: CreatePostData = {
         type: postType,
@@ -188,14 +215,15 @@ const CreatePost = () => {
         }
       }
 
-      // Create post with correct parameters
+      // Create post with correct parameters (including video URL)
       await createPost(
         user.uid,
         user.name,
         user.photoURL || null,
         postData.location,
         postData,
-        imageUrls
+        imageUrls,
+        videoUrl
       );
 
       toast.success('Post submitted for review!');
@@ -312,15 +340,17 @@ const CreatePost = () => {
             </>
           )}
 
-          {/* Images */}
+          {/* Media Upload Section (Images & Video) */}
           <div className="flex flex-col gap-2">
             <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">
-              Photos ({images.length}/4) <span className="text-xs md:text-[13px] font-normal text-gray-600">Optional</span>
+              Media ({images.length + (video ? 1 : 0)}/{postType === 'announcement' ? '4' : '5'}) <span className="text-xs md:text-[13px] font-normal text-gray-600">Optional</span>
             </label>
+
+            {/* Images Upload */}
             <label className={`flex flex-col items-center justify-center gap-2 py-5 md:py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 font-medium text-xs md:text-sm cursor-pointer transition-all hover:border-primary hover:text-primary hover:bg-blue-50 ${images.length >= 4 ? 'opacity-50 cursor-not-allowed' : ''}`}>
               <Camera className="text-lg md:text-xl" />
               <span>Click to upload photos</span>
-              <span className="text-[11px] md:text-xs text-gray-500 font-normal">Recommended: 16:9 or 4:3 ratio. Max size: 5MB per image</span>
+              <span className="text-[11px] md:text-xs text-gray-500 font-normal">Max 4 photos | Max size: 5MB per image</span>
               <input
                 type="file"
                 accept="image/*"
@@ -330,22 +360,24 @@ const CreatePost = () => {
                 className="hidden"
               />
             </label>
-            {imagePreviews.length > 0 && (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3 mt-3">
-                {imagePreviews.map((preview, index) => (
-                  <div key={index} className="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
-                    <img src={preview} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(index)}
-                      className="absolute top-1.5 right-1.5 w-7 h-7 bg-black/70 text-white border-0 rounded-full cursor-pointer flex items-center justify-center transition-colors hover:bg-red-500"
-                    >
-                      <X className="text-base" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+
+            {/* Video Upload - Only for Post & Event */}
+            {postType !== 'announcement' && (
+              <VideoUpload
+                onVideoSelect={handleVideoSelect}
+                video={video}
+                videoPreview={videoPreview}
+                disabled={isSubmitting}
+              />
             )}
+
+            {/* Unified Media Preview Grid */}
+            <MediaPreview
+              imagePreviews={imagePreviews}
+              videoPreview={videoPreview}
+              onRemoveImage={removeImage}
+              onRemoveVideo={() => handleVideoSelect(null)}
+            />
           </div>
 
           {/* Location */}
@@ -451,6 +483,9 @@ const CreatePost = () => {
           </div>
         </form>
       </div>
+
+      {/* Submission Blocker */}
+      <SubmissionBlocker isSubmitting={isSubmitting} />
     </div>
   );
 };

@@ -169,3 +169,46 @@ export const uploadProductImages = async (
   const basePath = `businesses/${businessId}/products/${productId}`;
   return uploadMultipleImages(files, basePath);
 };
+
+/**
+ * Upload a single video to Firebase Storage
+ * @param file - Video file to upload
+ * @param path - Storage path (e.g., 'posts/user123/video.mp4')
+ * @returns Download URL of uploaded video
+ */
+export const uploadVideo = async (
+  file: File,
+  path: string
+): Promise<string> => {
+  try {
+    // Create storage reference
+    const storageRef = ref(storage, path);
+
+    // Upload file (no compression for videos)
+    const snapshot = await uploadBytes(storageRef, file);
+
+    // Get download URL
+    const downloadURL = await getDownloadURL(snapshot.ref);
+
+    return downloadURL;
+  } catch (error) {
+    console.error('Video upload error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Upload post video
+ * @param userId - User ID
+ * @param file - Video file
+ * @returns Download URL
+ */
+export const uploadPostVideo = async (
+  userId: string,
+  file: File
+): Promise<string> => {
+  const timestamp = Date.now();
+  const fileName = `video_${timestamp}_${file.name}`;
+  const path = `posts/${userId}/${fileName}`;
+  return uploadVideo(file, path);
+};
