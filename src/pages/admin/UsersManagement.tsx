@@ -257,8 +257,38 @@ const UsersManagement = () => {
           <h1 className="text-2xl font-bold text-gray-900">Users Management</h1>
           <p className="text-gray-600 mt-1">Manage user permissions and verification</p>
         </div>
-        <div className="text-sm text-gray-500">
-          Total: {users.length} users
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <p className="text-xs text-gray-600 mb-1">Total Users</p>
+          <p className="text-3xl font-bold text-gray-900">{users.length}</p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <p className="text-xs text-gray-600 mb-1">Admins</p>
+          <p className="text-3xl font-bold text-red-600">
+            {users.filter(u => (u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER)) === UserRole.ADMIN).length}
+          </p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <p className="text-xs text-gray-600 mb-1">Business Owners</p>
+          <p className="text-3xl font-bold text-blue-600">
+            {users.filter(u => u.role === UserRole.BUSINESS_OWNER).length}
+          </p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <p className="text-xs text-gray-600 mb-1">Verified</p>
+          <p className="text-3xl font-bold text-green-600">{users.filter(u => u.isVerified).length}</p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <p className="text-xs text-gray-600 mb-1">Regular Users</p>
+          <p className="text-3xl font-bold text-gray-600">
+            {users.filter(u => {
+              const role = u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER);
+              return role === UserRole.USER && !u.isVerified;
+            }).length}
+          </p>
         </div>
       </div>
 
@@ -634,39 +664,6 @@ const UsersManagement = () => {
           </div>
         </div>
       )}
-
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Total Users</p>
-          <p className="text-2xl font-bold text-gray-900">{users.length}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Admins</p>
-          <p className="text-2xl font-bold text-red-600">
-            {users.filter(u => (u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER)) === UserRole.ADMIN).length}
-          </p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Business Owners</p>
-          <p className="text-2xl font-bold text-blue-600">
-            {users.filter(u => u.role === UserRole.BUSINESS_OWNER).length}
-          </p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Verified</p>
-          <p className="text-2xl font-bold text-green-600">{users.filter(u => u.isVerified).length}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Regular Users</p>
-          <p className="text-2xl font-bold text-gray-600">
-            {users.filter(u => {
-              const role = u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER);
-              return role === UserRole.USER && !u.isVerified;
-            }).length}
-          </p>
-        </div>
-      </div>
     </div>
   );
 };

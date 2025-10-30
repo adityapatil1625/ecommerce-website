@@ -265,9 +265,9 @@ const AdminDashboard = () => {
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs text-orange-600 bg-orange-50 px-2 py-0.5 rounded border border-orange-100">
                           <Megaphone className="w-3 h-3" />
-                          {recentActivity.posts.announcements} Ann.
+                          {recentActivity.posts.announcements} Announcements
                         </span>
-                        <span className="text-xs text-gray-500">{recentActivity.posts.regular} Reg</span>
+                        <span className="text-xs text-gray-500">{recentActivity.posts.regular} Regular</span>
                       </div>
                     </div>
                   </div>
@@ -287,11 +287,11 @@ const AdminDashboard = () => {
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                         <span className="inline-flex items-center gap-1 text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-100">
                           <CheckCircle className="w-3 h-3" />
-                          {recentActivity.businesses.approved} App.
+                          {recentActivity.businesses.approved} Approved
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-100">
                           <Ban className="w-3 h-3" />
-                          {recentActivity.businesses.banned} Ban
+                          {recentActivity.businesses.banned} Banned
                         </span>
                       </div>
                     </div>

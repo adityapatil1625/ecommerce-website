@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   FileText,
   Users,
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { getAnalyticsData } from '@services/firebase/analytics';
 
-type DateRange = '7days' | '30days' | '90days' | 'all';
+type DateRange = '7days' | '30days' | '90days' | 'custom';
 
 interface AnalyticsMetric {
   current: number;
@@ -49,25 +49,55 @@ interface AnalyticsData {
 
 const Analytics = () => {
   const [dateRange, setDateRange] = useState<DateRange>('7days');
+  const [customStartDate, setCustomStartDate] = useState<string>('');
+  const [customEndDate, setCustomEndDate] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
+  const skipNextFetch = useRef(false);
 
   const dateRangeOptions = [
     { value: '7days' as DateRange, label: 'Last 7 Days', days: 7 },
     { value: '30days' as DateRange, label: 'Last 30 Days', days: 30 },
     { value: '90days' as DateRange, label: 'Last 90 Days', days: 90 },
-    { value: 'all' as DateRange, label: 'Since Launch (Aug 1)', days: null },
+    { value: 'custom' as DateRange, label: 'Custom Range', days: null },
   ];
 
+  // Calculate default date range based on selected preset
+  const getDefaultDateRange = (days: number) => {
+    const today = new Date();
+    const endDate = new Date(today);
+    endDate.setDate(today.getDate() - 1); // Yesterday
+
+    const startDate = new Date(endDate);
+    startDate.setDate(endDate.getDate() - days + 1);
+
+    return {
+      start: startDate.toISOString().split('T')[0],
+      end: endDate.toISOString().split('T')[0],
+    };
+  };
+
   useEffect(() => {
-    fetchAnalytics();
-  }, [dateRange]);
+    // Skip fetch if flag is set (when switching to custom with same dates)
+    if (skipNextFetch.current) {
+      skipNextFetch.current = false;
+      return;
+    }
+
+    // Only fetch if not custom or if custom has valid dates
+    if (dateRange !== 'custom' || (customStartDate && customEndDate)) {
+      fetchAnalytics();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dateRange, customStartDate, customEndDate]);
 
   const fetchAnalytics = async () => {
     setLoading(true);
     try {
-      const data = await getAnalyticsData(dateRange);
+      const data = dateRange === 'custom' && customStartDate && customEndDate
+        ? await getAnalyticsData(dateRange, { startDate: customStartDate, endDate: customEndDate })
+        : await getAnalyticsData(dateRange);
       setAnalyticsData(data);
     } catch (error) {
       console.error('Error fetching analytics:', error);
@@ -78,18 +108,8 @@ const Analytics = () => {
 
   const selectedOption = dateRangeOptions.find((opt) => opt.value === dateRange);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading analytics...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!analyticsData) {
+  // Show error if data failed to load on initial load
+  if (!loading && !analyticsData) {
     return (
       <div className="flex items-center justify-center h-96">
         <p className="text-gray-600">Failed to load analytics data</p>
@@ -112,39 +132,96 @@ const Analytics = () => {
         </div>
 
         {/* Date Range Selector */}
-        <div className="relative">
-          <button
-            onClick={() => setShowDatePicker(!showDatePicker)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 rounded-lg hover:border-gray-400 transition-colors shadow-sm"
-          >
-            <Calendar className="w-4 h-4 text-gray-600" />
-            <span className="font-medium text-gray-900">{selectedOption?.label}</span>
-            <ChevronDown className={`w-4 h-4 text-gray-600 transition-transform ${showDatePicker ? 'rotate-180' : ''}`} />
-          </button>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <button
+              onClick={() => setShowDatePicker(!showDatePicker)}
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:border-gray-400 transition-colors shadow-sm"
+            >
+              <Calendar className="w-4 h-4 text-gray-600" />
+              <span className="font-medium text-gray-900">{selectedOption?.label || 'Select Range'}</span>
+              <ChevronDown className={`w-4 h-4 text-gray-600 transition-transform ${showDatePicker ? 'rotate-180' : ''}`} />
+            </button>
 
-          {showDatePicker && (
-            <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-xl z-10">
-              {dateRangeOptions.map((option) => (
-                <button
-                  key={option.value}
-                  onClick={() => {
-                    setDateRange(option.value);
-                    setShowDatePicker(false);
-                  }}
-                  className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                    dateRange === option.value ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-gray-700'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
+            {showDatePicker && (
+              <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-xl z-10">
+                <div className="py-1">
+                  {dateRangeOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      onClick={() => {
+                        const previousRange = dateRange;
+                        setDateRange(option.value);
+                        setShowDatePicker(false);
+
+                        if (option.value === 'custom') {
+                          // When switching to custom, populate with previous range dates
+                          const previousOption = dateRangeOptions.find(opt => opt.value === previousRange);
+                          if (previousOption?.days) {
+                            const defaultRange = getDefaultDateRange(previousOption.days);
+                            // Set skip flag to prevent re-fetch since dates represent same range
+                            skipNextFetch.current = true;
+                            setCustomStartDate(defaultRange.start);
+                            setCustomEndDate(defaultRange.end);
+                          }
+                        } else {
+                          setCustomStartDate('');
+                          setCustomEndDate('');
+                        }
+                      }}
+                      className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors ${
+                        dateRange === option.value ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-gray-700'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Custom Date Range Inputs - Show when custom is selected */}
+          {dateRange === 'custom' && (
+            <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-3 py-2 shadow-sm">
+              <input
+                type="date"
+                value={customStartDate}
+                onChange={(e) => setCustomStartDate(e.target.value)}
+                max={customEndDate || new Date().toISOString().split('T')[0]}
+                className="text-sm focus:outline-none w-32"
+                placeholder="Start date"
+              />
+              <span className="text-gray-400 text-sm font-medium">to</span>
+              <input
+                type="date"
+                value={customEndDate}
+                onChange={(e) => setCustomEndDate(e.target.value)}
+                min={customStartDate}
+                max={new Date().toISOString().split('T')[0]}
+                className="text-sm focus:outline-none w-32"
+                placeholder="End date"
+              />
             </div>
           )}
         </div>
       </div>
 
-      {/* Posts Analytics */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      {/* Analytics Content with Loading Overlay */}
+      {analyticsData && (
+        <div className="relative">
+          {/* Loading Overlay */}
+          {loading && (
+            <div className="absolute inset-0 bg-white bg-opacity-90 z-10 flex items-center justify-center">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <p className="text-gray-600">Loading analytics...</p>
+              </div>
+            </div>
+          )}
+
+          {/* Posts Analytics */}
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-blue-200">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 bg-blue-600 rounded-xl flex items-center justify-center shadow-md">
@@ -341,6 +418,8 @@ const Analytics = () => {
           />
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 };

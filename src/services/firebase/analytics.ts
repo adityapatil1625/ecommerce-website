@@ -1,7 +1,12 @@
 import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 
-export type DateRange = '7days' | '30days' | '90days' | 'all';
+export type DateRange = '7days' | '30days' | '90days' | 'custom';
+
+export interface CustomDateRange {
+  startDate: string; // ISO date string (YYYY-MM-DD)
+  endDate: string;   // ISO date string (YYYY-MM-DD)
+}
 
 interface AnalyticsMetric {
   current: number;
@@ -56,6 +61,7 @@ const calculateMetric = (current: number, previous: number): AnalyticsMetric => 
 /**
  * Get analytics data for a specific date range
  * @param dateRange The date range to analyze
+ * @param customRange Optional custom date range (required if dateRange is 'custom')
  * @returns Analytics data with current vs previous period comparison
  *
  * Logic: Compare NEW items created in current period vs previous period
@@ -64,7 +70,10 @@ const calculateMetric = (current: number, previous: number): AnalyticsMetric => 
  *   - Previous Period: Oct 16 (14 days ago) to Oct 22 (8 days ago) - 7 complete days
  *   - Percentage: ((current - previous) / previous) * 100
  */
-export const getAnalyticsData = async (dateRange: DateRange): Promise<AnalyticsData> => {
+export const getAnalyticsData = async (
+  dateRange: DateRange,
+  customRange?: CustomDateRange
+): Promise<AnalyticsData> => {
   const now = new Date();
 
   // Start of today (exclude today, only use complete days)
@@ -76,18 +85,17 @@ export const getAnalyticsData = async (dateRange: DateRange): Promise<AnalyticsD
   let previousPeriodStart: Date;
   let previousPeriodEnd: Date;
 
-  const launchDate = new Date('2024-08-01T00:00:00');
+  if (dateRange === 'custom' && customRange) {
+    // Custom date range
+    currentPeriodStart = new Date(customRange.startDate + 'T00:00:00');
+    currentPeriodEnd = new Date(customRange.endDate + 'T23:59:59');
 
-  if (dateRange === 'all') {
-    // Since launch to yesterday
-    const daysSinceLaunch = Math.floor((today.getTime() - launchDate.getTime()) / (1000 * 60 * 60 * 24));
+    // Calculate days in custom range
+    const days = Math.ceil((currentPeriodEnd.getTime() - currentPeriodStart.getTime()) / (1000 * 60 * 60 * 24));
 
-    currentPeriodStart = launchDate;
-    currentPeriodEnd = today; // up to but not including today
-
-    // Previous period: same number of days before launch
-    previousPeriodStart = new Date(launchDate.getTime() - daysSinceLaunch * 24 * 60 * 60 * 1000);
-    previousPeriodEnd = launchDate;
+    // Previous period: same duration, immediately before current period
+    previousPeriodEnd = currentPeriodStart;
+    previousPeriodStart = new Date(currentPeriodStart.getTime() - days * 24 * 60 * 60 * 1000);
   } else {
     const days = dateRange === '7days' ? 7 : dateRange === '30days' ? 30 : 90;
 
