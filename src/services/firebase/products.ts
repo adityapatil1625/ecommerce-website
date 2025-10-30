@@ -644,3 +644,49 @@ export const adminDeleteProduct = async (productId: string): Promise<void> => {
     throw error;
   }
 };
+
+/**
+ * Admin toggle product enabled status
+ */
+export const adminToggleProductStatus = async (
+  productId: string,
+  isEnabled: boolean
+): Promise<void> => {
+  try {
+    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+    const productSnap = await getDoc(productRef);
+
+    if (!productSnap.exists()) {
+      throw new Error('Product not found');
+    }
+
+    const product = productSnap.data() as Product;
+
+    // Use a batch write
+    const batch = writeBatch(db);
+
+    // Update product status
+    batch.update(productRef, {
+      isEnabled,
+      updatedAt: serverTimestamp(),
+    });
+
+    // Update business analytics
+    const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
+
+    // If changing from enabled to disabled, decrement activeProducts
+    // If changing from disabled to enabled, increment activeProducts
+    const analyticsChange = isEnabled ? 1 : -1;
+
+    batch.update(businessRef, {
+      'analytics.activeProducts': increment(analyticsChange),
+      'analytics.lastUpdated': serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    console.error('Error admin toggling product status:', error);
+    throw error;
+  }
+};

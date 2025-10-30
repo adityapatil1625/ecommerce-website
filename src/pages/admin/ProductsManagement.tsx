@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Package,
   Trash2,
@@ -15,6 +15,7 @@ import {
   getAdminProducts,
   getProductsAnalytics,
   adminDeleteProduct,
+  adminToggleProductStatus,
   AdminProductsQueryOptions,
   PaginatedProductsResult,
 } from '@services/firebase/products';
@@ -65,6 +66,7 @@ const ProductsManagement = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     fetchAnalytics();
@@ -73,6 +75,23 @@ const ProductsManagement = () => {
   useEffect(() => {
     fetchProducts();
   }, [currentPage, sortBy, sortOrder, selectedCategory, selectedStatus, searchTerm]);
+
+  // Close menu on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+
+    if (openMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [openMenu]);
 
   const fetchAnalytics = async () => {
     try {
@@ -121,6 +140,26 @@ const ProductsManagement = () => {
     } catch (error) {
       console.error('Error deleting product:', error);
       toast.error('Failed to delete product');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleToggleStatus = async (productId: string, productName: string, currentStatus: boolean) => {
+    const action = currentStatus ? 'disable' : 'enable';
+    if (!confirm(`Are you sure you want to ${action} "${productName}"?`)) {
+      return;
+    }
+
+    setDeletingId(productId);
+    try {
+      await adminToggleProductStatus(productId, !currentStatus);
+      toast.success(`Product ${action}d successfully`);
+      fetchProducts();
+      fetchAnalytics();
+    } catch (error) {
+      console.error(`Error ${action}ing product:`, error);
+      toast.error(`Failed to ${action} product`);
     } finally {
       setDeletingId(null);
     }
@@ -366,7 +405,7 @@ const ProductsManagement = () => {
                         {formatDate(product.createdAt)}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="relative">
+                        <div className="relative" ref={openMenu === product.id ? menuRef : null}>
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -383,14 +422,35 @@ const ProductsManagement = () => {
                             )}
                           </button>
                           {openMenu === product.id && (
-                            <div className="absolute right-0 mt-1 w-32 bg-white rounded-md shadow-lg border border-gray-200 z-10">
+                            <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenMenu(null);
+                                  handleToggleStatus(product.id, product.name, product.isEnabled);
+                                }}
+                                className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 transition-colors"
+                              >
+                                {product.isEnabled ? (
+                                  <>
+                                    <EyeOff className="w-4 h-4 text-orange-600" />
+                                    <span className="text-orange-600">Disable</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Eye className="w-4 h-4 text-green-600" />
+                                    <span className="text-green-600">Enable</span>
+                                  </>
+                                )}
+                              </button>
+                              <div className="border-t border-gray-200"></div>
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setOpenMenu(null);
                                   handleDelete(product.id, product.name);
                                 }}
-                                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                               >
                                 <Trash2 className="w-4 h-4" />
                                 Delete
@@ -459,21 +519,6 @@ const ProductsManagement = () => {
                                       </div>
                                     )}
 
-                                    {/* Status Badge */}
-                                    <div className="mt-4 flex items-center justify-center">
-                                      {product.isEnabled ? (
-                                        <div className="flex items-center gap-2 px-4 py-2 bg-green-100 rounded-full">
-                                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                                          <span className="text-sm font-semibold text-green-700">Active</span>
-                                        </div>
-                                      ) : (
-                                        <div className="flex items-center gap-2 px-4 py-2 bg-gray-200 rounded-full">
-                                          <div className="w-2 h-2 bg-gray-500 rounded-full"></div>
-                                          <span className="text-sm font-semibold text-gray-600">Inactive</span>
-                                        </div>
-                                      )}
-                                    </div>
-
                                     {/* Quick Stats */}
                                     <div className="mt-4">
                                       <div className="bg-white rounded-lg p-3 shadow-sm">
@@ -486,94 +531,101 @@ const ProductsManagement = () => {
                                   </div>
 
                                   {/* Right Content - Details */}
-                                  <div className="flex-1 p-5 space-y-4">
-                                    {/* Description */}
-                                    <div className="pb-4 border-b border-gray-200">
-                                      <p className="text-sm text-gray-700 leading-relaxed">
+                                  <div className="flex-1 p-5 space-y-3">
+                                    {/* Description with Status */}
+                                    <div className="pb-3 border-b border-gray-200">
+                                      <div className="flex items-start justify-between gap-4 mb-1.5">
+                                        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Description</h4>
+                                        {/* Status - Icon and Text (Not Button) */}
+                                        {product.isEnabled ? (
+                                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                                            <div className="relative">
+                                              <div className="absolute inset-0 bg-green-500 rounded-full blur-sm opacity-40 animate-pulse"></div>
+                                              <svg className="relative w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="currentColor">
+                                                <circle cx="12" cy="12" r="10"/>
+                                              </svg>
+                                            </div>
+                                            <span className="text-xs font-bold text-green-600 tracking-wide">LIVE</span>
+                                          </div>
+                                        ) : (
+                                          <div className="flex items-center gap-1.5 flex-shrink-0">
+                                            <svg className="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none">
+                                              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2"/>
+                                              <line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                                            </svg>
+                                            <span className="text-xs font-semibold text-gray-500">Paused</span>
+                                          </div>
+                                        )}
+                                      </div>
+                                      <p className="text-sm text-gray-700 leading-snug">
                                         {product.description}
                                       </p>
                                     </div>
 
-                                    {/* Info Grid */}
-                                    <div className="grid grid-cols-5 gap-3 pb-4 border-b border-gray-200">
-                                      <div className="flex items-start gap-2">
-                                        <div className="w-6 h-6 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                          <Package className="w-3 h-3 text-blue-600" />
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                          <p className="text-xs text-gray-500">Business</p>
-                                          <p className="text-sm font-medium text-gray-900 truncate">{product.businessName || 'N/A'}</p>
-                                        </div>
-                                      </div>
-
-                                      <div className="flex items-start gap-2">
-                                        <div className="w-6 h-6 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
-                                          <Search className="w-3 h-3 text-purple-600" />
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                          <p className="text-xs text-gray-500">Created By</p>
-                                          <p className="text-sm font-medium text-gray-900 truncate">{product.createdByName || 'N/A'}</p>
-                                        </div>
-                                      </div>
-
-                                      <div className="flex items-start gap-2">
-                                        <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
-                                          <ArrowUp className="w-3 h-3 text-orange-600" />
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                          <p className="text-xs text-gray-500">Updated On</p>
-                                          <p className="text-sm font-medium text-gray-900">{formatDate(product.updatedAt)}</p>
-                                        </div>
-                                      </div>
-
-                                      {/* Categories */}
-                                      {product.categories && product.categories.length > 0 && (
+                                    {/* Info Grid - 2 Rows Balanced */}
+                                    <div className="space-y-2.5 pb-3 border-b border-gray-200">
+                                      {/* Row 1 - 2 columns */}
+                                      <div className="grid grid-cols-2 gap-3">
                                         <div className="flex items-start gap-2">
                                           <div className="w-6 h-6 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
                                             <Package className="w-3 h-3 text-blue-600" />
                                           </div>
                                           <div className="min-w-0 flex-1">
-                                            <p className="text-xs text-gray-500">Categories</p>
-                                            <div className="flex flex-wrap gap-1 mt-1">
-                                              {product.categories.map((cat, idx) => (
-                                                <span
-                                                  key={idx}
-                                                  className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs font-medium rounded border border-blue-200"
-                                                >
-                                                  {cat}
-                                                </span>
-                                              ))}
-                                            </div>
+                                            <p className="text-xs text-gray-500">Business</p>
+                                            <p className="text-sm font-medium text-gray-900 truncate">{product.businessName || 'N/A'}</p>
                                           </div>
                                         </div>
-                                      )}
 
-                                      {/* Tags */}
-                                      {product.tags && product.tags.length > 0 && (
                                         <div className="flex items-start gap-2">
-                                          <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                                            <Package className="w-3 h-3 text-amber-600" />
+                                          <div className="w-6 h-6 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+                                            <Search className="w-3 h-3 text-purple-600" />
                                           </div>
                                           <div className="min-w-0 flex-1">
-                                            <p className="text-xs text-gray-500">Tags</p>
-                                            <div className="flex flex-wrap gap-1 mt-1 max-h-14 overflow-hidden">
-                                              {product.tags.slice(0, 6).map((tag, idx) => (
-                                                <span
-                                                  key={idx}
-                                                  className="px-2 py-0.5 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 text-xs font-medium rounded-full border border-amber-200"
-                                                >
-                                                  {tag}
-                                                </span>
-                                              ))}
-                                              {product.tags.length > 6 && (
-                                                <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full border border-gray-200">
-                                                  +{product.tags.length - 6}
-                                                </span>
-                                              )}
-                                            </div>
+                                            <p className="text-xs text-gray-500">Created By</p>
+                                            <p className="text-sm font-medium text-gray-900 truncate">{product.createdByName || 'N/A'}</p>
                                           </div>
                                         </div>
-                                      )}
+                                      </div>
+
+                                      {/* Row 2 - 2 columns */}
+                                      <div className="grid grid-cols-2 gap-3">
+                                        <div className="flex items-start gap-2">
+                                          <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                                            <ArrowUp className="w-3 h-3 text-orange-600" />
+                                          </div>
+                                          <div className="min-w-0 flex-1">
+                                            <p className="text-xs text-gray-500">Updated On</p>
+                                            <p className="text-sm font-medium text-gray-900">{formatDate(product.updatedAt)}</p>
+                                          </div>
+                                        </div>
+
+                                        {/* Tags */}
+                                        {product.tags && product.tags.length > 0 && (
+                                          <div className="flex items-start gap-2">
+                                            <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+                                              <Package className="w-3 h-3 text-amber-600" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                              <p className="text-xs text-gray-500">Tags</p>
+                                              <div className="flex flex-wrap gap-1 mt-1 max-h-14 overflow-hidden">
+                                                {product.tags.slice(0, 6).map((tag, idx) => (
+                                                  <span
+                                                    key={idx}
+                                                    className="px-2 py-0.5 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 text-xs font-medium rounded-full border border-amber-200"
+                                                  >
+                                                    {tag}
+                                                  </span>
+                                                ))}
+                                                {product.tags.length > 6 && (
+                                                  <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full border border-gray-200">
+                                                    +{product.tags.length - 6}
+                                                  </span>
+                                                )}
+                                              </div>
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
                                     </div>
 
                                     {/* Specifications */}
@@ -585,8 +637,8 @@ const ProductsManagement = () => {
                                         </div>
                                         <div className="grid grid-cols-2 gap-x-6 gap-y-2">
                                           {product.specification.map((spec, idx) => (
-                                            <div key={idx} className="flex items-center gap-2 text-sm">
-                                              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full"></div>
+                                            <div key={idx} className="flex items-start gap-2 text-sm">
+                                              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0"></div>
                                               <span className="text-gray-700">
                                                 {typeof spec === 'string' ? spec : `${spec.key}: ${spec.value}`}
                                               </span>
