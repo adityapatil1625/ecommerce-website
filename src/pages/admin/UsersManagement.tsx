@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, ShieldCheck, ShieldAlert, X, MoreVertical, Eye, Lock } from 'lucide-react';
+import { Search, ShieldCheck, ShieldAlert, X, MoreVertical, Eye, Lock, Users, Briefcase, UserCheck } from 'lucide-react';
 import { User } from '@/types/user';
 import { UserRole, VerificationType, getRoleBadgeColor } from '@/types/enums';
 import { getUsers, updateUserRole, verifyUser, toggleUserVerified } from '@services/firebase/firestore';
@@ -262,27 +262,42 @@ const UsersManagement = () => {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <p className="text-xs text-gray-600 mb-1">Total Users</p>
+          <div className="flex items-center gap-2 mb-1">
+            <Users className="w-4 h-4 text-gray-600" />
+            <p className="text-xs text-gray-600">Total Users</p>
+          </div>
           <p className="text-3xl font-bold text-gray-900">{users.length}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <p className="text-xs text-gray-600 mb-1">Admins</p>
+          <div className="flex items-center gap-2 mb-1">
+            <ShieldCheck className="w-4 h-4 text-red-600" />
+            <p className="text-xs text-gray-600">Admins</p>
+          </div>
           <p className="text-3xl font-bold text-red-600">
             {users.filter(u => (u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER)) === UserRole.ADMIN).length}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <p className="text-xs text-gray-600 mb-1">Business Owners</p>
+          <div className="flex items-center gap-2 mb-1">
+            <Briefcase className="w-4 h-4 text-blue-600" />
+            <p className="text-xs text-gray-600">Business Owners</p>
+          </div>
           <p className="text-3xl font-bold text-blue-600">
             {users.filter(u => u.role === UserRole.BUSINESS_OWNER).length}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <p className="text-xs text-gray-600 mb-1">Verified</p>
+          <div className="flex items-center gap-2 mb-1">
+            <UserCheck className="w-4 h-4 text-green-600" />
+            <p className="text-xs text-gray-600">Verified</p>
+          </div>
           <p className="text-3xl font-bold text-green-600">{users.filter(u => u.isVerified).length}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <p className="text-xs text-gray-600 mb-1">Regular Users</p>
+          <div className="flex items-center gap-2 mb-1">
+            <Users className="w-4 h-4 text-gray-600" />
+            <p className="text-xs text-gray-600">Regular Users</p>
+          </div>
           <p className="text-3xl font-bold text-gray-600">
             {users.filter(u => {
               const role = u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER);

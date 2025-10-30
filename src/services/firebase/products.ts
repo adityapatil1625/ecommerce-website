@@ -28,6 +28,7 @@ import { getBusiness, getBusinessesByOwnerId } from '@services/firebase/business
 
 const PRODUCTS_COLLECTION = 'products';
 const BUSINESSES_COLLECTION = 'businesses';
+const USERS_COLLECTION = 'users';
 
 /**
  * Create a new product for a business
@@ -412,5 +413,234 @@ export const incrementProductInquiry = async (
   } catch (error) {
     console.error('Error incrementing product inquiry:', error);
     // Non-critical, so we don't throw
+  }
+};
+
+// ==================== ADMIN FUNCTIONS ====================
+
+/**
+ * Get products analytics for admin dashboard
+ */
+export const getProductsAnalytics = async (): Promise<{
+  totalProducts: number;
+  activeProducts: number;
+  inactiveProducts: number;
+  categoriesCount: number;
+  totalInquiries: number;
+  allCategories: string[];
+}> => {
+  try {
+    const productsQuery = query(collection(db, PRODUCTS_COLLECTION));
+    const snapshot = await getDocs(productsQuery);
+
+    const products = snapshot.docs.map(doc => doc.data() as Product);
+    const totalProducts = products.filter(p => p.active).length;
+    const activeProducts = products.filter(p => p.active && p.isEnabled).length;
+    const inactiveProducts = products.filter(p => p.active && !p.isEnabled).length;
+
+    // Calculate total inquiries
+    const totalInquiries = products
+      .filter(p => p.active)
+      .reduce((sum, p) => sum + (p.inquiryCount || 0), 0);
+
+    // Get unique categories
+    const categories = new Set<string>();
+    products.forEach(p => {
+      if (p.active && p.categories) {
+        p.categories.forEach(cat => categories.add(cat));
+      }
+    });
+
+    const allCategories = Array.from(categories).sort();
+
+    return {
+      totalProducts,
+      activeProducts,
+      inactiveProducts,
+      categoriesCount: categories.size,
+      totalInquiries,
+      allCategories,
+    };
+  } catch (error) {
+    console.error('Error getting products analytics:', error);
+    throw error;
+  }
+};
+
+export interface AdminProductsQueryOptions {
+  page?: number;
+  pageSize?: number;
+  sortBy?: 'name' | 'price' | 'createdAt' | 'updatedAt';
+  sortOrder?: 'asc' | 'desc';
+  category?: string;
+  isEnabled?: boolean;
+  searchTerm?: string;
+}
+
+export interface ProductWithDetails extends Product {
+  businessName?: string;
+  createdByName?: string;
+}
+
+export interface PaginatedProductsResult {
+  products: ProductWithDetails[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+/**
+ * Get all products for admin with pagination, sorting, and filtering
+ */
+export const getAdminProducts = async (
+  options: AdminProductsQueryOptions = {}
+): Promise<PaginatedProductsResult> => {
+  try {
+    const {
+      page = 1,
+      pageSize = 25,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      category,
+      isEnabled,
+      searchTerm,
+    } = options;
+
+    // Fetch all active products (we'll filter and sort client-side to avoid index requirements)
+    const q = query(
+      collection(db, PRODUCTS_COLLECTION),
+      where('active', '==', true)
+    );
+
+    const snapshot = await getDocs(q);
+    let products = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+
+    // Fetch business and user details for each product
+    const productsWithDetails: ProductWithDetails[] = await Promise.all(
+      products.map(async (product) => {
+        const productWithDetails: ProductWithDetails = { ...product };
+
+        // Fetch business name
+        try {
+          const businessDoc = await getDoc(doc(db, BUSINESSES_COLLECTION, product.businessId));
+          if (businessDoc.exists()) {
+            productWithDetails.businessName = businessDoc.data().businessName;
+          }
+        } catch (error) {
+          console.error('Error fetching business:', error);
+        }
+
+        // Fetch creator name
+        try {
+          const userDoc = await getDoc(doc(db, USERS_COLLECTION, product.createdBy));
+          if (userDoc.exists()) {
+            productWithDetails.createdByName = userDoc.data().name;
+          }
+        } catch (error) {
+          console.error('Error fetching user:', error);
+        }
+
+        return productWithDetails;
+      })
+    );
+
+    products = productsWithDetails;
+
+    // Client-side filtering
+    if (category) {
+      products = products.filter(p => p.categories?.includes(category));
+    }
+
+    if (isEnabled !== undefined) {
+      products = products.filter(p => p.isEnabled === isEnabled);
+    }
+
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      products = products.filter(p =>
+        p.name.toLowerCase().includes(term) ||
+        p.categories?.some(cat => cat.toLowerCase().includes(term)) ||
+        p.tags?.some(tag => tag.toLowerCase().includes(term))
+      );
+    }
+
+    // Client-side sorting
+    products.sort((a, b) => {
+      let aVal: any, bVal: any;
+
+      if (sortBy === 'name') {
+        aVal = a.name.toLowerCase();
+        bVal = b.name.toLowerCase();
+      } else if (sortBy === 'createdAt' || sortBy === 'updatedAt') {
+        aVal = a[sortBy]?.toMillis ? a[sortBy].toMillis() : 0;
+        bVal = b[sortBy]?.toMillis ? b[sortBy].toMillis() : 0;
+      } else {
+        return 0;
+      }
+
+      if (sortOrder === 'asc') {
+        return aVal > bVal ? 1 : -1;
+      } else {
+        return aVal < bVal ? 1 : -1;
+      }
+    });
+
+    // Calculate pagination
+    const total = products.length;
+    const totalPages = Math.ceil(total / pageSize);
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    const paginatedProducts = products.slice(startIndex, endIndex);
+
+    return {
+      products: paginatedProducts,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  } catch (error) {
+    console.error('Error getting admin products:', error);
+    throw error;
+  }
+};
+
+/**
+ * Admin soft delete product
+ */
+export const adminDeleteProduct = async (productId: string): Promise<void> => {
+  try {
+    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+    const productSnap = await getDoc(productRef);
+
+    if (!productSnap.exists()) {
+      throw new Error('Product not found');
+    }
+
+    const product = productSnap.data() as Product;
+
+    // Use a batch write
+    const batch = writeBatch(db);
+
+    // Mark product as inactive
+    batch.update(productRef, {
+      active: false,
+      deletedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    // Update business analytics
+    const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
+    batch.update(businessRef, {
+      'analytics.activeProducts': increment(product.isEnabled ? -1 : 0),
+      'analytics.lastUpdated': serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    console.error('Error admin deleting product:', error);
+    throw error;
   }
 };
