@@ -276,7 +276,7 @@ const ManageBusiness = () => {
               <p className="text-sm text-gray-500 mb-3">
                 {
                   business.address.
-                  Town
+                  town
                   
                 }
                 , {business.address.city},{" "}
@@ -394,7 +394,7 @@ const ManageBusiness = () => {
                             {
                               business
                                 .address.
-                                Town
+                                town
                             }
                             ,{" "}
                             {
@@ -828,7 +828,7 @@ const ManageBusiness = () => {
                         {
                           selectedBusiness
                             .address.
-                            Town
+                            town
 
                         }
                         ,

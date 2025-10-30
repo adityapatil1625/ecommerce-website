@@ -35,7 +35,7 @@ export interface AadharInfo {
 export interface BusinessAddress {
   street: string;
   area: string;
-  Town: string;
+  town: string;
   city: string;
   state: string;
   pincode: string;

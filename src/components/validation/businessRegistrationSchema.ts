@@ -34,7 +34,7 @@ export const businessRegistrationSchema = z.object({
             // --- THIS IS THE FIX ---
             // Make sure 'city' and 'state' are required strings (z.string())
             // Do NOT add .optional() or .default()
-            Town: z.string(),
+            town: z.string(),
             city: z.string(),
             state: z.string(),
             // ------------------------
