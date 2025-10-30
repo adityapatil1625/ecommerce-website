@@ -275,9 +275,9 @@ const ManageBusiness = () => {
               </div>
               <p className="text-sm text-gray-500 mb-3">
                 {
-                  business.address[
-                  "Taluka/Town"
-                  ]
+                  business.address.
+                  Town
+                  
                 }
                 , {business.address.city},{" "}
                 {business.address.state}
@@ -393,9 +393,8 @@ const ManageBusiness = () => {
                           <div className="text-sm text-gray-500">
                             {
                               business
-                                .address[
-                              "Taluka/Town"
-                              ]
+                                .address.
+                                Town
                             }
                             ,{" "}
                             {
@@ -556,8 +555,8 @@ const ManageBusiness = () => {
           <button
             onClick={() => setActiveTab("all")}
             className={`flex-shrink-0 px-6 py-4 text-sm font-medium transition-colors ${activeTab === "all"
-                ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+              ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
               }`}
           >
             <div className="flex items-center justify-center gap-2">
@@ -577,9 +576,9 @@ const ManageBusiness = () => {
               )
             }
             className={`flex-shrink-0 px-6 py-4 text-sm font-medium transition-colors ${activeTab ===
-                BusinessStatus.PENDING_VERIFICATION
-                ? "text-orange-600 border-b-2 border-orange-600 bg-orange-50"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+              BusinessStatus.PENDING_VERIFICATION
+              ? "text-orange-600 border-b-2 border-orange-600 bg-orange-50"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
               }`}
           >
             <div className="flex items-center justify-center gap-2">
@@ -599,8 +598,8 @@ const ManageBusiness = () => {
               setActiveTab(BusinessStatus.VERIFIED)
             }
             className={`flex-shrink-0 px-6 py-4 text-sm font-medium transition-colors ${activeTab === BusinessStatus.VERIFIED
-                ? "text-green-600 border-b-2 border-green-600 bg-green-50"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+              ? "text-green-600 border-b-2 border-green-600 bg-green-50"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
               }`}
           >
             <div className="flex items-center justify-center gap-2">
@@ -620,8 +619,8 @@ const ManageBusiness = () => {
               setActiveTab(BusinessStatus.REJECTED)
             }
             className={`flex-shrink-0 px-6 py-4 text-sm font-medium transition-colors ${activeTab === BusinessStatus.REJECTED
-                ? "text-gray-600 border-b-2 border-gray-600 bg-gray-100"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+              ? "text-gray-600 border-b-2 border-gray-600 bg-gray-100"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
               }`}
           >
             <div className="flex items-center justify-center gap-2">
@@ -641,8 +640,8 @@ const ManageBusiness = () => {
               setActiveTab(BusinessStatus.BANNED)
             }
             className={`flex-shrink-0 px-6 py-4 text-sm font-medium transition-colors ${activeTab === BusinessStatus.BANNED
-                ? "text-red-600 border-b-2 border-red-600 bg-red-50"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+              ? "text-red-600 border-b-2 border-red-600 bg-red-50"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
               }`}
           >
             <div className="flex items-center justify-center gap-2">
@@ -828,9 +827,9 @@ const ManageBusiness = () => {
                         <br />
                         {
                           selectedBusiness
-                            .address[
-                          "Taluka/Town"
-                          ]
+                            .address.
+                            Town
+
                         }
                         ,
                         {

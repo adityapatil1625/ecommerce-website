@@ -41,7 +41,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       address: {
         street: '',
         area: '',
-        "Taluka/Town": "Humnabad",
+        Town: "Humnabad",
         city: 'Bidar',
         state: 'Karnataka',
         pincode: '',
@@ -86,7 +86,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       'address.street',
       'address.area',
       'address.pincode',
-      'address.Taluka/Town',
+      'address.Town',
       'contactPhone',
       'contactWhatsApp',
     ],
