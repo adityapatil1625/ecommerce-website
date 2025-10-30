@@ -35,8 +35,29 @@ const Home = () => {
     } else if (post.type === 'announcement') {
       feedType = 'announcement';
       feedCategory = 'announcement';
+    } else if (post.videoUrl) {
+      feedType = 'video';
     } else if (post.media && post.media.length > 0) {
       feedType = 'image';
+    }
+
+    // Combine images and video into media array
+    const mediaArray = [];
+
+    // Add images first
+    if (post.media && post.media.length > 0) {
+      mediaArray.push(...post.media.map((url) => ({
+        type: 'image' as const,
+        url,
+      })));
+    }
+
+    // Add video if present
+    if (post.videoUrl) {
+      mediaArray.push({
+        type: 'video' as const,
+        url: post.videoUrl,
+      });
     }
 
     const feedPost: FeedPost = {
@@ -51,10 +72,7 @@ const Home = () => {
         avatar: post.authorPhoto || undefined,
         role: post.isOfficial ? 'Admin' : 'Community Member',
       },
-      media: post.media?.map((url) => ({
-        type: 'image' as const,
-        url,
-      })),
+      media: mediaArray.length > 0 ? mediaArray : undefined,
       tags: post.tags,
       location: post.location || undefined,
       createdAt: post.createdAt,

@@ -14,6 +14,7 @@ export interface Post {
   title: string | null; // for events
   content: string; // max 1000 chars
   media: string[]; // Firebase Storage URLs, max 4
+  videoUrl?: string | null; // Firebase Storage URL for single video
   tags: string[];
   language: Language;
   isOfficial: boolean; // admin posts
@@ -47,6 +48,7 @@ export interface CreatePostData {
   title?: string;
   content: string;
   media?: File[];
+  video?: File | null;
   tags?: string[];
   eventDate?: Date;
   eventStartDate?: Date;

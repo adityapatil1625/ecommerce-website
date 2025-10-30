@@ -340,19 +340,23 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
       {/* Media Carousel */}
       {feed.media && feed.media.length > 0 && (
-        <div className={styles.mediaContainer}>
-          <div className={styles.carousel}>
+        <div className="my-4">
+          <div className="relative w-full h-[300px] md:h-[450px] overflow-hidden bg-black flex items-center justify-center">
             {feed.media[currentImageIndex].type === 'image' ? (
               <img
                 src={feed.media[currentImageIndex].url}
                 alt={feed.media[currentImageIndex].alt || ''}
-                className={styles.carouselImage}
+                className="w-full h-full object-contain block"
               />
             ) : (
               <video
                 src={feed.media[currentImageIndex].url}
                 controls
-                className={styles.carouselVideo}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-contain block"
                 poster={feed.media[currentImageIndex].thumbnail}
               />
             )}
@@ -361,16 +365,16 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
             {feed.media.length > 1 && (
               <>
                 <button
-                  className={`${styles.carouselNav} ${styles.carouselPrev}`}
+                  className="absolute top-1/2 -translate-y-1/2 left-4 bg-black/50 text-white border-0 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-black/70 z-[2]"
                   onClick={() => setCurrentImageIndex((prev) => (prev === 0 ? feed.media!.length - 1 : prev - 1))}
-                  aria-label="Previous image"
+                  aria-label="Previous media"
                 >
                   <ChevronLeft size={24} />
                 </button>
                 <button
-                  className={`${styles.carouselNav} ${styles.carouselNext}`}
+                  className="absolute top-1/2 -translate-y-1/2 right-4 bg-black/50 text-white border-0 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-black/70 z-[2]"
                   onClick={() => setCurrentImageIndex((prev) => (prev === feed.media!.length - 1 ? 0 : prev + 1))}
-                  aria-label="Next image"
+                  aria-label="Next media"
                 >
                   <ChevronRight size={24} />
                 </button>
@@ -379,13 +383,17 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
             {/* Dots Indicator */}
             {feed.media.length > 1 && (
-              <div className={styles.carouselDots}>
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-[2]">
                 {feed.media.map((_, index) => (
                   <button
                     key={index}
-                    className={`${styles.dot} ${index === currentImageIndex ? styles.activeDot : ''}`}
+                    className={`w-2 h-2 rounded-full border-0 cursor-pointer transition-all p-0 ${
+                      index === currentImageIndex
+                        ? 'bg-white w-6 rounded'
+                        : 'bg-white/50 hover:bg-white/80'
+                    }`}
                     onClick={() => setCurrentImageIndex(index)}
-                    aria-label={`Go to image ${index + 1}`}
+                    aria-label={`Go to media ${index + 1}`}
                   />
                 ))}
               </div>
