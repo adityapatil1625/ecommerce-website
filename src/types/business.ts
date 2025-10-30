@@ -216,10 +216,10 @@ export interface ProductUpdateData {
   name?: string;
   description?: string;
   specification?: specificationType[];
-  images?: string[];
-  pricingType?: PricingType;
-  price?: number;
+  categories?: BusinessCategory[];
+  tags?: string[];
+  priceRange?: PriceRange;
   isAvailable?: boolean;
-  active?: boolean;
-  stock?: number;
+  isEnabled?: boolean; // Added
+  businessId?: string; // Added for business change
 }

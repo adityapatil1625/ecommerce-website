@@ -113,7 +113,7 @@ export const createProduct = async (
 export const updateProduct = async (
   productId: string,
   userId: string,
-  data: ProductUpdateData, // Assuming ProductUpdateData is updated for new schema
+  data: ProductUpdateData, // This now matches your form data
   newImages: File[] = [],
   imagesToDelete: string[] = []
 ): Promise<void> => {
@@ -132,52 +132,85 @@ export const updateProduct = async (
       throw new Error('Unauthorized: You can only update your own products');
     }
 
+    // --- Image Handling (Same as before) ---
     let newImageUrls: string[] = [];
-
-    // 1. Delete old images
     if (imagesToDelete.length > 0) {
       await deleteMultipleImages(imagesToDelete);
     }
-
-    // 2. Upload new images
     if (newImages.length > 0) {
+      // Use the *original* businessId for storage path, even if changing
+      // Note: This means images stay in the original business's folder.
+      // Moving them is much more complex (download/re-upload).
       newImageUrls = await uploadProductImages(
         product.businessId,
         productId,
         newImages
       );
     }
-
-    // 3. Create final image array
     const existingImages = product.images.filter(
       (url) => !imagesToDelete.includes(url)
     );
     const allImages = [...existingImages, ...newImageUrls];
+    // --- End Image Handling ---
 
-    // 4. Update product document
-    await updateDoc(productRef, {
-      ...data,
+    // Use a batch write for all updates
+    const batch = writeBatch(db);
+
+    // 1. Set the product update
+    batch.update(productRef, {
+      ...data, // This contains all form fields (name, desc, businessId, etc.)
       images: allImages,
       updatedAt: serverTimestamp(),
     });
 
-    // 5. Update business analytics ifactivestatus changed
-    // Checks if the *combination* of isAvailable andactivehas changed
-    const wasActive = product.isAvailable && product.active;
+    // --- Analytics Handling ---
+    const newBusinessId = data.businessId || product.businessId;
+    const businessHasChanged = newBusinessId !== product.businessId;
 
+    // Define the "active" state based on all 3 flags
+    const wasActive = product.isAvailable && product.active && product.isEnabled;
+    
     // Use new data value if present, otherwise fall back to existing product value
     const newIsAvailable = data.isAvailable !== undefined ? data.isAvailable : product.isAvailable;
-    const newIsActive = data.active !== undefined ? data.active : product.active;
-    const isActive = newIsAvailable && newIsActive;
+    const newIsEnabled = data.isEnabled !== undefined ? data.isEnabled : product.isEnabled;
+    const newActive = product.active; // 'active' is not in the form, assume it's true unless soft-deleted
+    
+    const isActive = newIsAvailable && newActive && newIsEnabled;
 
-    if (wasActive !== isActive) {
+    // 2. Handle Business Analytics
+    if (businessHasChanged) {
+      // Business HAS changed
+      // 2a. Decrement analytics on OLD business
+      const oldBusinessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
+      batch.update(oldBusinessRef, {
+        'analytics.totalProducts': increment(-1),
+        'analytics.activeProducts': increment(wasActive ? -1 : 0),
+        'analytics.lastUpdated': serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      // 2b. Increment analytics on NEW business
+      const newBusinessRef = doc(db, BUSINESSES_COLLECTION, newBusinessId);
+      batch.update(newBusinessRef, {
+        'analytics.totalProducts': increment(1),
+        'analytics.activeProducts': increment(isActive ? 1 : 0),
+        'analytics.lastUpdated': serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+    } else if (wasActive !== isActive) {
+      // Business has NOT changed, but active status has
       const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
-      await updateDoc(businessRef, {
+      batch.update(businessRef, {
         'analytics.activeProducts': increment(isActive ? 1 : -1),
         'analytics.lastUpdated': serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
     }
+
+    // 3. Commit all changes
+    await batch.commit();
+
   } catch (error) {
     console.error('Error updating product:', error);
     throw error;
