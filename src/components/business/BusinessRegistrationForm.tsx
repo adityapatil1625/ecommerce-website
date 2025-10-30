@@ -41,7 +41,8 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       address: {
         street: '',
         area: '',
-        city: 'Humnabad',
+        "Taluka/Town": "Humnabad",
+        city: 'Bidar',
         state: 'Karnataka',
         pincode: '',
       },
@@ -85,6 +86,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       'address.street',
       'address.area',
       'address.pincode',
+      'address.Taluka/Town',
       'contactPhone',
       'contactWhatsApp',
     ],
@@ -236,7 +238,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         {/* Village/Town */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Village/Town <span className="text-red-500">*</span>
+            Village <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -296,7 +298,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                 type="tel"
                 {...field}
                 value={user?.phoneNumber || field.value}
-                readOnly 
+                readOnly
                 className={`w-full px-3 py-2 border rounded-lg bg-gray-100 cursor-not-allowed ${errors.contactPhone ? 'border-red-500' : 'border-gray-300'
                   }`}
                 maxLength={10}
@@ -389,8 +391,8 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                     }
                   }}
                   className={`px-4 py-3 rounded-lg border-2 transition-all text-left ${isSelected
-                      ? 'border-blue-900 bg-blue-50 text-blue-900'
-                      : 'border-gray-200 hover:border-blue-300'
+                    ? 'border-blue-900 bg-blue-50 text-blue-900'
+                    : 'border-gray-200 hover:border-blue-300'
                     }`}
                 >
                   <div className="flex items-center justify-between">

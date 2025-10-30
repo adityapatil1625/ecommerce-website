@@ -35,6 +35,7 @@ export interface AadharInfo {
 export interface BusinessAddress {
   street: string;
   area: string;
+  'Taluka/Town': string;
   city: string;
   state: string;
   pincode: string;
