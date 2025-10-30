@@ -54,13 +54,21 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [rsvpInterested, setRsvpInterested] = useState(feed.eventDetails?.rsvpInterested || 0);
 
   useEffect(() => {
-    if (user) {
-      checkLikeStatus();
-      fetchLatestLikers();
-      if (feed.category === 'event') {
-        checkRSVPStatus();
+    const loadLikeData = async () => {
+      if (user) {
+        // Load like status and likers in parallel for better performance
+        await Promise.all([
+          checkLikeStatus(),
+          fetchLatestLikers()
+        ]);
+
+        if (feed.category === 'event') {
+          checkRSVPStatus();
+        }
       }
-    }
+    };
+
+    loadLikeData();
   }, [feed.id, user, feed.category]);
 
   // Close share menu when clicking outside
@@ -91,9 +99,27 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   };
 
   const fetchLatestLikers = async () => {
+    if (!user) return;
     try {
-      // Fetch likers with photos for display
       const likersWithPhotos = await getLatestLikersWithPhotos(feed.id, 3);
+      const userIndex = likersWithPhotos.findIndex(liker => liker.uid === user.uid);
+
+      // If current user is in the list, move them to first position
+      if (userIndex > 0) {
+        const [userLiker] = likersWithPhotos.splice(userIndex, 1);
+        likersWithPhotos.unshift(userLiker);
+      } else if (userIndex === -1) {
+        // Check if user has liked (they might not be in top 3)
+        const userLiked = await isPostLiked(feed.id, user.uid);
+        if (userLiked && likersWithPhotos.length > 0) {
+          likersWithPhotos.unshift({
+            uid: user.uid,
+            name: user.name,
+            photoURL: user.photoURL || null
+          });
+        }
+      }
+
       setLatestLikersWithPhotos(likersWithPhotos);
     } catch (error) {
       console.error('Error fetching latest likers:', error);
@@ -118,32 +144,43 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
     if (loading) return;
 
-    // Trigger animation
+    // Trigger smooth zoom animation
     setIsAnimating(true);
-    setTimeout(() => setIsAnimating(false), 200);
+    setTimeout(() => setIsAnimating(false), 500);
 
     setLoading(true);
+    const newLikedState = !liked;
+
     try {
-      // Optimistic update
-      const newLikedState = !liked;
+      // Optimistic UI update
       setLiked(newLikedState);
       setLikeCount(prev => newLikedState ? prev + 1 : prev - 1);
+
+      // Immediately update likers list UI
+      if (newLikedState) {
+        // User just liked - add them to front
+        setLatestLikersWithPhotos(prev => {
+          const filtered = prev.filter(l => l.uid !== user.uid);
+          return [{ uid: user.uid, name: user.name, photoURL: user.photoURL || null }, ...filtered];
+        });
+      } else {
+        // User just unliked - remove them
+        setLatestLikersWithPhotos(prev => prev.filter(l => l.uid !== user.uid));
+      }
 
       // Update Firestore
       const result = await togglePostLike(feed.id, user.uid, user.name);
 
-      // Update latest likers
+      // Refresh likers from server for accuracy
       await fetchLatestLikers();
 
-      // Notify parent (optional)
-      if (onLike) {
-        onLike(feed.id, result);
-      }
+      if (onLike) onLike(feed.id, result);
     } catch (error) {
       console.error('Error toggling like:', error);
-      // Revert optimistic update on error
-      setLiked(!liked);
+      // Revert optimistic update
+      setLiked(liked);
       setLikeCount(prev => liked ? prev + 1 : prev - 1);
+      await fetchLatestLikers();
     } finally {
       setLoading(false);
     }
@@ -422,30 +459,26 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       {/* Actions */}
       <div className={styles.actions}>
         <div className={styles.actionsLeft}>
-          {/* Standard Like Button */}
-          <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-50 transition-all duration-200">
+          {/* Like Button */}
+          <div className="flex items-center gap-1">
             <Heart
               size={18}
-              className={`${isAnimating ? styles.heartAnimation : ''} ${
-                liked ? 'text-red-600 fill-current' : 'text-gray-600'
-              } cursor-pointer transition-colors duration-200`}
+              className={`${liked ? 'text-red-600 fill-current' : 'text-gray-600'} cursor-pointer transition-all duration-500 ease-in-out ${isAnimating ? 'scale-125' : 'scale-100'}`}
               onClick={handleLike}
             />
-            {likeCount > 0 && latestLikersWithPhotos.length > 0 && (
-              <span
-                className="text-xs font-medium text-black cursor-pointer hover:underline"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowLikesModal(true);
-                }}
-              >
-                {latestLikersWithPhotos[0].uid === user?.uid ? (
-                  <>You {likeCount > 1 && `+${likeCount - 1}`}</>
-                ) : (
-                  <>{latestLikersWithPhotos[0].name} {likeCount > 1 && `+${likeCount - 1}`}</>
-                )}
-              </span>
-            )}
+            {(() => {
+              const firstLiker = latestLikersWithPhotos[0];
+              const displayName = firstLiker?.uid === user?.uid ? 'You' : firstLiker?.name || '';
+
+              if (likeCount === 0) return <span className={`${styles.actionBtn} bg-transparent border-0 cursor-default`}>Like</span>;
+              if (likeCount === 1) return <span className={`${styles.actionBtn} bg-transparent border-0 cursor-default`}>{displayName}</span>;
+
+              return (
+                <button className={styles.actionBtn} onClick={(e) => { e.stopPropagation(); setShowLikesModal(true); }}>
+                  {displayName} +{likeCount - 1}
+                </button>
+              );
+            })()}
           </div>
 
           <div className={styles.shareButtonWrapper} ref={shareMenuRef}>

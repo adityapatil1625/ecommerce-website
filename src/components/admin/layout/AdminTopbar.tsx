@@ -14,11 +14,13 @@ const AdminTopbar = () => {
     navigate('/');
   };
 
+  const isAdminPanel = user?.role === UserRole.ADMIN;
+
   return (
-    <header className="bg-white border-b border-gray-200 px-5 md:px-8 sticky top-0 z-20">
-      <div className="flex items-center justify-between h-14 md:h-16">
-        {/* Left: Page title - Minimal, hidden on mobile when menu button is visible */}
-        <h2 className="text-lg md:text-xl font-semibold text-gray-900 ml-8 md:ml-0">{user?.role === UserRole.ADMIN ? "Dashboard" : "Overview"}</h2>
+    <header className={`bg-white border-b border-gray-200 sticky top-0 z-20 ${isAdminPanel ? 'px-8' : 'px-5 md:px-8'}`}>
+      <div className={`flex items-center justify-between ${isAdminPanel ? 'h-16' : 'h-14 md:h-16'}`}>
+        {/* Left: Page title */}
+        <h2 className={`font-semibold text-gray-900 ${isAdminPanel ? 'text-xl' : 'text-lg md:text-xl ml-8 md:ml-0'}`}>{user?.role === UserRole.ADMIN ? "Dashboard" : "Overview"}</h2>
 
         {/* Right: User dropdown */}
         <div className="flex items-center gap-2">

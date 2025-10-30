@@ -465,7 +465,7 @@ const CreatePost = () => {
                 color: 'white',
                 cursor: isSubmitting || !title.trim() || !content.trim() ? 'not-allowed' : 'pointer',
               }}
-              className="flex-[2] py-2.5 px-5 border-0 rounded-lg font-semibold text-sm transition-colors"
+              className="flex-1 py-2.5 px-5 border-0 rounded-lg font-semibold text-sm transition-colors"
               disabled={isSubmitting || !title.trim() || !content.trim()}
               onMouseEnter={(e) => {
                 if (!isSubmitting && title.trim() && content.trim()) {
@@ -478,7 +478,7 @@ const CreatePost = () => {
                 }
               }}
             >
-              {isSubmitting ? 'Submitting...' : 'Submit for Review'}
+              {isSubmitting ? 'Submitting...' : 'Submit'}
             </button>
           </div>
         </form>

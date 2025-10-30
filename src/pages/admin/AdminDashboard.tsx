@@ -13,7 +13,6 @@ import {
   UserPlus,
   CheckCircle,
   Ban,
-  Plus,
 } from 'lucide-react';
 import { getAdminAnalytics, getRecentActivity } from '@services/firebase/firestore';
 
@@ -83,7 +82,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Compact KPI Cards - 5 cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-5 gap-3">
         {/* Total Posts with Events & Announcements */}
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
           <div className="flex items-center justify-between mb-2">
@@ -248,7 +247,7 @@ const AdminDashboard = () => {
           </div>
         ) : (
           <div className="p-3">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               {/* Posts Cell */}
               <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors border border-gray-100">
                 <div className="flex items-center justify-between">
