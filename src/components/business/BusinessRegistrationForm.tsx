@@ -11,7 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   businessRegistrationSchema,
   type BusinessFormData,
-} from '../validation/businessRegistrationSchema'
+} from '../validation/business/businessRegistrationSchema'
 
 interface Props {
   isOpen: boolean;

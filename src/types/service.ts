@@ -15,13 +15,14 @@ export interface Service extends BaseType {
 
       isAvailable: boolean;
       isEnabled: boolean;
+      active: boolean;
 
       inquiryCount: number;
       inquiries: string[];
 
       customerRating: {
             ratings: RatingType[];
-            average: number; 
+            average: number; // 4.5
       };
 
       createdBy: string;
@@ -34,7 +35,7 @@ export interface CreateServiceData
       > {
       specification?: specificationType[];
       tags?: string[];
-      images?: string[];
+      images?: File[];
 }
 
 export interface UpdateServiceData

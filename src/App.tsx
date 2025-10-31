@@ -22,7 +22,7 @@ const About = lazy(() => import('@pages/About'));
 const ShareTarget = lazy(() => import('@pages/ShareTarget'));
 const Marketplace = lazy(() => import('@pages/Marketplace'));
 const CreateListing = lazy(() => import('@pages/CreateListing'));
-const RegisterBusiness = lazy(() => import('@pages/RegisterBusiness'));
+const RegisterBusiness = lazy(() => import('@/pages/business-owner/RegisterBusiness'));
 const BusinessDashboard = lazy(() => import('@pages/BusinessDashboard'));
 const Profile = lazy(() => import('@pages/Profile'));
 const Login = lazy(() => import('@pages/Login'));
@@ -39,10 +39,12 @@ const UsersManagement = lazy(() => import('@pages/admin/UsersManagement'));
 const Analytics = lazy(() => import('@pages/admin/Analytics'));
 
 //business management pages
-const ManageBusiness = lazy(() => import('@pages/ManageBusiness'));
-const ManageProducts = lazy(() => import('@pages/ManageProducts'));
-const CreateProduct = lazy(() => import('@pages/CreateProduct'));
+const ManageBusiness = lazy(() => import('@/pages/business-owner/ManageBusiness'));
+const ManageProducts = lazy(() => import('@/pages/business-owner/ManageProducts'));
+const CreateProduct = lazy(() => import('@/pages/business-owner/CreateProduct'));
 const EditProduct = lazy(() => import('@pages/EditProduct'));
+const ManageServices = lazy(() => import('@/pages/business-owner/ManageServices'));
+const CreateServicePage = lazy(() => import('@/pages/business-owner/CreateServicePage'));
 
 // Inner component that uses auth
 function AppContent() {
@@ -125,9 +127,10 @@ function AppContent() {
                         <Route path="/business-overview" element={ <BusinessDashboard /> } />
                         <Route path="/businesses-owner" element={<ManageBusiness/>} />
                         <Route path="/business-products" element={<ManageProducts/>} />
-                        <Route path="/business-services" element={<h1>Business Services</h1>} />
                         <Route path="/create-product" element={<CreateProduct/>} />
                         <Route path="/edit-product" element={<EditProduct/>} />
+                        <Route path="/business-services" element={<ManageServices/>} />
+                        <Route path="/create-service" element={<CreateServicePage/>} />
                   </Routes>
                 </AdminLayout>
               </ProtectedRouteBusiness>
