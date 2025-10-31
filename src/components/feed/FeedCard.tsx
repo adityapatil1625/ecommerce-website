@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import {
   Heart,
-  Share2,
+  Send,
   MapPin,
   BadgeCheck,
   Calendar,
@@ -35,7 +35,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const { t } = useTranslation();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(feed.likes);
-  const [latestLikersWithPhotos, setLatestLikersWithPhotos] = useState<Array<{
+  const [latestLikers, setLatestLikers] = useState<Array<{
     uid: string;
     name: string;
     photoURL: string | null;
@@ -44,7 +44,6 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showFullContent, setShowFullContent] = useState(false);
   const [showLikesModal, setShowLikesModal] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const shareMenuRef = useRef<HTMLDivElement>(null);
 
@@ -52,6 +51,11 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [rsvpStatus, setRsvpStatus] = useState<'going' | 'interested' | null>(null);
   const [rsvpGoing, setRsvpGoing] = useState(feed.eventDetails?.rsvpGoing || 0);
   const [rsvpInterested, setRsvpInterested] = useState(feed.eventDetails?.rsvpInterested || 0);
+
+  // Sync likeCount with feed prop changes
+  useEffect(() => {
+    setLikeCount(feed.likes);
+  }, [feed.likes]);
 
   useEffect(() => {
     const loadLikeData = async () => {
@@ -65,6 +69,11 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
         if (feed.category === 'event') {
           checkRSVPStatus();
         }
+      } else {
+        // Reset like state when user logs out (but keep likers list for display)
+        setLiked(false);
+        // Fetch likers even when logged out to show usernames
+        fetchLatestLikersLoggedOut();
       }
     };
 
@@ -102,25 +111,17 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     if (!user) return;
     try {
       const likersWithPhotos = await getLatestLikersWithPhotos(feed.id, 3);
-      const userIndex = likersWithPhotos.findIndex(liker => liker.uid === user.uid);
+      // Keep the likers in order by most recent (no reordering)
+      setLatestLikers(likersWithPhotos);
+    } catch (error) {
+      console.error('Error fetching latest likers:', error);
+    }
+  };
 
-      // If current user is in the list, move them to first position
-      if (userIndex > 0) {
-        const [userLiker] = likersWithPhotos.splice(userIndex, 1);
-        likersWithPhotos.unshift(userLiker);
-      } else if (userIndex === -1) {
-        // Check if user has liked (they might not be in top 3)
-        const userLiked = await isPostLiked(feed.id, user.uid);
-        if (userLiked && likersWithPhotos.length > 0) {
-          likersWithPhotos.unshift({
-            uid: user.uid,
-            name: user.name,
-            photoURL: user.photoURL || null
-          });
-        }
-      }
-
-      setLatestLikersWithPhotos(likersWithPhotos);
+  const fetchLatestLikersLoggedOut = async () => {
+    try {
+      const likersWithPhotos = await getLatestLikersWithPhotos(feed.id, 3);
+      setLatestLikers(likersWithPhotos);
     } catch (error) {
       console.error('Error fetching latest likers:', error);
     }
@@ -136,7 +137,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     }
   };
 
-  const handleLike = async () => {
+  const toggleLikeStatus = async () => {
     if (!user) {
       alert('Please log in to like posts');
       return;
@@ -144,46 +145,63 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
     if (loading) return;
 
-    // Trigger smooth zoom animation
-    setIsAnimating(true);
-    setTimeout(() => setIsAnimating(false), 500);
+    const newLikedState = !liked;
+    const previousLikedState = liked;
+    const previousLikeCount = likeCount;
+    const previousLikers = [...latestLikers];
+
+    // Instant UI update BEFORE setting loading state (Instagram-style)
+    setLiked(newLikedState);
+    setLikeCount(prev => newLikedState ? prev + 1 : prev - 1);
+
+    // Update likers list optimistically
+    if (newLikedState) {
+      // Add current user to the beginning of likers list
+      const updatedLikers = [{
+        uid: user.uid,
+        name: user.name,
+        photoURL: user.photoURL || null
+      }, ...latestLikers.filter(liker => liker.uid !== user.uid)].slice(0, 3);
+      setLatestLikers(updatedLikers);
+    } else {
+      // Remove current user from likers list
+      setLatestLikers(latestLikers.filter(liker => liker.uid !== user.uid));
+    }
 
     setLoading(true);
-    const newLikedState = !liked;
 
     try {
-      // Optimistic UI update
-      setLiked(newLikedState);
-      setLikeCount(prev => newLikedState ? prev + 1 : prev - 1);
+      // Update Firestore in background
+      await togglePostLike(feed.id, user.uid, user.name);
 
-      // Immediately update likers list UI
-      if (newLikedState) {
-        // User just liked - add them to front
-        setLatestLikersWithPhotos(prev => {
-          const filtered = prev.filter(l => l.uid !== user.uid);
-          return [{ uid: user.uid, name: user.name, photoURL: user.photoURL || null }, ...filtered];
-        });
-      } else {
-        // User just unliked - remove them
-        setLatestLikersWithPhotos(prev => prev.filter(l => l.uid !== user.uid));
-      }
+      // Notify parent if needed
+      if (onLike) onLike(feed.id, newLikedState);
 
-      // Update Firestore
-      const result = await togglePostLike(feed.id, user.uid, user.name);
-
-      // Refresh likers from server for accuracy
+      // Refresh likers list to get accurate data from server
       await fetchLatestLikers();
-
-      if (onLike) onLike(feed.id, result);
     } catch (error) {
       console.error('Error toggling like:', error);
-      // Revert optimistic update
-      setLiked(liked);
-      setLikeCount(prev => liked ? prev + 1 : prev - 1);
-      await fetchLatestLikers();
+      // Revert optimistic update on error
+      setLiked(previousLikedState);
+      setLikeCount(previousLikeCount);
+      setLatestLikers(previousLikers);
+      toast.error('Failed to update like. Please try again.');
     } finally {
       setLoading(false);
     }
+  };
+
+  const openLikesPopup = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!user) {
+      alert('Please log in to view likes');
+      return;
+    }
+    // Don't open popup if only 1 like
+    if (likeCount <= 1) {
+      return;
+    }
+    setShowLikesModal(true);
   };
 
   const handleShare = () => {
@@ -378,12 +396,14 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       {/* Media Carousel */}
       {feed.media && feed.media.length > 0 && (
         <div className="my-4">
-          <div className="relative w-full h-[300px] md:h-[450px] overflow-hidden bg-black flex items-center justify-center">
+          <div className="relative w-full h-[320px] md:h-[450px] bg-black flex items-center justify-center overflow-hidden">
+
             {feed.media[currentImageIndex].type === 'image' ? (
               <img
                 src={feed.media[currentImageIndex].url}
                 alt={feed.media[currentImageIndex].alt || ''}
-                className="w-full h-full object-contain block"
+                className="h-full max-w-full object-contain"
+                loading="eager"
               />
             ) : (
               <video
@@ -424,11 +444,10 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
                 {feed.media.map((_, index) => (
                   <button
                     key={index}
-                    className={`w-2 h-2 rounded-full border-0 cursor-pointer transition-all p-0 ${
-                      index === currentImageIndex
+                    className={`w-2 h-2 rounded-full border-0 cursor-pointer transition-all p-0 ${index === currentImageIndex
                         ? 'bg-white w-6 rounded'
                         : 'bg-white/50 hover:bg-white/80'
-                    }`}
+                      }`}
                     onClick={() => setCurrentImageIndex(index)}
                     aria-label={`Go to media ${index + 1}`}
                   />
@@ -460,47 +479,45 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       <div className={styles.actions}>
         <div className={styles.actionsLeft}>
           {/* Like Button */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center">
             <Heart
               size={18}
-              className={`${liked ? 'text-red-600 fill-current' : 'text-gray-600'} cursor-pointer transition-all duration-500 ease-in-out ${isAnimating ? 'scale-125' : 'scale-100'}`}
-              onClick={handleLike}
+              className={`${liked ? 'text-red-600 fill-current' : 'text-gray-600'} cursor-pointer transition-colors`}
+              onClick={toggleLikeStatus}
             />
-            {(() => {
-              const firstLiker = latestLikersWithPhotos[0];
-              const displayName = firstLiker?.uid === user?.uid ? 'You' : firstLiker?.name || '';
-
-              if (likeCount === 0) return <span className={`${styles.actionBtn} bg-transparent border-0 cursor-default`}>Like</span>;
-              if (likeCount === 1) return <span className={`${styles.actionBtn} bg-transparent border-0 cursor-default`}>{displayName}</span>;
-
-              return (
-                <button className={styles.actionBtn} onClick={(e) => { e.stopPropagation(); setShowLikesModal(true); }}>
-                  {displayName} +{likeCount - 1}
-                </button>
-              );
-            })()}
+            {likeCount > 0 && latestLikers.length > 0 && (
+              <span
+                className="text-sm text-gray-600 cursor-pointer font-medium hover:text-gray-900 hover:bg-gray-100 transition-all px-2 py-1 rounded-md"
+                onClick={openLikesPopup}
+              >
+                {user && latestLikers[0]?.uid === user.uid ? 'You' : (latestLikers[0]?.name || '')}
+                {likeCount > 1 && ` +${likeCount - 1}`}
+              </span>
+            )}
           </div>
 
-          <div className={styles.shareButtonWrapper} ref={shareMenuRef}>
-            <button className={styles.actionBtn} onClick={handleShare}>
-              <Share2 size={18} />
-              <span>{t('feeds.buttons.share')}</span>
+          <div className="relative flex items-center ml-3" ref={shareMenuRef}>
+            <button
+              onClick={handleShare}
+              className="relative flex items-center justify-center p-0.5 bg-transparent border-0 text-gray-600 cursor-pointer transition-colors hover:text-gray-900"
+            >
+              <Send size={18} className="top-1 right-2 transform" />
             </button>
 
             {showShareMenu && (
-              <div className={styles.shareMenu}>
+              <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-[100] min-w-[200px] animate-slideUp">
                 <button
-                  className={styles.shareMenuItem}
+                  className="flex items-center gap-3 w-full px-4 py-3 bg-transparent border-0 text-gray-900 text-sm font-medium cursor-pointer transition-all hover:bg-gray-50 active:scale-[0.98] border-b border-gray-200"
                   onClick={handleShareToFacebook}
                 >
-                  <Facebook size={18} />
+                  <Facebook size={18} className="flex-shrink-0 text-gray-600" />
                   <span>Share to Facebook</span>
                 </button>
                 <button
-                  className={styles.shareMenuItem}
+                  className="flex items-center gap-3 w-full px-4 py-3 bg-transparent border-0 text-gray-900 text-sm font-medium cursor-pointer transition-all hover:bg-gray-50 active:scale-[0.98]"
                   onClick={handleCopyLink}
                 >
-                  <Copy size={18} />
+                  <Copy size={18} className="flex-shrink-0 text-gray-600" />
                   <span>Copy Link</span>
                 </button>
               </div>
