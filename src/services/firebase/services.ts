@@ -1,0 +1,746 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  updateDoc,
+  query,
+  where,
+  orderBy,
+  serverTimestamp,
+  increment,
+  writeBatch,
+  limit,
+  arrayUnion, // Added for inquiries
+} from "firebase/firestore";
+import { db } from "@config/firebase";
+import { Service, CreateServiceData, UpdateServiceData } from "@/types/service";
+import {
+  uploadServiceImages,
+  deleteMultipleImages,
+} from "@services/firebase/storage";
+import {
+  getBusiness,
+  getBusinessesByOwnerId,
+} from "@services/firebase/business";
+
+const SERVICES_COLLECTION = "services";
+const BUSINESSES_COLLECTION = "businesses";
+const USERS_COLLECTION = "users";
+
+// Helper to normalize Firebase Timestamp or JS Date to milliseconds
+const toMillis = (val: any): number => {
+  if (!val) return 0;
+  // Firestore Timestamp has toMillis()
+  if (typeof val.toMillis === "function") return val.toMillis();
+  if (val instanceof Date) return val.getTime();
+  // Fallback: if it's a number (older code), return it
+  if (typeof val === "number") return val;
+  return 0;
+};
+
+/**
+ * Create a new service for a business
+ */
+export const createService = async (
+  businessId: string,
+  userId: string,
+  data: CreateServiceData
+): Promise<string> => {
+  try {
+    const serviceRef = doc(collection(db, SERVICES_COLLECTION));
+    const serviceId = serviceRef.id;
+
+    // Get business details
+    const business = await getBusiness(businessId);
+    if (!business) {
+      throw new Error("Business not found");
+    }
+    if (business.ownerId !== userId) {
+      throw new Error(
+        "Unauthorized: You can only add services to your own business"
+      );
+    }
+
+    // Upload images
+    let imageUrls: string[] = [];
+    if (data.images && data.images.length > 0) {
+      imageUrls = await uploadServiceImages(businessId, serviceId, data.images);
+    }
+
+    // Create service object based on new schema
+    const service: Omit<Service, "id"> = {
+      businessId,
+
+      name: data.name,
+      description: data.description,
+      specification: data.specification || [],
+
+      categories: data.categories,
+      tags: data.tags || [],
+      images: imageUrls,
+
+      priceRange: data.priceRange,
+
+      isAvailable: true,
+      active: true,
+      isEnabled: true,
+
+      customerRating: {
+        ratings: [],
+        average: 0,
+      },
+
+      inquiryCount: 0,
+      inquiries: [],
+
+      deletedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+
+      createdBy: userId,
+    };
+
+    // Use a batch write to create service and update business analytics atomically
+    const batch = writeBatch(db);
+
+    batch.set(serviceRef, service);
+
+    // Update business analytics
+    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
+    batch.update(businessRef, {
+      "analytics.totalServices": increment(1),
+      "analytics.activeServices": increment(1), // New service isactive
+      "analytics.lastUpdated": serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+
+    return serviceId;
+  } catch (error) {
+    console.error("Error creating service:", error);
+    throw error;
+  }
+};
+
+/**
+ * Update an existing service
+ */
+export const updateService = async (
+  serviceId: string,
+  userId: string,
+  data: UpdateServiceData, // This now matches your form data
+  newImages: File[] = [],
+  imagesToDelete: string[] = []
+): Promise<void> => {
+  try {
+    const serviceRef = doc(db, SERVICES_COLLECTION, serviceId);
+    const serviceSnap = await getDoc(serviceRef);
+
+    if (!serviceSnap.exists()) {
+      throw new Error("Service not found");
+    }
+
+    const service = {
+      id: serviceSnap.id,
+      ...serviceSnap.data(),
+    } as Service;
+
+    // Verify ownership
+    if (service.createdBy !== userId) {
+      throw new Error("Unauthorized: You can only update your own services");
+    }
+
+    // --- Image Handling (Same as before) ---
+    let newImageUrls: string[] = [];
+    if (imagesToDelete.length > 0) {
+      await deleteMultipleImages(imagesToDelete);
+    }
+    if (newImages.length > 0) {
+      // Use the *original* businessId for storage path, even if changing
+      // Note: This means images stay in the original business's folder.
+      // Moving them is much more complex (download/re-upload).
+      newImageUrls = await uploadServiceImages(
+        service.businessId,
+        serviceId,
+        newImages
+      );
+    }
+    const existingImages = service.images.filter(
+      (url) => !imagesToDelete.includes(url)
+    );
+    const allImages = [...existingImages, ...newImageUrls];
+    // --- End Image Handling ---
+
+    // Use a batch write for all updates
+    const batch = writeBatch(db);
+
+    // 1. Set the service update
+    batch.update(serviceRef, {
+      ...data, // This contains all form fields (name, desc, businessId, etc.)
+      images: allImages,
+      updatedAt: serverTimestamp(),
+    });
+
+    // --- Analytics Handling ---
+    const newBusinessId = data.businessId || service.businessId;
+    const businessHasChanged = newBusinessId !== service.businessId;
+
+    // Define the "active" state based on all 3 flags
+    const wasActive =
+      service.isAvailable && service.active && service.isEnabled;
+
+    // Use new data value if present, otherwise fall back to existing service value
+    const newIsAvailable =
+      data.isAvailable !== undefined ? data.isAvailable : service.isAvailable;
+    const newIsEnabled =
+      data.isEnabled !== undefined ? data.isEnabled : service.isEnabled;
+    const newActive = service.active; // 'active' is not in the form, assume it's true unless soft-deleted
+
+    const isActive = newIsAvailable && newActive && newIsEnabled;
+
+    // 2. Handle Business Analytics
+    if (businessHasChanged) {
+      // Business HAS changed
+      // 2a. Decrement analytics on OLD business
+      const oldBusinessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
+      batch.update(oldBusinessRef, {
+        "analytics.totalServices": increment(-1),
+        "analytics.activeServices": increment(wasActive ? -1 : 0),
+        "analytics.lastUpdated": serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      // 2b. Increment analytics on NEW business
+      const newBusinessRef = doc(db, BUSINESSES_COLLECTION, newBusinessId);
+      batch.update(newBusinessRef, {
+        "analytics.totalServices": increment(1),
+        "analytics.activeServices": increment(isActive ? 1 : 0),
+        "analytics.lastUpdated": serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else if (wasActive !== isActive) {
+      // Business has NOT changed, but active status has
+      const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
+      batch.update(businessRef, {
+        "analytics.activeServices": increment(isActive ? 1 : -1),
+        "analytics.lastUpdated": serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // 3. Commit all changes
+    await batch.commit();
+  } catch (error) {
+    console.error("Error updating service:", error);
+    throw error;
+  }
+};
+
+/**
+ * Delete a service (Soft Delete)
+ */
+export const deleteService = async (
+  serviceId: string,
+  userId: string
+): Promise<void> => {
+  try {
+    const serviceRef = doc(db, SERVICES_COLLECTION, serviceId);
+    const serviceSnap = await getDoc(serviceRef);
+
+    if (!serviceSnap.exists()) {
+      throw new Error("Service not found");
+    }
+
+    const service = serviceSnap.data() as Service;
+
+    // Verify ownership
+    if (service.createdBy !== userId) {
+      throw new Error("Unauthorized: You can only delete your own services");
+    }
+
+    // Soft delete: Do NOT delete images from storage
+
+    // Use a batch write to update service and business analytics
+    const batch = writeBatch(db);
+
+    // 1. Mark service as inactive and set deletedAt timestamp
+    batch.update(serviceRef, {
+      active: false,
+      deletedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    // 2. Update business analytics
+    const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
+    batch.update(businessRef, {
+      // Do not decrement totalServices on soft delete
+      // 'analytics.totalServices': increment(-1),
+
+      // DecrementactiveServices only if it wasactiveand available
+      "analytics.activeServices": increment(
+        service.isAvailable && service.active ? -1 : 0
+      ),
+      "analytics.lastUpdated": serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    console.error("Error deleting service:", error);
+    throw error;
+  }
+};
+
+/**
+ * Get a single service by its ID
+ */
+export const getService = async (
+  serviceId: string
+): Promise<Service | null> => {
+  try {
+    const serviceRef = doc(db, SERVICES_COLLECTION, serviceId);
+    const serviceSnap = await getDoc(serviceRef);
+
+    if (!serviceSnap.exists()) {
+      return null;
+    }
+
+    const service = {
+      id: serviceSnap.id,
+      ...serviceSnap.data(),
+    } as Service;
+
+    // Return null if service is soft-deleted
+    if (!service.active) {
+      return null;
+    }
+
+    return service;
+  } catch (error) {
+    console.error("Error getting service:", error);
+    throw error;
+  }
+};
+
+/**
+ * Get allactiveservices for a specific business
+ */
+export const getBusinessServices = async (
+  businessId: string
+): Promise<Service[]> => {
+  try {
+    const q = query(
+      collection(db, SERVICES_COLLECTION),
+      where("businessId", "==", businessId),
+      where("active", "==", true), // Filter out soft-deleted
+      orderBy("createdAt", "desc")
+    );
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(
+      (doc) => ({ id: doc.id, ...doc.data() } as Service)
+    );
+  } catch (error) {
+    console.error("Error getting business services:", error);
+    throw error;
+  }
+};
+
+/**
+ * Get allactiveservices owned by a specific user (across all their businesses)
+ */
+export const getServicesByUserId = async (
+  userId: string
+): Promise<Service[]> => {
+  try {
+    // First, find all businesses owned by this user
+    const businesses = await getBusinessesByOwnerId(userId);
+    if (businesses.length === 0) {
+      return []; // User owns no businesses, so they have no services
+    }
+
+    const businessIds = businesses.map((b) => b.id);
+    const allServices: Service[] = [];
+
+    // Firestore 'in' queries are limited to 30 items.
+    // We must chunk the business IDs into groups of 30.
+    const CHUNK_SIZE = 30;
+
+    for (let i = 0; i < businessIds.length; i += CHUNK_SIZE) {
+      const chunk = businessIds.slice(i, i + CHUNK_SIZE);
+
+      const q = query(
+        collection(db, SERVICES_COLLECTION),
+        where("businessId", "in", chunk),
+        where("active", "==", true) // Filter out soft-deleted
+      );
+
+      const snapshot = await getDocs(q);
+      const chunkServices = snapshot.docs.map(
+        (doc) => ({ id: doc.id, ...doc.data() } as Service)
+      );
+      allServices.push(...chunkServices);
+    }
+
+    // Sort the combined results in-memory (handle Firestore Timestamp or JS Date)
+    allServices.sort((a, b) => {
+      const aTime = toMillis(a.createdAt);
+      const bTime = toMillis(b.createdAt);
+      return bTime - aTime; // Sort descending
+    });
+
+    return allServices;
+  } catch (error) {
+    console.error("Error getting services by user ID:", error);
+    throw error;
+  }
+};
+
+/**
+ * Get allactiveand available services from all businesses
+ */
+export const getAllServices = async (
+  limitCount: number = 50
+): Promise<Service[]> => {
+  try {
+    const q = query(
+      collection(db, SERVICES_COLLECTION),
+      orderBy("createdAt", "desc"),
+      where("isAvailable", "==", true),
+      where("active", "==", true), // Filter out soft-deleted
+      limit(limitCount)
+    );
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(
+      (doc) => ({ id: doc.id, ...doc.data() } as Service)
+    );
+  } catch (error) {
+    console.error("Error getting all services:", error);
+    throw error;
+  }
+};
+
+/**
+ * Increment service inquiry count and optionally add user to inquiries list
+ */
+export const incrementServiceInquiry = async (
+  serviceId: string,
+  userId?: string // Optional userId as requested
+): Promise<void> => {
+  try {
+    const serviceRef = doc(db, SERVICES_COLLECTION, serviceId);
+
+    // Prepare update payload
+    const updateData: { inquiryCount: any; inquiries?: any } = {
+      inquiryCount: increment(1),
+    };
+
+    // If userId is provided, add it to the inquiries array
+    if (userId) {
+      updateData.inquiries = arrayUnion(userId);
+    }
+
+    await updateDoc(serviceRef, updateData);
+  } catch (error) {
+    console.error("Error incrementing service inquiry:", error);
+    // Non-critical, so we don't throw
+  }
+};
+
+// ==================== ADMIN FUNCTIONS ====================
+
+/**
+ * Get services analytics for admin dashboard
+ */
+export const getServicesAnalytics = async (): Promise<{
+  totalServices: number;
+  activeServices: number;
+  inactiveServices: number;
+  categoriesCount: number;
+  totalInquiries: number;
+  allCategories: string[];
+}> => {
+  try {
+    const servicesQuery = query(collection(db, SERVICES_COLLECTION));
+    const snapshot = await getDocs(servicesQuery);
+
+    const services = snapshot.docs.map((doc) => doc.data() as Service);
+    const totalServices = services.filter((p) => p.active).length;
+    const activeServices = services.filter(
+      (p) => p.active && p.isEnabled
+    ).length;
+    const inactiveServices = services.filter(
+      (p) => p.active && !p.isEnabled
+    ).length;
+
+    // Calculate total inquiries
+    const totalInquiries = services
+      .filter((p) => p.active)
+      .reduce((sum, p) => sum + (p.inquiryCount || 0), 0);
+
+    // Get unique categories
+    const categories = new Set<string>();
+    services.forEach((p) => {
+      if (p.active && p.categories) {
+        p.categories.forEach((cat) => categories.add(cat));
+      }
+    });
+
+    const allCategories = Array.from(categories).sort();
+
+    return {
+      totalServices,
+      activeServices,
+      inactiveServices,
+      categoriesCount: categories.size,
+      totalInquiries,
+      allCategories,
+    };
+  } catch (error) {
+    console.error("Error getting services analytics:", error);
+    throw error;
+  }
+};
+
+export interface AdminServicesQueryOptions {
+  page?: number;
+  pageSize?: number;
+  sortBy?: "name" | "price" | "createdAt" | "updatedAt";
+  sortOrder?: "asc" | "desc";
+  businessId?: string;
+  category?: string;
+  isEnabled?: boolean;
+  searchTerm?: string;
+}
+
+export interface ServiceWithDetails extends Service {
+  businessName?: string;
+  createdByName?: string;
+}
+
+export interface PaginatedServicesResult {
+  services: ServiceWithDetails[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+/**
+ * Get all services for admin with pagination, sorting, and filtering
+ */
+export const getAdminServices = async (
+  options: AdminServicesQueryOptions = {}
+): Promise<PaginatedServicesResult> => {
+  try {
+    const {
+      page = 1,
+      pageSize = 25,
+      sortBy = "createdAt",
+      sortOrder = "desc",
+      businessId,
+      category,
+      isEnabled,
+      searchTerm,
+    } = options;
+
+    // Fetch all active services (we'll filter and sort client-side to avoid index requirements)
+    const q = query(
+      collection(db, SERVICES_COLLECTION),
+      where("active", "==", true)
+    );
+
+    const snapshot = await getDocs(q);
+    let services = snapshot.docs.map(
+      (doc) => ({ id: doc.id, ...doc.data() } as Service)
+    );
+
+    // Fetch business and user details for each service
+    const servicesWithDetails: ServiceWithDetails[] = await Promise.all(
+      services.map(async (service) => {
+        const serviceWithDetails: ServiceWithDetails = {
+          ...service,
+        };
+
+        // Fetch business name
+        try {
+          const businessDoc = await getDoc(
+            doc(db, BUSINESSES_COLLECTION, service.businessId)
+          );
+          if (businessDoc.exists()) {
+            serviceWithDetails.businessName = businessDoc.data().businessName;
+          }
+        } catch (error) {
+          console.error("Error fetching business:", error);
+        }
+
+        // Fetch creator name
+        try {
+          const userDoc = await getDoc(
+            doc(db, USERS_COLLECTION, service.createdBy)
+          );
+          if (userDoc.exists()) {
+            serviceWithDetails.createdByName = userDoc.data().name;
+          }
+        } catch (error) {
+          console.error("Error fetching user:", error);
+        }
+
+        return serviceWithDetails;
+      })
+    );
+
+    services = servicesWithDetails;
+
+    // Client-side filtering
+    if (businessId) {
+      services = services.filter((s) => s.businessId === businessId);
+    }
+
+    if (category) {
+      // category comes as string from query options; cast to BusinessCategory for comparison
+      services = services.filter((s) =>
+        s.categories?.includes(category as unknown as any)
+      );
+    }
+
+    if (isEnabled !== undefined) {
+      services = services.filter((s) => s.isEnabled === isEnabled);
+    }
+
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      services = services.filter(
+        (p) =>
+          p.name.toLowerCase().includes(term) ||
+          p.categories?.some((cat) => cat.toLowerCase().includes(term)) ||
+          p.tags?.some((tag) => tag.toLowerCase().includes(term))
+      );
+    }
+
+    // Client-side sorting
+    services.sort((a, b) => {
+      let aVal: any, bVal: any;
+
+      if (sortBy === "name") {
+        aVal = a.name.toLowerCase();
+        bVal = b.name.toLowerCase();
+      } else if (sortBy === "createdAt" || sortBy === "updatedAt") {
+        aVal = toMillis((a as any)[sortBy]);
+        bVal = toMillis((b as any)[sortBy]);
+      } else {
+        return 0;
+      }
+
+      if (sortOrder === "asc") {
+        return aVal > bVal ? 1 : -1;
+      } else {
+        return aVal < bVal ? 1 : -1;
+      }
+    });
+
+    // Calculate pagination
+    const total = services.length;
+    const totalPages = Math.ceil(total / pageSize);
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    const paginatedServices = services.slice(startIndex, endIndex);
+
+    return {
+      services: paginatedServices,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  } catch (error) {
+    console.error("Error getting admin services:", error);
+    throw error;
+  }
+};
+
+/**
+ * Admin soft delete service
+ */
+export const adminDeleteService = async (serviceId: string): Promise<void> => {
+  try {
+    const serviceRef = doc(db, SERVICES_COLLECTION, serviceId);
+    const serviceSnap = await getDoc(serviceRef);
+
+    if (!serviceSnap.exists()) {
+      throw new Error("Service not found");
+    }
+
+    const service = serviceSnap.data() as Service;
+
+    // Use a batch write
+    const batch = writeBatch(db);
+
+    // Mark service as inactive
+    batch.update(serviceRef, {
+      active: false,
+      deletedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    // Update business analytics
+    const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
+    batch.update(businessRef, {
+      "analytics.activeServices": increment(service.isEnabled ? -1 : 0),
+      "analytics.lastUpdated": serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    console.error("Error admin deleting service:", error);
+    throw error;
+  }
+};
+
+/**
+ * Admin toggle service enabled status
+ */
+export const adminToggleServiceStatus = async (
+  serviceId: string,
+  isEnabled: boolean
+): Promise<void> => {
+  try {
+    const serviceRef = doc(db, SERVICES_COLLECTION, serviceId);
+    const serviceSnap = await getDoc(serviceRef);
+
+    if (!serviceSnap.exists()) {
+      throw new Error("Service not found");
+    }
+
+    const service = serviceSnap.data() as Service;
+
+    // Use a batch write
+    const batch = writeBatch(db);
+
+    // Update service status
+    batch.update(serviceRef, {
+      isEnabled,
+      updatedAt: serverTimestamp(),
+    });
+
+    // Update business analytics
+    const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
+
+    // If changing from enabled to disabled, decrement activeServices
+    // If changing from disabled to enabled, increment activeServices
+    const analyticsChange = isEnabled ? 1 : -1;
+
+    batch.update(businessRef, {
+      "analytics.activeServices": increment(analyticsChange),
+      "analytics.lastUpdated": serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    console.error("Error admin toggling service status:", error);
+    throw error;
+  }
+};

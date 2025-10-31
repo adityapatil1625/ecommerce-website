@@ -8,7 +8,7 @@ import {
       ServiceFormData,
 } from "@/components/validation/service/servicesschema"; // Make sure this path is correct
 import { getBusinessesByOwnerId } from "@services/firebase/business";
-import { createService } from "@/services/firebase/service";
+import { createService } from "@/services/firebase/services";
 import { Business } from "@/types/business";
 import { CreateServiceData } from "@/types/service"; // Make sure this path is correct
 import {

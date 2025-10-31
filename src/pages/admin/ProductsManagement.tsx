@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from "react";
 import {
   Package,
   Trash2,
@@ -10,7 +10,7 @@ import {
   MoreVertical,
   ChevronRight,
   Loader2,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   getAdminProducts,
   getProductsAnalytics,
@@ -18,8 +18,10 @@ import {
   adminToggleProductStatus,
   AdminProductsQueryOptions,
   PaginatedProductsResult,
-} from '@services/firebase/products';
-import toast from 'react-hot-toast';
+} from "@services/firebase/products";
+import { getAllBusinesses } from "@services/firebase/business";
+import { Business } from "@/types/business";
+import toast from "react-hot-toast";
 
 // Add keyframe animation styles
 const accordionStyles = `
@@ -56,14 +58,20 @@ const ProductsManagement = () => {
   });
   const [loading, setLoading] = useState(true);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
 
   // Filters and search
-  const [searchTerm, setSearchTerm] = useState('');
-  const [searchInput, setSearchInput] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [selectedStatus, setSelectedStatus] = useState<boolean | undefined>(undefined);
-  const [sortBy, setSortBy] = useState<'name' | 'price' | 'createdAt' | 'updatedAt'>('createdAt');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [selectedBusiness, setSelectedBusiness] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedStatus, setSelectedStatus] = useState<boolean | undefined>(
+    undefined
+  );
+  const [sortBy, setSortBy] = useState<
+    "name" | "price" | "createdAt" | "updatedAt"
+  >("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -71,6 +79,7 @@ const ProductsManagement = () => {
 
   useEffect(() => {
     fetchAnalytics();
+    fetchBusinesses();
   }, []);
 
   // Debounce search input
@@ -85,7 +94,15 @@ const ProductsManagement = () => {
 
   useEffect(() => {
     fetchProducts();
-  }, [currentPage, sortBy, sortOrder, selectedCategory, selectedStatus, searchTerm]);
+  }, [
+    currentPage,
+    sortBy,
+    sortOrder,
+    selectedBusiness,
+    selectedCategory,
+    selectedStatus,
+    searchTerm,
+  ]);
 
   // Close menu on outside click
   useEffect(() => {
@@ -96,11 +113,11 @@ const ProductsManagement = () => {
     };
 
     if (openMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [openMenu]);
 
@@ -109,8 +126,21 @@ const ProductsManagement = () => {
       const data = await getProductsAnalytics();
       setAnalytics(data);
     } catch (error) {
-      console.error('Error fetching analytics:', error);
-      toast.error('Failed to load analytics');
+      console.error("Error fetching analytics:", error);
+      toast.error("Failed to load analytics");
+    }
+  };
+
+  const fetchBusinesses = async () => {
+    try {
+      const data = await getAllBusinesses();
+      // Filter businesses that have at least one product
+      const businessesWithProducts = data.filter(
+        (business) => (business.analytics?.totalProducts || 0) > 0
+      );
+      setBusinesses(businessesWithProducts);
+    } catch (error) {
+      console.error("Error fetching businesses:", error);
     }
   };
 
@@ -122,6 +152,7 @@ const ProductsManagement = () => {
         pageSize: 25,
         sortBy,
         sortOrder,
+        ...(selectedBusiness && { businessId: selectedBusiness }),
         ...(selectedCategory && { category: selectedCategory }),
         ...(selectedStatus !== undefined && { isEnabled: selectedStatus }),
         ...(searchTerm && { searchTerm }),
@@ -130,34 +161,42 @@ const ProductsManagement = () => {
       const data = await getAdminProducts(options);
       setProductsData(data);
     } catch (error) {
-      console.error('Error fetching products:', error);
-      toast.error('Failed to load products');
+      console.error("Error fetching products:", error);
+      toast.error("Failed to load products");
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (productId: string, productName: string) => {
-    if (!confirm(`Are you sure you want to delete "${productName}"? This action cannot be undone.`)) {
+    if (
+      !confirm(
+        `Are you sure you want to delete "${productName}"? This action cannot be undone.`
+      )
+    ) {
       return;
     }
 
     setDeletingId(productId);
     try {
       await adminDeleteProduct(productId);
-      toast.success('Product deleted successfully');
+      toast.success("Product deleted successfully");
       fetchProducts();
       fetchAnalytics();
     } catch (error) {
-      console.error('Error deleting product:', error);
-      toast.error('Failed to delete product');
+      console.error("Error deleting product:", error);
+      toast.error("Failed to delete product");
     } finally {
       setDeletingId(null);
     }
   };
 
-  const handleToggleStatus = async (productId: string, productName: string, currentStatus: boolean) => {
-    const action = currentStatus ? 'disable' : 'enable';
+  const handleToggleStatus = async (
+    productId: string,
+    productName: string,
+    currentStatus: boolean
+  ) => {
+    const action = currentStatus ? "disable" : "enable";
     if (!confirm(`Are you sure you want to ${action} "${productName}"?`)) {
       return;
     }
@@ -180,17 +219,19 @@ const ProductsManagement = () => {
     setExpandedRow(expandedRow === productId ? null : productId);
   };
 
-  const handleSort = (column: 'name' | 'createdAt') => {
+  const handleSort = (column: "name" | "createdAt") => {
     if (sortBy === column) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
     } else {
       setSortBy(column);
-      setSortOrder('desc');
+      setSortOrder("desc");
     }
   };
 
-  const formatPrice = (priceRange: { min: number; max?: number } | undefined) => {
-    if (!priceRange) return 'N/A';
+  const formatPrice = (
+    priceRange: { min: number; max?: number } | undefined
+  ) => {
+    if (!priceRange) return "N/A";
     if (!priceRange.max || priceRange.min === priceRange.max) {
       return `${priceRange.min.toLocaleString()}`;
     }
@@ -198,12 +239,12 @@ const ProductsManagement = () => {
   };
 
   const formatDate = (timestamp: any) => {
-    if (!timestamp) return 'N/A';
+    if (!timestamp) return "N/A";
     const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
@@ -216,503 +257,667 @@ const ProductsManagement = () => {
       <div className="space-y-4">
         {/* Header with Metrics */}
         <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-3">Products Management</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-3">
+            Products Management
+          </h1>
 
-        {/* Metrics - Match Users Page Styling */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-            <div className="flex items-center gap-2 mb-1">
-              <Package className="w-4 h-4 text-blue-600" />
-              <p className="text-xs text-gray-600">Total Products</p>
+          {/* Metrics - Match Users Page Styling */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+              <div className="flex items-center gap-2 mb-1">
+                <Package className="w-4 h-4 text-blue-600" />
+                <p className="text-xs text-gray-600">Total Products</p>
+              </div>
+              <p className="text-3xl font-bold text-gray-900">
+                {analytics.totalProducts}
+              </p>
             </div>
-            <p className="text-3xl font-bold text-gray-900">{analytics.totalProducts}</p>
-          </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-            <div className="flex items-center gap-2 mb-1">
-              <Eye className="w-4 h-4 text-green-600" />
-              <p className="text-xs text-gray-600">Active</p>
+            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+              <div className="flex items-center gap-2 mb-1">
+                <Eye className="w-4 h-4 text-green-600" />
+                <p className="text-xs text-gray-600">Active</p>
+              </div>
+              <p className="text-3xl font-bold text-green-600">
+                {analytics.activeProducts}
+              </p>
             </div>
-            <p className="text-3xl font-bold text-green-600">{analytics.activeProducts}</p>
-          </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-            <div className="flex items-center gap-2 mb-1">
-              <EyeOff className="w-4 h-4 text-orange-600" />
-              <p className="text-xs text-gray-600">Inactive</p>
+            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+              <div className="flex items-center gap-2 mb-1">
+                <EyeOff className="w-4 h-4 text-orange-600" />
+                <p className="text-xs text-gray-600">Inactive</p>
+              </div>
+              <p className="text-3xl font-bold text-orange-600">
+                {analytics.inactiveProducts}
+              </p>
             </div>
-            <p className="text-3xl font-bold text-orange-600">{analytics.inactiveProducts}</p>
-          </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-            <div className="flex items-center gap-2 mb-1">
-              <Package className="w-4 h-4 text-purple-600" />
-              <p className="text-xs text-gray-600">Categories</p>
+            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+              <div className="flex items-center gap-2 mb-1">
+                <Package className="w-4 h-4 text-purple-600" />
+                <p className="text-xs text-gray-600">Categories</p>
+              </div>
+              <p className="text-3xl font-bold text-purple-600">
+                {analytics.categoriesCount}
+              </p>
             </div>
-            <p className="text-3xl font-bold text-purple-600">{analytics.categoriesCount}</p>
-          </div>
 
-          <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-            <div className="flex items-center gap-2 mb-1">
-              <ChevronRight className="w-4 h-4 text-indigo-600" />
-              <p className="text-xs text-gray-600">Total Inquiries</p>
+            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+              <div className="flex items-center gap-2 mb-1">
+                <ChevronRight className="w-4 h-4 text-indigo-600" />
+                <p className="text-xs text-gray-600">Total Inquiries</p>
+              </div>
+              <p className="text-3xl font-bold text-indigo-600">
+                {analytics.totalInquiries}
+              </p>
             </div>
-            <p className="text-3xl font-bold text-indigo-600">{analytics.totalInquiries}</p>
           </div>
         </div>
-      </div>
 
-      {/* Search and Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <div className="flex gap-3">
-          {/* Search */}
-          <div className="relative w-80">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchInput}
-              onChange={(e) => {
-                setSearchInput(e.target.value);
-              }}
-              className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-            />
-          </div>
+        {/* Search and Filters */}
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <div className="flex gap-3">
+            {/* Business Filter */}
+            <div className="relative min-w-[200px]">
+              <select
+                value={selectedBusiness}
+                onChange={(e) => {
+                  setSelectedBusiness(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="appearance-none w-full px-3 py-2 pr-8 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white cursor-pointer"
+              >
+                <option value="">All Businesses</option>
+                {businesses.map((business) => (
+                  <option key={business.id} value={business.id}>
+                    {business.businessName}
+                  </option>
+                ))}
+              </select>
+              <ChevronRight className="absolute right-2 top-1/2 transform -translate-y-1/2 rotate-90 w-4 h-4 text-gray-400 pointer-events-none" />
+            </div>
 
-          {/* Category Filter */}
-          <div className="relative">
-            <select
-              value={selectedCategory}
-              onChange={(e) => {
-                setSelectedCategory(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="appearance-none px-3 py-2 pr-8 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white cursor-pointer"
-            >
-              <option value="">All Categories</option>
-              {categories.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-            <ChevronRight className="absolute right-2 top-1/2 transform -translate-y-1/2 rotate-90 w-4 h-4 text-gray-400 pointer-events-none" />
-          </div>
+            {/* Search */}
+            <div className="relative w-80">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search products..."
+                value={searchInput}
+                onChange={(e) => {
+                  setSearchInput(e.target.value);
+                }}
+                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              />
+            </div>
 
-          {/* Status Filter */}
-          <div className="relative">
-            <select
-              value={selectedStatus === undefined ? 'all' : String(selectedStatus)}
-              onChange={(e) => {
-                const value = e.target.value;
-                setSelectedStatus(value === 'all' ? undefined : value === 'true');
-                setCurrentPage(1);
-              }}
-              className="appearance-none px-3 py-2 pr-8 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white cursor-pointer"
-            >
-              <option value="all">All Status</option>
-              <option value="true">Enabled</option>
-              <option value="false">Disabled</option>
-            </select>
-            <ChevronRight className="absolute right-2 top-1/2 transform -translate-y-1/2 rotate-90 w-4 h-4 text-gray-400 pointer-events-none" />
+            {/* Category Filter */}
+            <div className="relative">
+              <select
+                value={selectedCategory}
+                onChange={(e) => {
+                  setSelectedCategory(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="appearance-none px-3 py-2 pr-8 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white cursor-pointer"
+              >
+                <option value="">All Categories</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+              <ChevronRight className="absolute right-2 top-1/2 transform -translate-y-1/2 rotate-90 w-4 h-4 text-gray-400 pointer-events-none" />
+            </div>
+
+            {/* Status Filter */}
+            <div className="relative">
+              <select
+                value={
+                  selectedStatus === undefined ? "all" : String(selectedStatus)
+                }
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSelectedStatus(
+                    value === "all" ? undefined : value === "true"
+                  );
+                  setCurrentPage(1);
+                }}
+                className="appearance-none px-3 py-2 pr-8 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white cursor-pointer"
+              >
+                <option value="all">All Status</option>
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+              <ChevronRight className="absolute right-2 top-1/2 transform -translate-y-1/2 rotate-90 w-4 h-4 text-gray-400 pointer-events-none" />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Products Table */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
-            <p className="text-gray-500 text-sm">Loading products...</p>
-          </div>
-        ) : productsData.products.length === 0 ? (
-          <div className="text-center py-8">
-            <Package className="w-10 h-10 text-gray-400 mx-auto mb-2" />
-            <p className="text-gray-500 text-sm">No products found</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th
-                    className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
-                    onClick={() => handleSort('name')}
-                  >
-                    <div className="flex items-center gap-2">
-                      Product Name
-                      <div className="flex flex-col">
-                        <ArrowUp className={`w-3 h-3 -mb-1 ${sortBy === 'name' && sortOrder === 'asc' ? 'text-gray-900' : 'text-gray-300'}`} />
-                        <ArrowDown className={`w-3 h-3 ${sortBy === 'name' && sortOrder === 'desc' ? 'text-gray-900' : 'text-gray-300'}`} />
-                      </div>
-                    </div>
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Category</th>
-                  <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Price Range (₹)</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Status</th>
-                  <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Inquiries</th>
-                  <th
-                    className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
-                    onClick={() => handleSort('createdAt')}
-                  >
-                    <div className="flex items-center gap-2">
-                      Created
-                      <div className="flex flex-col">
-                        <ArrowUp className={`w-3 h-3 -mb-1 ${sortBy === 'createdAt' && sortOrder === 'asc' ? 'text-gray-900' : 'text-gray-300'}`} />
-                        <ArrowDown className={`w-3 h-3 ${sortBy === 'createdAt' && sortOrder === 'desc' ? 'text-gray-900' : 'text-gray-300'}`} />
-                      </div>
-                    </div>
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-20">Actions</th>
-                  <th className="px-4 py-3 w-16"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {productsData.products.map((product) => (
-                  <>
-                    {/* Main Row */}
-                    <tr
-                      key={product.id}
-                      className="hover:bg-gray-50 transition-colors"
+        {/* Products Table */}
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
+              <p className="text-gray-500 text-sm">Loading products...</p>
+            </div>
+          ) : productsData.products.length === 0 ? (
+            <div className="text-center py-8">
+              <Package className="w-10 h-10 text-gray-400 mx-auto mb-2" />
+              <p className="text-gray-500 text-sm">No products found</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th
+                      className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
+                      onClick={() => handleSort("name")}
                     >
-                      <td className="px-4 py-3">
-                        <span className="font-medium text-sm text-gray-900">{product.name}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-1">
-                          {product.categories?.slice(0, 2).map(cat => (
-                            <span
-                              key={cat}
-                              className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded"
-                            >
-                              {cat}
+                      <div className="flex items-center gap-2">
+                        Product Name
+                        <div className="flex flex-col">
+                          <ArrowUp
+                            className={`w-3 h-3 -mb-1 ${
+                              sortBy === "name" && sortOrder === "asc"
+                                ? "text-gray-900"
+                                : "text-gray-300"
+                            }`}
+                          />
+                          <ArrowDown
+                            className={`w-3 h-3 ${
+                              sortBy === "name" && sortOrder === "desc"
+                                ? "text-gray-900"
+                                : "text-gray-300"
+                            }`}
+                          />
+                        </div>
+                      </div>
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
+                      Category
+                    </th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
+                      Price Range (₹)
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
+                      Status
+                    </th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
+                      Inquiries
+                    </th>
+                    <th
+                      className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
+                      onClick={() => handleSort("createdAt")}
+                    >
+                      <div className="flex items-center gap-2">
+                        Created
+                        <div className="flex flex-col">
+                          <ArrowUp
+                            className={`w-3 h-3 -mb-1 ${
+                              sortBy === "createdAt" && sortOrder === "asc"
+                                ? "text-gray-900"
+                                : "text-gray-300"
+                            }`}
+                          />
+                          <ArrowDown
+                            className={`w-3 h-3 ${
+                              sortBy === "createdAt" && sortOrder === "desc"
+                                ? "text-gray-900"
+                                : "text-gray-300"
+                            }`}
+                          />
+                        </div>
+                      </div>
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-20">
+                      Actions
+                    </th>
+                    <th className="px-4 py-3 w-16"></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {productsData.products.map((product) => (
+                    <>
+                      {/* Main Row */}
+                      <tr
+                        key={product.id}
+                        className="hover:bg-gray-50 transition-colors"
+                      >
+                        <td className="px-4 py-3">
+                          <span className="font-medium text-sm text-gray-900">
+                            {product.name}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1">
+                            {product.categories?.slice(0, 2).map((cat) => (
+                              <span
+                                key={cat}
+                                className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded"
+                              >
+                                {cat}
+                              </span>
+                            ))}
+                            {product.categories &&
+                              product.categories.length > 2 && (
+                                <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">
+                                  +{product.categories.length - 2}
+                                </span>
+                              )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-700 text-right">
+                          {formatPrice(product.priceRange)}
+                        </td>
+                        <td className="px-4 py-3">
+                          {product.isEnabled ? (
+                            <span className="px-2.5 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
+                              Enabled
                             </span>
-                          ))}
-                          {product.categories && product.categories.length > 2 && (
-                            <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">
-                              +{product.categories.length - 2}
+                          ) : (
+                            <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
+                              Disabled
                             </span>
                           )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-700 text-right">
-                        {formatPrice(product.priceRange)}
-                      </td>
-                      <td className="px-4 py-3">
-                        {product.isEnabled ? (
-                          <span className="px-2.5 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
-                            Enabled
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
-                            Disabled
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-700 text-right font-semibold">
-                        {product.inquiryCount || 0}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-600">
-                        {formatDate(product.createdAt)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="relative" ref={openMenu === product.id ? menuRef : null}>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-700 text-right font-semibold">
+                          {product.inquiryCount || 0}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-600">
+                          {formatDate(product.createdAt)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div
+                            className="relative"
+                            ref={openMenu === product.id ? menuRef : null}
+                          >
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenMenu(
+                                  openMenu === product.id ? null : product.id
+                                );
+                              }}
+                              disabled={deletingId === product.id}
+                              className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
+                              title="Actions"
+                            >
+                              {deletingId === product.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <MoreVertical className="w-4 h-4" />
+                              )}
+                            </button>
+                            {openMenu === product.id && (
+                              <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setOpenMenu(null);
+                                    handleToggleStatus(
+                                      product.id,
+                                      product.name,
+                                      product.isEnabled
+                                    );
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 transition-colors"
+                                >
+                                  {product.isEnabled ? (
+                                    <>
+                                      <EyeOff className="w-4 h-4 text-orange-600" />
+                                      <span className="text-orange-600">
+                                        Disable
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Eye className="w-4 h-4 text-green-600" />
+                                      <span className="text-green-600">
+                                        Enable
+                                      </span>
+                                    </>
+                                  )}
+                                </button>
+                                <div className="border-t border-gray-200"></div>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setOpenMenu(null);
+                                    handleDelete(product.id, product.name);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  Delete
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              setOpenMenu(openMenu === product.id ? null : product.id);
+                              toggleRow(product.id);
                             }}
-                            disabled={deletingId === product.id}
-                            className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
-                            title="Actions"
+                            className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-all border border-blue-200"
+                            title="Toggle details"
+                            aria-label="Toggle details"
                           >
-                            {deletingId === product.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            ) : (
-                              <MoreVertical className="w-4 h-4" />
-                            )}
+                            <ChevronRight
+                              className={`w-5 h-5 transition-transform duration-300 ${
+                                expandedRow === product.id ? "rotate-90" : ""
+                              }`}
+                            />
                           </button>
-                          {openMenu === product.id && (
-                            <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenMenu(null);
-                                  handleToggleStatus(product.id, product.name, product.isEnabled);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 transition-colors"
-                              >
-                                {product.isEnabled ? (
-                                  <>
-                                    <EyeOff className="w-4 h-4 text-orange-600" />
-                                    <span className="text-orange-600">Disable</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Eye className="w-4 h-4 text-green-600" />
-                                    <span className="text-green-600">Enable</span>
-                                  </>
-                                )}
-                              </button>
-                              <div className="border-t border-gray-200"></div>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenMenu(null);
-                                  handleDelete(product.id, product.name);
-                                }}
-                                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                                Delete
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleRow(product.id);
-                          }}
-                          className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-all border border-blue-200"
-                          title="Toggle details"
-                          aria-label="Toggle details"
-                        >
-                          <ChevronRight
-                            className={`w-5 h-5 transition-transform duration-300 ${expandedRow === product.id ? 'rotate-90' : ''}`}
-                          />
-                        </button>
-                      </td>
-                    </tr>
+                        </td>
+                      </tr>
 
-                    {/* Expanded Details Row - Elegant Modal-like Design */}
-                    {expandedRow === product.id && (
-                      <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
-                        <td colSpan={8} className="px-0 py-0">
-                          <div className="overflow-hidden">
-                            <div className="p-4 animate-fade-in">
-                              <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-                                <div className="flex flex-col md:flex-row">
-                                  {/* Left Sidebar - Images & Status */}
-                                  <div className="md:w-64 bg-gradient-to-br from-gray-50 to-gray-100 p-5 border-r border-gray-200">
-                                    {/* Main Image */}
-                                    {product.images && product.images.length > 0 ? (
-                                      <div className="space-y-3">
-                                        <img
-                                          src={product.images[0]}
-                                          alt={product.name}
-                                          className="w-full h-52 object-cover rounded-lg shadow-md"
-                                        />
-                                        {/* Thumbnail Gallery */}
-                                        {product.images.length > 1 && (
-                                          <div className="grid grid-cols-3 gap-2">
-                                            {product.images.slice(1, 4).map((img, idx) => (
-                                              <img
-                                                key={idx}
-                                                src={img}
-                                                alt={`Thumb ${idx + 2}`}
-                                                className="w-full h-16 object-cover rounded shadow-sm"
-                                              />
-                                            ))}
-                                            {product.images.length > 4 && (
-                                              <div className="w-full h-16 rounded bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 shadow-sm">
-                                                +{product.images.length - 4}
-                                              </div>
-                                            )}
-                                          </div>
-                                        )}
-                                      </div>
-                                    ) : (
-                                      <div className="w-full h-52 bg-gray-200 rounded-lg flex items-center justify-center">
-                                        <Package className="w-16 h-16 text-gray-400" />
-                                      </div>
-                                    )}
-
-                                    {/* Quick Stats */}
-                                    <div className="mt-4">
-                                      <div className="bg-white rounded-lg p-3 shadow-sm">
-                                        <div className="flex items-center justify-between">
-                                          <span className="text-xs text-gray-600">Inquiries</span>
-                                          <span className="text-lg font-bold text-indigo-600">{product.inquiryCount || 0}</span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  {/* Right Content - Details */}
-                                  <div className="flex-1 p-5 space-y-3">
-                                    {/* Description with Status */}
-                                    <div className="pb-3 border-b border-gray-200">
-                                      <div className="flex items-start justify-between gap-4 mb-1.5">
-                                        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Description</h4>
-                                        {/* Status - Icon and Text (Not Button) */}
-                                        {product.isEnabled ? (
-                                          <div className="flex items-center gap-1.5 flex-shrink-0">
-                                            <div className="relative">
-                                              <div className="absolute inset-0 bg-green-500 rounded-full blur-sm opacity-40 animate-pulse"></div>
-                                              <svg className="relative w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="currentColor">
-                                                <circle cx="12" cy="12" r="10"/>
-                                              </svg>
-                                            </div>
-                                            <span className="text-xs font-bold text-green-600 tracking-wide">LIVE</span>
-                                          </div>
-                                        ) : (
-                                          <div className="flex items-center gap-1.5 flex-shrink-0">
-                                            <svg className="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="none">
-                                              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2"/>
-                                              <line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                                            </svg>
-                                            <span className="text-xs font-semibold text-gray-500">Paused</span>
-                                          </div>
-                                        )}
-                                      </div>
-                                      <p className="text-sm text-gray-700 leading-snug">
-                                        {product.description}
-                                      </p>
-                                    </div>
-
-                                    {/* Info Grid - 2 Rows Balanced */}
-                                    <div className="space-y-2.5 pb-3 border-b border-gray-200">
-                                      {/* Row 1 - 2 columns */}
-                                      <div className="grid grid-cols-2 gap-3">
-                                        <div className="flex items-start gap-2">
-                                          <div className="w-6 h-6 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                            <Package className="w-3 h-3 text-blue-600" />
-                                          </div>
-                                          <div className="min-w-0 flex-1">
-                                            <p className="text-xs text-gray-500">Business</p>
-                                            <p className="text-sm font-medium text-gray-900 truncate">{product.businessName || 'N/A'}</p>
-                                          </div>
-                                        </div>
-
-                                        <div className="flex items-start gap-2">
-                                          <div className="w-6 h-6 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
-                                            <Search className="w-3 h-3 text-purple-600" />
-                                          </div>
-                                          <div className="min-w-0 flex-1">
-                                            <p className="text-xs text-gray-500">Created By</p>
-                                            <p className="text-sm font-medium text-gray-900 truncate">{product.createdByName || 'N/A'}</p>
-                                          </div>
-                                        </div>
-                                      </div>
-
-                                      {/* Row 2 - 2 columns */}
-                                      <div className="grid grid-cols-2 gap-3">
-                                        <div className="flex items-start gap-2">
-                                          <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
-                                            <ArrowUp className="w-3 h-3 text-orange-600" />
-                                          </div>
-                                          <div className="min-w-0 flex-1">
-                                            <p className="text-xs text-gray-500">Updated On</p>
-                                            <p className="text-sm font-medium text-gray-900">{formatDate(product.updatedAt)}</p>
-                                          </div>
-                                        </div>
-
-                                        {/* Tags */}
-                                        {product.tags && product.tags.length > 0 && (
-                                          <div className="flex items-start gap-2">
-                                            <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                                              <Package className="w-3 h-3 text-amber-600" />
-                                            </div>
-                                            <div className="min-w-0 flex-1">
-                                              <p className="text-xs text-gray-500">Tags</p>
-                                              <div className="flex flex-wrap gap-1 mt-1 max-h-14 overflow-hidden">
-                                                {product.tags.slice(0, 6).map((tag, idx) => (
-                                                  <span
+                      {/* Expanded Details Row - Elegant Modal-like Design */}
+                      {expandedRow === product.id && (
+                        <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
+                          <td colSpan={8} className="px-0 py-0">
+                            <div className="overflow-hidden">
+                              <div className="p-4 animate-fade-in">
+                                <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+                                  <div className="flex flex-col md:flex-row">
+                                    {/* Left Sidebar - Images & Status */}
+                                    <div className="md:w-64 bg-gradient-to-br from-gray-50 to-gray-100 p-5 border-r border-gray-200">
+                                      {/* Main Image */}
+                                      {product.images &&
+                                      product.images.length > 0 ? (
+                                        <div className="space-y-3">
+                                          <img
+                                            src={product.images[0]}
+                                            alt={product.name}
+                                            className="w-full h-52 object-cover rounded-lg shadow-md"
+                                          />
+                                          {/* Thumbnail Gallery */}
+                                          {product.images.length > 1 && (
+                                            <div className="grid grid-cols-3 gap-2">
+                                              {product.images
+                                                .slice(1, 4)
+                                                .map((img, idx) => (
+                                                  <img
                                                     key={idx}
-                                                    className="px-2 py-0.5 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 text-xs font-medium rounded-full border border-amber-200"
-                                                  >
-                                                    {tag}
-                                                  </span>
+                                                    src={img}
+                                                    alt={`Thumb ${idx + 2}`}
+                                                    className="w-full h-16 object-cover rounded shadow-sm"
+                                                  />
                                                 ))}
-                                                {product.tags.length > 6 && (
-                                                  <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full border border-gray-200">
-                                                    +{product.tags.length - 6}
-                                                  </span>
-                                                )}
-                                              </div>
+                                              {product.images.length > 4 && (
+                                                <div className="w-full h-16 rounded bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 shadow-sm">
+                                                  +{product.images.length - 4}
+                                                </div>
+                                              )}
                                             </div>
+                                          )}
+                                        </div>
+                                      ) : (
+                                        <div className="w-full h-52 bg-gray-200 rounded-lg flex items-center justify-center">
+                                          <Package className="w-16 h-16 text-gray-400" />
+                                        </div>
+                                      )}
+
+                                      {/* Quick Stats */}
+                                      <div className="mt-4">
+                                        <div className="bg-white rounded-lg p-3 shadow-sm">
+                                          <div className="flex items-center justify-between">
+                                            <span className="text-xs text-gray-600">
+                                              Inquiries
+                                            </span>
+                                            <span className="text-lg font-bold text-indigo-600">
+                                              {product.inquiryCount || 0}
+                                            </span>
                                           </div>
-                                        )}
+                                        </div>
                                       </div>
                                     </div>
 
-                                    {/* Specifications */}
-                                    {product.specification && product.specification.length > 0 && (
-                                      <div>
-                                        <div className="flex items-center gap-2 mb-3">
-                                          <div className="w-1 h-4 bg-indigo-600 rounded-full"></div>
-                                          <h4 className="font-semibold text-gray-900 text-sm">Specifications</h4>
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-x-6 gap-y-2">
-                                          {product.specification.map((spec, idx) => (
-                                            <div key={idx} className="flex items-start gap-2 text-sm">
-                                              <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0"></div>
-                                              <span className="text-gray-700">
-                                                {typeof spec === 'string' ? spec : `${spec.key}: ${spec.value}`}
+                                    {/* Right Content - Details */}
+                                    <div className="flex-1 p-5 space-y-3">
+                                      {/* Description with Status */}
+                                      <div className="pb-3 border-b border-gray-200">
+                                        <div className="flex items-start justify-between gap-4 mb-1.5">
+                                          <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                            Description
+                                          </h4>
+                                          {/* Status - Icon and Text (Not Button) */}
+                                          {product.isEnabled ? (
+                                            <div className="flex items-center gap-1.5 flex-shrink-0">
+                                              <div className="relative">
+                                                <div className="absolute inset-0 bg-green-500 rounded-full blur-sm opacity-40 animate-pulse"></div>
+                                                <svg
+                                                  className="relative w-4 h-4 text-green-600"
+                                                  viewBox="0 0 24 24"
+                                                  fill="currentColor"
+                                                >
+                                                  <circle
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="10"
+                                                  />
+                                                </svg>
+                                              </div>
+                                              <span className="text-xs font-bold text-green-600 tracking-wide">
+                                                LIVE
                                               </span>
                                             </div>
-                                          ))}
+                                          ) : (
+                                            <div className="flex items-center gap-1.5 flex-shrink-0">
+                                              <svg
+                                                className="w-4 h-4 text-gray-400"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                              >
+                                                <circle
+                                                  cx="12"
+                                                  cy="12"
+                                                  r="10"
+                                                  stroke="currentColor"
+                                                  strokeWidth="2"
+                                                />
+                                                <line
+                                                  x1="8"
+                                                  y1="12"
+                                                  x2="16"
+                                                  y2="12"
+                                                  stroke="currentColor"
+                                                  strokeWidth="2"
+                                                  strokeLinecap="round"
+                                                />
+                                              </svg>
+                                              <span className="text-xs font-semibold text-gray-500">
+                                                Paused
+                                              </span>
+                                            </div>
+                                          )}
+                                        </div>
+                                        <p className="text-sm text-gray-700 leading-snug">
+                                          {product.description}
+                                        </p>
+                                      </div>
+
+                                      {/* Info Grid - 2 Rows Balanced */}
+                                      <div className="space-y-2.5 pb-3 border-b border-gray-200">
+                                        {/* Row 1 - 2 columns */}
+                                        <div className="grid grid-cols-2 gap-3">
+                                          <div className="flex items-start gap-2">
+                                            <div className="w-6 h-6 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                              <Package className="w-3 h-3 text-blue-600" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                              <p className="text-xs text-gray-500">
+                                                Business
+                                              </p>
+                                              <p className="text-sm font-medium text-gray-900 truncate">
+                                                {product.businessName || "N/A"}
+                                              </p>
+                                            </div>
+                                          </div>
+
+                                          <div className="flex items-start gap-2">
+                                            <div className="w-6 h-6 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+                                              <Search className="w-3 h-3 text-purple-600" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                              <p className="text-xs text-gray-500">
+                                                Created By
+                                              </p>
+                                              <p className="text-sm font-medium text-gray-900 truncate">
+                                                {product.createdByName || "N/A"}
+                                              </p>
+                                            </div>
+                                          </div>
+                                        </div>
+
+                                        {/* Row 2 - 2 columns */}
+                                        <div className="grid grid-cols-2 gap-3">
+                                          <div className="flex items-start gap-2">
+                                            <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                                              <ArrowUp className="w-3 h-3 text-orange-600" />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                              <p className="text-xs text-gray-500">
+                                                Updated On
+                                              </p>
+                                              <p className="text-sm font-medium text-gray-900">
+                                                {formatDate(product.updatedAt)}
+                                              </p>
+                                            </div>
+                                          </div>
+
+                                          {/* Tags */}
+                                          {product.tags &&
+                                            product.tags.length > 0 && (
+                                              <div className="flex items-start gap-2">
+                                                <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+                                                  <Package className="w-3 h-3 text-amber-600" />
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                  <p className="text-xs text-gray-500">
+                                                    Tags
+                                                  </p>
+                                                  <div className="flex flex-wrap gap-1 mt-1 max-h-14 overflow-hidden">
+                                                    {product.tags
+                                                      .slice(0, 6)
+                                                      .map((tag, idx) => (
+                                                        <span
+                                                          key={idx}
+                                                          className="px-2 py-0.5 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 text-xs font-medium rounded-full border border-amber-200"
+                                                        >
+                                                          {tag}
+                                                        </span>
+                                                      ))}
+                                                    {product.tags.length >
+                                                      6 && (
+                                                      <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full border border-gray-200">
+                                                        +
+                                                        {product.tags.length -
+                                                          6}
+                                                      </span>
+                                                    )}
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            )}
                                         </div>
                                       </div>
-                                    )}
+
+                                      {/* Specifications */}
+                                      {product.specification &&
+                                        product.specification.length > 0 && (
+                                          <div>
+                                            <div className="flex items-center gap-2 mb-3">
+                                              <div className="w-1 h-4 bg-indigo-600 rounded-full"></div>
+                                              <h4 className="font-semibold text-gray-900 text-sm">
+                                                Specifications
+                                              </h4>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-x-6 gap-y-2">
+                                              {product.specification.map(
+                                                (spec, idx) => (
+                                                  <div
+                                                    key={idx}
+                                                    className="flex items-start gap-2 text-sm"
+                                                  >
+                                                    <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0"></div>
+                                                    <span className="text-gray-700">
+                                                      {typeof spec === "string"
+                                                        ? spec
+                                                        : `${spec.key}: ${spec.value}`}
+                                                    </span>
+                                                  </div>
+                                                )
+                                              )}
+                                            </div>
+                                          </div>
+                                        )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </>
-                ))}
-              </tbody>
-            </table>
+                          </td>
+                        </tr>
+                      )}
+                    </>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Compact Pagination */}
+        {productsData.totalPages > 1 && (
+          <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 px-3 py-2">
+            <p className="text-xs text-gray-600">
+              {(currentPage - 1) * 25 + 1}-
+              {Math.min(currentPage * 25, productsData.total)} of{" "}
+              {productsData.total}
+            </p>
+            <div className="flex gap-1">
+              <button
+                onClick={() => setCurrentPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="px-3 py-1 border border-gray-300 rounded text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Prev
+              </button>
+              {Array.from(
+                { length: Math.min(5, productsData.totalPages) },
+                (_, i) => {
+                  const page = i + 1;
+                  return (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`px-2.5 py-1 rounded text-xs font-medium ${
+                        currentPage === page
+                          ? "bg-blue-900 text-white"
+                          : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  );
+                }
+              )}
+              <button
+                onClick={() => setCurrentPage(currentPage + 1)}
+                disabled={currentPage === productsData.totalPages}
+                className="px-3 py-1 border border-gray-300 rounded text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
           </div>
         )}
-      </div>
-
-      {/* Compact Pagination */}
-      {productsData.totalPages > 1 && (
-        <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 px-3 py-2">
-          <p className="text-xs text-gray-600">
-            {((currentPage - 1) * 25) + 1}-{Math.min(currentPage * 25, productsData.total)} of {productsData.total}
-          </p>
-          <div className="flex gap-1">
-            <button
-              onClick={() => setCurrentPage(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="px-3 py-1 border border-gray-300 rounded text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Prev
-            </button>
-            {Array.from({ length: Math.min(5, productsData.totalPages) }, (_, i) => {
-              const page = i + 1;
-              return (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`px-2.5 py-1 rounded text-xs font-medium ${
-                    currentPage === page
-                      ? 'bg-blue-900 text-white'
-                      : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  {page}
-                </button>
-              );
-            })}
-            <button
-              onClick={() => setCurrentPage(currentPage + 1)}
-              disabled={currentPage === productsData.totalPages}
-              className="px-3 py-1 border border-gray-300 rounded text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
       </div>
     </>
   );

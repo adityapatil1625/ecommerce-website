@@ -540,6 +540,7 @@ export interface AdminProductsQueryOptions {
       pageSize?: number;
       sortBy?: "name" | "price" | "createdAt" | "updatedAt";
       sortOrder?: "asc" | "desc";
+      businessId?: string;
       category?: string;
       isEnabled?: boolean;
       searchTerm?: string;
@@ -570,6 +571,7 @@ export const getAdminProducts = async (
                   pageSize = 25,
                   sortBy = "createdAt",
                   sortOrder = "desc",
+                  businessId,
                   category,
                   isEnabled,
                   searchTerm,
@@ -630,6 +632,10 @@ export const getAdminProducts = async (
             products = productsWithDetails;
 
             // Client-side filtering
+            if (businessId) {
+                  products = products.filter((p) => p.businessId === businessId);
+            }
+
             if (category) {
                   // category comes as string from query options; cast to BusinessCategory for comparison
                   products = products.filter((p) =>

@@ -73,6 +73,8 @@ export interface BusinessAnalytics {
   totalContacts: number;
   totalProducts: number;
   activeProducts: number;
+  totalServices: number;
+  activeServices: number;
   lastUpdated: Timestamp;
 }
 
