@@ -481,13 +481,16 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
           {/* Like Button */}
           <div className="flex items-center">
             <Heart
-              size={18}
-              className={`${liked ? 'text-red-600 fill-current' : 'text-gray-600'} cursor-pointer transition-colors`}
+              size={22}
+              className={`${liked ? 'text-red-600 fill-current' : 'text-gray-600'} cursor-pointer transition-all duration-100 active:scale-75`}
               onClick={toggleLikeStatus}
+              style={{
+                animation: liked ? 'likeHeartBounce 0.5s ease-in-out' : 'none'
+              }}
             />
             {likeCount > 0 && latestLikers.length > 0 && (
               <span
-                className="text-sm text-gray-600 cursor-pointer font-medium hover:text-gray-900 hover:bg-gray-100 transition-all px-2 py-1 rounded-md"
+                className="text-sm text-gray-600 cursor-pointer font-medium hover:text-gray-900 transition-colors px-2 py-1 rounded-md"
                 onClick={openLikesPopup}
               >
                 {user && latestLikers[0]?.uid === user.uid ? 'You' : (latestLikers[0]?.name || '')}
