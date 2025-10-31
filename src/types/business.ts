@@ -198,16 +198,10 @@ export interface Product {
 /**
  * Product Creation Data
  */
-export interface ProductCreateData {
-  name: string;
-  description: string;
+export interface ProductCreateData extends Pick<Product, 'name' | 'description' | 'categories'  | 'priceRange'> {
   specification?: specificationType[]
-
-  categories: BusinessCategory[];
   tags?: string[];
   images?: File[];
-
-  priceRange: PriceRange;
 }
 
 /**
