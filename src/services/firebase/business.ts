@@ -324,7 +324,6 @@ export const getBusinessesByCategory = async (
 export const verifyBusiness = async (
   businessId: string,
   adminId: string,
-  userRole: string,
   categoriesToApprove: BusinessCategory[]
 ): Promise<void> => {
   try {

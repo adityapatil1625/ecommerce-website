@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, Fragment } from 'react';
-import { useAuth } from '@hooks/useAuth';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useRef, Fragment } from "react";
+import { useAuth } from "@hooks/useAuth";
+import { Link } from "react-router-dom";
 import {
   Package,
   Search,
@@ -9,17 +9,21 @@ import {
   Trash2,
   ChevronDown,
   MoreVertical,
-} from 'lucide-react';
-import { getBusinessesByOwnerId } from '@services/firebase/business';
-import { getProductsByUserId, deleteProduct } from '@services/firebase/products';
-import { Product, Business } from '@/types/business';
+} from "lucide-react";
+import { getBusinessesByOwnerId } from "@services/firebase/business";
+import {
+  getProductsByUserId,
+  deleteProduct,
+} from "@services/firebase/products";
+import { Business } from "@/types/business";
+import { Product } from "@/types/product";
 import {
   BusinessCategory,
   BusinessStatus,
   getBusinessCategoryLabel,
-} from '@/types/enums';
-import { formatDistanceToNow } from 'date-fns';
-import toast from 'react-hot-toast';
+} from "@/types/enums";
+import { formatDistanceToNow } from "date-fns";
+import toast from "react-hot-toast";
 
 // Define an "enriched" product type that includes the businessName
 type EnrichedProduct = Product & {
@@ -29,24 +33,62 @@ type EnrichedProduct = Product & {
 const ManageProducts = () => {
   const { user } = useAuth();
   const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
-  const [allProducts, setAllProducts] = useState<Product[]>([]); // Raw products from DB
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
 
-  const [enrichedProducts, setEnrichedProducts] = useState<EnrichedProduct[]>([]);
+  const [enrichedProducts, setEnrichedProducts] = useState<
+    EnrichedProduct[]
+  >([]);
 
-  const [filteredProducts, setFilteredProducts] = useState<EnrichedProduct[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<
+    EnrichedProduct[]
+  >([]);
 
-  const [selectedBusinessId, setSelectedBusinessId] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedBusinessId, setSelectedBusinessId] =
+    useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const [loadingBusinesses, setLoadingBusinesses] = useState(true);
   const [loadingProducts, setLoadingProducts] = useState(true);
-  const [deletingProductId, setDeletingProductId] = useState<string | null>(null);
+  const [deletingProductId, setDeletingProductId] = useState<string | null>(
+    null
+  );
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
-  const [openAccordionId, setOpenAccordionId] = useState<string | null>(null);
+  const [openAccordionId, setOpenAccordionId] = useState<string | null>(
+    null
+  );
 
   const menuRef = useRef<HTMLDivElement | null>(null);
+
+  // Helper: normalize Firestore Timestamp / JS Date / number to JS Date or null
+  const toDate = (val: any): Date | null => {
+    if (!val && val !== 0) return null;
+    // Firestore Timestamp has toDate()
+    if (typeof val.toDate === 'function') {
+      try {
+        return val.toDate();
+      } catch {
+        return null;
+      }
+    }
+    // Some Timestamp-like objects expose toMillis()
+    if (typeof val.toMillis === 'function') {
+      try {
+        return new Date(val.toMillis());
+      } catch {
+        return null;
+      }
+    }
+    if (val instanceof Date) return val;
+    if (typeof val === 'number') {
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    // Fallback: try constructing Date from string
+    const d = new Date(val);
+    return isNaN(d.getTime()) ? null : d;
+  };
 
   // --- Data Fetching ---
 
@@ -59,14 +101,16 @@ const ManageProducts = () => {
     const fetchBusinesses = async () => {
       setLoadingBusinesses(true);
       try {
-        const businesses = await getBusinessesByOwnerId(user.uid);
+        const businesses = await getBusinessesByOwnerId(
+          user.uid
+        );
         const verifiedBusinesses = businesses.filter(
           (b) => b.status === BusinessStatus.VERIFIED
         );
         setUserBusinesses(verifiedBusinesses);
       } catch (error) {
-        console.error('Error fetching user businesses:', error);
-        toast.error('Failed to load your businesses.');
+        console.error("Error fetching user businesses:", error);
+        toast.error("Failed to load your businesses.");
       } finally {
         setLoadingBusinesses(false);
       }
@@ -86,8 +130,8 @@ const ManageProducts = () => {
         const products = await getProductsByUserId(user.uid);
         setAllProducts(products);
       } catch (error) {
-        console.error('Error fetching user products:', error);
-        toast.error('Failed to load your products.');
+        console.error("Error fetching user products:", error);
+        toast.error("Failed to load your products.");
       } finally {
         setLoadingProducts(false);
       }
@@ -106,7 +150,9 @@ const ManageProducts = () => {
 
     const enriched = allProducts.map((product) => ({
       ...product,
-      businessName: businessMap.get(product.businessId) || 'Unknown Business',
+      businessName:
+        businessMap.get(product.businessId) ||
+        "Unknown Business",
     }));
 
     setEnrichedProducts(enriched);
@@ -117,7 +163,7 @@ const ManageProducts = () => {
     let productsToFilter = [...enrichedProducts];
     const query = searchQuery.toLowerCase();
 
-    if (selectedBusinessId !== 'all') {
+    if (selectedBusinessId !== "all") {
       productsToFilter = productsToFilter.filter(
         (p) => p.businessId === selectedBusinessId
       );
@@ -125,16 +171,21 @@ const ManageProducts = () => {
 
     if (query) {
       productsToFilter = productsToFilter.filter((product) => {
-        const categoriesMatch = (product.categories || []).some((category) =>
-          getBusinessCategoryLabel(category as BusinessCategory)
-            .toLowerCase()
-            .includes(query)
+        const categoriesMatch = (product.categories || []).some(
+          (category) =>
+            getBusinessCategoryLabel(
+              category as BusinessCategory
+            )
+              .toLowerCase()
+              .includes(query)
         );
 
         return (
           product.name.toLowerCase().includes(query) ||
           categoriesMatch ||
-          (product.businessName || '').toLowerCase().includes(query)
+          (product.businessName || "")
+            .toLowerCase()
+            .includes(query)
         );
       });
     }
@@ -154,27 +205,23 @@ const ManageProducts = () => {
     };
 
     if (openMenuId) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     } else {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [openMenuId]);
 
   // --- Actions ---
 
-  const handleEdit = (productId: string) => {
-    toast('Edit functionality not yet implemented.', { icon: '🚧' });
-  };
-
   const handleDelete = async (productId: string) => {
     if (!user?.uid) return;
     if (
       !window.confirm(
-        'Are you sure you want to delete this product? This cannot be undone.'
+        "Are you sure you want to delete this product? This cannot be undone."
       )
     ) {
       setOpenMenuId(null);
@@ -185,11 +232,15 @@ const ManageProducts = () => {
     setOpenMenuId(null);
     try {
       await deleteProduct(productId, user.uid);
-      toast.success('Product deleted successfully!');
-      setAllProducts((prev) => prev.filter((p) => p.id !== productId));
-      setEnrichedProducts((prev) => prev.filter((p) => p.id !== productId));
+      toast.success("Product deleted successfully!");
+      setAllProducts((prev) =>
+        prev.filter((p) => p.id !== productId)
+      );
+      setEnrichedProducts((prev) =>
+        prev.filter((p) => p.id !== productId)
+      );
     } catch (error: any) {
-      console.error('Error deleting product:', error);
+      console.error("Error deleting product:", error);
       toast.error(`Failed to delete product: ${error.message}`);
     } finally {
       setDeletingProductId(null);
@@ -199,9 +250,11 @@ const ManageProducts = () => {
   // --- Render Functions ---
 
   const renderAccordionDetails = (product: EnrichedProduct) => {
-    const hasSpec = product.specification && product.specification.length > 0;
+    const hasSpec =
+      product.specification && product.specification.length > 0;
     const hasTags = product.tags && product.tags.length > 0;
-    const hasDesc = product.description && product.description.trim() !== '';
+    const hasDesc =
+      product.description && product.description.trim() !== "";
 
     if (!hasSpec && !hasTags && !hasDesc) {
       return (
@@ -230,14 +283,21 @@ const ManageProducts = () => {
               Specifications
             </h4>
             <ul className="space-y-2">
-              {product.specification.map((spec, index) => (
-                <li key={index} className="text-sm">
-                  <span className="font-medium text-gray-800">
-                    {spec.key}:
-                  </span>
-                  <span className="text-gray-600 ml-2">{spec.value}</span>
-                </li>
-              ))}
+              {product.specification.map(
+                (spec, index) => (
+                  <li
+                    key={index}
+                    className="text-sm"
+                  >
+                    <span className="font-medium text-gray-800">
+                      {spec.key}:
+                    </span>
+                    <span className="text-gray-600 ml-2">
+                      {spec.value}
+                    </span>
+                  </li>
+                )
+              )}
             </ul>
           </div>
         )}
@@ -271,7 +331,9 @@ const ManageProducts = () => {
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-            <p className="text-gray-500 text-sm">Loading products...</p>
+            <p className="text-gray-500 text-sm">
+              Loading products...
+            </p>
           </div>
         </div>
       );
@@ -280,7 +342,10 @@ const ManageProducts = () => {
     if (enrichedProducts.length === 0 && !isLoading) {
       return (
         <div className="py-20 text-center">
-          <Package className="mx-auto text-gray-400 mb-3" size={48} />
+          <Package
+            className="mx-auto text-gray-400 mb-3"
+            size={48}
+          />
           <p className="text-gray-500 mb-4">
             You haven't added any products yet.
           </p>
@@ -297,11 +362,14 @@ const ManageProducts = () => {
 
     if (
       filteredProducts.length === 0 &&
-      (selectedBusinessId !== 'all' || searchQuery)
+      (selectedBusinessId !== "all" || searchQuery)
     ) {
       return (
         <div className="py-20 text-center">
-          <Package className="mx-auto text-gray-400 mb-3" size={48} />
+          <Package
+            className="mx-auto text-gray-400 mb-3"
+            size={48}
+          />
           <p className="text-gray-500">
             No products found matching your filters.
           </p>
@@ -319,7 +387,11 @@ const ManageProducts = () => {
           <button
             onClick={(e) => {
               e.stopPropagation();
-              setOpenMenuId(openMenuId === product.id ? null : product.id);
+              setOpenMenuId(
+                openMenuId === product.id
+                  ? null
+                  : product.id
+              );
             }}
             className="p-2 text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100"
           >
@@ -339,7 +411,9 @@ const ManageProducts = () => {
               <Edit size={16} /> Edit
             </Link>
             <button
-              onClick={() => handleDelete(product.id)}
+              onClick={() =>
+                handleDelete(product.id)
+              }
               className="flex items-center gap-2 w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50"
             >
               <Trash2 size={16} /> Delete
@@ -353,17 +427,30 @@ const ManageProducts = () => {
       <>
         <div className="divide-y divide-gray-200 md:hidden">
           {filteredProducts.map((product) => (
-            <div key={product.id} className="p-4 bg-white hover:bg-gray-50">
+            <div
+              key={product.id}
+              className="p-4 bg-white hover:bg-gray-50"
+            >
               <div className="flex items-start gap-3 mb-2">
                 <div className="w-16 h-16 bg-gray-100 rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden">
-                  {product.images && product.images.length > 0 ? (
+                  {product.images &&
+                    product.images.length >
+                    0 ? (
                     <img
-                      src={product.images[0]}
-                      alt={product.name}
+                      src={
+                        product
+                          .images[0]
+                      }
+                      alt={
+                        product.name
+                      }
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <Package className="text-gray-400" size={24} />
+                    <Package
+                      className="text-gray-400"
+                      size={24}
+                    />
                   )}
                 </div>
                 <div className="flex-1">
@@ -371,39 +458,57 @@ const ManageProducts = () => {
                     {product.name}
                   </span>
                   <span className="text-sm text-gray-500 block">
-                    {product.businessName}
+                    {
+                      product.businessName
+                    }
                   </span>
 
                   <span className="text-xs text-gray-500 block mt-1">
-                    {product.categories && product.categories.length > 0
+                    {product.categories &&
+                      product.categories
+                        .length > 0
                       ? getBusinessCategoryLabel(
-                          product.categories[0] as BusinessCategory
-                        )
-                      : 'No Category'}
-                    {product.categories && product.categories.length > 1 && (
-                      <span className="ml-1 px-1.5 py-0.5 bg-gray-200 text-gray-600 rounded-sm">
-                        + {product.categories.length - 1} more
-                      </span>
-                    )}
+                        product
+                          .categories[0] as BusinessCategory
+                      )
+                      : "No Category"}
+                    {product.categories &&
+                      product
+                        .categories
+                        .length >
+                      1 && (
+                        <span className="ml-1 px-1.5 py-0.5 bg-gray-200 text-gray-600 rounded-sm">
+                          +{" "}
+                          {product
+                            .categories
+                            .length -
+                            1}{" "}
+                          more
+                        </span>
+                      )}
                   </span>
                 </div>
               </div>
 
               <div className="text-sm text-gray-700 mb-3">
                 {product.priceRange
-                  ? `₹${product.priceRange.min} - ₹${
-                      product.priceRange.max || '...'
-                    }`
-                  : 'N/A'}
+                  ? `₹${product.priceRange
+                    .min
+                  } - ₹${product.priceRange
+                    .max ||
+                  "..."
+                  }`
+                  : "N/A"}
 
                 <span
-                  className={`ml-3 inline-block px-2 py-0.5 rounded text-xs font-medium ${
-                    product.isAvailable
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-red-100 text-red-700'
-                  }`}
+                  className={`ml-3 inline-block px-2 py-0.5 rounded text-xs font-medium ${product.isAvailable
+                      ? "bg-green-100 text-green-700"
+                      : "bg-red-100 text-red-700"
+                    }`}
                 >
-                  {product.isAvailable ? 'Available' : 'Unavailable'}
+                  {product.isAvailable
+                    ? "Available"
+                    : "Unavailable"}
                 </span>
               </div>
 
@@ -441,83 +546,122 @@ const ManageProducts = () => {
                 </th>
 
                 <th className="px-2 py-3 w-12">
-                  <span className="sr-only">More</span>
+                  <span className="sr-only">
+                    More
+                  </span>
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredProducts.map((product) => (
                 <Fragment key={product.id}>
-                  <tr
-                    className="hover:bg-gray-50 transition-colors"
-                  >
+                  <tr className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-gray-100 rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden">
-                          {product.images && product.images.length > 0 ? (
+                          {product.images &&
+                            product
+                              .images
+                              .length >
+                            0 ? (
                             <img
-                              src={product.images[0]}
-                              alt={product.name}
+                              src={
+                                product
+                                  .images[0]
+                              }
+                              alt={
+                                product.name
+                              }
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <Package className="text-gray-400" size={20} />
+                            <Package
+                              className="text-gray-400"
+                              size={
+                                20
+                              }
+                            />
                           )}
                         </div>
                         <span className="font-medium text-gray-900">
-                          {product.name}
+                          {
+                            product.name
+                          }
                         </span>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {product.businessName}
+                      {
+                        product.businessName
+                      }
                     </td>
 
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {product.categories && product.categories.length > 0
+                      {product.categories &&
+                        product
+                          .categories
+                          .length >
+                        0
                         ? getBusinessCategoryLabel(
-                            product.categories[0] as BusinessCategory
-                          )
-                        : 'No Category'}
-                      {product.categories && product.categories.length > 1 && (
-                        <span className="ml-1 text-xs text-gray-400">
-                          (+{product.categories.length - 1})
-                        </span>
-                      )}
+                          product
+                            .categories[0] as BusinessCategory
+                        )
+                        : "No Category"}
+                      {product.categories &&
+                        product
+                          .categories
+                          .length >
+                        1 && (
+                          <span className="ml-1 text-xs text-gray-400">
+                            (+
+                            {product
+                              .categories
+                              .length -
+                              1}
+
+                            )
+                          </span>
+                        )}
                     </td>
 
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                      {product.priceRange ? (
-                        `₹${product.priceRange.min} ${
-                          product.priceRange.max
-                            ? `- ₹${product.priceRange.max}`
-                            : ''
+                      {product.priceRange
+                        ? `₹${product
+                          .priceRange
+                          .min
+                        } ${product
+                          .priceRange
+                          .max
+                          ? `- ₹${product.priceRange.max}`
+                          : ""
                         }`
-                      ) : (
-                        'N/A'
-                      )}
+                        : "N/A"}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          product.isAvailable
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-red-100 text-red-700'
-                        }`}
+                        className={`px-2 py-1 rounded-full text-xs font-medium ${product.isAvailable
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-700"
+                          }`}
                       >
-                        {product.isAvailable ? 'Available' : 'Unavailable'}
+                        {product.isAvailable
+                          ? "Available"
+                          : "Unavailable"}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {product.createdAt
-                        ? formatDistanceToNow(product.createdAt.toDate(), {
-                            addSuffix: true,
-                          })
-                        : 'N/A'}
+                      {(() => {
+                        const d = toDate(product.createdAt as any);
+                        return d
+                          ? formatDistanceToNow(d, { addSuffix: true })
+                          : "N/A";
+                      })()}
                     </td>
                     <td className="px-6 py-4 whitespace-nowGrap text-right text-sm font-medium space-x-2">
                       <div className="flex justify-end">
-                        {renderActionsMenu(product)}
+                        {renderActionsMenu(
+                          product
+                        )}
                       </div>
                     </td>
 
@@ -525,33 +669,51 @@ const ManageProducts = () => {
                       <button
                         onClick={() =>
                           setOpenAccordionId(
-                            openAccordionId === product.id ? null : product.id
+                            openAccordionId ===
+                              product.id
+                              ? null
+                              : product.id
                           )
                         }
                         className="p-2 text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100"
                         title={
-                          openAccordionId === product.id
-                            ? 'Collapse'
-                            : 'Expand details'
+                          openAccordionId ===
+                            product.id
+                            ? "Collapse"
+                            : "Expand details"
                         }
                       >
                         <ChevronDown
-                          size={18}
-                          className={`transition-transform duration-200 ${
-                            openAccordionId === product.id ? 'rotate-180' : ''
-                          }`}
+                          size={
+                            18
+                          }
+                          className={`transition-transform duration-200 ${openAccordionId ===
+                              product.id
+                              ? "rotate-180"
+                              : ""
+                            }`}
                         />
                       </button>
                     </td>
                   </tr>
 
-                  {openAccordionId === product.id && (
-                    <tr key={`${product.id}-details`} className="bg-white">
-                      <td colSpan={8}>
-                        {renderAccordionDetails(product)}
-                      </td>
-                    </tr>
-                  )}
+                  {openAccordionId ===
+                    product.id && (
+                      <tr
+                        key={`${product.id}-details`}
+                        className="bg-white"
+                      >
+                        <td
+                          colSpan={
+                            8
+                          }
+                        >
+                          {renderAccordionDetails(
+                            product
+                          )}
+                        </td>
+                      </tr>
+                    )}
                 </Fragment>
               ))}
             </tbody>
@@ -564,7 +726,9 @@ const ManageProducts = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">My Products</h1>
+        <h1 className="text-2xl font-bold text-gray-900">
+          My Products
+        </h1>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-4 md:space-y-0 md:flex md:items-center md:justify-between gap-4">
@@ -573,13 +737,25 @@ const ManageProducts = () => {
             <select
               id="business-filter"
               value={selectedBusinessId}
-              onChange={(e) => setSelectedBusinessId(e.target.value)}
+              onChange={(e) =>
+                setSelectedBusinessId(
+                  e.target.value
+                )
+              }
               className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none bg-white text-sm"
-              disabled={loadingBusinesses || userBusinesses.length === 0}
+              disabled={
+                loadingBusinesses ||
+                userBusinesses.length === 0
+              }
             >
-              <option value="all">All My Businesses</option>
+              <option value="all">
+                All My Businesses
+              </option>
               {userBusinesses.map((business) => (
-                <option key={business.id} value={business.id}>
+                <option
+                  key={business.id}
+                  value={business.id}
+                >
                   {business.businessName}
                 </option>
               ))}
@@ -590,18 +766,20 @@ const ManageProducts = () => {
             />
           </div>
           <div className="relative flex-1">
-    <Search
-        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-        size={20}
-    />
-    <input
-        type="text"
-        placeholder="Search by product, category, business..."
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-    />
-</div>
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              size={20}
+            />
+            <input
+              type="text"
+              placeholder="Search by product, category, business..."
+              value={searchQuery}
+              onChange={(e) =>
+                setSearchQuery(e.target.value)
+              }
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
         </div>
 
         <div className="flex-shrink-0">
