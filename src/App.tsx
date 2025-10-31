@@ -120,17 +120,17 @@ function AppContent() {
             path="/manage/*"
             element={
               <ProtectedRouteBusiness>
-              <AdminLayout>
-                <Routes>
-                      <Route path="/business-overview" element={ <BusinessDashboard /> } />
-                       <Route path="/businesses-owner" element={<ManageBusiness/>} />
-                       <Route path="/business-products" element={<ManageProducts/>} />
-                       <Route path="/business-services" element={<h1>Business Services</h1>} />
-                       <Route path="/create-product" element={<CreateProduct/>} />
-                       <Route path="/edit-product" element={<EditProduct/>} />
-                </Routes>
-              </AdminLayout>
-              // </ProtectedRouteBusiness>
+                <AdminLayout>
+                  <Routes>
+                        <Route path="/business-overview" element={ <BusinessDashboard /> } />
+                        <Route path="/businesses-owner" element={<ManageBusiness/>} />
+                        <Route path="/business-products" element={<ManageProducts/>} />
+                        <Route path="/business-services" element={<h1>Business Services</h1>} />
+                        <Route path="/create-product" element={<CreateProduct/>} />
+                        <Route path="/edit-product" element={<EditProduct/>} />
+                  </Routes>
+                </AdminLayout>
+              </ProtectedRouteBusiness>
             }
           />
         </Routes>
