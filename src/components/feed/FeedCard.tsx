@@ -52,6 +52,11 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [rsvpGoing, setRsvpGoing] = useState(feed.eventDetails?.rsvpGoing || 0);
   const [rsvpInterested, setRsvpInterested] = useState(feed.eventDetails?.rsvpInterested || 0);
 
+  // Sync likeCount with feed prop changes
+  useEffect(() => {
+    setLikeCount(feed.likes);
+  }, [feed.likes]);
+
   useEffect(() => {
     const loadLikeData = async () => {
       if (user) {
@@ -106,24 +111,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     if (!user) return;
     try {
       const likersWithPhotos = await getLatestLikersWithPhotos(feed.id, 3);
-      const userIndex = likersWithPhotos.findIndex(liker => liker.uid === user.uid);
-
-      // If current user is in the list, move them to first position
-      if (userIndex > 0) {
-        const [userLiker] = likersWithPhotos.splice(userIndex, 1);
-        likersWithPhotos.unshift(userLiker);
-      } else if (userIndex === -1) {
-        // Check if user has liked (they might not be in top 3)
-        const userLiked = await isPostLiked(feed.id, user.uid);
-        if (userLiked && likersWithPhotos.length > 0) {
-          likersWithPhotos.unshift({
-            uid: user.uid,
-            name: user.name,
-            photoURL: user.photoURL || null
-          });
-        }
-      }
-
+      // Keep the likers in order by most recent (no reordering)
       setLatestLikers(likersWithPhotos);
     } catch (error) {
       console.error('Error fetching latest likers:', error);
@@ -207,6 +195,10 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     e.stopPropagation();
     if (!user) {
       alert('Please log in to view likes');
+      return;
+    }
+    // Don't open popup if only 1 like
+    if (likeCount <= 1) {
       return;
     }
     setShowLikesModal(true);
@@ -487,25 +479,19 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       <div className={styles.actions}>
         <div className={styles.actionsLeft}>
           {/* Like Button */}
-          <div className="flex items-center gap-0">
+          <div className="flex items-center">
             <Heart
               size={18}
               className={`${liked ? 'text-red-600 fill-current' : 'text-gray-600'} cursor-pointer transition-colors`}
               onClick={toggleLikeStatus}
             />
-            {likeCount > 0 && (
+            {likeCount > 0 && latestLikers.length > 0 && (
               <span
                 className="text-sm text-gray-600 cursor-pointer font-medium hover:text-gray-900 hover:bg-gray-100 transition-all px-2 py-1 rounded-md"
                 onClick={openLikesPopup}
               >
-                {latestLikers.length > 0 ? (
-                  <>
-                    {user && latestLikers[0]?.uid === user.uid ? 'You ' : (latestLikers[0]?.name || '')}
-                    {likeCount > 1 && ` +${likeCount - 1}`}
-                  </>
-                ) : (
-                  likeCount
-                )}
+                {user && latestLikers[0]?.uid === user.uid ? 'You' : (latestLikers[0]?.name || '')}
+                {likeCount > 1 && ` +${likeCount - 1}`}
               </span>
             )}
           </div>
