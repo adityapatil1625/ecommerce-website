@@ -1,19 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Camera, MapPin, Tag, X } from 'lucide-react';
+import { Camera, MapPin, Tag, X, Video } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import { createPost } from '@services/firebase/firestore';
 import { uploadPostImages, uploadPostVideo } from '@services/firebase/storage';
 import { compressImage } from '@services/imageCompression';
+import { validateVideo } from '@utils/videoValidation';
+import { getPostSchema } from '@/validations/postValidation';
 import toast from 'react-hot-toast';
 import type { PostType, CreatePostData } from '@/types/post';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import Loading from '@components/common/Loading';
-import VideoUpload from '@components/common/VideoUpload';
 import SubmissionBlocker from '@components/common/SubmissionBlocker';
 import MediaPreview from '@components/common/MediaPreview';
+import UploadCard from '@components/common/UploadCard';
+import FormField from '@components/common/FormField';
 
 const CreatePost = () => {
   const navigate = useNavigate();
@@ -107,6 +110,12 @@ const CreatePost = () => {
   const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
 
+    // Check if video is already selected
+    if (video) {
+      toast.error('Cannot add photos when a video is selected');
+      return;
+    }
+
     if (images.length + files.length > 4) {
       toast.error('Maximum 4 images allowed');
       return;
@@ -136,15 +145,38 @@ const CreatePost = () => {
 
   const handleVideoSelect = (file: File | null) => {
     if (file) {
+      if (images.length > 0) {
+        toast.error('Cannot add video when photos are selected');
+        return;
+      }
       setVideo(file);
       setVideoPreview(URL.createObjectURL(file));
     } else {
       setVideo(null);
-      if (videoPreview) {
-        URL.revokeObjectURL(videoPreview);
-      }
+      if (videoPreview) URL.revokeObjectURL(videoPreview);
       setVideoPreview(null);
     }
+  };
+
+  const handleVideoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (images.length > 0) {
+      toast.error('Cannot add video when photos are selected');
+      e.target.value = '';
+      return;
+    }
+
+    const validation = await validateVideo(file);
+    if (!validation.isValid) {
+      toast.error(validation.error || 'Invalid video file');
+      e.target.value = '';
+      return;
+    }
+
+    handleVideoSelect(file);
+    toast.success(`Video validated! Duration: ${validation.duration?.toFixed(1)}s`);
   };
 
   const addTag = () => {
@@ -154,27 +186,37 @@ const CreatePost = () => {
     }
   };
 
-  const removeTag = (tag: string) => {
-    setTags(tags.filter(t => t !== tag));
-  };
+  const removeTag = (tag: string) => setTags(tags.filter(t => t !== tag));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!user) return;
 
-    if (!title.trim() || !content.trim()) {
-      toast.error('Title and content are required');
-      return;
+    // Build form data based on post type
+    const formData: any = {
+      content: content.trim(),
+      tags,
+    };
+
+    if (postType === 'event') {
+      formData.title = title.trim();
+      formData.eventStartDateTime = eventStartDateTime;
+      formData.eventEndDateTime = eventEndDateTime;
+      formData.eventVenue = eventVenue.trim();
+    } else if (postType === 'announcement') {
+      formData.title = title.trim();
+      formData.location = location.trim();
+    } else {
+      formData.location = location.trim();
     }
 
-    if (postType === 'event' && (!eventStartDateTime || !eventEndDateTime)) {
-      toast.error('Event start and end date/time are required');
-      return;
-    }
+    // Validate with Zod
+    const schema = getPostSchema(postType);
+    const validation = schema.safeParse(formData);
 
-    if (!location.trim()) {
-      toast.error('Location is required');
+    if (!validation.success) {
+      const firstError = validation.error.issues[0];
+      toast.error(firstError.message);
       return;
     }
 
@@ -237,139 +279,66 @@ const CreatePost = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto w-full px-4 md:px-0">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <header className="flex items-center justify-between p-4 md:p-6 border-b border-gray-200">
-          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Create Post</h1>
+    <div className="max-w-2xl mx-auto w-full px-4 md:px-0 py-6 md:py-8">
+      <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+        <header className="flex items-center justify-between px-5 md:px-6 py-3 md:py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
+          <h1 className="text-lg md:text-xl font-bold text-gray-900 capitalize tracking-wide">{postType}</h1>
           <button
             onClick={() => navigate('/')}
-            className="flex items-center justify-center w-9 h-9 md:w-10 md:h-10 bg-transparent border-0 rounded-full cursor-pointer transition-all text-gray-400 hover:bg-gray-100 hover:text-gray-900"
+            className="flex items-center justify-center w-8 h-8 md:w-9 md:h-9 bg-white border-0 rounded-full cursor-pointer transition-all text-gray-500 hover:bg-red-50 hover:text-red-600 shadow-sm hover:shadow active:scale-95"
           >
-            <X className="text-xl md:text-2xl" />
+            <X className="text-base md:text-lg" />
           </button>
         </header>
 
-        <form onSubmit={handleSubmit} className="p-4 md:p-6 flex flex-col gap-4 md:gap-6">
-          {/* Title */}
-          <div className="flex flex-col gap-2">
-            <label htmlFor="title" className="text-xs md:text-sm font-medium text-gray-700 flex items-center justify-between">
-              <span>Title *</span>
-              <span className="text-xs font-normal text-gray-500">
-                {title.length}/{TITLE_MAX_LENGTH}
-              </span>
-            </label>
-            <input
-              id="title"
-              type="text"
-              placeholder="Enter a catchy title"
+        <form onSubmit={handleSubmit} className="p-5 md:p-7 flex flex-col gap-5 md:gap-6">
+          {/* Title - FIRST FIELD for Events and Announcements */}
+          {(postType === 'event' || postType === 'announcement') && (
+            <FormField
+              label="Title"
               value={title}
-              onChange={(e) => {
-                if (e.target.value.length <= TITLE_MAX_LENGTH) {
-                  setTitle(e.target.value);
-                }
-              }}
+              onChange={(val) => val.length <= TITLE_MAX_LENGTH && setTitle(val)}
+              placeholder={postType === 'event' ? 'Enter event title' : 'Enter announcement title'}
               maxLength={TITLE_MAX_LENGTH}
-              className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
               required
             />
-          </div>
-
-          {/* Content */}
-          <div className="flex flex-col gap-2">
-            <label htmlFor="content" className="text-xs md:text-sm font-medium text-gray-700 flex items-center justify-between">
-              <span>Content *</span>
-              <span className="text-xs font-normal text-gray-500">
-                {content.length}/{CONTENT_MAX_LENGTH}
-              </span>
-            </label>
-            <textarea
-              id="content"
-              placeholder="What's on your mind?"
-              value={content}
-              onChange={(e) => {
-                if (e.target.value.length <= CONTENT_MAX_LENGTH) {
-                  setContent(e.target.value);
-                }
-              }}
-              maxLength={CONTENT_MAX_LENGTH}
-              className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base resize-y min-h-[100px] md:min-h-[120px] transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
-              rows={6}
-              required
-            />
-          </div>
-
-          {/* Event Date & Time */}
-          {postType === 'event' && (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">Starts At *</label>
-                  <input
-                    type="datetime-local"
-                    value={eventStartDateTime}
-                    onChange={(e) => setEventStartDateTime(e.target.value)}
-                    className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base transition-colors focus:outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">Ends At *</label>
-                  <input
-                    type="datetime-local"
-                    value={eventEndDateTime}
-                    onChange={(e) => setEventEndDateTime(e.target.value)}
-                    min={eventStartDateTime}
-                    className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base transition-colors focus:outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label htmlFor="eventVenue" className="text-xs md:text-sm font-medium text-gray-700">Venue</label>
-                <input
-                  id="eventVenue"
-                  type="text"
-                  placeholder="Enter venue location"
-                  value={eventVenue}
-                  onChange={(e) => setEventVenue(e.target.value)}
-                  className="w-full py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg text-sm md:text-base transition-colors focus:outline-none focus:border-primary placeholder:text-gray-400"
-                />
-              </div>
-            </>
           )}
 
-          {/* Media Upload Section (Images & Video) */}
-          <div className="flex flex-col gap-2">
-            <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">
-              Media ({images.length + (video ? 1 : 0)}/{postType === 'announcement' ? '4' : '5'}) <span className="text-xs md:text-[13px] font-normal text-gray-600">Optional</span>
+          {/* Media Upload Section */}
+          <div className="flex flex-col gap-3">
+            <label className="text-sm md:text-base font-semibold text-gray-800 flex items-center gap-2">
+              Media <span className="text-xs md:text-sm font-normal text-gray-500">(Optional)</span>
             </label>
 
-            {/* Images Upload */}
-            <label className={`flex flex-col items-center justify-center gap-2 py-5 md:py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 font-medium text-xs md:text-sm cursor-pointer transition-all hover:border-primary hover:text-primary hover:bg-blue-50 ${images.length >= 4 ? 'opacity-50 cursor-not-allowed' : ''}`}>
-              <Camera className="text-lg md:text-xl" />
-              <span>Click to upload photos</span>
-              <span className="text-[11px] md:text-xs text-gray-500 font-normal">Max 4 photos | Max size: 5MB per image</span>
-              <input
-                type="file"
+            {/* Info message about photo/video exclusivity */}
+            {!images.length && !video && (
+              <div className="text-xs md:text-sm text-blue-700 font-medium bg-blue-50 px-4 py-2.5 rounded-lg border border-blue-200">
+                ⓘ You can upload {postType === 'announcement' ? 'up to 4 photos only' : 'up to 4 photos OR 1 video (not both)'}
+              </div>
+            )}
+
+            {/* Unified Media Upload Area */}
+            <div className={`grid gap-3 ${postType === 'announcement' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
+              <UploadCard
+                icon={Camera}
+                title="Photos"
+                subtitle={postType === 'announcement' ? 'Max 4 • 5MB each • Formats: JPG, PNG, WebP' : 'Max 4 • 5MB each'}
                 accept="image/*"
                 multiple
+                disabled={images.length >= 4 || video !== null}
                 onChange={handleImageSelect}
-                disabled={images.length >= 4}
-                className="hidden"
               />
-            </label>
-
-            {/* Video Upload - Only for Post & Event */}
-            {postType !== 'announcement' && (
-              <VideoUpload
-                onVideoSelect={handleVideoSelect}
-                video={video}
-                videoPreview={videoPreview}
-                disabled={isSubmitting}
-              />
-            )}
+              {postType !== 'announcement' && (
+                <UploadCard
+                  icon={Video}
+                  title="Video"
+                  subtitle="Max 30MB • 30s"
+                  accept="video/mp4,video/webm,video/quicktime"
+                  disabled={video !== null || images.length > 0}
+                  onChange={handleVideoChange}
+                />
+              )}
+            </div>
 
             {/* Unified Media Preview Grid */}
             <MediaPreview
@@ -380,32 +349,66 @@ const CreatePost = () => {
             />
           </div>
 
-          {/* Location */}
-          <div className="flex flex-col gap-2">
-            <label htmlFor="location" className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">
-              Location *
-            </label>
-            <div className="flex items-center gap-2 md:gap-3 py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
-              <MapPin className="text-gray-600 text-base md:text-lg flex-shrink-0" />
-              <input
-                id="location"
-                type="text"
-                placeholder="Enter location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="flex-1 border-0 outline-none text-sm md:text-base placeholder:text-gray-400"
+          {/* Content */}
+          <FormField
+            label="Content"
+            value={content}
+            onChange={(val) => val.length <= CONTENT_MAX_LENGTH && setContent(val)}
+            placeholder="What's on your mind?"
+            maxLength={CONTENT_MAX_LENGTH}
+            type="textarea"
+            required
+          />
+
+          {/* Event Date & Time - Only for Events */}
+          {postType === 'event' && (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+                <FormField
+                  label="Starts At"
+                  value={eventStartDateTime}
+                  onChange={setEventStartDateTime}
+                  type="datetime-local"
+                  required
+                />
+                <FormField
+                  label="Ends At"
+                  value={eventEndDateTime}
+                  onChange={setEventEndDateTime}
+                  type="datetime-local"
+                  min={eventStartDateTime}
+                  required
+                />
+              </div>
+              <FormField
+                label="Venue"
+                value={eventVenue}
+                onChange={setEventVenue}
+                placeholder="Enter venue location"
                 required
               />
-            </div>
-          </div>
+            </>
+          )}
+
+          {/* Location - Only for Posts and Announcements */}
+          {postType !== 'event' && (
+            <FormField
+              label="Location"
+              value={location}
+              onChange={setLocation}
+              placeholder="Enter location"
+              icon={<MapPin className="text-gray-600 text-lg md:text-xl flex-shrink-0" />}
+              required
+            />
+          )}
 
           {/* Tags */}
           <div className="flex flex-col gap-2">
-            <label className="text-xs md:text-sm font-medium text-gray-700 flex items-center gap-2">
-              Tags <span className="text-xs md:text-[13px] font-normal text-gray-600">Optional</span>
+            <label className="text-sm md:text-base font-semibold text-gray-800 flex items-center gap-2">
+              Tags <span className="text-xs md:text-sm font-normal text-gray-500">(Optional)</span>
             </label>
-            <div className="flex gap-2 items-center py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg transition-colors focus-within:border-primary">
-              <Tag className="text-gray-600 text-base md:text-lg flex-shrink-0" />
+            <div className="flex gap-2 items-center py-3 md:py-3.5 px-4 bg-white border-2 border-gray-300 rounded-xl transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+              <Tag className="text-gray-600 text-lg md:text-xl flex-shrink-0" />
               <input
                 type="text"
                 placeholder="Add tags (e.g., festival, agriculture)"
@@ -417,15 +420,12 @@ const CreatePost = () => {
                     addTag();
                   }
                 }}
-                className="flex-1 border-0 outline-none text-sm md:text-base placeholder:text-gray-400"
+                className="flex-1 border-0 outline-none text-sm md:text-base placeholder:text-gray-400 bg-transparent"
               />
               <button
                 type="button"
                 onClick={addTag}
-                style={{ backgroundColor: '#1E3A8A', color: 'white' }}
-                className="py-1.5 px-3 md:px-4 border-0 rounded-md font-medium text-xs md:text-sm cursor-pointer transition-colors flex-shrink-0"
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E40AF'}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1E3A8A'}
+                className="py-2 px-4 md:px-5 bg-blue-600 text-white border-0 rounded-lg font-semibold text-xs md:text-sm cursor-pointer transition-all hover:bg-blue-700 active:scale-95 flex-shrink-0"
               >
                 Add
               </button>
@@ -433,12 +433,12 @@ const CreatePost = () => {
             {tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {tags.map((tag) => (
-                  <span key={tag} style={{ backgroundColor: '#EFF6FF', color: '#1E3A8A' }} className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-full text-[13px] font-medium">
+                  <span key={tag} className="inline-flex items-center gap-1.5 py-2 px-3.5 bg-blue-50 text-blue-700 rounded-full text-xs md:text-sm font-semibold border border-blue-200">
                     #{tag}
                     <button
                       type="button"
                       onClick={() => removeTag(tag)}
-                      className="bg-transparent border-0 text-current cursor-pointer p-0 flex items-center justify-center transition-opacity hover:opacity-70"
+                      className="bg-transparent border-0 text-current cursor-pointer p-0 flex items-center justify-center transition-all hover:scale-110 active:scale-95"
                     >
                       <X className="text-sm" />
                     </button>
@@ -449,36 +449,29 @@ const CreatePost = () => {
           </div>
 
           {/* Submit Button */}
-          <div className="flex gap-3 pt-6 border-t border-gray-200 max-[480px]:flex-col-reverse">
+          <div className="flex gap-3 pt-5 border-t border-gray-200 max-[480px]:flex-col-reverse">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="flex-1 py-2.5 px-5 bg-white border border-gray-300 rounded-lg font-medium text-sm transition-all hover:bg-gray-50 hover:border-gray-400"
-              style={{ color: '#6B7280' }}
+              className="flex-1 py-3 px-5 bg-white text-gray-600 border border-gray-300 rounded-lg font-medium text-sm md:text-base transition-all hover:bg-gray-50 hover:border-gray-400 hover:text-gray-700 active:scale-[0.98]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              style={{
-                backgroundColor: isSubmitting || !title.trim() || !content.trim() ? '#9CA3AF' : '#1E3A8A',
-                color: 'white',
-                cursor: isSubmitting || !title.trim() || !content.trim() ? 'not-allowed' : 'pointer',
-              }}
-              className="flex-1 py-2.5 px-5 border-0 rounded-lg font-semibold text-sm transition-colors"
-              disabled={isSubmitting || !title.trim() || !content.trim()}
-              onMouseEnter={(e) => {
-                if (!isSubmitting && title.trim() && content.trim()) {
-                  e.currentTarget.style.backgroundColor = '#1E40AF';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isSubmitting && title.trim() && content.trim()) {
-                  e.currentTarget.style.backgroundColor = '#1E3A8A';
-                }
-              }}
+              className={`flex-1 py-3 px-5 border-0 rounded-lg font-semibold text-sm md:text-base transition-all active:scale-[0.98] ${
+                isSubmitting || (postType === 'post' ? !content.trim() : (!title.trim() || !content.trim()))
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg'
+              }`}
+              disabled={isSubmitting || (postType === 'post' ? !content.trim() : (!title.trim() || !content.trim()))}
             >
-              {isSubmitting ? 'Submitting...' : 'Submit'}
+              {isSubmitting ? (
+                <span className="flex items-center justify-center gap-2">
+                  <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  Submitting...
+                </span>
+              ) : 'Submit'}
             </button>
           </div>
         </form>
