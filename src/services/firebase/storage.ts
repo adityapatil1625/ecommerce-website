@@ -170,6 +170,17 @@ export const uploadProductImages = async (
   return uploadMultipleImages(files, basePath);
 };
 
+
+export const uploadServiceImages = async (
+  businessId: string,
+  serviceId: string,
+  files: File[]
+): Promise<string[]> => {
+  // Store images in a path like: businesses/BUSINESS_ID/products/PRODUCT_ID/image_name.jpg
+  const basePath = `businesses/${businessId}/services/${serviceId}`;
+  return uploadMultipleImages(files, basePath);
+};
+
 /**
  * Upload a single video to Firebase Storage
  * @param file - Video file to upload

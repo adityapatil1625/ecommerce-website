@@ -6,7 +6,7 @@ import { useAuth } from "@hooks/useAuth";
 import {
       productSchema,
       ProductFormData,
-} from "@/components/validation/productschema";
+} from "@/components/validation/product/productschema";
 import { getBusinessesByOwnerId } from "@services/firebase/business";
 import { createProduct } from "@services/firebase/products";
 import { Business } from "@/types/business";

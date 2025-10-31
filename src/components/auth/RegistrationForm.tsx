@@ -19,7 +19,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   registrationFormSchema,
   RegistrationFormData,
-} from '@/components/validation/RegistrationForm.schema';
+} from '@/components/validation/user/RegistrationForm.schema';
 import { UpdateUserData } from '@/types/user';
 
 interface RegistrationFormProps {
