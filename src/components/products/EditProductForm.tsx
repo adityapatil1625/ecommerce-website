@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { SubmitHandler, useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@hooks/useAuth";
 import {
       editProductSchema,
@@ -9,10 +9,11 @@ import {
 } from "@/components/validation/editProductSchema";
 import { getBusinessesByOwnerId } from "@services/firebase/business";
 import { getProduct, updateProduct } from "@services/firebase/products";
-import { Business, ProductUpdateData } from "@/types/business";
+import { Business } from "@/types/business";
+import { ProductUpdateData } from "@/types/product";
 import {
       BusinessCategory,
-      BusinessStatus, // Added for filtering businesses
+      BusinessStatus,
       getBusinessCategoryLabel,
 } from "@/types/enums";
 import {
@@ -25,13 +26,12 @@ import {
       Trash2,
       ChevronDown,
       Info,
-      ArrowLeft,
-      ToggleLeft, // Added for toggles
-      ToggleRight, // Added for toggles
-      Eye, // Added for toggles
-      EyeOff, // Added for toggles
-      CheckCircle, // Added for toggles
-      XCircle, // Added for toggles
+      ToggleLeft, 
+      ToggleRight, 
+      Eye, 
+      EyeOff, 
+      CheckCircle, 
+      XCircle, 
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -75,8 +75,8 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                   tags: [],
                   priceRange: { min: undefined, max: undefined },
                   images: undefined,
-                  isAvailable: true, // Added default
-                  isEnabled: true, // Added default
+                  isAvailable: true, 
+                  isEnabled: true, 
             },
       });
 

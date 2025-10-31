@@ -9,7 +9,8 @@ import {
 } from "@/components/validation/productschema";
 import { getBusinessesByOwnerId } from "@services/firebase/business";
 import { createProduct } from "@services/firebase/products";
-import { Business, ProductCreateData } from "@/types/business";
+import { Business } from "@/types/business";
+import { ProductCreateData } from "@/types/product";
 import {
       BusinessCategory,
       BusinessStatus,

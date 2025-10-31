@@ -103,7 +103,7 @@ const BusinessManagement = () => {
 
     setActionLoading(true);
     try {
-      await verifyBusiness(selectedBusiness.id, user.uid,user.role, categoriesToApprove);
+      await verifyBusiness(selectedBusiness.id, user.uid, categoriesToApprove);
       toast.success(`${selectedBusiness.businessName} has been approved!`);
       fetchBusinesses();
     } catch (error) {
