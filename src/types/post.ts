@@ -30,9 +30,9 @@ export interface Post {
   reports: number;
   rsvpGoing: number; // count of users going to event
   rsvpInterested: number; // count of users interested in event
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-  approvedAt: Timestamp | null;
+  createdAt: Date;
+  updatedAt: Date;
+  approvedAt: Date | null;
   approvedBy: string | null; // admin uid
 }
 

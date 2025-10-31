@@ -4,7 +4,6 @@ import {
   BusinessCategory,
   DocumentType,
   CategoryApprovalStatus,
-  PricingType,
 } from './enums';
 
 /**
@@ -217,4 +216,9 @@ export interface ProductUpdateData {
   isAvailable?: boolean;
   isEnabled?: boolean; // Added
   businessId?: string; // Added for business change
+}
+
+export interface RatingType {
+    ratingBy: string;
+    rating: number;
 }
