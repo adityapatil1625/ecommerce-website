@@ -10,7 +10,7 @@ const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Container matching header width */}
-      <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-4 md:py-6 min-h-[calc(100vh-80px)]">
+      <div className="max-w-[1400px] mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-0 min-h-[calc(100vh-80px)]">
         {/* Layout: Sidebar + Content */}
         <div className="flex items-start gap-6">
           {/* Sticky Side Navigation - Hidden on mobile */}
