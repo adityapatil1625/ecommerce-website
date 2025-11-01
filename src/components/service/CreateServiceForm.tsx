@@ -553,7 +553,7 @@ const CreateServiceForm: React.FC<CreateServiceFormProps> = ({ onSuccess }) => {
                         {/* Category */}
                         <div>
                               <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Categories (Max 5){" "}
+                                    Categories{" "}
                                     <span className="text-red-600">*</span>
                               </label>
 

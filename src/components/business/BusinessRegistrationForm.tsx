@@ -297,9 +297,8 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
               <input
                 type="tel"
                 {...field}
-                value={user?.phoneNumber || field.value}
-                readOnly
-                className={`w-full px-3 py-2 border rounded-lg bg-gray-100 cursor-not-allowed ${errors.contactPhone ? 'border-red-500' : 'border-gray-300'
+                // Use field.value directly (pre-filled via defaultValues)
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.contactPhone ? 'border-red-500' : 'border-gray-300'
                   }`}
                 maxLength={10}
                 inputMode="numeric"

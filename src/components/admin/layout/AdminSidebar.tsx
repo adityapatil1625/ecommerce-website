@@ -30,7 +30,6 @@ const AdminSidebar = () => {
     { to: '/operations/users', icon: Users, label: 'Users' },
   ] : [
     { to: '/manage/business-overview', icon: Home, label: 'Overview', end: true },
-    { to: '/manage/businesses-owner', icon: FileText, label: 'Businesses' },
     { to: '/manage/business-products', icon: Package, label: 'Products' },
     { to: '/manage/business-services', icon: Briefcase, label: 'Services' },
   ];

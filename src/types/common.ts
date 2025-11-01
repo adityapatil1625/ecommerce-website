@@ -55,3 +55,24 @@ export interface CreateReportData {
   reason: ReportReason;
   description: string;
 }
+
+export interface PriceRange {
+      min: number;
+      max?: number;
+}
+
+export interface specificationType {
+      key: string;
+      value: string;
+}
+
+export interface RatingType {
+      ratingBy: string;
+      rating: number;
+      ratedAt:Timestamp
+}
+
+export interface InquiryType{
+      inquiryBy: string;
+      inquiryAt: Timestamp;
+}
