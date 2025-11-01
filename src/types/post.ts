@@ -1,8 +1,18 @@
 import { Timestamp } from 'firebase/firestore';
+import { PostType, PostStatus } from './enums';
 
-export type PostType = 'post' | 'event' | 'announcement';
-export type PostStatus = 'pending' | 'approved' | 'rejected';
+// Re-export for backward compatibility
+export { PostType, PostStatus };
+
 export type Language = 'en' | 'kn';
+
+export interface ShareData {
+  totalCount: number;
+  whatsappCount: number;
+  instagramCount: number;
+  facebookCount: number;
+  copyCount: number;
+}
 
 export interface Post {
   id: string;
@@ -27,6 +37,7 @@ export interface Post {
   location: string | null;
   likes: number;
   shares: number;
+  share?: ShareData; // Share tracking with count and userIds
   reports: number;
   rsvpGoing: number; // count of users going to event
   rsvpInterested: number; // count of users interested in event

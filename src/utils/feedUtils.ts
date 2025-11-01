@@ -1,5 +1,79 @@
-import type { FeedPost, FeedCategory } from '@/types/feed';
+import type { FeedPost, FeedCategory, FeedType } from '@/types/feed';
 import type { SortOption } from '@/components/feed/FeedControls';
+import type { Post } from '@/types/post';
+
+/**
+ * Convert Post to FeedPost
+ */
+export const convertPostToFeed = (post: Post): FeedPost => {
+  let feedType: FeedType = 'text';
+  let feedCategory: FeedCategory = 'post';
+
+  if (post.type === 'event') {
+    feedType = 'event';
+    feedCategory = 'event';
+  } else if (post.type === 'announcement') {
+    feedType = 'announcement';
+    feedCategory = 'announcement';
+  } else if (post.videoUrl) {
+    feedType = 'video';
+  } else if (post.media && post.media.length > 0) {
+    feedType = 'image';
+  }
+
+  const mediaArray = [];
+
+  if (post.media && post.media.length > 0) {
+    mediaArray.push(...post.media.map((url) => ({
+      type: 'image' as const,
+      url,
+    })));
+  }
+
+  if (post.videoUrl) {
+    mediaArray.push({
+      type: 'video' as const,
+      url: post.videoUrl,
+    });
+  }
+
+  const feedPost: FeedPost = {
+    id: post.id,
+    type: feedType,
+    category: feedCategory,
+    title: post.title || undefined,
+    content: post.content,
+    author: {
+      id: post.authorId,
+      name: post.authorName,
+      avatar: post.authorPhoto || undefined,
+      role: post.isOfficial ? 'Admin' : 'Community Member',
+    },
+    media: mediaArray.length > 0 ? mediaArray : undefined,
+    tags: post.tags,
+    location: post.location || undefined,
+    createdAt: post.createdAt as any,
+    updatedAt: post.updatedAt as any,
+    likes: post.likes,
+    comments: 0,
+    shares: post.share?.totalCount || post.shares || 0,
+    share: post.share,
+    isVerified: post.isOfficial,
+    isPinned: post.isPinned,
+  };
+
+  if (post.type === 'event' && post.eventStartDate && post.eventEndDate) {
+    feedPost.eventDetails = {
+      startDate: post.eventStartDate,
+      endDate: post.eventEndDate,
+      venue: post.eventVenue || undefined,
+      rsvpGoing: post.rsvpGoing || 0,
+      rsvpInterested: post.rsvpInterested || 0,
+    };
+  }
+
+  return feedPost;
+};
 
 /**
  * Filter feeds by category

@@ -76,6 +76,16 @@ export enum PostType {
 }
 
 /**
+ * Share Platform - Social sharing platforms
+ */
+export enum SharePlatform {
+  WHATSAPP = 'whatsapp',
+  INSTAGRAM = 'instagram',
+  FACEBOOK = 'facebook',
+  COPY = 'copy',
+}
+
+/**
  * Listing Status - Marketplace moderation
  */
 export enum ListingStatus {

@@ -18,6 +18,7 @@ import MobileBlocker from '@components/admin/MobileBlocker';
 // Lazy load pages for code splitting
 const Home = lazy(() => import('@pages/Home'));
 const Feeds = lazy(() => import('@pages/Feeds'));
+const PostDetail = lazy(() => import('@pages/PostDetail'));
 const About = lazy(() => import('@pages/About'));
 const ShareTarget = lazy(() => import('@pages/ShareTarget'));
 const Marketplace = lazy(() => import('@pages/Marketplace'));
@@ -111,6 +112,7 @@ function AppContent() {
                   <Route path="/user/:userId" element={<UserProfile />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/feeds" element={<Feeds />} />
+                  <Route path="/post/:postId" element={<PostDetail />} />
                   <Route path="/share" element={<ShareTarget />} />
                   <Route path="/marketplace" element={<Marketplace />} />
                   <Route path="/marketplace/create" element={<CreateListing />} />
