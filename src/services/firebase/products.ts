@@ -11,7 +11,8 @@ import {
       increment,
       writeBatch,
       limit,
-      arrayUnion, // Added for inquiries
+      arrayUnion,
+      Timestamp, // Added for inquiries
 } from "firebase/firestore";
 import { db } from "@config/firebase";
 import { Product, ProductCreateData, ProductUpdateData } from "@/types/product";
@@ -99,8 +100,8 @@ export const createProduct = async (
                   inquiries: [],
 
                   deletedAt: null,
-                  createdAt: new Date(),
-                  updatedAt: new Date(),
+                  createdAt: serverTimestamp() as Timestamp,
+                  updatedAt: serverTimestamp() as Timestamp,
 
                   createdBy: userId,
             };
