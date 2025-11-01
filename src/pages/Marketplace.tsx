@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, Filter, MapPin, IndianRupee, Eye, Tag, Package, ShoppingBag, Briefcase, ArrowRight, Plus, Phone, Mail, User, ChevronDown, ChevronUp, Building2, Contact, X, SlidersHorizontal, TrendingUp, Clock, SortAsc } from 'lucide-react';
+import { Search, Filter, MapPin, IndianRupee, Eye, Tag, Package, ShoppingBag, Briefcase, ArrowRight, Plus, Phone, Mail, User, ChevronDown, ChevronUp, Building2, Contact, X, SlidersHorizontal, TrendingUp, Clock, SortAsc, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getUnifiedMarketplaceItems, MarketplaceItem, recordInquiry, getAllAvailableCategories } from '@services/firebase/marketplace';
 import { getBusiness } from '@services/firebase/business';
@@ -17,11 +17,16 @@ type SortOption = 'latest' | 'popular' | 'alphabetical';
 const Marketplace = () => {
   const { t, i18n } = useTranslation();
   const { user, userProfile } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tabFromUrl = searchParams.get('tab') as TypeFilter | null;
   const [items, setItems] = useState<MarketplaceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState<TypeFilter>('service');
+  const [selectedType, setSelectedType] = useState<TypeFilter>(
+    (tabFromUrl && ['service', 'product', 'business'].includes(tabFromUrl)) ? tabFromUrl : 'service'
+  );
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>('latest');
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
@@ -314,7 +319,10 @@ const Marketplace = () => {
           {/* Type Tabs - Right Side */}
           <div className={styles.typeTabs}>
             <button
-              onClick={() => setSelectedType('service')}
+              onClick={() => {
+                setSelectedType('service');
+                navigate('/marketplace?tab=service', { replace: true });
+              }}
               className={`${styles.typeTab} ${selectedType === 'service' ? styles.active : ''}`}
               title={currentLanguage === 'en' ? 'Services' : 'ಸೇವೆಗಳು'}
             >
@@ -322,7 +330,10 @@ const Marketplace = () => {
               <span className={styles.tabLabel}>Services</span>
             </button>
             <button
-              onClick={() => setSelectedType('product')}
+              onClick={() => {
+                setSelectedType('product');
+                navigate('/marketplace?tab=product', { replace: true });
+              }}
               className={`${styles.typeTab} ${selectedType === 'product' ? styles.active : ''}`}
               title={currentLanguage === 'en' ? 'Products' : 'ಉತ್ಪನ್ನಗಳು'}
             >
@@ -330,7 +341,10 @@ const Marketplace = () => {
               <span className={styles.tabLabel}>Products</span>
             </button>
             <button
-              onClick={() => setSelectedType('business')}
+              onClick={() => {
+                setSelectedType('business');
+                navigate('/marketplace?tab=business', { replace: true });
+              }}
               className={`${styles.typeTab} ${selectedType === 'business' ? styles.active : ''}`}
               title={currentLanguage === 'en' ? 'Businesses' : 'ವ್ಯಾಪಾರಗಳು'}
             >
@@ -509,46 +523,69 @@ const Marketplace = () => {
                     transition={{ duration: 0.3, delay: index * 0.02 }}
                   >
                     <div className={styles.listingCard}>
-                      <Link to={getItemLink(item)} className={styles.cardLink}>
-                      {/* Image */}
-                      <div className={styles.imageContainer}>
-                        {item.images.length > 0 ? (
-                          <img src={item.images[0]} alt={item.name} className={styles.image} />
-                        ) : item.type === 'business' ? (
-                          <div className={styles.businessInitials}>
-                            {getBusinessInitials(item.name)}
-                          </div>
-                        ) : (
-                          <div className={styles.noImage}>
-                            <Package size={48} />
-                          </div>
-                        )}
+                      {item.type === 'business' ? (
+                        <>
+                          {/* Image */}
+                          <div className={styles.imageContainer}>
+                            {item.images.length > 0 ? (
+                              <img src={item.images[0]} alt={item.name} className={styles.image} />
+                            ) : (
+                              <div className={styles.businessInitials}>
+                                {getBusinessInitials(item.name)}
+                              </div>
+                            )}
 
-                        {/* Category Badge - Bottom Left */}
-                        {item.categories && item.categories.length > 0 && (
-                          <div className={styles.categoryBadgeImage}>
-                            {item.categories[0]}
+                            {/* Category Badge - Bottom Left */}
+                            {item.categories && item.categories.length > 0 && (
+                              <div className={styles.categoryBadgeImage}>
+                                {item.categories[0]}
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
 
-                      {/* Content */}
-                      <div className={styles.content}>
-                        {item.type === 'business' ? (
-                          <>
+                          {/* Content */}
+                          <div className={styles.content}>
                             {/* Business Card - Simple */}
-                            <h3 className={styles.title}>
-                              {item.name}
-                              <svg className={styles.verifiedCheckmark} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                              </svg>
-                            </h3>
+                            <div className={styles.titleRow}>
+                              <Link to={`/business/${item.id}`} className={styles.businessTitleLink}>
+                                <h3 className={styles.title}>
+                                  {item.name}
+                                  <svg className={styles.verifiedCheckmark} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                  </svg>
+                                </h3>
+                              </Link>
+                              <Link to={`/business/${item.id}`} className={styles.externalLinkIcon}>
+                                <ExternalLink size={20} />
+                              </Link>
+                            </div>
 
                             <p className={styles.description}>{item.description}</p>
-                          </>
-                        ) : (
-                          <>
-                            {/* Product/Service Card - Full details */}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          {/* Image */}
+                          <div className={styles.imageContainer}>
+                            {item.images.length > 0 ? (
+                              <img src={item.images[0]} alt={item.name} className={styles.image} />
+                            ) : (
+                              <div className={styles.noImage}>
+                                <Package size={48} />
+                              </div>
+                            )}
+
+                            {/* Category Badge - Bottom Left */}
+                            {item.categories && item.categories.length > 0 && (
+                              <div className={styles.categoryBadgeImage}>
+                                {item.categories[0]}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Content */}
+                          <div className={styles.content}>
+                            {/* Product/Service Card - No clickable title */}
                             <h3 className={styles.title}>{item.name || item.title}</h3>
 
                             <p className={styles.description}>
@@ -585,10 +622,9 @@ const Marketplace = () => {
                                 )}
                               </div>
                             )}
-                          </>
-                        )}
-                      </div>
-                      </Link>
+                          </div>
+                        </>
+                      )}
 
                       {/* View Contact Button - For all types */}
                       <button

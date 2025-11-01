@@ -647,6 +647,19 @@ button.categoryChip {
     }
   }
 
+  .titleLink {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
+    width: fit-content;
+
+    &:hover {
+      .title {
+        color: var(--primary-color);
+      }
+    }
+  }
+
   .imageContainer {
     position: relative;
     width: 100%;
@@ -821,16 +834,42 @@ button.categoryChip {
       }
     }
 
+    .titleRow {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .businessTitleLink {
+      flex: 1;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      min-width: 0;
+      max-width: calc(100% - 32px);
+      transition: all 0.2s ease;
+
+      &:hover {
+        .title {
+          color: #1e3a8a;
+          filter: brightness(0.95);
+        }
+      }
+    }
+
     .title {
       font-size: 1.125rem;
       font-weight: 700;
       color: var(--text-primary);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0;
       line-height: 1.4;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      transition: all 0.2s ease;
 
       .verifiedCheckmark {
         width: 1em;
@@ -852,6 +891,28 @@ button.categoryChip {
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+
+    .externalLinkIcon {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e3a8a;
+      text-decoration: none;
+      transition: all 0.2s ease;
+
+      &:hover {
+        color: #3b82f6;
+      }
+
+      svg {
+        transition: transform 0.2s ease;
+      }
+
+      &:hover svg {
+        transform: translate(2px, -2px);
+      }
     }
 
     .meta {
