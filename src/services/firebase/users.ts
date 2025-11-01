@@ -1,4 +1,4 @@
-import { collection, getDocs, query, limit, orderBy } from 'firebase/firestore';
+import { collection, getDocs, query, limit, orderBy, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
 import { UserRole, UserStatus, VerificationType } from '@/types/enums';
@@ -67,6 +67,57 @@ export const getUsers = async (maxResults: number = 100): Promise<User[]> => {
   } catch (error) {
     console.error('Error fetching users:', error);
     return [];
+  }
+};
+
+/**
+ * Get a single user by UID
+ * @param uid User ID
+ * @returns User object or null if not found
+ */
+export const getUserById = async (uid: string): Promise<User | null> => {
+  try {
+    const userRef = doc(db, 'users', uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      return null;
+    }
+
+    const data = userSnap.data();
+    return {
+      uid: userSnap.id,
+      name: data.name || 'Unknown User',
+      email: data.email || null,
+      phoneNumber: data.phoneNumber || null,
+      photoURL: data.photoURL || null,
+      bio: data.bio || null,
+      location: data.location || '',
+      dateOfBirth: data.dateOfBirth || null,
+      gender: data.gender || null,
+      isPrivate: data.isPrivate || false,
+      role: data.role || UserRole.USER,
+      status: data.status || UserStatus.ACTIVE,
+      isVerified: data.isVerified || false,
+      verificationType: data.verificationType || VerificationType.NONE,
+      verifiedAt: data.verifiedAt || null,
+      verifiedBy: data.verifiedBy || null,
+      isAdmin: data.isAdmin || false,
+      businessId: data.businessId || null,
+      hasPendingBusinessRegistration: data.hasPendingBusinessRegistration || false,
+      followedVillages: data.followedVillages || [],
+      followedUsers: data.followedUsers || [],
+      totalPosts: data.totalPosts || 0,
+      totalListings: data.totalListings || 0,
+      emailNotifications: data.emailNotifications !== undefined ? data.emailNotifications : true,
+      pushNotifications: data.pushNotifications !== undefined ? data.pushNotifications : true,
+      createdAt: data.createdAt || null,
+      lastActive: data.lastActive || null,
+      updatedAt: data.updatedAt || null,
+    };
+  } catch (error) {
+    console.error('Error fetching user:', error);
+    return null;
   }
 };
 

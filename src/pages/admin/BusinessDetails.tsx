@@ -29,10 +29,12 @@ import {
   EyeOff,
   Copy,
   Check,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { Business } from '@/types/business';
-import { getBusiness } from '@/services/firebase/business';
-import { verifyBusiness, rejectBusiness, banBusiness } from '@/services/firebase/business';
+import { getBusiness, verifyBusiness, rejectBusiness, banBusiness } from '@/services/firebase/business';
+import { getUserById } from '@/services/firebase/users';
 import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory } from '@/types/enums';
 import { getBusinessCategoryLabel } from '@/types/enums';
@@ -48,10 +50,38 @@ const BusinessDetails = () => {
   const [showAadhar, setShowAadhar] = useState(false);
   const [showGST, setShowGST] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [verifiedByName, setVerifiedByName] = useState<string | null>(null);
+  const [allBusinessIds, setAllBusinessIds] = useState<string[]>([]);
+  const [currentIndex, setCurrentIndex] = useState<number>(-1);
+
+  useEffect(() => {
+    // Load business IDs from sessionStorage only
+    const storedIds = sessionStorage.getItem('businessListIds');
+    if (storedIds) {
+      try {
+        const ids = JSON.parse(storedIds);
+        setAllBusinessIds(ids);
+      } catch (error) {
+        console.error('Error parsing stored business IDs:', error);
+        setAllBusinessIds([]);
+      }
+    } else {
+      // No stored IDs - navigation will be disabled
+      setAllBusinessIds([]);
+    }
+  }, []);
 
   useEffect(() => {
     fetchBusiness();
   }, [businessId]);
+
+  // Update current index whenever businessId or allBusinessIds changes
+  useEffect(() => {
+    if (businessId && allBusinessIds.length > 0) {
+      const index = allBusinessIds.indexOf(businessId);
+      setCurrentIndex(index);
+    }
+  }, [businessId, allBusinessIds]);
 
   const fetchBusiness = async () => {
     if (!businessId) return;
@@ -62,6 +92,14 @@ const BusinessDetails = () => {
       if (data) {
         setBusiness(data);
         setSelectedCategories(data.approvedCategories || []);
+
+        // Fetch verifier's name if available
+        if (data.verifiedBy) {
+          const verifier = await getUserById(data.verifiedBy);
+          if (verifier) {
+            setVerifiedByName(verifier.name);
+          }
+        }
       } else {
         toast.error('Business not found');
         navigate('/operations/businesses');
@@ -71,6 +109,20 @@ const BusinessDetails = () => {
       toast.error('Failed to load business details');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentIndex > 0) {
+      const prevId = allBusinessIds[currentIndex - 1];
+      navigate(`/operations/businesses/${prevId}`);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentIndex < allBusinessIds.length - 1) {
+      const nextId = allBusinessIds[currentIndex + 1];
+      navigate(`/operations/businesses/${nextId}`);
     }
   };
 
@@ -193,14 +245,37 @@ const BusinessDetails = () => {
 
   return (
     <div className="space-y-4 pb-6">
-      {/* Breadcrumb */}
-      <Link
-        to="/operations/businesses"
-        className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-blue-600 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to Businesses</span>
-      </Link>
+      {/* Breadcrumb & Navigation */}
+      <div className="flex items-center justify-between">
+        <Link
+          to="/operations/businesses"
+          className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-blue-600 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Businesses</span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handlePrevious}
+            disabled={currentIndex <= 0}
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+            title="Previous Business"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Previous
+          </button>
+          <button
+            onClick={handleNext}
+            disabled={currentIndex >= allBusinessIds.length - 1}
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+            title="Next Business"
+          >
+            Next
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
 
       {/* Header Card */}
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
@@ -662,8 +737,8 @@ const BusinessDetails = () => {
                       day: 'numeric',
                     })}
                   </p>
-                  {business.verifiedBy && (
-                    <p className="text-xs text-gray-500 mt-1">By admin: {business.verifiedBy}</p>
+                  {verifiedByName && (
+                    <p className="text-xs text-gray-500 mt-1">By: {verifiedByName}</p>
                   )}
                 </div>
               )}

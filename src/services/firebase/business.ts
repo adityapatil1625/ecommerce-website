@@ -512,7 +512,7 @@ export const getBannedBusinesses = async (): Promise<Business[]> => {
       allDocs.forEach((doc) => {
         const data = doc.data();
 
-        if (data.status === BusinessStatus.PENDING_VERIFICATION) {
+        if (data.status === BusinessStatus.BANNED) {
           // 2. Cast the *final* object to Business, just like in the try block
           businesses.push({ id: doc.id, ...data } as Business);
         }
