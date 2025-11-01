@@ -1,14 +1,18 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, Filter, MapPin, IndianRupee, Eye, Tag, Package, ShoppingBag, Briefcase, ArrowRight, Plus } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { getUnifiedMarketplaceItems, MarketplaceItem } from '@services/firebase/marketplace';
+import { Search, Filter, MapPin, IndianRupee, Eye, Tag, Package, ShoppingBag, Briefcase, ArrowRight, Plus, Phone, Mail, User, ChevronDown, ChevronUp, Building2, Contact, X, SlidersHorizontal, TrendingUp, Clock, SortAsc } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { getUnifiedMarketplaceItems, MarketplaceItem, recordInquiry, getAllAvailableCategories } from '@services/firebase/marketplace';
+import { getBusiness } from '@services/firebase/business';
 import { UserRole } from '@/types/enums';
 import { useAuth } from '@hooks/useAuth';
 import Loading from '@components/common/Loading';
 import ContentLayout from '@components/common/ContentLayout';
 import styles from './Marketplace.module.scss';
+
+type TypeFilter = 'all' | 'product' | 'service' | 'business';
+type SortOption = 'latest' | 'popular' | 'alphabetical';
 
 const Marketplace = () => {
   const { t, i18n } = useTranslation();
@@ -17,26 +21,46 @@ const Marketplace = () => {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [showFilters, setShowFilters] = useState(false);
+  const [selectedType, setSelectedType] = useState<TypeFilter>('all');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<SortOption>('latest');
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1);
+  const [viewingContacts, setViewingContacts] = useState<Set<string>>(new Set());
+  const [businessDetails, setBusinessDetails] = useState<Record<string, any>>({});
   const observerTarget = useRef(null);
+  const categoryDropdownRef = useRef<HTMLDivElement>(null);
+  const sortDropdownRef = useRef<HTMLDivElement>(null);
 
   const currentLanguage = i18n.language as 'en' | 'kn';
 
+  // Close dropdowns when clicking outside
   useEffect(() => {
-    fetchItems(true);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(event.target as Node)) {
+        setShowCategoryDropdown(false);
+      }
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
+        setShowSortDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   useEffect(() => {
-    // Extract unique categories from items
-    const uniqueCategories = Array.from(
-      new Set(items.flatMap((item) => item.categories || []))
-    ).sort();
-    setCategories(uniqueCategories);
-  }, [items]);
+    fetchItems(true);
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    const allCategories = await getAllAvailableCategories();
+    setCategories(allCategories);
+  };
 
   const fetchItems = async (reset = false) => {
     try {
@@ -49,14 +73,24 @@ const Marketplace = () => {
 
       const result = await getUnifiedMarketplaceItems({
         pageSize: 20,
-        category: selectedCategory || undefined,
+        type: selectedType,
+        category: undefined, // Fetch all, filter on client
         searchQuery: searchQuery || undefined,
+        sortBy: sortBy,
       });
 
+      // Filter by selected categories on client side
+      let filteredItems = result.items;
+      if (selectedCategories.length > 0) {
+        filteredItems = result.items.filter(item =>
+          item.categories?.some(cat => selectedCategories.includes(cat))
+        );
+      }
+
       if (reset) {
-        setItems(result.items);
+        setItems(filteredItems);
       } else {
-        setItems((prev) => [...prev, ...result.items]);
+        setItems((prev) => [...prev, ...filteredItems]);
       }
 
       setHasMore(result.hasMore);
@@ -68,14 +102,14 @@ const Marketplace = () => {
     }
   };
 
-  // Debounced search
+  // Debounced search and filter changes
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchItems(true);
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategories, selectedType, sortBy]);
 
   // Infinite scroll
   const handleObserver = useCallback((entries: IntersectionObserverEntry[]) => {
@@ -112,9 +146,11 @@ const Marketplace = () => {
     }
 
     if (typeof item.price === 'object' && 'min' in item.price) {
-      if (item.price.max && item.price.max !== item.price.min) {
+      // Always show range if both min and max exist
+      if (item.price.max && item.price.max > item.price.min) {
         return `₹${item.price.min.toLocaleString('en-IN')} - ₹${item.price.max.toLocaleString('en-IN')}`;
       }
+      // If only min or both are same, show single value
       return `₹${item.price.min.toLocaleString('en-IN')}`;
     }
 
@@ -129,8 +165,6 @@ const Marketplace = () => {
         return `/services/${item.id}`;
       case 'business':
         return `/businesses/${item.id}`;
-      case 'listing':
-        return `/marketplace/${item.id}`;
       default:
         return '#';
     }
@@ -141,36 +175,73 @@ const Marketplace = () => {
       product: { label: currentLanguage === 'en' ? 'Product' : 'ಉತ್ಪನ್ನ', color: 'bg-blue-100 text-blue-700' },
       service: { label: currentLanguage === 'en' ? 'Service' : 'ಸೇವೆ', color: 'bg-green-100 text-green-700' },
       business: { label: currentLanguage === 'en' ? 'Business' : 'ವ್ಯಾಪಾರ', color: 'bg-purple-100 text-purple-700' },
-      listing: { label: currentLanguage === 'en' ? 'Listing' : 'ಪಟ್ಟಿ', color: 'bg-orange-100 text-orange-700' },
     };
-    return badges[type as keyof typeof badges] || badges.listing;
+    return badges[type as keyof typeof badges] || badges.product;
   };
 
-  if (loading) {
-    return <Loading />;
-  }
+  const getSortLabel = (sort: SortOption) => {
+    const labels = {
+      latest: currentLanguage === 'en' ? 'Latest' : 'ಇತ್ತೀಚಿನದು',
+      popular: currentLanguage === 'en' ? 'Popular' : 'ಜನಪ್ರಿಯ',
+      alphabetical: currentLanguage === 'en' ? 'A-Z' : 'ಅ-ಹ',
+    };
+    return labels[sort];
+  };
+
+  const getTypeCounts = () => {
+    const counts = {
+      all: items.length,
+      product: items.filter(i => i.type === 'product').length,
+      service: items.filter(i => i.type === 'service').length,
+      business: items.filter(i => i.type === 'business').length,
+    };
+    return counts;
+  };
+
+  const handleViewContact = async (item: MarketplaceItem, e: React.MouseEvent) => {
+    e.preventDefault(); // Prevent navigation
+    e.stopPropagation();
+
+    if (!user) {
+      // Redirect to login or show login modal
+      alert(currentLanguage === 'en' ? 'Please login to view contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ');
+      return;
+    }
+
+    // Toggle view
+    if (viewingContacts.has(item.id)) {
+      // Close contact details
+      setViewingContacts(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(item.id);
+        return newSet;
+      });
+      return;
+    }
+
+    try {
+      // Record inquiry (only first time)
+      if (item.type === 'product' || item.type === 'service') {
+        await recordInquiry(item.id, item.type, user.uid, user.displayName || 'Anonymous');
+      }
+
+      // Fetch business details if not already cached
+      if (item.businessId && !businessDetails[item.businessId]) {
+        const business = await getBusiness(item.businessId);
+        setBusinessDetails(prev => ({ ...prev, [item.businessId!]: business }));
+      }
+
+      // Mark as viewing
+      setViewingContacts(prev => new Set(prev).add(item.id));
+    } catch (error) {
+      console.error('Error viewing contact:', error);
+      alert(currentLanguage === 'en' ? 'Error loading contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ದೋಷ');
+    }
+  };
 
   return (
     <ContentLayout>
       <div className={styles.container}>
-        {/* Header */}
-        <div className={styles.header}>
-          <div className={styles.headerContent}>
-            <h1>{currentLanguage === 'en' ? 'Marketplace' : 'ಮಾರುಕಟ್ಟೆ'}</h1>
-            <p>
-              {currentLanguage === 'en'
-                ? 'Discover local products, services, and businesses'
-                : 'ಸ್ಥಳೀಯ ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳು ಮತ್ತು ವ್ಯಾಪಾರಗಳನ್ನು ಅನ್ವೇಷಿಸಿ'}
-            </p>
-          </div>
-          {user && userProfile?.role === UserRole.BUSINESS_OWNER && (
-            <Link to="/marketplace/create" className={styles.createButton}>
-              <Plus />
-              <span>{currentLanguage === 'en' ? 'Create Listing' : 'ಪಟ್ಟಿಯನ್ನು ರಚಿಸಿ'}</span>
-            </Link>
-          )}
-        </div>
-
         {/* Business Registration CTA - Show for non-business users */}
         {user && user?.role !== UserRole.ADMIN && (
           <motion.div
@@ -233,71 +304,196 @@ const Marketplace = () => {
           </motion.div>
         )}
 
-        {/* Search and Filters */}
-        <div className={styles.searchSection}>
-          <div className={styles.searchBar}>
-            <Search className={styles.searchIcon} />
-            <input
-              type="text"
-              placeholder={
-                currentLanguage === 'en'
-                  ? 'Search products, services, businesses...'
-                  : 'ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳು, ವ್ಯಾಪಾರಗಳನ್ನು ಹುಡುಕಿ...'
-              }
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={styles.searchInput}
-            />
+        {/* Header with Tabs */}
+        <div className={styles.headerRow}>
+          <div className={styles.headerLeft}>
+            <h1>{currentLanguage === 'en' ? 'Marketplace' : 'ಮಾರುಕಟ್ಟೆ'}</h1>
+            <p>
+              {currentLanguage === 'en'
+                ? 'Discover local products, services, and businesses'
+                : 'ಸ್ಥಳೀಯ ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳು ಮತ್ತು ವ್ಯಾಪಾರಗಳನ್ನು ಅನ್ವೇಷಿಸಿ'}
+            </p>
           </div>
 
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className={`${styles.filterButton} ${showFilters ? styles.active : ''}`}
-          >
-            <Filter />
-            <span>{currentLanguage === 'en' ? 'Filters' : 'ಫಿಲ್ಟರ್‌ಗಳು'}</span>
-          </button>
+          {/* Type Tabs - Right Side */}
+          <div className={styles.typeTabs}>
+            <button
+              onClick={() => setSelectedType('all')}
+              className={`${styles.typeTab} ${selectedType === 'all' ? styles.active : ''}`}
+              title={currentLanguage === 'en' ? 'All' : 'ಎಲ್ಲಾ'}
+              style={selectedType === 'all' ? { color: '#ffffff' } : {}}
+            >
+              <span className={styles.tabLabel} style={selectedType === 'all' ? { color: '#ffffff' } : {}}>All</span>
+            </button>
+            <button
+              onClick={() => setSelectedType('product')}
+              className={`${styles.typeTab} ${selectedType === 'product' ? styles.active : ''}`}
+              title={currentLanguage === 'en' ? 'Products' : 'ಉತ್ಪನ್ನಗಳು'}
+              style={selectedType === 'product' ? { color: '#ffffff' } : {}}
+            >
+              <Package size={16} style={selectedType === 'product' ? { color: '#ffffff' } : {}} />
+              <span className={styles.tabLabel} style={selectedType === 'product' ? { color: '#ffffff' } : {}}>Products</span>
+            </button>
+            <button
+              onClick={() => setSelectedType('service')}
+              className={`${styles.typeTab} ${selectedType === 'service' ? styles.active : ''}`}
+              title={currentLanguage === 'en' ? 'Services' : 'ಸೇವೆಗಳು'}
+              style={selectedType === 'service' ? { color: '#ffffff' } : {}}
+            >
+              <Tag size={16} style={selectedType === 'service' ? { color: '#ffffff' } : {}} />
+              <span className={styles.tabLabel} style={selectedType === 'service' ? { color: '#ffffff' } : {}}>Services</span>
+            </button>
+            <button
+              onClick={() => setSelectedType('business')}
+              className={`${styles.typeTab} ${selectedType === 'business' ? styles.active : ''}`}
+              title={currentLanguage === 'en' ? 'Businesses' : 'ವ್ಯಾಪಾರಗಳು'}
+              style={selectedType === 'business' ? { color: '#ffffff' } : {}}
+            >
+              <Briefcase size={16} style={selectedType === 'business' ? { color: '#ffffff' } : {}} />
+              <span className={styles.tabLabel} style={selectedType === 'business' ? { color: '#ffffff' } : {}}>Businesses</span>
+            </button>
+          </div>
         </div>
 
-        {/* Filter Options */}
-        {showFilters && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className={styles.filterOptions}
-          >
-            <div className={styles.categoryFilters}>
-              <button
-                onClick={() => setSelectedCategory('')}
-                className={`${styles.categoryChip} ${selectedCategory === '' ? styles.active : ''}`}
-              >
-                {currentLanguage === 'en' ? 'All' : 'ಎಲ್ಲಾ'}
-              </button>
-              {categories.map((cat) => (
+        {/* Search and Filters Row */}
+        <div className={styles.searchSection}>
+          <div className={styles.searchRow}>
+            {/* Search Bar */}
+            <div className={styles.searchBar}>
+              <Search className={styles.searchIcon} size={18} />
+              <input
+                type="text"
+                placeholder={
+                  currentLanguage === 'en'
+                    ? 'Search...'
+                    : 'ಹುಡುಕಿ...'
+                }
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={styles.searchInput}
+              />
+              {searchQuery && (
                 <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`${styles.categoryChip} ${selectedCategory === cat ? styles.active : ''}`}
+                  onClick={() => setSearchQuery('')}
+                  className={styles.clearSearch}
+                  aria-label="Clear search"
                 >
-                  {cat}
+                  <X size={14} />
                 </button>
-              ))}
+              )}
             </div>
-          </motion.div>
-        )}
 
-        {/* Results Count */}
-        <div className={styles.resultsInfo}>
-          <p>
-            {currentLanguage === 'en'
-              ? `${items.length} ${items.length === 1 ? 'item' : 'items'} found`
-              : `${items.length} ಐಟಂಗಳು ಕಂಡುಬಂದಿವೆ`}
-          </p>
+            {/* Category & Sort */}
+            <div className={styles.filterActions}>
+              {/* Category Multi-Select */}
+              {categories.length > 0 && (
+                <div className={styles.categoryDropdownWrapper} ref={categoryDropdownRef}>
+                  <button
+                    onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
+                    className={styles.categoryButton}
+                  >
+                    <SlidersHorizontal size={16} />
+                    <span>
+                      {selectedCategories.length === 0
+                        ? (currentLanguage === 'en' ? 'All Categories' : 'ಎಲ್ಲಾ ವರ್ಗಗಳು')
+                        : `${selectedCategories.length} ${currentLanguage === 'en' ? 'selected' : 'ಆಯ್ಕೆ'}`}
+                    </span>
+                    <ChevronDown size={16} />
+                  </button>
+
+                  {showCategoryDropdown && (
+                    <div className={styles.categoryDropdown}>
+                      {selectedCategories.length > 0 && (
+                        <div className={styles.categoryActionsTop}>
+                          <button
+                            onClick={() => setSelectedCategories([])}
+                            className={styles.clearButton}
+                          >
+                            {currentLanguage === 'en' ? 'Clear All' : 'ಎಲ್ಲವನ್ನು ತೆರವುಗೊಳಿಸಿ'}
+                          </button>
+                        </div>
+                      )}
+                      <div className={styles.categoryOptions}>
+                        {categories.map((cat) => (
+                          <label key={cat} className={styles.categoryOption}>
+                            <input
+                              type="checkbox"
+                              checked={selectedCategories.includes(cat)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedCategories([...selectedCategories, cat]);
+                                } else {
+                                  setSelectedCategories(selectedCategories.filter(c => c !== cat));
+                                }
+                              }}
+                            />
+                            <span>{cat}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Sort Dropdown */}
+              <div className={styles.sortDropdownWrapper} ref={sortDropdownRef}>
+                <button
+                  onClick={() => setShowSortDropdown(!showSortDropdown)}
+                  className={styles.sortButton}
+                >
+                  <SortAsc size={16} />
+                  <span>{getSortLabel(sortBy)}</span>
+                  <ChevronDown size={16} />
+                </button>
+
+                {showSortDropdown && (
+                  <div className={styles.sortDropdown}>
+                    <div className={styles.sortOptions}>
+                      <button
+                        onClick={() => {
+                          setSortBy('latest');
+                          setShowSortDropdown(false);
+                        }}
+                        className={`${styles.sortOption} ${sortBy === 'latest' ? styles.active : ''}`}
+                      >
+                        <Clock size={16} />
+                        <span>{currentLanguage === 'en' ? 'Latest' : 'ಇತ್ತೀಚಿನದು'}</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSortBy('popular');
+                          setShowSortDropdown(false);
+                        }}
+                        className={`${styles.sortOption} ${sortBy === 'popular' ? styles.active : ''}`}
+                      >
+                        <TrendingUp size={16} />
+                        <span>{currentLanguage === 'en' ? 'Popular' : 'ಜನಪ್ರಿಯ'}</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          setSortBy('alphabetical');
+                          setShowSortDropdown(false);
+                        }}
+                        className={`${styles.sortOption} ${sortBy === 'alphabetical' ? styles.active : ''}`}
+                      >
+                        <SortAsc size={16} />
+                        <span>{currentLanguage === 'en' ? 'A-Z' : 'ಅ-ಹ'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Items Grid */}
-        {items.length === 0 ? (
+        {loading ? (
+          <div className={styles.loadingState}>
+            <Loading />
+          </div>
+        ) : items.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>📦</div>
             <h3>{currentLanguage === 'en' ? 'No items found' : 'ಯಾವುದೇ ಐಟಂಗಳು ಕಂಡುಬಂದಿಲ್ಲ'}</h3>
@@ -312,6 +508,7 @@ const Marketplace = () => {
             <div className={styles.listingsGrid}>
               {items.map((item, index) => {
                 const typeBadge = getItemTypeBadge(item.type);
+                console.log('Rendering item:', item.id, 'Type:', item.type, 'BusinessId:', item.businessId);
                 return (
                   <motion.div
                     key={`${item.type}-${item.id}`}
@@ -319,7 +516,8 @@ const Marketplace = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: index * 0.02 }}
                   >
-                    <Link to={getItemLink(item)} className={styles.listingCard}>
+                    <div className={styles.listingCard}>
+                      <Link to={getItemLink(item)} className={styles.cardLink}>
                       {/* Image */}
                       <div className={styles.imageContainer}>
                         {item.images.length > 0 ? (
@@ -338,7 +536,7 @@ const Marketplace = () => {
                       {/* Content */}
                       <div className={styles.content}>
                         {item.categories && item.categories.length > 0 && (
-                          <div className={styles.category}>{item.categories[0]}</div>
+                          <span className={styles.category}>{item.categories[0]}</span>
                         )}
 
                         <h3 className={styles.title}>{item.name || item.title}</h3>
@@ -349,27 +547,20 @@ const Marketplace = () => {
                             : item.description}
                         </p>
 
-                        <div className={styles.meta}>
-                          <div className={styles.location}>
-                            <MapPin size={14} />
-                            <span>{item.location}</span>
-                          </div>
-                          {(item.inquiryCount || item.views) && (
+                        {(item.inquiryCount || item.views) && (
+                          <div className={styles.meta}>
                             <div className={styles.views}>
                               <Eye size={14} />
-                              <span>{item.inquiryCount || item.views}</span>
+                              <span>
+                                {item.inquiryCount || item.views}{' '}
+                                {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
+                              </span>
                             </div>
-                          )}
-                        </div>
+                          </div>
+                        )}
 
                         <div className={styles.footer}>
                           <div className={styles.price}>{getItemPrice(item)}</div>
-                          {item.businessName && item.type !== 'business' && (
-                            <div className={styles.seller}>
-                              <ShoppingBag size={12} />
-                              <span>{item.businessName}</span>
-                            </div>
-                          )}
                         </div>
 
                         {item.tags && item.tags.length > 0 && (
@@ -385,7 +576,140 @@ const Marketplace = () => {
                           </div>
                         )}
                       </div>
-                    </Link>
+                      </Link>
+
+                      {/* View Contact Button - Only for Products & Services */}
+                      {(item.type === 'product' || item.type === 'service') && (
+                        <>
+                          <button
+                            onClick={(e) => handleViewContact(item, e)}
+                            className={`${styles.viewContactButton} ${viewingContacts.has(item.id) ? styles.active : ''}`}
+                          >
+                            <User size={18} />
+                            <span>
+                              {currentLanguage === 'en' ? 'Contact Owner' : 'ಮಾಲೀಕರನ್ನು ಸಂಪರ್ಕಿಸಿ'}
+                            </span>
+                            {viewingContacts.has(item.id) ? (
+                              <ChevronDown size={18} />
+                            ) : (
+                              <ChevronUp size={18} />
+                            )}
+                          </button>
+
+                          {/* Contact Details Overlay */}
+                          <AnimatePresence mode="wait">
+                            {viewingContacts.has(item.id) && (
+                              <motion.div
+                                key={`overlay-${item.id}`}
+                                className={styles.contactOverlay}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                transition={{
+                                  duration: 0.2,
+                                  ease: [0.4, 0, 0.2, 1]
+                                }}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  handleViewContact(item, e);
+                                }}
+                              >
+                                <motion.div
+                                  className={styles.contactDetails}
+                                  initial={{ y: '100%' }}
+                                  animate={{ y: 0 }}
+                                  exit={{ y: '100%' }}
+                                  transition={{
+                                    type: 'spring',
+                                    stiffness: 300,
+                                    damping: 30,
+                                    mass: 0.8
+                                  }}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                  }}
+                                >
+                                <div className={styles.contactHeader}>
+                                  <Building2 size={18} />
+                                  <h4>{currentLanguage === 'en' ? 'Business Contact' : 'ವ್ಯಾಪಾರ ಸಂಪರ್ಕ'}</h4>
+                                  <button
+                                    onClick={(e) => handleViewContact(item, e)}
+                                    className={styles.closeButton}
+                                    aria-label="Close"
+                                  >
+                                    <X size={20} />
+                                  </button>
+                                </div>
+                              {item.businessId && businessDetails[item.businessId] && (
+                                <div className={styles.contactInfo}>
+                                  {/* Business Name - with title */}
+                                  <div className={styles.contactItem}>
+                                    <Building2 size={16} />
+                                    <div>
+                                      <span className={styles.contactLabel}>
+                                        {currentLanguage === 'en' ? 'Business' : 'ವ್ಯಾಪಾರ'}
+                                      </span>
+                                      <span className={styles.contactValue}>
+                                        {businessDetails[item.businessId].businessName}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {/* Owner Name - icon only */}
+                                  <div className={styles.contactItem}>
+                                    <User size={16} />
+                                    <span className={styles.contactValue}>
+                                      {businessDetails[item.businessId].ownerName}
+                                    </span>
+                                  </div>
+
+                                  {/* Phone Numbers - comma separated */}
+                                  <div className={styles.contactItem}>
+                                    <Phone size={16} />
+                                    <span className={styles.contactValue}>
+                                      {(() => {
+                                        const business = businessDetails[item.businessId];
+                                        const phones = new Set<string>();
+
+                                        // Add all available phone numbers
+                                        if (business.ownerPhone) phones.add(business.ownerPhone);
+                                        if (business.contact.phone) phones.add(business.contact.phone);
+                                        if (business.contact.whatsapp) phones.add(business.contact.whatsapp);
+
+                                        const phoneList = Array.from(phones);
+
+                                        return phoneList.map((phone, index) => (
+                                          <span key={phone}>
+                                            <a href={`tel:${phone}`}>{phone}</a>
+                                            {index < phoneList.length - 1 && ', '}
+                                          </span>
+                                        ));
+                                      })()}
+                                    </span>
+                                  </div>
+
+                                  {/* Email - icon only */}
+                                  {businessDetails[item.businessId].contact.email && (
+                                    <div className={styles.contactItem}>
+                                      <Mail size={16} />
+                                      <span className={styles.contactValue}>
+                                        <a href={`mailto:${businessDetails[item.businessId].contact.email}`}>
+                                          {businessDetails[item.businessId].contact.email}
+                                        </a>
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                                </motion.div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </>
+                      )}
+                    </div>
                   </motion.div>
                 );
               })}

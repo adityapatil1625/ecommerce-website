@@ -39,9 +39,8 @@ const BUSINESSES_COLLECTION = 'businesses';
 // Unified marketplace item type
 export interface MarketplaceItem {
   id: string;
-  type: 'product' | 'service' | 'business' | 'listing';
+  type: 'product' | 'service' | 'business';
   name: string;
-  title?: string;
   description: string;
   images: string[];
   price?: number | { min: number; max?: number } | null;
@@ -49,12 +48,15 @@ export interface MarketplaceItem {
   tags?: string[];
   location?: string;
   businessName?: string;
+  businessId?: string;
   createdAt: Timestamp;
   inquiryCount?: number;
   views?: number;
   isAvailable?: boolean;
+  rating?: number;
+  ratingCount?: number;
   // Original data for detail view
-  originalData: Product | Business | Listing | any;
+  originalData: Product | Business | any;
 }
 
 /**
@@ -380,7 +382,7 @@ export const rejectListing = async (listingId: string): Promise<void> => {
 };
 
 /**
- * Get unified marketplace items (products, services, businesses, listings)
+ * Get unified marketplace items (products, services, businesses)
  * with pagination support
  */
 export const getUnifiedMarketplaceItems = async (options?: {
@@ -388,6 +390,8 @@ export const getUnifiedMarketplaceItems = async (options?: {
   lastDoc?: QueryDocumentSnapshot<DocumentData>;
   category?: string;
   searchQuery?: string;
+  type?: 'all' | 'product' | 'service' | 'business';
+  sortBy?: 'latest' | 'popular' | 'alphabetical';
 }): Promise<{
   items: MarketplaceItem[];
   lastDoc: QueryDocumentSnapshot<DocumentData> | null;
@@ -395,165 +399,174 @@ export const getUnifiedMarketplaceItems = async (options?: {
 }> => {
   try {
     const pageSize = options?.pageSize || 20;
+    const typeFilter = options?.type || 'all';
+    const sortBy = options?.sortBy || 'latest';
     const allItems: MarketplaceItem[] = [];
 
-    // Fetch Products
-    const productsQuery = query(
-      collection(db, PRODUCTS_COLLECTION),
-      where('active', '==', true),
-      where('isEnabled', '==', true),
-      where('isAvailable', '==', true),
-      orderBy('createdAt', 'desc'),
-      limit(pageSize)
-    );
-    const productsSnapshot = await getDocs(productsQuery);
-
-    for (const docSnap of productsSnapshot.docs) {
-      const product = { id: docSnap.id, ...docSnap.data() } as Product;
-
-      // Fetch business name
-      let businessName = 'Unknown Business';
-      let location = 'Unknown Location';
+    // Fetch Products (if type is 'all' or 'product')
+    if (typeFilter === 'all' || typeFilter === 'product') {
       try {
-        const businessDoc = await getDoc(doc(db, BUSINESSES_COLLECTION, product.businessId));
-        if (businessDoc.exists()) {
-          const businessData = businessDoc.data();
-          businessName = businessData.businessName || 'Unknown Business';
-          location = businessData.address?.village || 'Unknown Location';
+        // Simplified query to avoid index requirement - filter in memory
+        const productsQuery = query(
+          collection(db, PRODUCTS_COLLECTION),
+          where('active', '==', true)
+        );
+        const productsSnapshot = await getDocs(productsQuery);
+
+        for (const docSnap of productsSnapshot.docs) {
+          const product = { id: docSnap.id, ...docSnap.data() } as Product;
+
+          // Filter in memory
+          if (!product.isEnabled || !product.isAvailable) continue;
+
+          // Fetch business name
+          let businessName = 'Unknown Business';
+          let location = 'Unknown Location';
+          try {
+            const businessDoc = await getDoc(doc(db, BUSINESSES_COLLECTION, product.businessId));
+            if (businessDoc.exists()) {
+              const businessData = businessDoc.data();
+              businessName = businessData.businessName || 'Unknown Business';
+              location = businessData.address?.village || 'Unknown Location';
+            }
+          } catch (error) {
+            console.error('Error fetching business for product:', error);
+          }
+
+          allItems.push({
+            id: product.id,
+            type: 'product',
+            name: product.name,
+            description: product.description,
+            images: product.images || [],
+            price: product.priceRange,
+            categories: product.categories,
+            tags: product.tags,
+            location,
+            businessName,
+            businessId: product.businessId,
+            createdAt: product.createdAt,
+            inquiryCount: product.inquiryCount,
+            isAvailable: product.isAvailable,
+            rating: product.rating,
+            ratingCount: product.ratingCount,
+            originalData: product,
+          });
         }
       } catch (error) {
-        console.error('Error fetching business for product:', error);
+        console.error('Error fetching products:', error);
       }
-
-      allItems.push({
-        id: product.id,
-        type: 'product',
-        name: product.name,
-        description: product.description,
-        images: product.images || [],
-        price: product.priceRange,
-        categories: product.categories,
-        tags: product.tags,
-        location,
-        businessName,
-        createdAt: product.createdAt,
-        inquiryCount: product.inquiryCount,
-        isAvailable: product.isAvailable,
-        originalData: product,
-      });
     }
 
-    // Fetch Services
-    const servicesQuery = query(
-      collection(db, SERVICES_COLLECTION),
-      where('active', '==', true),
-      where('isEnabled', '==', true),
-      where('isAvailable', '==', true),
-      orderBy('createdAt', 'desc'),
-      limit(pageSize)
-    );
-    const servicesSnapshot = await getDocs(servicesQuery);
-
-    for (const docSnap of servicesSnapshot.docs) {
-      const service = { id: docSnap.id, ...docSnap.data() } as any;
-
-      // Fetch business name
-      let businessName = 'Unknown Business';
-      let location = 'Unknown Location';
+    // Fetch Services (if type is 'all' or 'service')
+    if (typeFilter === 'all' || typeFilter === 'service') {
       try {
-        const businessDoc = await getDoc(doc(db, BUSINESSES_COLLECTION, service.businessId));
-        if (businessDoc.exists()) {
-          const businessData = businessDoc.data();
-          businessName = businessData.businessName || 'Unknown Business';
-          location = businessData.address?.village || 'Unknown Location';
+        // Simplified query to avoid index requirement - filter in memory
+        const servicesQuery = query(
+          collection(db, SERVICES_COLLECTION),
+          where('active', '==', true)
+        );
+        const servicesSnapshot = await getDocs(servicesQuery);
+
+        for (const docSnap of servicesSnapshot.docs) {
+          const service = { id: docSnap.id, ...docSnap.data() } as any;
+
+          // Filter in memory
+          if (!service.isEnabled || !service.isAvailable) continue;
+
+          // Fetch business name
+          let businessName = 'Unknown Business';
+          let location = 'Unknown Location';
+          try {
+            const businessDoc = await getDoc(doc(db, BUSINESSES_COLLECTION, service.businessId));
+            if (businessDoc.exists()) {
+              const businessData = businessDoc.data();
+              businessName = businessData.businessName || 'Unknown Business';
+              location = businessData.address?.village || 'Unknown Location';
+            }
+          } catch (error) {
+            console.error('Error fetching business for service:', error);
+          }
+
+          allItems.push({
+            id: service.id,
+            type: 'service',
+            name: service.name || service.serviceName,
+            description: service.description,
+            images: service.images || [],
+            price: service.priceRange || service.pricing,
+            categories: service.categories,
+            tags: service.tags,
+            location,
+            businessName,
+            businessId: service.businessId,
+            createdAt: service.createdAt,
+            inquiryCount: service.inquiryCount,
+            isAvailable: service.isAvailable,
+            rating: service.rating,
+            ratingCount: service.ratingCount,
+            originalData: service,
+          });
         }
       } catch (error) {
-        console.error('Error fetching business for service:', error);
+        console.error('Error fetching services:', error);
       }
-
-      allItems.push({
-        id: service.id,
-        type: 'service',
-        name: service.name || service.serviceName,
-        description: service.description,
-        images: service.images || [],
-        price: service.priceRange || service.pricing,
-        categories: service.categories,
-        tags: service.tags,
-        location,
-        businessName,
-        createdAt: service.createdAt,
-        inquiryCount: service.inquiryCount,
-        isAvailable: service.isAvailable,
-        originalData: service,
-      });
     }
 
-    // Fetch Businesses
-    const businessesQuery = query(
-      collection(db, BUSINESSES_COLLECTION),
-      where('isVerified', '==', true),
-      where('isActive', '==', true),
-      orderBy('createdAt', 'desc'),
-      limit(pageSize)
-    );
-    const businessesSnapshot = await getDocs(businessesQuery);
+    // Fetch Businesses (if type is 'all' or 'business')
+    if (typeFilter === 'all' || typeFilter === 'business') {
+      try {
+        // Simplified query to avoid index requirement - filter in memory
+        const businessesQuery = query(
+          collection(db, BUSINESSES_COLLECTION),
+          where('isVerified', '==', true)
+        );
+        const businessesSnapshot = await getDocs(businessesQuery);
 
-    businessesSnapshot.docs.forEach((docSnap) => {
-      const business = { id: docSnap.id, ...docSnap.data() } as Business;
+        businessesSnapshot.docs.forEach((docSnap) => {
+          const business = { id: docSnap.id, ...docSnap.data() } as Business;
 
-      allItems.push({
-        id: business.id,
-        type: 'business',
-        name: business.businessName,
-        description: business.description || business.businessDescription || '',
-        images: business.images || [],
-        categories: business.category ? [business.category] : [],
-        tags: business.tags || [],
-        location: business.address?.village || 'Unknown Location',
-        createdAt: business.createdAt,
-        isAvailable: business.isActive,
-        originalData: business,
-      });
-    });
+          // Filter in memory
+          if (!business.isActive) return;
 
-    // Fetch Marketplace Listings
-    const listingsQuery = query(
-      collection(db, LISTINGS_COLLECTION),
-      where('status', '==', 'approved'),
-      where('isAvailable', '==', true),
-      orderBy('createdAt', 'desc'),
-      limit(pageSize)
-    );
-    const listingsSnapshot = await getDocs(listingsQuery);
+          // Use approvedCategories if available, fallback to category
+          const businessCategories = business.approvedCategories && business.approvedCategories.length > 0
+            ? business.approvedCategories
+            : (business.category ? [business.category] : []);
 
-    listingsSnapshot.docs.forEach((docSnap) => {
-      const listing = { id: docSnap.id, ...docSnap.data() } as Listing;
+          allItems.push({
+            id: business.id,
+            type: 'business',
+            name: business.businessName,
+            description: business.description || business.businessDescription || '',
+            images: business.images || [],
+            categories: businessCategories,
+            tags: business.tags || [],
+            location: business.address?.village || 'Unknown Location',
+            createdAt: business.createdAt,
+            isAvailable: business.isActive,
+            originalData: business,
+          });
+        });
+      } catch (error) {
+        console.error('Error fetching businesses:', error);
+      }
+    }
 
-      allItems.push({
-        id: listing.id,
-        type: 'listing',
-        name: listing.title,
-        title: listing.title,
-        description: listing.description,
-        images: listing.images || [],
-        price: listing.price,
-        categories: [listing.category],
-        tags: listing.tags,
-        location: listing.sellerVillage,
-        businessName: listing.sellerName,
-        createdAt: listing.createdAt,
-        views: listing.views,
-        isAvailable: listing.isAvailable,
-        originalData: listing,
-      });
-    });
-
-    // Sort all items by createdAt
+    // Apply sorting
     allItems.sort((a, b) => {
-      const aTime = a.createdAt?.toMillis?.() || 0;
-      const bTime = b.createdAt?.toMillis?.() || 0;
-      return bTime - aTime;
+      if (sortBy === 'alphabetical') {
+        return a.name.localeCompare(b.name);
+      } else if (sortBy === 'popular') {
+        const aPopularity = (a.inquiryCount || 0) + (a.views || 0);
+        const bPopularity = (b.inquiryCount || 0) + (b.views || 0);
+        return bPopularity - aPopularity;
+      } else {
+        // Default: latest
+        const aTime = a.createdAt?.toMillis?.() || 0;
+        const bTime = b.createdAt?.toMillis?.() || 0;
+        return bTime - aTime;
+      }
     });
 
     // Apply category filter
@@ -590,5 +603,102 @@ export const getUnifiedMarketplaceItems = async (options?: {
   } catch (error) {
     console.error('Error getting unified marketplace items:', error);
     throw error;
+  }
+};
+
+/**
+ * Record an inquiry when user views contact details
+ */
+export const recordInquiry = async (
+  itemId: string,
+  itemType: 'product' | 'service',
+  userId: string,
+  userName: string
+): Promise<void> => {
+  try {
+    const inquiryRef = doc(collection(db, 'inquiries'));
+    const inquiryData = {
+      itemId,
+      itemType,
+      userId,
+      userName,
+      createdAt: serverTimestamp(),
+    };
+
+    await setDoc(inquiryRef, inquiryData);
+
+    // Increment inquiry count on the item
+    const collectionName = itemType === 'product' ? PRODUCTS_COLLECTION : SERVICES_COLLECTION;
+    const itemRef = doc(db, collectionName, itemId);
+    await updateDoc(itemRef, {
+      inquiryCount: increment(1),
+    });
+
+  } catch (error) {
+    console.error('Error recording inquiry:', error);
+    throw error;
+  }
+};
+
+/**
+ * Get all unique categories from products, services, and businesses
+ */
+export const getAllAvailableCategories = async (): Promise<string[]> => {
+  try {
+    const categoriesSet = new Set<string>();
+
+    // Fetch categories from products
+    const productsQuery = query(
+      collection(db, PRODUCTS_COLLECTION),
+      where('active', '==', true)
+    );
+    const productsSnapshot = await getDocs(productsQuery);
+    productsSnapshot.docs.forEach((doc) => {
+      const data = doc.data();
+      // Only include categories from enabled and available products
+      if (data.isEnabled && data.isAvailable) {
+        const categories = data.categories || [];
+        categories.forEach((cat: string) => categoriesSet.add(cat));
+      }
+    });
+
+    // Fetch categories from services
+    const servicesQuery = query(
+      collection(db, SERVICES_COLLECTION),
+      where('active', '==', true)
+    );
+    const servicesSnapshot = await getDocs(servicesQuery);
+    servicesSnapshot.docs.forEach((doc) => {
+      const data = doc.data();
+      // Only include categories from enabled and available services
+      if (data.isEnabled && data.isAvailable) {
+        const categories = data.categories || [];
+        categories.forEach((cat: string) => categoriesSet.add(cat));
+      }
+    });
+
+    // Fetch categories from businesses (approvedCategories)
+    const businessesQuery = query(
+      collection(db, BUSINESSES_COLLECTION),
+      where('isActive', '==', true)
+    );
+    const businessesSnapshot = await getDocs(businessesQuery);
+    businessesSnapshot.docs.forEach((doc) => {
+      const data = doc.data();
+      // Only include from verified and active businesses
+      if (data.isVerified && data.isActive) {
+        // Use approvedCategories if available, fallback to category
+        const categories = data.approvedCategories && data.approvedCategories.length > 0
+          ? data.approvedCategories
+          : (data.category ? [data.category] : []);
+        categories.forEach((cat: string) => categoriesSet.add(cat));
+      }
+    });
+
+    // Convert to sorted array
+    return Array.from(categoriesSet).sort();
+  } catch (error) {
+    console.error('Error fetching all categories:', error);
+    return [];
   }
 };
