@@ -243,6 +243,33 @@ export enum NotificationType {
   SYSTEM_ANNOUNCEMENT = 'system_announcement',
 }
 
+// ============= VIDEO ENUMS =============
+
+/**
+ * Video Playback State - Tracks video lifecycle for autoplay control
+ */
+export enum VideoPlaybackState {
+  INITIAL = 'initial',
+  PLAYING = 'playing',
+  COMPLETED = 'completed',
+}
+
+/**
+ * Video Intersection Threshold - Visibility detection for autoplay
+ */
+export enum VideoIntersectionThreshold {
+  VISIBILITY_THRESHOLD = 0.5, // 50% of video must be visible
+}
+
+/**
+ * Video Autoplay Configuration
+ */
+export const VIDEO_AUTOPLAY_CONFIG = {
+  MUTED: true,
+  LOOP: false,
+  PLAYS_INLINE: true,
+} as const;
+
 // ============= HELPER FUNCTIONS =============
 
 /**
