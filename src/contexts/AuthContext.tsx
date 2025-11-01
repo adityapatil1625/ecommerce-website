@@ -33,10 +33,6 @@ export interface UserProfile {
   verifiedAt: Date | null;
   verifiedBy: string | null;
 
-  // Business ownership (for BUSINESS_OWNER role)
-  businessId?: string | null; // Reference to Business document
-  hasPendingBusinessRegistration?: boolean; // Application submitted but not approved
-
   // Legacy field - keep for backward compatibility during migration
   isAdmin?: boolean;
 
@@ -118,8 +114,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           if (!userData.verificationType) userData.verificationType = VerificationType.NONE;
           if (!userData.verifiedAt) userData.verifiedAt = null;
           if (!userData.verifiedBy) userData.verifiedBy = null;
-          if (userData.businessId === undefined) userData.businessId = null;
-          if (userData.hasPendingBusinessRegistration === undefined) userData.hasPendingBusinessRegistration = false;
 
           // Ensure photoURL is included
           setUser({
@@ -161,8 +155,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           verificationType: VerificationType.PHONE,
           verifiedAt: new Date(),
           verifiedBy: null,
-          businessId: null,
-          hasPendingBusinessRegistration: false,
           isAdmin: true, // Legacy field for backward compatibility
           createdAt: new Date(),
         };
@@ -191,8 +183,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         verificationType: VerificationType.NONE,
         verifiedAt: null,
         verifiedBy: null,
-        businessId: null,
-        hasPendingBusinessRegistration: false,
         isAdmin: false, // Legacy field
         createdAt: new Date(),
       };
@@ -214,8 +204,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (!userData.verificationType) userData.verificationType = VerificationType.NONE;
       if (!userData.verifiedAt) userData.verifiedAt = null;
       if (!userData.verifiedBy) userData.verifiedBy = null;
-      if (userData.businessId === undefined) userData.businessId = null;
-      if (userData.hasPendingBusinessRegistration === undefined) userData.hasPendingBusinessRegistration = false;
 
       setUser(userData);
     }

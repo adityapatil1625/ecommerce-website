@@ -42,16 +42,6 @@ export const getUsers = async (maxResults: number = 100): Promise<User[]> => {
         // Legacy field
         isAdmin: data.isAdmin || false,
 
-        // Business ownership
-        businessId: data.businessId || null,
-        hasPendingBusinessRegistration: data.hasPendingBusinessRegistration || false,
-
-        // Community engagement
-        followedVillages: data.followedVillages || [],
-        followedUsers: data.followedUsers || [],
-        totalPosts: data.totalPosts || 0,
-        totalListings: data.totalListings || 0,
-
         // Preferences
         emailNotifications: data.emailNotifications !== undefined ? data.emailNotifications : true,
         pushNotifications: data.pushNotifications !== undefined ? data.pushNotifications : true,
@@ -103,12 +93,6 @@ export const getUserById = async (uid: string): Promise<User | null> => {
       verifiedAt: data.verifiedAt || null,
       verifiedBy: data.verifiedBy || null,
       isAdmin: data.isAdmin || false,
-      businessId: data.businessId || null,
-      hasPendingBusinessRegistration: data.hasPendingBusinessRegistration || false,
-      followedVillages: data.followedVillages || [],
-      followedUsers: data.followedUsers || [],
-      totalPosts: data.totalPosts || 0,
-      totalListings: data.totalListings || 0,
       emailNotifications: data.emailNotifications !== undefined ? data.emailNotifications : true,
       pushNotifications: data.pushNotifications !== undefined ? data.pushNotifications : true,
       createdAt: data.createdAt || null,
@@ -166,12 +150,6 @@ export const searchUsersByName = async (searchTerm: string, maxResults: number =
           verifiedAt: data.verifiedAt || null,
           verifiedBy: data.verifiedBy || null,
           isAdmin: data.isAdmin || false,
-          businessId: data.businessId || null,
-          hasPendingBusinessRegistration: data.hasPendingBusinessRegistration || false,
-          followedVillages: data.followedVillages || [],
-          followedUsers: data.followedUsers || [],
-          totalPosts: data.totalPosts || 0,
-          totalListings: data.totalListings || 0,
           emailNotifications: data.emailNotifications !== undefined ? data.emailNotifications : true,
           pushNotifications: data.pushNotifications !== undefined ? data.pushNotifications : true,
           createdAt: data.createdAt || null,

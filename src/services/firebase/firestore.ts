@@ -25,7 +25,7 @@ import {
   CreateListingData,
   UpdateListingData,
 } from "@/types/marketplace";
-import { BusinessStatus, UserRole, UserStatus, VerificationType } from "@/types/enums";
+import { BusinessStatus, PostStatus, UserRole, UserStatus, VerificationType } from "@/types/enums";
 import { SharePlatform } from "@/types/feed";
 
 // ========== HELPER FUNCTIONS ==========
@@ -57,10 +57,6 @@ export const createUser = async (userData: CreateUserData): Promise<void> => {
     isPrivate: false,
     isAdmin: false,
     isVerified: true,
-    followedVillages: [],
-    followedUsers: [],
-    totalPosts: 0,
-    totalListings: 0,
     emailNotifications: true,
     pushNotifications: true,
     role: UserRole.USER,
@@ -68,8 +64,6 @@ export const createUser = async (userData: CreateUserData): Promise<void> => {
     verificationType: VerificationType.PHONE,
     verifiedAt: null,
     verifiedBy: null,
-    businessId: null,
-    hasPendingBusinessRegistration: false,
   };
 
   await setDoc(userRef, {
@@ -136,7 +130,7 @@ export const createPost = async (
     language: postData.language,
     isOfficial: false, // Only admins can set this
     isPinned: false,
-    status: "approved", // Auto-approve posts
+    status: PostStatus.APPROVED, // Auto-approve posts
     eventDate: postData.eventDate
       ? Timestamp.fromDate(postData.eventDate)
       : null,
@@ -160,12 +154,6 @@ export const createPost = async (
   };
 
   await setDoc(postRef, newPost);
-
-  // Increment user's post count
-  const userRef = doc(db, "users", authorId);
-  await updateDoc(userRef, {
-    totalPosts: increment(1),
-  });
 
   return postRef.id;
 };
@@ -349,12 +337,6 @@ export const deletePost = async (
 ): Promise<void> => {
   const postRef = doc(db, "posts", postId);
   await deleteDoc(postRef);
-
-  // Decrement user's post count
-  const userRef = doc(db, "users", authorId);
-  await updateDoc(userRef, {
-    totalPosts: increment(-1),
-  });
 };
 
 export const approvePost = async (
@@ -416,12 +398,6 @@ export const createListing = async (
 
   await setDoc(listingRef, newListing);
 
-  // Increment user's listing count
-  const userRef = doc(db, "users", sellerId);
-  await updateDoc(userRef, {
-    totalListings: increment(1),
-  });
-
   return listingRef.id;
 };
 
@@ -451,16 +427,9 @@ export const updateListing = async (
 
 export const deleteListing = async (
   listingId: string,
-  sellerId: string
 ): Promise<void> => {
   const listingRef = doc(db, "marketplace", listingId);
   await deleteDoc(listingRef);
-
-  // Decrement user's listing count
-  const userRef = doc(db, "users", sellerId);
-  await updateDoc(userRef, {
-    totalListings: increment(-1),
-  });
 };
 
 export const approveListing = async (listingId: string): Promise<void> => {

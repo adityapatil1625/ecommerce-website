@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Clock, MapPin, Calendar, Star } from 'lucide-react';
 import type { FeedPost } from '@/types/feed';
 import { Timestamp } from 'firebase/firestore';
+import { getInitials } from '@/utils/getInitials';
 import DynamicCalendarIcon from './DynamicCalendarIcon';
 import styles from './FeedCard.module.scss';
 
@@ -20,6 +21,7 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
   const [countdown, setCountdown] = useState<string>('');
   const [hasEnded, setHasEnded] = useState(false);
   const [endedText, setEndedText] = useState<string>('');
+  const [organizerAvatarError, setOrganizerAvatarError] = useState(false);
   const eventDetails = feed.eventDetails;
 
   if (!eventDetails) return null;
@@ -245,15 +247,16 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
         <div className={styles['event-organizer']}>
           <div className={styles['organizer-label']}>Organized by</div>
           <div className={styles['organizer-info']}>
-            {organizer.avatar ? (
+            {organizer.avatar && !organizerAvatarError ? (
               <img
                 src={organizer.avatar}
                 alt={organizer.name}
                 className={styles['organizer-avatar']}
+                onError={() => setOrganizerAvatarError(true)}
               />
             ) : (
               <div className={styles['organizer-avatar-placeholder']}>
-                {organizer.name.charAt(0).toUpperCase()}
+                {getInitials(organizer.name)}
               </div>
             )}
             <span className={styles['organizer-name']}>{organizer.name}</span>

@@ -1,13 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, Filter, MapPin, IndianRupee, Eye, Tag, Package, ShoppingBag, Briefcase, ArrowRight, Plus, Phone, Mail, User, ChevronDown, ChevronUp, Building2, Contact, X, SlidersHorizontal, TrendingUp, Clock, SortAsc, ExternalLink } from 'lucide-react';
+import { Search, Eye, Tag, Package, Briefcase, ArrowRight, Phone, Mail, User, ChevronDown, ChevronUp, Building2, X, SlidersHorizontal, TrendingUp, Clock, SortAsc, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getUnifiedMarketplaceItems, MarketplaceItem, recordInquiry, getAllAvailableCategories } from '@services/firebase/marketplace';
-import { getBusiness } from '@services/firebase/business';
+import { getBusiness, getBusinessesByOwnerId } from '@services/firebase/business';
 import { UserRole } from '@/types/enums';
 import { useAuth } from '@hooks/useAuth';
-import Loading from '@components/common/Loading';
 import ContentLayout from '@components/common/ContentLayout';
 import styles from './Marketplace.module.scss';
 
@@ -16,7 +15,7 @@ type SortOption = 'latest' | 'popular' | 'alphabetical';
 
 const Marketplace = () => {
   const { t, i18n } = useTranslation();
-  const { user, userProfile } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const tabFromUrl = searchParams.get('tab') as TypeFilter | null;
@@ -36,6 +35,7 @@ const Marketplace = () => {
   const [page, setPage] = useState(1);
   const [viewingContacts, setViewingContacts] = useState<Set<string>>(new Set());
   const [businessDetails, setBusinessDetails] = useState<Record<string, any>>({});
+  const [userHasBusiness, setUserHasBusiness] = useState(false);
   const observerTarget = useRef(null);
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const sortDropdownRef = useRef<HTMLDivElement>(null);
@@ -56,6 +56,25 @@ const Marketplace = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Check if user has a business
+  useEffect(() => {
+    const checkUserBusiness = async () => {
+      if (user?.uid) {
+        try {
+          const businesses = await getBusinessesByOwnerId(user.uid);
+          setUserHasBusiness(businesses.length > 0);
+        } catch (error) {
+          console.error('Error checking user business:', error);
+          setUserHasBusiness(false);
+        }
+      } else {
+        setUserHasBusiness(false);
+      }
+    };
+
+    checkUserBusiness();
+  }, [user?.uid]);
 
   useEffect(() => {
     fetchItems(true);
@@ -221,7 +240,7 @@ const Marketplace = () => {
     try {
       // Record inquiry (only for products and services)
       if (item.type === 'product' || item.type === 'service') {
-        await recordInquiry(item.id, item.type, user.uid, user.displayName || 'Anonymous');
+        await recordInquiry(item.id, item.type, user.uid, user.name || 'Anonymous');
 
         // Fetch business details if not already cached
         if (item.businessId && !businessDetails[item.businessId]) {
@@ -244,7 +263,7 @@ const Marketplace = () => {
     <ContentLayout>
       <div className={styles.container}>
         {/* Business Registration CTA - Show for non-business users */}
-        {user && user?.role !== UserRole.ADMIN && (
+        {user && user?.role !== UserRole.ADMIN && !userHasBusiness && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -586,7 +605,7 @@ const Marketplace = () => {
                           {/* Content */}
                           <div className={styles.content}>
                             {/* Product/Service Card - No clickable title */}
-                            <h3 className={styles.title}>{item.name || item.title}</h3>
+                            <h3 className={styles.title}>{item.name}</h3>
 
                             <p className={styles.description}>
                               {item.description.length > 100

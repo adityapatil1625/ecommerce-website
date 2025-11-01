@@ -26,16 +26,6 @@ export interface User {
   // Legacy field - keep for backward compatibility during migration
   isAdmin?: boolean; // @deprecated - use role === UserRole.ADMIN instead
 
-  // Business ownership (for BUSINESS_OWNER role)
-  businessId: string | null; // Reference to Business document
-  hasPendingBusinessRegistration: boolean; // Application submitted but not approved
-
-  // Community engagement
-  followedVillages: string[]; // village IDs
-  followedUsers: string[]; // user IDs
-  totalPosts: number;
-  totalListings: number;
-
   // Preferences
   emailNotifications: boolean;
   pushNotifications: boolean;

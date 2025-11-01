@@ -4,6 +4,7 @@ import { Timestamp } from 'firebase/firestore';
 import { getAllSharers } from '@services/firebase/firestore';
 import { SharePlatform } from '@/types/feed';
 import { getPlatformLabel, getPlatformIcon, getPlatformIconWithColor } from '@utils/shareUtils';
+import { getInitials } from '@/utils/getInitials';
 import styles from './LikesModal.module.scss';
 
 interface Sharer {
@@ -24,6 +25,7 @@ const SharesModal = ({ isOpen, onClose, postId }: SharesModalProps) => {
   const [sharers, setSharers] = useState<Sharer[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedPlatform, setSelectedPlatform] = useState<SharePlatform | 'all'>('all');
+  const [avatarErrors, setAvatarErrors] = useState<Set<string>>(new Set());
 
   const platformTabs: Array<{ id: SharePlatform | 'all'; icon: React.ReactNode; label: string }> = [
     { id: 'all' as const, icon: null, label: 'All' },
@@ -120,11 +122,15 @@ const SharesModal = ({ isOpen, onClose, postId }: SharesModalProps) => {
                 <div key={`${sharer.uid}-${sharer.createdAt}`} className={styles.likerItem}>
                   <div className={styles.avatarWrapper}>
                     <div className={styles.avatar}>
-                      {sharer.photoURL ? (
-                        <img src={sharer.photoURL} alt={sharer.name} />
+                      {sharer.photoURL && !avatarErrors.has(sharer.uid) ? (
+                        <img
+                          src={sharer.photoURL}
+                          alt={sharer.name}
+                          onError={() => setAvatarErrors(prev => new Set(prev).add(sharer.uid))}
+                        />
                       ) : (
                         <div className={styles.avatarPlaceholder}>
-                          {sharer.name.charAt(0).toUpperCase()}
+                          {getInitials(sharer.name)}
                         </div>
                       )}
                     </div>

@@ -14,6 +14,7 @@ import {
 import type { FeedPost, SharePlatform } from '@/types/feed';
 import { togglePostLike, isPostLiked, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus, trackPostShare } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
+import { getInitials } from '@/utils/getInitials';
 import EventCard from './EventCard';
 import AnnouncementCard from './AnnouncementCard';
 import LikesModal from './LikesModal';
@@ -48,6 +49,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [showSharePopup, setShowSharePopup] = useState(false);
   const [shareCount, setShareCount] = useState(feed.shares || 0);
   const shareButtonRef = useRef<HTMLDivElement>(null);
+  const [avatarError, setAvatarError] = useState(false);
 
   // RSVP states for events
   const [rsvpStatus, setRsvpStatus] = useState<'going' | 'interested' | null>(null);
@@ -328,11 +330,15 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       <div className={styles.authorHeader}>
         <div className={styles.authorInfo}>
           <div className={styles.avatar}>
-            {feed.author.avatar ? (
-              <img src={feed.author.avatar} alt={feed.author.name} />
+            {feed.author.avatar && !avatarError ? (
+              <img
+                src={feed.author.avatar}
+                alt={feed.author.name}
+                onError={() => setAvatarError(true)}
+              />
             ) : (
               <div className={styles.avatarPlaceholder}>
-                {feed.author.name.charAt(0).toUpperCase()}
+                {getInitials(feed.author.name)}
               </div>
             )}
           </div>

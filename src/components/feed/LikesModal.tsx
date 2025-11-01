@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Heart } from 'lucide-react';
 import { Timestamp } from 'firebase/firestore';
 import { getAllLikers } from '@services/firebase/firestore';
+import { getInitials } from '@/utils/getInitials';
 import styles from './LikesModal.module.scss';
 
 interface Liker {
@@ -21,6 +22,7 @@ interface LikesModalProps {
 const LikesModal = ({ isOpen, onClose, postId, totalLikes }: LikesModalProps) => {
   const [likers, setLikers] = useState<Liker[]>([]);
   const [loading, setLoading] = useState(true);
+  const [avatarErrors, setAvatarErrors] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (isOpen && postId) {
@@ -89,11 +91,15 @@ const LikesModal = ({ isOpen, onClose, postId, totalLikes }: LikesModalProps) =>
                 <div key={liker.uid} className={styles.likerItem}>
                   <div className={styles.avatarWrapper}>
                     <div className={styles.avatar}>
-                      {liker.photoURL ? (
-                        <img src={liker.photoURL} alt={liker.name} />
+                      {liker.photoURL && !avatarErrors.has(liker.uid) ? (
+                        <img
+                          src={liker.photoURL}
+                          alt={liker.name}
+                          onError={() => setAvatarErrors(prev => new Set(prev).add(liker.uid))}
+                        />
                       ) : (
                         <div className={styles.avatarPlaceholder}>
-                          {liker.name.charAt(0).toUpperCase()}
+                          {getInitials(liker.name)}
                         </div>
                       )}
                     </div>
