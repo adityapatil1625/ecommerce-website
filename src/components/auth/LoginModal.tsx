@@ -139,9 +139,14 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                     type="tel"
                     placeholder={t('auth.login.phonePlaceholder')}
                     value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+                      if (value.length === 0 || /^[6-9]/.test(value)) {
+                        setPhoneNumber(value);
+                      }
+                    }}
                     maxLength={10}
-                    pattern="[Info-9]{10}"
+                    pattern="[6-9][0-9]{9}"
                     required
                     className={styles.input}
                     autoFocus
@@ -181,7 +186,7 @@ const LoginModal = ({ isOpen, onClose, onSuccess }: LoginModalProps) => {
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                   maxLength={6}
-                  pattern="[Info-9]{6}"
+                  pattern="[0-9]{6}"
                   required
                   className={styles.otpInput}
                   autoFocus

@@ -9,8 +9,8 @@ import { compressImage } from '@services/imageCompression';
 import { validateVideo } from '@utils/videoValidation';
 import { getPostSchema } from '@/validations/postValidation';
 import toast from 'react-hot-toast';
-import type { PostType, CreatePostData } from '@/types/post';
-import LoginModal from '@components/auth/LoginModal';
+import { PostType } from '@/types/enums';
+import type { CreatePostData } from '@/types/post';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import Loading from '@components/common/Loading';
 import SubmissionBlocker from '@components/common/SubmissionBlocker';
@@ -27,7 +27,7 @@ const CreatePost = () => {
 
   // Get postType from URL params, default to 'post'
   const postTypeParam = searchParams.get('postType') as PostType | null;
-  const [postType, setPostType] = useState<PostType>(postTypeParam || 'post');
+  const [postType, setPostType] = useState<PostType>(postTypeParam || PostType.POST);
 
   // Update postType when URL params change
   useEffect(() => {
@@ -59,15 +59,10 @@ const CreatePost = () => {
     return <Loading />;
   }
 
-  // Show login modal if not authenticated
+  // Redirect to home if not authenticated
   if (!isAuthenticated) {
-    return (
-      <LoginModal
-        isOpen={true}
-        onClose={() => navigate('/')}
-        onSuccess={() => {}}
-      />
-    );
+    navigate('/');
+    return <Loading />;
   }
 
   // Check if profile is complete
