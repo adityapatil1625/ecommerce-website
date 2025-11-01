@@ -775,6 +775,8 @@ export const getAdminAnalytics = async (): Promise<{
   pendingBusinesses: number;
   totalProducts: number;
   activeProducts: number;
+  totalServices: number;
+  activeServices: number;
 }> => {
   // Get counts for all collections
   const [
@@ -789,13 +791,17 @@ export const getAdminAnalytics = async (): Promise<{
     getDocs(query(collection(db, 'businesses'), where('status', '==', 'pending_verification'))),
   ]);
 
-  // Calculate total and active products from all businesses
+  // Calculate total and active products/services from all businesses
   let totalProducts = 0;
   let activeProducts = 0;
+  let totalServices = 0;
+  let activeServices = 0;
   allBusinessesSnapshot.forEach((doc) => {
     const business = doc.data();
     totalProducts += business.analytics?.totalProducts || 0;
     activeProducts += business.analytics?.activeProducts || 0;
+    totalServices += business.analytics?.totalServices || 0;
+    activeServices += business.analytics?.activeServices || 0;
   });
 
   // Count posts by type
@@ -816,6 +822,8 @@ export const getAdminAnalytics = async (): Promise<{
     pendingBusinesses: pendingBusinessesSnapshot.size,
     totalProducts,
     activeProducts,
+    totalServices,
+    activeServices,
   };
 };
 

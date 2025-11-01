@@ -33,6 +33,10 @@ export interface DailyBreakdown {
     total: number;
     active: number;
   };
+  services: {
+    total: number;
+    active: number;
+  };
   users: {
     total: number;
     active: number;
@@ -53,6 +57,10 @@ export interface AnalyticsData {
     banned: AnalyticsMetric;
   };
   products: {
+    total: AnalyticsMetric;
+    active: AnalyticsMetric;
+  };
+  services: {
     total: AnalyticsMetric;
     active: AnalyticsMetric;
   };
@@ -147,6 +155,10 @@ export const getAnalyticsData = async (
     previousPosts,
     currentBusinesses,
     previousBusinesses,
+    currentProducts,
+    previousProducts,
+    currentServices,
+    previousServices,
     currentUsers,
     previousUsers,
   ] = await Promise.all([
@@ -173,6 +185,26 @@ export const getAnalyticsData = async (
       collection(db, 'businesses'),
       where('createdAt', '>=', previousPeriodStartTimestamp),
       where('createdAt', '<', previousPeriodEndTimestamp)
+    )),
+    // Products - fetch all active, filter by date client-side
+    getDocs(query(
+      collection(db, 'products'),
+      where('active', '==', true)
+    )),
+    // Products - duplicate for previous (same query, different variable)
+    getDocs(query(
+      collection(db, 'products'),
+      where('active', '==', true)
+    )),
+    // Services - fetch all active, filter by date client-side
+    getDocs(query(
+      collection(db, 'services'),
+      where('active', '==', true)
+    )),
+    // Services - duplicate for previous (same query, different variable)
+    getDocs(query(
+      collection(db, 'services'),
+      where('active', '==', true)
     )),
     // Current period users
     getDocs(query(
@@ -211,8 +243,6 @@ export const getAnalyticsData = async (
   let currentBusinessesRegistered = 0;
   let currentBusinessesApproved = 0;
   let currentBusinessesBanned = 0;
-  let currentProductsTotal = 0;
-  let currentProductsActive = 0;
 
   currentBusinesses.forEach((doc) => {
     const data = doc.data();
@@ -221,11 +251,27 @@ export const getAnalyticsData = async (
 
     if (data.status === 'verified') currentBusinessesApproved++;
     else if (data.status === 'banned') currentBusinessesBanned++;
+  });
 
-    // Aggregate products from business analytics
-    if (data.analytics) {
-      currentProductsTotal += data.analytics.totalProducts || 0;
-      currentProductsActive += data.analytics.activeProducts || 0;
+  // Process products - current period (count products created in this period)
+  let currentProductsTotal = 0;
+  let currentProductsActive = 0;
+  currentProducts.forEach((doc) => {
+    const data = doc.data();
+    if (data.createdAt >= currentPeriodStartTimestamp && data.createdAt < currentPeriodEndTimestamp) {
+      currentProductsTotal++;
+      if (data.isEnabled) currentProductsActive++;
+    }
+  });
+
+  // Process services - current period (count services created in this period)
+  let currentServicesTotal = 0;
+  let currentServicesActive = 0;
+  currentServices.forEach((doc) => {
+    const data = doc.data();
+    if (data.createdAt >= currentPeriodStartTimestamp && data.createdAt < currentPeriodEndTimestamp) {
+      currentServicesTotal++;
+      if (data.isEnabled) currentServicesActive++;
     }
   });
 
@@ -267,8 +313,6 @@ export const getAnalyticsData = async (
   let previousBusinessesRegistered = 0;
   let previousBusinessesApproved = 0;
   let previousBusinessesBanned = 0;
-  let previousProductsTotal = 0;
-  let previousProductsActive = 0;
 
   previousBusinesses.forEach((doc) => {
     const data = doc.data();
@@ -277,10 +321,27 @@ export const getAnalyticsData = async (
 
     if (data.status === 'verified') previousBusinessesApproved++;
     else if (data.status === 'banned') previousBusinessesBanned++;
+  });
 
-    if (data.analytics) {
-      previousProductsTotal += data.analytics.totalProducts || 0;
-      previousProductsActive += data.analytics.activeProducts || 0;
+  // Process products - previous period (count products created in previous period)
+  let previousProductsTotal = 0;
+  let previousProductsActive = 0;
+  previousProducts.forEach((doc) => {
+    const data = doc.data();
+    if (data.createdAt >= previousPeriodStartTimestamp && data.createdAt < previousPeriodEndTimestamp) {
+      previousProductsTotal++;
+      if (data.isEnabled) previousProductsActive++;
+    }
+  });
+
+  // Process services - previous period (count services created in previous period)
+  let previousServicesTotal = 0;
+  let previousServicesActive = 0;
+  previousServices.forEach((doc) => {
+    const data = doc.data();
+    if (data.createdAt >= previousPeriodStartTimestamp && data.createdAt < previousPeriodEndTimestamp) {
+      previousServicesTotal++;
+      if (data.isEnabled) previousServicesActive++;
     }
   });
 
@@ -332,6 +393,8 @@ export const getAnalyticsData = async (
     let bucketBusinessesBanned = 0;
     let bucketProductsTotal = 0;
     let bucketProductsActive = 0;
+    let bucketServicesTotal = 0;
+    let bucketServicesActive = 0;
     let bucketUsersTotal = 0;
     let bucketUsersActive = 0;
 
@@ -354,11 +417,24 @@ export const getAnalyticsData = async (
         bucketBusinessesRegistered++;
         if (data.status === 'verified') bucketBusinessesApproved++;
         else if (data.status === 'banned') bucketBusinessesBanned++;
+      }
+    });
 
-        if (data.analytics) {
-          bucketProductsTotal += data.analytics.totalProducts || 0;
-          bucketProductsActive += data.analytics.activeProducts || 0;
-        }
+    // Count products in this bucket
+    currentProducts.forEach((doc) => {
+      const data = doc.data();
+      if (data.createdAt >= bucketStartTimestamp && data.createdAt < bucketEndTimestamp) {
+        bucketProductsTotal++;
+        if (data.isEnabled) bucketProductsActive++;
+      }
+    });
+
+    // Count services in this bucket
+    currentServices.forEach((doc) => {
+      const data = doc.data();
+      if (data.createdAt >= bucketStartTimestamp && data.createdAt < bucketEndTimestamp) {
+        bucketServicesTotal++;
+        if (data.isEnabled) bucketServicesActive++;
       }
     });
 
@@ -391,6 +467,10 @@ export const getAnalyticsData = async (
         total: bucketProductsTotal,
         active: bucketProductsActive,
       },
+      services: {
+        total: bucketServicesTotal,
+        active: bucketServicesActive,
+      },
       users: {
         total: bucketUsersTotal,
         active: bucketUsersActive,
@@ -418,6 +498,10 @@ export const getAnalyticsData = async (
     products: {
       total: calculateMetric(currentProductsTotal, previousProductsTotal),
       active: calculateMetric(currentProductsActive, previousProductsActive),
+    },
+    services: {
+      total: calculateMetric(currentServicesTotal, previousServicesTotal),
+      active: calculateMetric(currentServicesActive, previousServicesActive),
     },
     users: {
       total: calculateMetric(currentUsersTotal, previousUsersTotal),

@@ -12,6 +12,7 @@ import {
   BarChart3,
   Activity,
   ChevronDown,
+  Wrench,
 } from 'lucide-react';
 import { getAnalyticsData } from '@services/firebase/analytics';
 import DonutChart from '@/components/analytics/DonutChart';
@@ -25,6 +26,34 @@ interface AnalyticsMetric {
   previous: number;
   percentageChange: number;
   trend: 'up' | 'down' | 'neutral';
+}
+
+interface DailyBreakdown {
+  date: string;
+  posts: {
+    total: number;
+    events: number;
+    announcements: number;
+    regular: number;
+  };
+  businesses: {
+    total: number;
+    registered: number;
+    approved: number;
+    banned: number;
+  };
+  products: {
+    total: number;
+    active: number;
+  };
+  services: {
+    total: number;
+    active: number;
+  };
+  users: {
+    total: number;
+    active: number;
+  };
 }
 
 interface AnalyticsData {
@@ -44,10 +73,16 @@ interface AnalyticsData {
     total: AnalyticsMetric;
     active: AnalyticsMetric;
   };
+  services: {
+    total: AnalyticsMetric;
+    active: AnalyticsMetric;
+  };
   users: {
     total: AnalyticsMetric;
     active: AnalyticsMetric;
   };
+  dailyBreakdown: DailyBreakdown[];
+  granularity: 'daily' | 'weekly';
 }
 
 const Analytics = () => {
@@ -317,7 +352,7 @@ const Analytics = () => {
         </div>
       </div>
 
-      {/* Products & Users */}
+      {/* Products & Services */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Products */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
@@ -351,7 +386,42 @@ const Analytics = () => {
           </div>
         </div>
 
-        {/* Users */}
+        {/* Services */}
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+          <div className="px-6 py-4 bg-gradient-to-r from-amber-50 to-amber-100 border-b border-amber-200">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-amber-600 rounded-xl flex items-center justify-center shadow-md">
+                <Wrench className="text-white w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">Service Listings</h2>
+                <p className="text-sm text-gray-600">Marketplace services growth</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <MetricCard
+                title="Total Services"
+                icon={<Wrench className="w-5 h-5 text-amber-600" />}
+                metric={analyticsData.services.total}
+                color="amber"
+              />
+              <MetricCard
+                title="Active Services"
+                icon={<Activity className="w-5 h-5 text-amber-600" />}
+                metric={analyticsData.services.active}
+                color="amber"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* User Growth & Key Insights Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* User Growth */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
           <div className="px-6 py-4 bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200">
             <div className="flex items-center gap-3">
@@ -382,43 +452,43 @@ const Analytics = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Insights Summary */}
-      <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl border border-blue-200 p-6 shadow-sm">
-        <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <Activity className="w-5 h-5 text-blue-600" />
-          Key Insights
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <InsightCard
-            title="Content Growth"
-            value={analyticsData.posts.total.current}
-            subtitle="posts created"
-            trend={analyticsData.posts.total.trend}
-            percentage={analyticsData.posts.total.percentageChange}
-          />
-          <InsightCard
-            title="Business Ecosystem"
-            value={analyticsData.businesses.registered.current}
-            subtitle="new businesses joined"
-            trend={analyticsData.businesses.registered.trend}
-            percentage={analyticsData.businesses.registered.percentageChange}
-          />
-          <InsightCard
-            title="Marketplace Activity"
-            value={analyticsData.products.total.current}
-            subtitle="products listed"
-            trend={analyticsData.products.total.trend}
-            percentage={analyticsData.products.total.percentageChange}
-          />
-          <InsightCard
-            title="Community Growth"
-            value={analyticsData.users.total.current}
-            subtitle="users registered"
-            trend={analyticsData.users.total.trend}
-            percentage={analyticsData.users.total.percentageChange}
-          />
+        {/* Insights Summary */}
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl border border-blue-200 p-6 shadow-sm">
+          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <Activity className="w-5 h-5 text-blue-600" />
+            Key Insights Summary
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <InsightCard
+              title="Content Growth"
+              value={analyticsData.posts.total.current}
+              subtitle="posts created"
+              trend={analyticsData.posts.total.trend}
+              percentage={analyticsData.posts.total.percentageChange}
+            />
+            <InsightCard
+              title="Business Ecosystem"
+              value={analyticsData.businesses.registered.current}
+              subtitle="new businesses joined"
+              trend={analyticsData.businesses.registered.trend}
+              percentage={analyticsData.businesses.registered.percentageChange}
+            />
+            <InsightCard
+              title="Products Listed"
+              value={analyticsData.products.total.current}
+              subtitle="marketplace products"
+              trend={analyticsData.products.total.trend}
+              percentage={analyticsData.products.total.percentageChange}
+            />
+            <InsightCard
+              title="Services Listed"
+              value={analyticsData.services.total.current}
+              subtitle="marketplace services"
+              trend={analyticsData.services.total.trend}
+              percentage={analyticsData.services.total.percentageChange}
+            />
+          </div>
         </div>
       </div>
 
@@ -576,7 +646,7 @@ interface MetricCardProps {
   title: string;
   icon: React.ReactNode;
   metric: AnalyticsMetric;
-  color: 'blue' | 'indigo' | 'purple' | 'orange' | 'green' | 'red';
+  color: 'blue' | 'indigo' | 'purple' | 'orange' | 'green' | 'red' | 'amber';
   large?: boolean;
 }
 
@@ -600,6 +670,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, icon, metric, color, lar
     orange: 'bg-orange-50 border-orange-100',
     green: 'bg-green-50 border-green-100',
     red: 'bg-red-50 border-red-100',
+    amber: 'bg-amber-50 border-amber-100',
   };
 
   return (

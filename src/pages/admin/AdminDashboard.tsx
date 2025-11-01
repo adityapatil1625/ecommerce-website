@@ -13,6 +13,7 @@ import {
   UserPlus,
   CheckCircle,
   Ban,
+  Wrench,
 } from 'lucide-react';
 import { getAdminAnalytics, getRecentActivity } from '@services/firebase/firestore';
 
@@ -26,6 +27,8 @@ const AdminDashboard = () => {
     pendingBusinesses: 0,
     totalProducts: 0,
     activeProducts: 0,
+    totalServices: 0,
+    activeServices: 0,
   });
   const [recentActivity, setRecentActivity] = useState({
     posts: { total: 0, events: 0, announcements: 0, regular: 0 },
@@ -81,10 +84,10 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Compact KPI Cards - 5 cards */}
-      <div className="grid grid-cols-5 gap-3">
+      {/* Compact KPI Cards */}
+      <div className="flex flex-wrap gap-3">
         {/* Total Posts with Events & Announcements */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[180px]">
           <div className="flex items-center justify-between mb-2">
             <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
               <FileText className="w-4 h-4 text-blue-600" />
@@ -106,7 +109,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Total Registered Businesses */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
           <div className="flex items-center justify-between mb-2">
             <div className="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
               <Store className="w-4 h-4 text-indigo-600" />
@@ -117,7 +120,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Total Users */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
           <div className="flex items-center justify-between mb-2">
             <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
               <Users className="w-4 h-4 text-green-600" />
@@ -128,7 +131,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Total Products */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
           <div className="flex items-center justify-between mb-2">
             <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
               <Package className="w-4 h-4 text-purple-600" />
@@ -139,7 +142,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Active Products */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
           <div className="flex items-center justify-between mb-2">
             <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
               <Package className="w-4 h-4 text-emerald-600" />
@@ -147,6 +150,28 @@ const AdminDashboard = () => {
             <p className="text-3xl font-bold text-gray-900">{stats.activeProducts}</p>
           </div>
           <p className="text-xs text-gray-600">Active Products</p>
+        </div>
+
+        {/* Total Services */}
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
+          <div className="flex items-center justify-between mb-2">
+            <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Wrench className="w-4 h-4 text-amber-600" />
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{stats.totalServices}</p>
+          </div>
+          <p className="text-xs text-gray-600">Total Services</p>
+        </div>
+
+        {/* Active Services */}
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
+          <div className="flex items-center justify-between mb-2">
+            <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Wrench className="w-4 h-4 text-teal-600" />
+            </div>
+            <p className="text-3xl font-bold text-gray-900">{stats.activeServices}</p>
+          </div>
+          <p className="text-xs text-gray-600">Active Services</p>
         </div>
       </div>
 

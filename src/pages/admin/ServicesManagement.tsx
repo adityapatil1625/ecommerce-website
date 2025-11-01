@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Fragment } from 'react';
 import {
   Package,
   Trash2,
@@ -405,10 +405,9 @@ const ServicesManagement = () => {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {servicesData.services.map((service) => (
-                  <>
+                  <Fragment key={service.id}>
                     {/* Main Row */}
                     <tr
-                      key={service.id}
                       className="hover:bg-gray-50 transition-colors"
                     >
                       <td className="px-4 py-3">
@@ -517,7 +516,9 @@ const ServicesManagement = () => {
                           aria-label="Toggle details"
                         >
                           <ChevronRight
-                            className={`w-5 h-5 transition-transform duration-300 ${expandedRow === service.id ? 'rotate-90' : ''}`}
+                            className={`w-5 h-5 transition-transform duration-300 ${
+                              expandedRow === service.id ? "rotate-90" : ""
+                            }`}
                           />
                         </button>
                       </td>
@@ -702,7 +703,7 @@ const ServicesManagement = () => {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>
