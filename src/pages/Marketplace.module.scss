@@ -1185,6 +1185,105 @@ button.categoryChip {
   min-height: 100px;
 }
 
+// Skeleton loader styles - Card format
+.skeletonCard {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  .skeletonImage {
+    width: 100%;
+    height: 240px;
+    background: linear-gradient(
+      90deg,
+      #f0f0f0 0%,
+      #e0e0e0 20%,
+      #f0f0f0 40%,
+      #f0f0f0 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  .skeletonContent {
+    padding: 1.25rem;
+
+    .skeletonTitle {
+      height: 20px;
+      background: linear-gradient(
+        90deg,
+        #f0f0f0 0%,
+        #e0e0e0 20%,
+        #f0f0f0 40%,
+        #f0f0f0 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    .skeletonDescription {
+      height: 14px;
+      background: linear-gradient(
+        90deg,
+        #f0f0f0 0%,
+        #e0e0e0 20%,
+        #f0f0f0 40%,
+        #f0f0f0 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+// End message styles
+.endMessage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem 0;
+  margin-top: 2rem;
+
+  .endLine {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      #e2e8f0,
+      transparent
+    );
+    max-width: 200px;
+  }
+
+  .endText {
+    font-size: 0.875rem;
+    color: #64748b;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     .headerContent h1 {
@@ -1201,6 +1300,18 @@ button.categoryChip {
       .title {
         font-size: 1rem;
       }
+    }
+  }
+
+  .endMessage {
+    padding: 2rem 0;
+
+    .endLine {
+      max-width: 80px;
+    }
+
+    .endText {
+      font-size: 0.8125rem;
     }
   }
 }

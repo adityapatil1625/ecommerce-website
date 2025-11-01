@@ -390,8 +390,9 @@ export const getUnifiedMarketplaceItems = async (options?: {
   lastDoc?: QueryDocumentSnapshot<DocumentData>;
   category?: string;
   searchQuery?: string;
-  type?: 'all' | 'product' | 'service' | 'business';
+  type?: 'product' | 'service' | 'business';
   sortBy?: 'latest' | 'popular' | 'alphabetical';
+  offset?: number;
 }): Promise<{
   items: MarketplaceItem[];
   lastDoc: QueryDocumentSnapshot<DocumentData> | null;
@@ -399,12 +400,13 @@ export const getUnifiedMarketplaceItems = async (options?: {
 }> => {
   try {
     const pageSize = options?.pageSize || 20;
-    const typeFilter = options?.type || 'all';
+    const typeFilter = options?.type || 'service';
     const sortBy = options?.sortBy || 'latest';
+    const offset = options?.offset || 0;
     const allItems: MarketplaceItem[] = [];
 
-    // Fetch Products (if type is 'all' or 'product')
-    if (typeFilter === 'all' || typeFilter === 'product') {
+    // Fetch Products (if type is 'product')
+    if (typeFilter === 'product') {
       try {
         // Simplified query to avoid index requirement - filter in memory
         const productsQuery = query(
@@ -458,8 +460,8 @@ export const getUnifiedMarketplaceItems = async (options?: {
       }
     }
 
-    // Fetch Services (if type is 'all' or 'service')
-    if (typeFilter === 'all' || typeFilter === 'service') {
+    // Fetch Services (if type is 'service')
+    if (typeFilter === 'service') {
       try {
         // Simplified query to avoid index requirement - filter in memory
         const servicesQuery = query(
@@ -513,8 +515,8 @@ export const getUnifiedMarketplaceItems = async (options?: {
       }
     }
 
-    // Fetch Businesses (if type is 'all' or 'business')
-    if (typeFilter === 'all' || typeFilter === 'business') {
+    // Fetch Businesses (if type is 'business')
+    if (typeFilter === 'business') {
       try {
         // Simplified query to avoid index requirement - filter in memory
         const businessesQuery = query(
@@ -605,9 +607,11 @@ export const getUnifiedMarketplaceItems = async (options?: {
       );
     }
 
-    // Implement pagination
-    const paginatedItems = filteredItems.slice(0, pageSize);
-    const hasMore = filteredItems.length > pageSize;
+    // Implement pagination with offset
+    const startIndex = offset;
+    const endIndex = offset + pageSize;
+    const paginatedItems = filteredItems.slice(startIndex, endIndex);
+    const hasMore = filteredItems.length > endIndex;
 
     return {
       items: paginatedItems,

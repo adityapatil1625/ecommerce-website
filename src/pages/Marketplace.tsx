@@ -11,7 +11,7 @@ import Loading from '@components/common/Loading';
 import ContentLayout from '@components/common/ContentLayout';
 import styles from './Marketplace.module.scss';
 
-type TypeFilter = 'all' | 'product' | 'service' | 'business';
+type TypeFilter = 'product' | 'service' | 'business';
 type SortOption = 'latest' | 'popular' | 'alphabetical';
 
 const Marketplace = () => {
@@ -21,7 +21,7 @@ const Marketplace = () => {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState<TypeFilter>('all');
+  const [selectedType, setSelectedType] = useState<TypeFilter>('service');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>('latest');
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
@@ -71,8 +71,12 @@ const Marketplace = () => {
         setLoadingMore(true);
       }
 
+      const currentPage = reset ? 1 : page;
+      const offset = (currentPage - 1) * 20;
+
       const result = await getUnifiedMarketplaceItems({
         pageSize: 20,
+        offset: offset,
         type: selectedType,
         category: undefined, // Fetch all, filter on client
         searchQuery: searchQuery || undefined,
@@ -168,15 +172,6 @@ const Marketplace = () => {
       default:
         return '#';
     }
-  };
-
-  const getItemTypeBadge = (type: string) => {
-    const badges = {
-      product: { label: currentLanguage === 'en' ? 'Product' : 'ಉತ್ಪನ್ನ', color: 'bg-blue-100 text-blue-700' },
-      service: { label: currentLanguage === 'en' ? 'Service' : 'ಸೇವೆ', color: 'bg-green-100 text-green-700' },
-      business: { label: currentLanguage === 'en' ? 'Business' : 'ವ್ಯಾಪಾರ', color: 'bg-purple-100 text-purple-700' },
-    };
-    return badges[type as keyof typeof badges] || badges.product;
   };
 
   const getSortLabel = (sort: SortOption) => {
@@ -319,11 +314,12 @@ const Marketplace = () => {
           {/* Type Tabs - Right Side */}
           <div className={styles.typeTabs}>
             <button
-              onClick={() => setSelectedType('all')}
-              className={`${styles.typeTab} ${selectedType === 'all' ? styles.active : ''}`}
-              title={currentLanguage === 'en' ? 'All' : 'ಎಲ್ಲಾ'}
+              onClick={() => setSelectedType('service')}
+              className={`${styles.typeTab} ${selectedType === 'service' ? styles.active : ''}`}
+              title={currentLanguage === 'en' ? 'Services' : 'ಸೇವೆಗಳು'}
             >
-              <span className={styles.tabLabel}>All</span>
+              <Tag size={16} />
+              <span className={styles.tabLabel}>Services</span>
             </button>
             <button
               onClick={() => setSelectedType('product')}
@@ -332,14 +328,6 @@ const Marketplace = () => {
             >
               <Package size={16} />
               <span className={styles.tabLabel}>Products</span>
-            </button>
-            <button
-              onClick={() => setSelectedType('service')}
-              className={`${styles.typeTab} ${selectedType === 'service' ? styles.active : ''}`}
-              title={currentLanguage === 'en' ? 'Services' : 'ಸೇವೆಗಳು'}
-            >
-              <Tag size={16} />
-              <span className={styles.tabLabel}>Services</span>
             </button>
             <button
               onClick={() => setSelectedType('business')}
@@ -487,8 +475,17 @@ const Marketplace = () => {
 
         {/* Items Grid */}
         {loading ? (
-          <div className={styles.loadingState}>
-            <Loading />
+          <div className={styles.listingsGrid}>
+            {[...Array(8)].map((_, index) => (
+              <div key={index} className={styles.skeletonCard}>
+                <div className={styles.skeletonImage}></div>
+                <div className={styles.skeletonContent}>
+                  <div className={styles.skeletonTitle}></div>
+                  <div className={styles.skeletonDescription}></div>
+                  <div className={styles.skeletonDescription} style={{ width: '70%' }}></div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : items.length === 0 ? (
           <div className={styles.emptyState}>
@@ -504,7 +501,6 @@ const Marketplace = () => {
           <>
             <div className={styles.listingsGrid}>
               {items.map((item, index) => {
-                const typeBadge = getItemTypeBadge(item.type);
                 return (
                   <motion.div
                     key={`${item.type}-${item.id}`}
@@ -527,11 +523,6 @@ const Marketplace = () => {
                             <Package size={48} />
                           </div>
                         )}
-
-                        {/* Type Badge - Position based on type */}
-                        <div className={`${styles.typeBadge} ${typeBadge.color} ${item.type === 'business' ? styles.typeBadgeLeft : ''}`}>
-                          {typeBadge.label}
-                        </div>
 
                         {/* Category Badge - Bottom Left */}
                         {item.categories && item.categories.length > 0 && (
@@ -783,10 +774,33 @@ const Marketplace = () => {
               })}
             </div>
 
-            {/* Infinite Scroll Trigger */}
-            {hasMore && (
-              <div ref={observerTarget} className={styles.loadingMore}>
-                {loadingMore && <Loading />}
+            {/* Infinite Scroll Section */}
+            {loadingMore && (
+              <div className={styles.listingsGrid}>
+                {[...Array(4)].map((_, index) => (
+                  <div key={index} className={styles.skeletonCard}>
+                    <div className={styles.skeletonImage}></div>
+                    <div className={styles.skeletonContent}>
+                      <div className={styles.skeletonTitle}></div>
+                      <div className={styles.skeletonDescription}></div>
+                      <div className={styles.skeletonDescription} style={{ width: '70%' }}></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Observer Target for Infinite Scroll */}
+            {hasMore && <div ref={observerTarget} style={{ height: '20px' }}></div>}
+
+            {/* End of Results Message */}
+            {!hasMore && items.length > 0 && (
+              <div className={styles.endMessage}>
+                <div className={styles.endLine}></div>
+                <span className={styles.endText}>
+                  {currentLanguage === 'en' ? 'You have reached the end' : 'ನೀವು ಕೊನೆಯನ್ನು ತಲುಪಿದ್ದೀರಿ'}
+                </span>
+                <div className={styles.endLine}></div>
               </div>
             )}
           </>
