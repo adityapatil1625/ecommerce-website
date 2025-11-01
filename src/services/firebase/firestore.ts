@@ -15,19 +15,41 @@ import {
   Timestamp,
   serverTimestamp,
   increment,
-} from 'firebase/firestore';
-import { db } from '@config/firebase';
-import { User, CreateUserData, UpdateUserData } from '@/types/user';
-import { Post, CreatePostData, UpdatePostData } from '@/types/post';
-import { Listing, CreateListingData, UpdateListingData } from '@/types/marketplace';
+} from "firebase/firestore";
+import { db } from "@config/firebase";
+import { User, CreateUserData, UpdateUserData } from "@/types/user";
+import { Post, CreatePostData, UpdatePostData } from "@/types/post";
+import {
+  Listing,
+  CreateListingData,
+  UpdateListingData,
+} from "@/types/marketplace";
+import { BusinessStatus, UserRole, UserStatus, VerificationType } from "@/types/enums";
+
+// ========== HELPER FUNCTIONS ==========
+
+/**
+ * Safely get timestamp in milliseconds from Firestore Timestamp or Date
+ */
+const getTimeInMillis = (timestamp: any): number => {
+  if (!timestamp) return 0;
+  if (typeof timestamp === 'object' && 'toMillis' in timestamp && typeof timestamp.toMillis === 'function') {
+    return timestamp.toMillis();
+  }
+  if (timestamp instanceof Date) {
+    return timestamp.getTime();
+  }
+  return 0;
+};
 
 // ========== USER OPERATIONS ==========
 
 export const createUser = async (userData: CreateUserData): Promise<void> => {
-  const userRef = doc(db, 'users', userData.uid);
+  const userRef = doc(db, "users", userData.uid);
 
-  const newUser: Omit<User, 'createdAt' | 'lastActive'> = {
+  const newUser: Omit<User, "createdAt" | "lastActive" | "updatedAt"> = {
     ...userData,
+    gender: userData.gender ?? null,
     bio: null,
     dateOfBirth: null,
     isPrivate: false,
@@ -38,17 +60,26 @@ export const createUser = async (userData: CreateUserData): Promise<void> => {
     totalPosts: 0,
     totalListings: 0,
     emailNotifications: true,
+    pushNotifications: true,
+    role: UserRole.USER,
+    status: UserStatus.ACTIVE,
+    verificationType: VerificationType.PHONE,
+    verifiedAt: null,
+    verifiedBy: null,
+    businessId: null,
+    hasPendingBusinessRegistration: false,
   };
 
   await setDoc(userRef, {
     ...newUser,
     createdAt: serverTimestamp(),
     lastActive: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   });
 };
 
 export const getUser = async (uid: string): Promise<User | null> => {
-  const userRef = doc(db, 'users', uid);
+  const userRef = doc(db, "users", uid);
   const userSnap = await getDoc(userRef);
 
   if (userSnap.exists()) {
@@ -62,7 +93,7 @@ export const updateUser = async (
   uid: string,
   updates: UpdateUserData
 ): Promise<void> => {
-  const userRef = doc(db, 'users', uid);
+  const userRef = doc(db, "users", uid);
   await updateDoc(userRef, {
     ...updates,
     lastActive: serverTimestamp(),
@@ -70,7 +101,7 @@ export const updateUser = async (
 };
 
 export const updateLastActive = async (uid: string): Promise<void> => {
-  const userRef = doc(db, 'users', uid);
+  const userRef = doc(db, "users", uid);
   await updateDoc(userRef, {
     lastActive: serverTimestamp(),
   });
@@ -87,9 +118,9 @@ export const createPost = async (
   mediaUrls: string[] = [],
   videoUrl: string | null = null
 ): Promise<string> => {
-  const postRef = doc(collection(db, 'posts'));
+  const postRef = doc(collection(db, "posts"));
 
-  const newPost: Omit<Post, 'id'> = {
+  const newPost: Omit<Post, "id"> = {
     type: postData.type,
     authorId,
     authorName,
@@ -103,10 +134,16 @@ export const createPost = async (
     language: postData.language,
     isOfficial: false, // Only admins can set this
     isPinned: false,
-    status: 'approved', // Auto-approve posts
-    eventDate: postData.eventDate ? Timestamp.fromDate(postData.eventDate) : null,
-    eventStartDate: postData.eventStartDate ? Timestamp.fromDate(postData.eventStartDate) : null,
-    eventEndDate: postData.eventEndDate ? Timestamp.fromDate(postData.eventEndDate) : null,
+    status: "approved", // Auto-approve posts
+    eventDate: postData.eventDate
+      ? Timestamp.fromDate(postData.eventDate)
+      : null,
+    eventStartDate: postData.eventStartDate
+      ? Timestamp.fromDate(postData.eventStartDate)
+      : null,
+    eventEndDate: postData.eventEndDate
+      ? Timestamp.fromDate(postData.eventEndDate)
+      : null,
     eventVenue: postData.eventVenue || null,
     location: postData.location || null,
     likes: 0,
@@ -117,13 +154,13 @@ export const createPost = async (
     createdAt: serverTimestamp() as Timestamp,
     updatedAt: serverTimestamp() as Timestamp,
     approvedAt: serverTimestamp() as Timestamp,
-    approvedBy: 'auto', // Auto-approved
+    approvedBy: "auto", // Auto-approved
   };
 
   await setDoc(postRef, newPost);
 
   // Increment user's post count
-  const userRef = doc(db, 'users', authorId);
+  const userRef = doc(db, "users", authorId);
   await updateDoc(userRef, {
     totalPosts: increment(1),
   });
@@ -132,7 +169,7 @@ export const createPost = async (
 };
 
 export const getPost = async (postId: string): Promise<Post | null> => {
-  const postRef = doc(db, 'posts', postId);
+  const postRef = doc(db, "posts", postId);
   const postSnap = await getDoc(postRef);
 
   if (postSnap.exists()) {
@@ -143,14 +180,14 @@ export const getPost = async (postId: string): Promise<Post | null> => {
 };
 
 export const getPosts = async (limitCount: number = 20): Promise<Post[]> => {
-  const postsRef = collection(db, 'posts');
+  const postsRef = collection(db, "posts");
 
   try {
     // Try with composite index (for production)
     const q = query(
       postsRef,
-      where('status', '==', 'approved'),
-      orderBy('createdAt', 'desc'),
+      where("status", "==", "approved"),
+      orderBy("createdAt", "desc"),
       limit(limitCount)
     );
 
@@ -164,24 +201,27 @@ export const getPosts = async (limitCount: number = 20): Promise<Post[]> => {
     return posts;
   } catch (error: any) {
     // Fallback for dev mode without indexes: fetch all and filter in memory
-    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
-      console.warn('⚠️ Firestore index missing, using fallback query (dev mode)');
+    if (
+      error?.code === "failed-precondition" ||
+      error?.message?.includes("index")
+    ) {
+      console.warn(
+        "⚠️ Firestore index missing, using fallback query (dev mode)"
+      );
 
       const querySnapshot = await getDocs(postsRef);
       const posts: Post[] = [];
 
       querySnapshot.forEach((doc) => {
         const data = doc.data() as Post;
-        if (data.status === 'approved') {
+        if (data.status === "approved") {
           posts.push({ ...data, id: doc.id });
         }
       });
 
       // Sort by createdAt descending
       posts.sort((a, b) => {
-        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-        return bTime - aTime;
+        return getTimeInMillis(b.createdAt) - getTimeInMillis(a.createdAt);
       });
 
       return posts.slice(0, limitCount);
@@ -196,22 +236,22 @@ export const getPostsPaginated = async (
   limitCount: number = 20,
   lastDoc?: DocumentSnapshot
 ): Promise<{ posts: Post[]; lastDoc: DocumentSnapshot | null }> => {
-  const postsRef = collection(db, 'posts');
+  const postsRef = collection(db, "posts");
 
   try {
     // Try with composite index (for production)
     let q = query(
       postsRef,
-      where('status', '==', 'approved'),
-      orderBy('createdAt', 'desc'),
+      where("status", "==", "approved"),
+      orderBy("createdAt", "desc"),
       limit(limitCount)
     );
 
     if (lastDoc) {
       q = query(
         postsRef,
-        where('status', '==', 'approved'),
-        orderBy('createdAt', 'desc'),
+        where("status", "==", "approved"),
+        orderBy("createdAt", "desc"),
         startAfter(lastDoc),
         limit(limitCount)
       );
@@ -224,41 +264,50 @@ export const getPostsPaginated = async (
       posts.push({ ...doc.data(), id: doc.id } as Post);
     });
 
-    const lastVisible = querySnapshot.docs[querySnapshot.docs.length - 1] || null;
+    const lastVisible =
+      querySnapshot.docs[querySnapshot.docs.length - 1] || null;
 
     return { posts, lastDoc: lastVisible };
   } catch (error: any) {
     // Fallback for dev mode without indexes: fetch all and filter in memory
-    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
-      console.warn('⚠️ Firestore index missing, using fallback query (dev mode)');
+    if (
+      error?.code === "failed-precondition" ||
+      error?.message?.includes("index")
+    ) {
+      console.warn(
+        "⚠️ Firestore index missing, using fallback query (dev mode)"
+      );
 
       const querySnapshot = await getDocs(postsRef);
       const allPosts: Post[] = [];
 
       querySnapshot.forEach((doc) => {
         const data = doc.data() as Post;
-        if (data.status === 'approved') {
+        if (data.status === "approved") {
           allPosts.push({ ...data, id: doc.id });
         }
       });
 
       // Sort by createdAt descending
       allPosts.sort((a, b) => {
-        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-        return bTime - aTime;
+        return getTimeInMillis(b.createdAt) - getTimeInMillis(a.createdAt);
       });
 
       // Calculate offset based on lastDoc
       let startIndex = 0;
       if (lastDoc) {
         const lastDocId = lastDoc.id;
-        const lastIndex = allPosts.findIndex(p => p.id === lastDocId);
+        const lastIndex = allPosts.findIndex((p) => p.id === lastDocId);
         startIndex = lastIndex >= 0 ? lastIndex + 1 : 0;
       }
 
       const posts = allPosts.slice(startIndex, startIndex + limitCount);
-      const lastVisible = posts.length > 0 ? querySnapshot.docs.find(d => d.id === posts[posts.length - 1].id) || null : null;
+      const lastVisible =
+        posts.length > 0
+          ? querySnapshot.docs.find(
+              (d) => d.id === posts[posts.length - 1].id
+            ) || null
+          : null;
 
       return { posts, lastDoc: lastVisible };
     }
@@ -271,7 +320,7 @@ export const updatePost = async (
   postId: string,
   updates: UpdatePostData
 ): Promise<void> => {
-  const postRef = doc(db, 'posts', postId);
+  const postRef = doc(db, "posts", postId);
   const updateData: any = {
     ...updates,
     updatedAt: serverTimestamp(),
@@ -292,21 +341,27 @@ export const updatePost = async (
   await updateDoc(postRef, updateData);
 };
 
-export const deletePost = async (postId: string, authorId: string): Promise<void> => {
-  const postRef = doc(db, 'posts', postId);
+export const deletePost = async (
+  postId: string,
+  authorId: string
+): Promise<void> => {
+  const postRef = doc(db, "posts", postId);
   await deleteDoc(postRef);
 
   // Decrement user's post count
-  const userRef = doc(db, 'users', authorId);
+  const userRef = doc(db, "users", authorId);
   await updateDoc(userRef, {
     totalPosts: increment(-1),
   });
 };
 
-export const approvePost = async (postId: string, adminUid: string): Promise<void> => {
-  const postRef = doc(db, 'posts', postId);
+export const approvePost = async (
+  postId: string,
+  adminUid: string
+): Promise<void> => {
+  const postRef = doc(db, "posts", postId);
   await updateDoc(postRef, {
-    status: 'approved',
+    status: "approved",
     approvedAt: serverTimestamp(),
     approvedBy: adminUid,
     updatedAt: serverTimestamp(),
@@ -314,9 +369,9 @@ export const approvePost = async (postId: string, adminUid: string): Promise<voi
 };
 
 export const rejectPost = async (postId: string): Promise<void> => {
-  const postRef = doc(db, 'posts', postId);
+  const postRef = doc(db, "posts", postId);
   await updateDoc(postRef, {
-    status: 'rejected',
+    status: "rejected",
     updatedAt: serverTimestamp(),
   });
 };
@@ -331,9 +386,9 @@ export const createListing = async (
   listingData: CreateListingData,
   imageUrls: string[] = []
 ): Promise<string> => {
-  const listingRef = doc(collection(db, 'marketplace'));
+  const listingRef = doc(collection(db, "marketplace"));
 
-  const newListing: Omit<Listing, 'id'> = {
+  const newListing: Omit<Listing, "id"> = {
     sellerId,
     sellerName,
     sellerPhone,
@@ -343,11 +398,11 @@ export const createListing = async (
     title: listingData.title,
     description: listingData.description,
     price: listingData.price || null,
-    currency: 'INR',
+    currency: "INR",
     images: imageUrls,
     tags: listingData.tags || [],
     language: listingData.language,
-    status: 'pending', // Requires admin approval
+    status: "pending", // Requires admin approval
     isAvailable: true,
     views: 0,
     contacts: 0,
@@ -360,7 +415,7 @@ export const createListing = async (
   await setDoc(listingRef, newListing);
 
   // Increment user's listing count
-  const userRef = doc(db, 'users', sellerId);
+  const userRef = doc(db, "users", sellerId);
   await updateDoc(userRef, {
     totalListings: increment(1),
   });
@@ -368,8 +423,10 @@ export const createListing = async (
   return listingRef.id;
 };
 
-export const getListing = async (listingId: string): Promise<Listing | null> => {
-  const listingRef = doc(db, 'marketplace', listingId);
+export const getListing = async (
+  listingId: string
+): Promise<Listing | null> => {
+  const listingRef = doc(db, "marketplace", listingId);
   const listingSnap = await getDoc(listingRef);
 
   if (listingSnap.exists()) {
@@ -383,7 +440,7 @@ export const updateListing = async (
   listingId: string,
   updates: UpdateListingData
 ): Promise<void> => {
-  const listingRef = doc(db, 'marketplace', listingId);
+  const listingRef = doc(db, "marketplace", listingId);
   await updateDoc(listingRef, {
     ...updates,
     updatedAt: serverTimestamp(),
@@ -394,34 +451,38 @@ export const deleteListing = async (
   listingId: string,
   sellerId: string
 ): Promise<void> => {
-  const listingRef = doc(db, 'marketplace', listingId);
+  const listingRef = doc(db, "marketplace", listingId);
   await deleteDoc(listingRef);
 
   // Decrement user's listing count
-  const userRef = doc(db, 'users', sellerId);
+  const userRef = doc(db, "users", sellerId);
   await updateDoc(userRef, {
     totalListings: increment(-1),
   });
 };
 
 export const approveListing = async (listingId: string): Promise<void> => {
-  const listingRef = doc(db, 'marketplace', listingId);
+  const listingRef = doc(db, "marketplace", listingId);
   await updateDoc(listingRef, {
-    status: 'approved',
+    status: "approved",
     approvedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
 };
 
-export const incrementListingViews = async (listingId: string): Promise<void> => {
-  const listingRef = doc(db, 'marketplace', listingId);
+export const incrementListingViews = async (
+  listingId: string
+): Promise<void> => {
+  const listingRef = doc(db, "marketplace", listingId);
   await updateDoc(listingRef, {
     views: increment(1),
   });
 };
 
-export const incrementListingContacts = async (listingId: string): Promise<void> => {
-  const listingRef = doc(db, 'marketplace', listingId);
+export const incrementListingContacts = async (
+  listingId: string
+): Promise<void> => {
+  const listingRef = doc(db, "marketplace", listingId);
   await updateDoc(listingRef, {
     contacts: increment(1),
   });
@@ -429,12 +490,15 @@ export const incrementListingContacts = async (listingId: string): Promise<void>
 
 // ========== LIKE/SHARE OPERATIONS ==========
 
-export const toggleLike = async (userId: string, postId: string): Promise<boolean> => {
-  const likeRef = doc(collection(db, 'likes'));
+export const toggleLike = async (
+  userId: string,
+  postId: string
+): Promise<boolean> => {
+  const likeRef = doc(collection(db, "likes"));
   const likesQuery = query(
-    collection(db, 'likes'),
-    where('userId', '==', userId),
-    where('postId', '==', postId),
+    collection(db, "likes"),
+    where("userId", "==", userId),
+    where("postId", "==", postId),
     limit(1)
   );
 
@@ -449,7 +513,7 @@ export const toggleLike = async (userId: string, postId: string): Promise<boolea
     });
 
     // Increment post likes
-    const postRef = doc(db, 'posts', postId);
+    const postRef = doc(db, "posts", postId);
     await updateDoc(postRef, {
       likes: increment(1),
     });
@@ -460,7 +524,7 @@ export const toggleLike = async (userId: string, postId: string): Promise<boolea
     await deleteDoc(snapshot.docs[0].ref);
 
     // Decrement post likes
-    const postRef = doc(db, 'posts', postId);
+    const postRef = doc(db, "posts", postId);
     await updateDoc(postRef, {
       likes: increment(-1),
     });
@@ -470,7 +534,7 @@ export const toggleLike = async (userId: string, postId: string): Promise<boolea
 };
 
 export const incrementShares = async (postId: string): Promise<void> => {
-  const postRef = doc(db, 'posts', postId);
+  const postRef = doc(db, "posts", postId);
   await updateDoc(postRef, {
     shares: increment(1),
   });
@@ -478,11 +542,14 @@ export const incrementShares = async (postId: string): Promise<void> => {
 
 // ========== FOLLOW OPERATIONS ==========
 
-export const followUser = async (followerId: string, userId: string): Promise<void> => {
-  const followRef = doc(collection(db, 'follows'));
+export const followUser = async (
+  followerId: string,
+  userId: string
+): Promise<void> => {
+  const followRef = doc(collection(db, "follows"));
   await setDoc(followRef, {
     followerId,
-    followingType: 'user',
+    followingType: "user",
     followingId: userId,
     createdAt: serverTimestamp(),
   });
@@ -492,21 +559,24 @@ export const followVillage = async (
   followerId: string,
   villageName: string
 ): Promise<void> => {
-  const followRef = doc(collection(db, 'follows'));
+  const followRef = doc(collection(db, "follows"));
   await setDoc(followRef, {
     followerId,
-    followingType: 'village',
+    followingType: "village",
     followingId: villageName,
     createdAt: serverTimestamp(),
   });
 };
 
-export const unfollowUser = async (followerId: string, userId: string): Promise<void> => {
+export const unfollowUser = async (
+  followerId: string,
+  userId: string
+): Promise<void> => {
   const followsQuery = query(
-    collection(db, 'follows'),
-    where('followerId', '==', followerId),
-    where('followingType', '==', 'user'),
-    where('followingId', '==', userId),
+    collection(db, "follows"),
+    where("followerId", "==", followerId),
+    where("followingType", "==", "user"),
+    where("followingId", "==", userId),
     limit(1)
   );
 
@@ -520,16 +590,16 @@ export const unfollowUser = async (followerId: string, userId: string): Promise<
 
 // Get posts by status (for admin review)
 export const getPostsByStatus = async (
-  status: 'pending' | 'approved' | 'rejected',
+  status: "pending" | "approved" | "rejected",
   limitCount: number = 50
 ): Promise<Post[]> => {
-  const postsRef = collection(db, 'posts');
+  const postsRef = collection(db, "posts");
 
   try {
     const q = query(
       postsRef,
-      where('status', '==', status),
-      orderBy('createdAt', 'desc'),
+      where("status", "==", status),
+      orderBy("createdAt", "desc"),
       limit(limitCount)
     );
 
@@ -543,8 +613,11 @@ export const getPostsByStatus = async (
     return posts;
   } catch (error: any) {
     // Fallback for dev mode without indexes
-    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
-      console.warn('⚠️ Admin query: using fallback (dev mode)');
+    if (
+      error?.code === "failed-precondition" ||
+      error?.message?.includes("index")
+    ) {
+      console.warn("⚠️ Admin query: using fallback (dev mode)");
 
       const querySnapshot = await getDocs(postsRef);
       const posts: Post[] = [];
@@ -557,9 +630,7 @@ export const getPostsByStatus = async (
       });
 
       posts.sort((a, b) => {
-        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-        return bTime - aTime;
+        return getTimeInMillis(b.createdAt) - getTimeInMillis(a.createdAt);
       });
 
       return posts.slice(0, limitCount);
@@ -570,22 +641,24 @@ export const getPostsByStatus = async (
 };
 
 // Get pending posts (most used by admins)
-export const getPendingPosts = async (limitCount: number = 50): Promise<Post[]> => {
-  return getPostsByStatus('pending', limitCount);
+export const getPendingPosts = async (
+  limitCount: number = 50
+): Promise<Post[]> => {
+  return getPostsByStatus("pending", limitCount);
 };
 
 // Get listings by status
 export const getListingsByStatus = async (
-  status: 'pending' | 'approved' | 'rejected' | 'sold',
+  status: "pending" | "approved" | "rejected" | "sold",
   limitCount: number = 50
 ): Promise<Listing[]> => {
-  const listingsRef = collection(db, 'listings');
+  const listingsRef = collection(db, "listings");
 
   try {
     const q = query(
       listingsRef,
-      where('status', '==', status),
-      orderBy('createdAt', 'desc'),
+      where("status", "==", status),
+      orderBy("createdAt", "desc"),
       limit(limitCount)
     );
 
@@ -599,8 +672,11 @@ export const getListingsByStatus = async (
     return listings;
   } catch (error: any) {
     // Fallback for dev mode without indexes
-    if (error?.code === 'failed-precondition' || error?.message?.includes('index')) {
-      console.warn('⚠️ Listings query: using fallback (dev mode)');
+    if (
+      error?.code === "failed-precondition" ||
+      error?.message?.includes("index")
+    ) {
+      console.warn("⚠️ Listings query: using fallback (dev mode)");
 
       const querySnapshot = await getDocs(listingsRef);
       const listings: Listing[] = [];
@@ -613,9 +689,7 @@ export const getListingsByStatus = async (
       });
 
       listings.sort((a, b) => {
-        const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-        const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-        return bTime - aTime;
+        return getTimeInMillis(b.createdAt) - getTimeInMillis(a.createdAt);
       });
 
       return listings.slice(0, limitCount);
@@ -626,8 +700,10 @@ export const getListingsByStatus = async (
 };
 
 // Get pending listings
-export const getPendingListings = async (limitCount: number = 50): Promise<Listing[]> => {
-  return getListingsByStatus('pending', limitCount);
+export const getPendingListings = async (
+  limitCount: number = 50
+): Promise<Listing[]> => {
+  return getListingsByStatus("pending", limitCount);
 };
 
 // Get all users with pagination
@@ -635,18 +711,23 @@ export const getUsers = async (
   limitCount: number = 50,
   lastDoc?: DocumentSnapshot
 ): Promise<{ users: User[]; lastDoc: DocumentSnapshot | null }> => {
-  const usersRef = collection(db, 'users');
-  let q = query(usersRef, orderBy('createdAt', 'desc'), limit(limitCount));
+  const usersRef = collection(db, "users");
+  let q = query(usersRef, orderBy("createdAt", "desc"), limit(limitCount));
 
   if (lastDoc) {
-    q = query(usersRef, orderBy('createdAt', 'desc'), startAfter(lastDoc), limit(limitCount));
+    q = query(
+      usersRef,
+      orderBy("createdAt", "desc"),
+      startAfter(lastDoc),
+      limit(limitCount)
+    );
   }
 
   const querySnapshot = await getDocs(q);
   const users: User[] = [];
 
   querySnapshot.forEach((doc) => {
-    users.push({ ...doc.data(), id: doc.id } as User);
+    users.push({ ...doc.data(), uid: doc.id } as User);
   });
 
   const lastVisible = querySnapshot.docs[querySnapshot.docs.length - 1] || null;
@@ -656,9 +737,9 @@ export const getUsers = async (
 
 // Reject listing (similar to approve)
 export const rejectListing = async (listingId: string): Promise<void> => {
-  const listingRef = doc(db, 'listings', listingId);
+  const listingRef = doc(db, "listings", listingId);
   await updateDoc(listingRef, {
-    status: 'rejected',
+    status: "rejected",
     updatedAt: serverTimestamp(),
   });
 };
@@ -668,7 +749,7 @@ export const toggleUserAdmin = async (
   userId: string,
   isAdmin: boolean
 ): Promise<void> => {
-  const userRef = doc(db, 'users', userId);
+  const userRef = doc(db, "users", userId);
   await updateDoc(userRef, {
     isAdmin,
     updatedAt: serverTimestamp(),
@@ -683,45 +764,49 @@ export const updateUserRole = async (
 ): Promise<void> => {
   // Security: Prevent users from modifying their own role
   if (userId === adminUid) {
-    throw new Error('You cannot modify your own role');
+    throw new Error("You cannot modify your own role");
   }
 
   // Get target user to check their current role
-  const userRef = doc(db, 'users', userId);
+  const userRef = doc(db, "users", userId);
   const userSnap = await getDoc(userRef);
 
   if (!userSnap.exists()) {
-    throw new Error('User not found');
+    throw new Error("User not found");
   }
 
   const targetUserData = userSnap.data();
-  const targetUserRole = targetUserData.role || (targetUserData.isAdmin ? 'admin' : 'user');
+  const targetUserRole =
+    targetUserData.role || (targetUserData.isAdmin ? "admin" : "user");
 
   // Get admin user to verify permissions
-  const adminRef = doc(db, 'users', adminUid);
+  const adminRef = doc(db, "users", adminUid);
   const adminSnap = await getDoc(adminRef);
 
   if (!adminSnap.exists()) {
-    throw new Error('Admin user not found');
+    throw new Error("Admin user not found");
   }
 
   const adminData = adminSnap.data();
-  const adminRole = adminData.role || (adminData.isAdmin ? 'admin' : 'user');
+  const adminRole = adminData.role || (adminData.isAdmin ? "admin" : "user");
 
   // Security: Only admins can modify other admins
-  if (targetUserRole === 'admin' && adminRole !== 'admin') {
-    throw new Error('Only admins can modify another admin\'s role');
+  if (targetUserRole === "admin" && adminRole !== "admin") {
+    throw new Error("Only admins can modify another admin's role");
   }
 
   // Security: Prevent managers from modifying admins or other managers
-  if (adminRole === 'manager' && (targetUserRole === 'admin' || targetUserRole === 'manager')) {
-    throw new Error('Managers can only modify regular users');
+  if (
+    adminRole === "manager" &&
+    (targetUserRole === "admin" || targetUserRole === "manager")
+  ) {
+    throw new Error("Managers can only modify regular users");
   }
 
   await updateDoc(userRef, {
     role,
     // Keep isAdmin in sync for backward compatibility
-    isAdmin: role === 'admin',
+    isAdmin: role === "admin",
     updatedAt: serverTimestamp(),
   });
 };
@@ -734,10 +819,10 @@ export const verifyUser = async (
 ): Promise<void> => {
   // Security: Prevent users from verifying themselves
   if (userId === adminUid) {
-    throw new Error('You cannot verify yourself');
+    throw new Error("You cannot verify yourself");
   }
 
-  const userRef = doc(db, 'users', userId);
+  const userRef = doc(db, "users", userId);
   await updateDoc(userRef, {
     isVerified: true,
     verificationType,
@@ -755,10 +840,10 @@ export const toggleUserVerified = async (
 ): Promise<void> => {
   // Security: Prevent users from toggling their own verification status
   if (adminUid && userId === adminUid) {
-    throw new Error('You cannot modify your own verification status');
+    throw new Error("You cannot modify your own verification status");
   }
 
-  const userRef = doc(db, 'users', userId);
+  const userRef = doc(db, "users", userId);
   await updateDoc(userRef, {
     isVerified,
     updatedAt: serverTimestamp(),
@@ -784,33 +869,29 @@ export const getAdminAnalytics = async (): Promise<{
     allUsersSnapshot,
     allBusinessesSnapshot,
     pendingBusinessesSnapshot,
+    activeProductsSnapshot,
+    activeServicesSnapshot,
   ] = await Promise.all([
-    getDocs(collection(db, 'posts')),
-    getDocs(collection(db, 'users')),
-    getDocs(collection(db, 'businesses')),
-    getDocs(query(collection(db, 'businesses'), where('status', '==', 'pending_verification'))),
+    getDocs(collection(db, "posts")),
+    getDocs(collection(db, "users")),
+    getDocs(collection(db, "businesses")),
+    getDocs(
+      query(
+        collection(db, "businesses"),
+        where("status", "==", BusinessStatus.PENDING_VERIFICATION)
+      )
+    ),
+    getDocs(query(collection(db, "products"), where("active", "==", true))),
+    getDocs(query(collection(db, "services"), where("active", "==", true))),
   ]);
-
-  // Calculate total and active products/services from all businesses
-  let totalProducts = 0;
-  let activeProducts = 0;
-  let totalServices = 0;
-  let activeServices = 0;
-  allBusinessesSnapshot.forEach((doc) => {
-    const business = doc.data();
-    totalProducts += business.analytics?.totalProducts || 0;
-    activeProducts += business.analytics?.activeProducts || 0;
-    totalServices += business.analytics?.totalServices || 0;
-    activeServices += business.analytics?.activeServices || 0;
-  });
 
   // Count posts by type
   let totalEvents = 0;
   let totalAnnouncements = 0;
   allPostsSnapshot.forEach((doc) => {
     const post = doc.data();
-    if (post.type === 'event') totalEvents++;
-    else if (post.type === 'announcement') totalAnnouncements++;
+    if (post.type === "event") totalEvents++;
+    else if (post.type === "announcement") totalAnnouncements++;
   });
 
   return {
@@ -820,18 +901,24 @@ export const getAdminAnalytics = async (): Promise<{
     totalUsers: allUsersSnapshot.size,
     totalBusinesses: allBusinessesSnapshot.size,
     pendingBusinesses: pendingBusinessesSnapshot.size,
-    totalProducts,
-    activeProducts,
-    totalServices,
-    activeServices,
+    totalProducts: activeProductsSnapshot.size,
+    activeProducts: activeProductsSnapshot.size,
+    totalServices: activeServicesSnapshot.size,
+    activeServices: activeServicesSnapshot.size,
   };
 };
 
 // Get recent activity (last 24 hours)
 export const getRecentActivity = async (): Promise<{
-  posts: { total: number; events: number; announcements: number; regular: number };
+  posts: {
+    total: number;
+    events: number;
+    announcements: number;
+    regular: number;
+  };
   businesses: { registered: number; approved: number; banned: number };
   products: number;
+  services: number;
   users: number;
 }> => {
   const now = new Date();
@@ -846,11 +933,36 @@ export const getRecentActivity = async (): Promise<{
     recentApprovedBusinessesSnapshot,
     recentBannedBusinessesSnapshot,
   ] = await Promise.all([
-    getDocs(query(collection(db, 'posts'), where('createdAt', '>=', twentyFourHoursAgoTimestamp))),
-    getDocs(query(collection(db, 'users'), where('createdAt', '>=', twentyFourHoursAgoTimestamp))),
-    getDocs(query(collection(db, 'businesses'), where('createdAt', '>=', twentyFourHoursAgoTimestamp))),
-    getDocs(query(collection(db, 'businesses'), where('verifiedAt', '>=', twentyFourHoursAgoTimestamp))),
-    getDocs(query(collection(db, 'businesses'), where('bannedAt', '>=', twentyFourHoursAgoTimestamp))),
+    getDocs(
+      query(
+        collection(db, "posts"),
+        where("createdAt", ">=", twentyFourHoursAgoTimestamp)
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, "users"),
+        where("createdAt", ">=", twentyFourHoursAgoTimestamp)
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, "businesses"),
+        where("createdAt", ">=", twentyFourHoursAgoTimestamp)
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, "businesses"),
+        where("verifiedAt", ">=", twentyFourHoursAgoTimestamp)
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, "businesses"),
+        where("bannedAt", ">=", twentyFourHoursAgoTimestamp)
+      )
+    ),
   ]);
 
   // Count posts by type
@@ -859,16 +971,18 @@ export const getRecentActivity = async (): Promise<{
   let regular = 0;
   recentPostsSnapshot.forEach((doc) => {
     const post = doc.data();
-    if (post.type === 'event') events++;
-    else if (post.type === 'announcement') announcements++;
+    if (post.type === "event") events++;
+    else if (post.type === "announcement") announcements++;
     else regular++;
   });
 
-  // Count products from recent businesses
+  // Count products and services from recent businesses
   let recentProducts = 0;
+  let recentServices = 0;
   recentBusinessesSnapshot.forEach((doc) => {
     const business = doc.data();
     recentProducts += business.analytics?.totalProducts || 0;
+    recentServices += business.analytics?.totalServices || 0;
   });
 
   return {
@@ -884,6 +998,7 @@ export const getRecentActivity = async (): Promise<{
       banned: recentBannedBusinessesSnapshot.size,
     },
     products: recentProducts,
+    services: recentServices,
     users: recentUsersSnapshot.size,
   };
 };
@@ -902,13 +1017,13 @@ export const togglePostLike = async (
   userId: string,
   userName: string
 ): Promise<boolean> => {
-  const likeRef = doc(db, 'posts', postId, 'likes', userId);
+  const likeRef = doc(db, "posts", postId, "likes", userId);
   const likeDoc = await getDoc(likeRef);
 
   if (likeDoc.exists()) {
     // Unlike: Remove like document and decrement count
     await deleteDoc(likeRef);
-    const postRef = doc(db, 'posts', postId);
+    const postRef = doc(db, "posts", postId);
     await updateDoc(postRef, {
       likes: increment(-1),
     });
@@ -920,7 +1035,7 @@ export const togglePostLike = async (
       userName,
       createdAt: serverTimestamp(),
     });
-    const postRef = doc(db, 'posts', postId);
+    const postRef = doc(db, "posts", postId);
     await updateDoc(postRef, {
       likes: increment(1),
     });
@@ -938,7 +1053,7 @@ export const isPostLiked = async (
   postId: string,
   userId: string
 ): Promise<boolean> => {
-  const likeRef = doc(db, 'posts', postId, 'likes', userId);
+  const likeRef = doc(db, "posts", postId, "likes", userId);
   const likeDoc = await getDoc(likeRef);
   return likeDoc.exists();
 };
@@ -949,8 +1064,8 @@ export const isPostLiked = async (
  * @returns Array of user names who liked the post
  */
 export const getLatestLikers = async (postId: string): Promise<string[]> => {
-  const likesRef = collection(db, 'posts', postId, 'likes');
-  const q = query(likesRef, orderBy('createdAt', 'desc'), limit(3));
+  const likesRef = collection(db, "posts", postId, "likes");
+  const q = query(likesRef, orderBy("createdAt", "desc"), limit(3));
   const querySnapshot = await getDocs(q);
 
   const likers: string[] = [];
@@ -968,16 +1083,19 @@ export const getLatestLikers = async (postId: string): Promise<string[]> => {
  * Helper: Fetch liker profiles with their photos
  * @private
  */
-const fetchLikerProfiles = async (likeDocs: any[], includeTimestamp = false) => {
+const fetchLikerProfiles = async (
+  likeDocs: any[],
+  includeTimestamp = false
+) => {
   const likerPromises = likeDocs.map(async (likeDoc) => {
     const likeData = likeDoc.data();
     try {
-      const userDoc = await getDoc(doc(db, 'users', likeDoc.id));
+      const userDoc = await getDoc(doc(db, "users", likeDoc.id));
       if (userDoc.exists()) {
         const userData = userDoc.data();
         const profile: any = {
           uid: likeDoc.id,
-          name: userData.name || likeData.userName || 'Unknown User',
+          name: userData.name || likeData.userName || "Unknown User",
           photoURL: userData.photoURL || null,
         };
         if (includeTimestamp) profile.likedAt = likeData.createdAt;
@@ -990,24 +1108,33 @@ const fetchLikerProfiles = async (likeDocs: any[], includeTimestamp = false) => 
   });
 
   const results = await Promise.all(likerPromises);
-  return results.filter((liker): liker is NonNullable<typeof liker> => liker !== null);
+  return results.filter(
+    (liker): liker is NonNullable<typeof liker> => liker !== null
+  );
 };
 
 /**
  * Get all users who liked a post with their profile information
  */
 export const getAllLikers = async (postId: string) => {
-  const likesRef = collection(db, 'posts', postId, 'likes');
-  const querySnapshot = await getDocs(query(likesRef, orderBy('createdAt', 'desc')));
+  const likesRef = collection(db, "posts", postId, "likes");
+  const querySnapshot = await getDocs(
+    query(likesRef, orderBy("createdAt", "desc"))
+  );
   return fetchLikerProfiles(querySnapshot.docs, true);
 };
 
 /**
  * Get latest likers with photos (for display on post)
  */
-export const getLatestLikersWithPhotos = async (postId: string, limitCount = 3) => {
-  const likesRef = collection(db, 'posts', postId, 'likes');
-  const querySnapshot = await getDocs(query(likesRef, orderBy('createdAt', 'desc'), limit(limitCount)));
+export const getLatestLikersWithPhotos = async (
+  postId: string,
+  limitCount = 3
+) => {
+  const likesRef = collection(db, "posts", postId, "likes");
+  const querySnapshot = await getDocs(
+    query(likesRef, orderBy("createdAt", "desc"), limit(limitCount))
+  );
   return fetchLikerProfiles(querySnapshot.docs, false);
 };
 
@@ -1023,21 +1150,21 @@ export const toggleEventRSVP = async (
   postId: string,
   userId: string,
   userName: string,
-  status: 'going' | 'interested'
-): Promise<'going' | 'interested' | null> => {
-  const rsvpRef = doc(db, 'posts', postId, 'rsvps', userId);
+  status: "going" | "interested"
+): Promise<"going" | "interested" | null> => {
+  const rsvpRef = doc(db, "posts", postId, "rsvps", userId);
   const rsvpDoc = await getDoc(rsvpRef);
 
   if (rsvpDoc.exists()) {
-    const currentStatus = rsvpDoc.data().status as 'going' | 'interested';
+    const currentStatus = rsvpDoc.data().status as "going" | "interested";
 
     // If clicking the same status, remove RSVP
     if (currentStatus === status) {
       await deleteDoc(rsvpRef);
-      const postRef = doc(db, 'posts', postId);
+      const postRef = doc(db, "posts", postId);
       await updateDoc(postRef, {
-        rsvpGoing: increment(status === 'going' ? -1 : 0),
-        rsvpInterested: increment(status === 'interested' ? -1 : 0),
+        rsvpGoing: increment(status === "going" ? -1 : 0),
+        rsvpInterested: increment(status === "interested" ? -1 : 0),
       });
       return null;
     }
@@ -1047,10 +1174,14 @@ export const toggleEventRSVP = async (
       status,
       updatedAt: serverTimestamp(),
     });
-    const postRef = doc(db, 'posts', postId);
+    const postRef = doc(db, "posts", postId);
     await updateDoc(postRef, {
-      rsvpGoing: increment(currentStatus === 'going' ? -1 : status === 'going' ? 1 : 0),
-      rsvpInterested: increment(currentStatus === 'interested' ? -1 : status === 'interested' ? 1 : 0),
+      rsvpGoing: increment(
+        currentStatus === "going" ? -1 : status === "going" ? 1 : 0
+      ),
+      rsvpInterested: increment(
+        currentStatus === "interested" ? -1 : status === "interested" ? 1 : 0
+      ),
     });
     return status;
   } else {
@@ -1061,10 +1192,10 @@ export const toggleEventRSVP = async (
       status,
       createdAt: serverTimestamp(),
     });
-    const postRef = doc(db, 'posts', postId);
+    const postRef = doc(db, "posts", postId);
     await updateDoc(postRef, {
-      rsvpGoing: increment(status === 'going' ? 1 : 0),
-      rsvpInterested: increment(status === 'interested' ? 1 : 0),
+      rsvpGoing: increment(status === "going" ? 1 : 0),
+      rsvpInterested: increment(status === "interested" ? 1 : 0),
     });
     return status;
   }
@@ -1079,12 +1210,12 @@ export const toggleEventRSVP = async (
 export const getUserRSVPStatus = async (
   postId: string,
   userId: string
-): Promise<'going' | 'interested' | null> => {
-  const rsvpRef = doc(db, 'posts', postId, 'rsvps', userId);
+): Promise<"going" | "interested" | null> => {
+  const rsvpRef = doc(db, "posts", postId, "rsvps", userId);
   const rsvpDoc = await getDoc(rsvpRef);
 
   if (rsvpDoc.exists()) {
-    return rsvpDoc.data().status as 'going' | 'interested';
+    return rsvpDoc.data().status as "going" | "interested";
   }
 
   return null;
@@ -1095,17 +1226,19 @@ export const getUserRSVPStatus = async (
  * @param postId - The event post ID
  * @returns Object with arrays of user names who RSVP'd
  */
-export const getLatestRSVPs = async (postId: string): Promise<{
+export const getLatestRSVPs = async (
+  postId: string
+): Promise<{
   going: string[];
   interested: string[];
 }> => {
-  const rsvpsRef = collection(db, 'posts', postId, 'rsvps');
+  const rsvpsRef = collection(db, "posts", postId, "rsvps");
 
   // Get going RSVPs
   const goingQuery = query(
     rsvpsRef,
-    where('status', '==', 'going'),
-    orderBy('createdAt', 'desc'),
+    where("status", "==", "going"),
+    orderBy("createdAt", "desc"),
     limit(3)
   );
   const goingSnapshot = await getDocs(goingQuery);
@@ -1120,8 +1253,8 @@ export const getLatestRSVPs = async (postId: string): Promise<{
   // Get interested RSVPs
   const interestedQuery = query(
     rsvpsRef,
-    where('status', '==', 'interested'),
-    orderBy('createdAt', 'desc'),
+    where("status", "==", "interested"),
+    orderBy("createdAt", "desc"),
     limit(3)
   );
   const interestedSnapshot = await getDocs(interestedQuery);
