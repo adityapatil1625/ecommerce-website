@@ -968,6 +968,21 @@ button.categoryChip {
             border-right: 6px solid transparent;
             border-top: 6px solid rgba(0, 0, 0, 0.9);
           }
+
+          // Mobile responsive
+          @media (max-width: 768px) {
+            right: auto;
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 250px;
+            max-width: calc(100vw - 2rem);
+
+            &::after {
+              left: 50%;
+              right: auto;
+              transform: translateX(-50%);
+            }
+          }
         }
       }
     }

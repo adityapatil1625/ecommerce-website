@@ -3,8 +3,8 @@
 .footer {
   position: relative;
   background: linear-gradient(to bottom, $color-white, $color-bg-secondary);
-  margin-top: $spacing-5xl;
-  padding: $spacing-3xl 0 $spacing-xl;
+  margin-top: $spacing-3xl;
+  padding: $spacing-4xl 0 $spacing-xl;
 }
 
 .gradientBar {
@@ -24,6 +24,7 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: $spacing-3xl;
+  padding-top: $spacing-2xl;
   padding-bottom: $spacing-3xl;
   border-bottom: 2px solid $color-bg-tertiary;
 

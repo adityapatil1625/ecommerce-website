@@ -19,7 +19,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="relative bg-white mt-0 pt-2 px-4 pb-20 md:mt-0 md:pt-2 md:pb-6">
+    <footer className="relative bg-white mt-0 pt-3 px-4 pb-20 md:mt-0 md:pt-3 md:pb-6">
       {/* Gradient Border */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-900 via-blue-600 to-blue-400" />
 

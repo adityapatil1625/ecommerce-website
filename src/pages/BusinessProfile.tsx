@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Tag, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Eye } from 'lucide-react';
+import { MapPin, Tag, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Eye, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getBusiness } from '@services/firebase/business';
 import { getUnifiedMarketplaceItems, MarketplaceItem } from '@services/firebase/marketplace';
@@ -22,6 +22,7 @@ const BusinessProfile = () => {
   const [loading, setLoading] = useState(true);
   const [showContactDetails, setShowContactDetails] = useState(false);
   const [selectedTab, setSelectedTab] = useState<OfferingsTab>('products');
+  const [descriptionTooltipId, setDescriptionTooltipId] = useState<string | null>(null);
 
   const currentLanguage = i18n.language as 'en' | 'kn';
 
@@ -85,6 +86,10 @@ const BusinessProfile = () => {
       .substring(0, 2);
   };
 
+  const needsTooltip = (item: MarketplaceItem) => {
+    return item.description && item.description.length > 100;
+  };
+
   const getItemPrice = (item: MarketplaceItem) => {
     if (!item.price) {
       return currentLanguage === 'en' ? 'Contact for price' : 'ಬೆಲೆಗಾಗಿ ಸಂಪರ್ಕಿಸಿ';
@@ -95,9 +100,11 @@ const BusinessProfile = () => {
     }
 
     if (typeof item.price === 'object' && 'min' in item.price && item.price.min !== undefined) {
-      if (item.price.max !== undefined) {
-        return `₹${item.price.min.toLocaleString('en-IN')} - ₹${item.price.max.toLocaleString('en-IN')}`;
+      // Always show range if both min and max exist
+      if (item.price.max && item.price.max > item.price.min) {
+        return `₹${item.price.min.toLocaleString('en-IN')} - ${item.price.max.toLocaleString('en-IN')}`;
       }
+      // If only min or both are same, show single value
       return `₹${item.price.min.toLocaleString('en-IN')}`;
     }
 
@@ -329,52 +336,45 @@ const BusinessProfile = () => {
                         <Package size={48} />
                       </div>
                     )}
-                    {/* Category Badge - Bottom Left */}
-                    {item.categories && item.categories.length > 0 && (
-                      <div className={marketplaceStyles.categoryBadgeImage}>
-                        {item.categories[0]}
-                      </div>
-                    )}
                   </div>
 
                   {/* Content */}
                   <div className={marketplaceStyles.content}>
                     <h3 className={marketplaceStyles.title}>{item.name || item.title}</h3>
 
-                    <p className={marketplaceStyles.description}>
-                      {item.description.length > 100
-                        ? `${item.description.substring(0, 100)}...`
-                        : item.description}
-                    </p>
+                    <div className={marketplaceStyles.descriptionWrapper}>
+                      <p className={marketplaceStyles.description}>
+                        {item.description}
+                      </p>
+                      {needsTooltip(item) && (
+                        <div
+                          className={marketplaceStyles.infoIconWrapper}
+                          onMouseEnter={() => setDescriptionTooltipId(item.id)}
+                          onMouseLeave={() => setDescriptionTooltipId(null)}
+                        >
+                          <Info size={14} className={marketplaceStyles.infoIcon} />
+                          {descriptionTooltipId === item.id && (
+                            <div className={marketplaceStyles.descriptionTooltip}>
+                              <div className={marketplaceStyles.tooltipTitle}>{item.name}</div>
+                              <div className={marketplaceStyles.tooltipDescription}>{item.description}</div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
-                    {(item.inquiryCount || item.views) && (
-                      <div className={marketplaceStyles.meta}>
+                    <div className={marketplaceStyles.footer}>
+                      <div className={marketplaceStyles.price}>{getItemPrice(item)}</div>
+                      {(item.inquiryCount || item.views) && (
                         <div className={marketplaceStyles.views}>
-                          <Eye size={14} />
+                          <Eye size={13} />
                           <span>
                             {item.inquiryCount || item.views}{' '}
                             {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
                           </span>
                         </div>
-                      </div>
-                    )}
-
-                    <div className={marketplaceStyles.footer}>
-                      <div className={marketplaceStyles.price}>{getItemPrice(item)}</div>
+                      )}
                     </div>
-
-                    {item.tags && item.tags.length > 0 && (
-                      <div className={marketplaceStyles.tags}>
-                        {item.tags.slice(0, 3).map((tag, i) => (
-                          <span key={i} className={marketplaceStyles.tag}>
-                            {tag}
-                          </span>
-                        ))}
-                        {item.tags.length > 3 && (
-                          <span className={marketplaceStyles.tag}>+{item.tags.length - 3}</span>
-                        )}
-                      </div>
-                    )}
                   </div>
                 </div>
               ))}
@@ -421,52 +421,45 @@ const BusinessProfile = () => {
                         <Tag size={48} />
                       </div>
                     )}
-                    {/* Category Badge - Bottom Left */}
-                    {item.categories && item.categories.length > 0 && (
-                      <div className={marketplaceStyles.categoryBadgeImage}>
-                        {item.categories[0]}
-                      </div>
-                    )}
                   </div>
 
                   {/* Content */}
                   <div className={marketplaceStyles.content}>
                     <h3 className={marketplaceStyles.title}>{item.name || item.title}</h3>
 
-                    <p className={marketplaceStyles.description}>
-                      {item.description.length > 100
-                        ? `${item.description.substring(0, 100)}...`
-                        : item.description}
-                    </p>
+                    <div className={marketplaceStyles.descriptionWrapper}>
+                      <p className={marketplaceStyles.description}>
+                        {item.description}
+                      </p>
+                      {needsTooltip(item) && (
+                        <div
+                          className={marketplaceStyles.infoIconWrapper}
+                          onMouseEnter={() => setDescriptionTooltipId(item.id)}
+                          onMouseLeave={() => setDescriptionTooltipId(null)}
+                        >
+                          <Info size={14} className={marketplaceStyles.infoIcon} />
+                          {descriptionTooltipId === item.id && (
+                            <div className={marketplaceStyles.descriptionTooltip}>
+                              <div className={marketplaceStyles.tooltipTitle}>{item.name}</div>
+                              <div className={marketplaceStyles.tooltipDescription}>{item.description}</div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
-                    {(item.inquiryCount || item.views) && (
-                      <div className={marketplaceStyles.meta}>
+                    <div className={marketplaceStyles.footer}>
+                      <div className={marketplaceStyles.price}>{getItemPrice(item)}</div>
+                      {(item.inquiryCount || item.views) && (
                         <div className={marketplaceStyles.views}>
-                          <Eye size={14} />
+                          <Eye size={13} />
                           <span>
                             {item.inquiryCount || item.views}{' '}
                             {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
                           </span>
                         </div>
-                      </div>
-                    )}
-
-                    <div className={marketplaceStyles.footer}>
-                      <div className={marketplaceStyles.price}>{getItemPrice(item)}</div>
+                      )}
                     </div>
-
-                    {item.tags && item.tags.length > 0 && (
-                      <div className={marketplaceStyles.tags}>
-                        {item.tags.slice(0, 3).map((tag, i) => (
-                          <span key={i} className={marketplaceStyles.tag}>
-                            {tag}
-                          </span>
-                        ))}
-                        {item.tags.length > 3 && (
-                          <span className={marketplaceStyles.tag}>+{item.tags.length - 3}</span>
-                        )}
-                      </div>
-                    )}
                   </div>
                 </div>
               ))}
