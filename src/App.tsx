@@ -133,8 +133,7 @@ function AppContent() {
               <ProtectedRouteBusiness>
                 <AdminLayout>
                   <Routes>
-                        <Route path="/business-overview" element={ <BusinessDashboard /> } />
-                        <Route path="/businesses-owner" element={<ManageBusiness/>} />
+                        <Route path="/business-overview" element={ <ManageBusiness /> } />
                         <Route path="/business-products" element={<ManageProducts/>} />
                         <Route path="/create-product" element={<CreateProduct/>} />
                         <Route path="/edit-product" element={<EditProduct/>} />
