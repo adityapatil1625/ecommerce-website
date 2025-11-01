@@ -633,7 +633,7 @@ const Marketplace = () => {
                       >
                         <User size={18} />
                         <span>
-                          {currentLanguage === 'en' ? 'Contact Owner' : 'ಮಾಲೀಕರನ್ನು ಸಂಪರ್ಕಿಸಿ'}
+                          {currentLanguage === 'en' ? 'View Owner Details' : 'ಮಾಲೀಕರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ'}
                         </span>
                         {viewingContacts.has(item.id) ? (
                           <ChevronDown size={18} />
