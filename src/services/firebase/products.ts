@@ -12,7 +12,8 @@ import {
       writeBatch,
       limit,
       arrayUnion,
-      Timestamp, // Added for inquiries
+      Timestamp,
+      arrayRemove, // Added for inquiries
 } from "firebase/firestore";
 import { db } from "@config/firebase";
 import { Product, ProductCreateData, ProductUpdateData } from "@/types/product";
@@ -24,6 +25,7 @@ import {
       getBusiness,
       getBusinessesByOwnerId,
 } from "@services/firebase/business";
+import { InquiryType, RatingType } from "@/types/common";
 
 const PRODUCTS_COLLECTION = "products";
 const BUSINESSES_COLLECTION = "businesses";
@@ -96,7 +98,6 @@ export const createProduct = async (
                         average: 0,
                   },
 
-                  inquiryCount: 0,
                   inquiries: [],
 
                   deletedAt: null,
@@ -479,28 +480,163 @@ export const getMarketplaceProducts = async (): Promise<Product[]> => {
 /**
  * Increment product inquiry count and optionally add user to inquiries list
  */
+const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000; // 86,400,000
+
 export const incrementProductInquiry = async (
       productId: string,
-      userId?: string // Optional userId as requested
+      userId?: string // Optional userId
 ): Promise<void> => {
+      // Exit if no user is provided, as we cannot track the inquiry
+      if (!userId) {
+            console.warn("Cannot increment product inquiry without a userId.");
+            return;
+      }
+
       try {
             const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+            const productSnap = await getDoc(productRef);
 
-            // Prepare update payload
-            const updateData: { inquiryCount: any; inquiries?: any } = {
-                  inquiryCount: increment(1),
-            };
-
-            // If userId is provided, add it to the inquiries array
-            if (userId) {
-                  updateData.inquiries = arrayUnion(userId);
+            if (!productSnap.exists()) {
+                  throw new Error("Product not found");
             }
 
-            await updateDoc(productRef, updateData);
+            const productData = productSnap.data();
+            const existingInquiries = (productData.inquiries || []) as InquiryType[];
+
+            // Find the most recent inquiry by this user
+            const lastInquiry = existingInquiries
+                  .filter((inquiry) => inquiry.inquiryBy === userId)
+                  .sort((a, b) => b.inquiryAt.toMillis() - a.inquiryAt.toMillis())[0];
+
+            const now = Timestamp.now().toMillis();
+            let shouldAddInquiry = true;
+
+            if (lastInquiry) {
+                  const lastInquiryTime = lastInquiry.inquiryAt.toMillis();
+                  // Check if the last inquiry was within the last 24 hours
+                  if (now - lastInquiryTime < TWENTY_FOUR_HOURS_MS) {
+                        shouldAddInquiry = false;
+                        console.log(
+                              `User ${userId} already inquired about product ${productId} within the last 24 hours. Skipping update.`
+                        );
+                  }
+            }
+
+            if (shouldAddInquiry) {
+                  const newInquiry: InquiryType = {
+                        inquiryBy: userId,
+                        inquiryAt: Timestamp.now(),
+                  };
+
+                  await updateDoc(productRef, {
+                        // We use arrayUnion to add the new entry. 
+                        // Note: If you were tracking total inquiries, you would add an increment here.
+                        inquiries: arrayUnion(newInquiry),
+                  });
+            }
       } catch (error) {
-            console.error("Error incrementing product inquiry:", error);
+            console.error("Error checking or incrementing product inquiry:", error);
             // Non-critical, so we don't throw
       }
+};
+
+
+// rating the product
+/**
+ * Helper to recalculate the average rating from a list of RatingType
+ * @param ratings The array of RatingType objects.
+ * @returns The new average rating rounded to one decimal place.
+ */
+const recalculateAverageRating = (ratings: RatingType[]): number => {
+  if (ratings.length === 0) return 0;
+  const sum = ratings.reduce((acc, r) => acc + r.rating, 0);
+  // Round to one decimal place (e.g., 4.3)
+  return Math.round((sum / ratings.length) * 10) / 10; 
+};
+
+
+/**
+ * Add a new rating or update an existing one for a product
+ * * Logic:
+ * 1. Fetch the existing product and ratings.
+ * 2. If the user already rated, remove the old RatingType object using arrayRemove.
+ * 3. Add the new RatingType object using arrayUnion.
+ * 4. Recalculate and update the average rating.
+ * All array updates and average updates are done atomically via a batch.
+ */
+export const addOrUpdateProductRating = async (
+  productId: string,
+  userId: string,
+  ratingValue: number
+): Promise<void> => {
+  if (ratingValue < 1 || ratingValue > 5) {
+    throw new Error('Rating value must be between 1 and 5');
+  }
+
+  try {
+    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+    const productSnap = await getDoc(productRef); //
+
+    if (!productSnap.exists()) {
+      throw new Error("Product not found");
+    }
+
+    const product = { id: productSnap.id, ...productSnap.data() } as Product;
+    // Safely access the ratings array
+    const existingRatings: RatingType[] = product.customerRating?.ratings || []; 
+
+    // Find if the user has already rated
+    const existingRating = existingRatings.find(
+      (r) => r.ratingBy === userId
+    );
+
+    const newRating: RatingType = {
+      ratingBy: userId,
+      rating: ratingValue,
+      ratedAt: Timestamp.now(), //
+    };
+
+    let ratingsForCalculation: RatingType[] = [];
+    const batch = writeBatch(db); //
+
+    if (existingRating) {
+      // 1. User has rated before: Remove the old rating object.
+      // Firestore's arrayRemove must match the exact object stored.
+      batch.update(productRef, {
+        'customerRating.ratings': arrayRemove(existingRating),
+      }); //
+
+      // Update the in-memory array for correct average calculation
+      ratingsForCalculation = existingRatings.filter(
+        (r) => r.ratingBy !== userId
+      );
+      ratingsForCalculation.push(newRating);
+
+    } else {
+      // New rating: the list of ratings is simply extended for calculation
+      ratingsForCalculation = [...existingRatings, newRating];
+    }
+    
+    // 2. Add the new/updated rating object to the array. 
+    // This runs after arrayRemove in the batch, ensuring the array is updated.
+    batch.update(productRef, {
+      'customerRating.ratings': arrayUnion(newRating), //
+    });
+
+    // 3. Recalculate and update the average
+    const newAverage = recalculateAverageRating(ratingsForCalculation);
+
+    batch.update(productRef, {
+      'customerRating.average': newAverage, //
+      updatedAt: serverTimestamp(), //
+    });
+    
+    await batch.commit(); //
+
+  } catch (error) {
+    console.error('Error adding/updating product rating:', error);
+    throw error;
+  }
 };
 
 // ==================== ADMIN FUNCTIONS ====================
@@ -532,7 +668,7 @@ export const getProductsAnalytics = async (): Promise<{
             // Calculate total inquiries
             const totalInquiries = products
                   .filter((p) => p.active)
-                  .reduce((sum, p) => sum + (p.inquiryCount || 0), 0);
+                  .reduce((sum, p) => sum + (p.inquiries?.length || 0), 0);
 
             // Get unique categories
             const categories = new Set<string>();

@@ -1,4 +1,4 @@
-import { PriceRange, specificationType, RatingType } from "./product";
+import { PriceRange, specificationType, RatingType, InquiryType } from "./common";
 import { BaseType } from "./core";
 import { BusinessCategory } from "./enums";
 
@@ -17,8 +17,7 @@ export interface Service extends BaseType {
       isEnabled: boolean;
       active: boolean;
 
-      inquiryCount: number;
-      inquiries: string[];
+      inquiries: InquiryType[];
 
       customerRating: {
             ratings: RatingType[];

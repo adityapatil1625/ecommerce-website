@@ -1,20 +1,6 @@
 import { BaseType } from "./core";
 import { BusinessCategory } from "./enums";
-
-export interface PriceRange {
-      min: number;
-      max?: number;
-}
-
-export interface specificationType {
-      key: string;
-      value: string;
-}
-
-export interface RatingType {
-      ratingBy: string;
-      rating: number;
-}
+import { InquiryType, PriceRange, RatingType, specificationType } from "./common";
 
 export interface Product extends BaseType {
       id: string;
@@ -40,8 +26,7 @@ export interface Product extends BaseType {
             average: number; // 4.5
       };
 
-      inquiryCount: number;
-      inquiries: string[];
+      inquiries: InquiryType[];
 
       createdBy: string;
 }
