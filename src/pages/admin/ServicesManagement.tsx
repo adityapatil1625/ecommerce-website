@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, Fragment } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Package,
   Trash2,
@@ -41,6 +42,9 @@ const accordionStyles = `
 `;
 
 const ServicesManagement = () => {
+  const [searchParams] = useSearchParams();
+  const businessIdFromUrl = searchParams.get('business');
+
   const [analytics, setAnalytics] = useState({
     totalServices: 0,
     activeServices: 0,
@@ -63,7 +67,7 @@ const ServicesManagement = () => {
   // Filters and search
   const [searchTerm, setSearchTerm] = useState('');
   const [searchInput, setSearchInput] = useState('');
-  const [selectedBusiness, setSelectedBusiness] = useState<string>('');
+  const [selectedBusiness, setSelectedBusiness] = useState<string>(businessIdFromUrl || '');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedStatus, setSelectedStatus] = useState<boolean | undefined>(undefined);
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'createdAt' | 'updatedAt'>('createdAt');
