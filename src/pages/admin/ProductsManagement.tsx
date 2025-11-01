@@ -11,6 +11,7 @@ import {
   MoreVertical,
   ChevronRight,
   Loader2,
+  ChevronLeft,
 } from "lucide-react";
 import {
   getAdminProducts,
@@ -62,6 +63,7 @@ const ProductsManagement = () => {
   });
   const [loading, setLoading] = useState(true);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState<{ [key: string]: number }>({});
   const [businesses, setBusinesses] = useState<Business[]>([]);
 
   // Filters and search
@@ -631,34 +633,61 @@ const ProductsManagement = () => {
                                   <div className="flex flex-col md:flex-row">
                                     {/* Left Sidebar - Images & Status */}
                                     <div className="md:w-64 bg-gradient-to-br from-gray-50 to-gray-100 p-5 border-r border-gray-200">
-                                      {/* Main Image */}
+                                      {/* Image Carousel */}
                                       {product.images &&
                                       product.images.length > 0 ? (
-                                        <div className="space-y-3">
+                                        <div className="relative group">
                                           <img
-                                            src={product.images[0]}
+                                            src={product.images[currentImageIndex[product.id] || 0]}
                                             alt={product.name}
                                             className="w-full h-52 object-cover rounded-lg shadow-md"
                                           />
-                                          {/* Thumbnail Gallery */}
+
+                                          {/* Navigation Arrows - Only show if more than 1 image */}
                                           {product.images.length > 1 && (
-                                            <div className="grid grid-cols-3 gap-2">
-                                              {product.images
-                                                .slice(1, 4)
-                                                .map((img, idx) => (
-                                                  <img
+                                            <>
+                                              {/* Previous Button */}
+                                              <button
+                                                onClick={() => {
+                                                  const currentIndex = currentImageIndex[product.id] || 0;
+                                                  const newIndex = currentIndex === 0 ? product.images.length - 1 : currentIndex - 1;
+                                                  setCurrentImageIndex(prev => ({...prev, [product.id]: newIndex}));
+                                                }}
+                                                className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                              >
+                                                <ChevronLeft className="w-5 h-5 text-gray-700" />
+                                              </button>
+
+                                              {/* Next Button */}
+                                              <button
+                                                onClick={() => {
+                                                  const currentIndex = currentImageIndex[product.id] || 0;
+                                                  const newIndex = currentIndex === product.images.length - 1 ? 0 : currentIndex + 1;
+                                                  setCurrentImageIndex(prev => ({...prev, [product.id]: newIndex}));
+                                                }}
+                                                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                              >
+                                                <ChevronRight className="w-5 h-5 text-gray-700" />
+                                              </button>
+
+                                              {/* Dots Indicator */}
+                                              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                                                {product.images.map((_, idx) => (
+                                                  <button
                                                     key={idx}
-                                                    src={img}
-                                                    alt={`Thumb ${idx + 2}`}
-                                                    className="w-full h-16 object-cover rounded shadow-sm"
+                                                    onClick={() => {
+                                                      setCurrentImageIndex(prev => ({...prev, [product.id]: idx}));
+                                                    }}
+                                                    className={`rounded-full transition-all ${
+                                                      (currentImageIndex[product.id] || 0) === idx
+                                                        ? 'w-6 h-2 bg-white'
+                                                        : 'w-2 h-2 bg-white/60 hover:bg-white/80'
+                                                    }`}
+                                                    aria-label={`Go to image ${idx + 1}`}
                                                   />
                                                 ))}
-                                              {product.images.length > 4 && (
-                                                <div className="w-full h-16 rounded bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 shadow-sm">
-                                                  +{product.images.length - 4}
-                                                </div>
-                                              )}
-                                            </div>
+                                              </div>
+                                            </>
                                           )}
                                         </div>
                                       ) : (
@@ -844,19 +873,26 @@ const ProductsManagement = () => {
                                             </div>
                                             <div className="grid grid-cols-2 gap-x-6 gap-y-2">
                                               {product.specification.map(
-                                                (spec, idx) => (
-                                                  <div
-                                                    key={idx}
-                                                    className="flex items-start gap-2 text-sm"
-                                                  >
-                                                    <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0"></div>
-                                                    <span className="text-gray-700">
-                                                      {typeof spec === "string"
-                                                        ? spec
-                                                        : `${spec.key}: ${spec.value}`}
-                                                    </span>
-                                                  </div>
-                                                )
+                                                (spec, idx) => {
+                                                  let displayText = '';
+                                                  if (typeof spec === "string") {
+                                                    displayText = spec;
+                                                  } else {
+                                                    const capitalizedKey = spec.key.charAt(0).toUpperCase() + spec.key.slice(1);
+                                                    displayText = `${capitalizedKey}: ${spec.value}`;
+                                                  }
+                                                  return (
+                                                    <div
+                                                      key={idx}
+                                                      className="flex items-start gap-2 text-sm"
+                                                    >
+                                                      <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0"></div>
+                                                      <span className="text-gray-700">
+                                                        {displayText}
+                                                      </span>
+                                                    </div>
+                                                  );
+                                                }
                                               )}
                                             </div>
                                           </div>
