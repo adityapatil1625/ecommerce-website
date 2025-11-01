@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, Eye, Tag, Package, Briefcase, ArrowRight, Phone, Mail, User, ChevronDown, ChevronUp, Building2, X, SlidersHorizontal, TrendingUp, Clock, SortAsc, ExternalLink } from 'lucide-react';
+import { Search, Eye, Tag, Package, Briefcase, ArrowRight, Phone, Mail, User, ChevronDown, ChevronUp, Building2, X, SlidersHorizontal, TrendingUp, Clock, SortAsc, ExternalLink, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getUnifiedMarketplaceItems, MarketplaceItem, recordInquiry, getAllAvailableCategories } from '@services/firebase/marketplace';
 import { getBusiness, getBusinessesByOwnerId } from '@services/firebase/business';
@@ -36,9 +36,46 @@ const Marketplace = () => {
   const [viewingContacts, setViewingContacts] = useState<Set<string>>(new Set());
   const [businessDetails, setBusinessDetails] = useState<Record<string, any>>({});
   const [userHasBusiness, setUserHasBusiness] = useState(false);
+  const [descriptionTooltipId, setDescriptionTooltipId] = useState<string | null>(null);
   const observerTarget = useRef(null);
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const sortDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Helper function to check if text is truncated
+  const isTextTruncated = (text: string, maxLines: number, fontSize: number, lineHeight: number, maxWidth: number) => {
+    // Create a temporary element to measure text
+    const temp = document.createElement('div');
+    temp.style.position = 'absolute';
+    temp.style.visibility = 'hidden';
+    temp.style.width = `${maxWidth}px`;
+    temp.style.fontSize = `${fontSize}rem`;
+    temp.style.lineHeight = `${lineHeight}`;
+    temp.style.wordWrap = 'break-word';
+    temp.textContent = text;
+    document.body.appendChild(temp);
+
+    const height = temp.offsetHeight;
+    const maxHeight = fontSize * lineHeight * maxLines * 16; // Convert rem to px (assuming 16px base)
+
+    document.body.removeChild(temp);
+    return height > maxHeight;
+  };
+
+  const needsTooltip = (item: MarketplaceItem) => {
+    // Approximate card width (accounting for padding)
+    const cardWidth = 250; // Based on grid minmax
+    const contentPadding = 24; // 0.75rem * 2 = 1.5rem = 24px
+    const iconSpace = 18; // Info icon + gap
+    const maxWidth = cardWidth - contentPadding - iconSpace;
+
+    // Check if title is truncated (1 line, 0.9375rem, 1.3 line-height)
+    const titleTruncated = isTextTruncated(item.name, 1, 0.9375, 1.3, maxWidth);
+
+    // Check if description is truncated (2 lines, 0.8125rem, 1.4 line-height)
+    const descTruncated = isTextTruncated(item.description, 2, 0.8125, 1.4, maxWidth);
+
+    return titleTruncated || descTruncated;
+  };
 
   const currentLanguage = i18n.language as 'en' | 'kn';
 
@@ -176,7 +213,7 @@ const Marketplace = () => {
     if (typeof item.price === 'object' && 'min' in item.price) {
       // Always show range if both min and max exist
       if (item.price.max && item.price.max > item.price.min) {
-        return `₹${item.price.min.toLocaleString('en-IN')} - ₹${item.price.max.toLocaleString('en-IN')}`;
+        return `₹${item.price.min.toLocaleString('en-IN')} - ${item.price.max.toLocaleString('en-IN')}`;
       }
       // If only min or both are same, show single value
       return `₹${item.price.min.toLocaleString('en-IN')}`;
@@ -553,13 +590,6 @@ const Marketplace = () => {
                                 {getBusinessInitials(item.name)}
                               </div>
                             )}
-
-                            {/* Category Badge - Bottom Left */}
-                            {item.categories && item.categories.length > 0 && (
-                              <div className={styles.categoryBadgeImage}>
-                                {item.categories[0]}
-                              </div>
-                            )}
                           </div>
 
                           {/* Content */}
@@ -579,7 +609,26 @@ const Marketplace = () => {
                               </Link>
                             </div>
 
-                            <p className={styles.description}>{item.description}</p>
+                            <div className={styles.descriptionWrapper}>
+                              <p className={styles.description}>
+                                {item.description}
+                              </p>
+                              {needsTooltip(item) && (
+                                <div
+                                  className={styles.infoIconWrapper}
+                                  onMouseEnter={() => setDescriptionTooltipId(item.id)}
+                                  onMouseLeave={() => setDescriptionTooltipId(null)}
+                                >
+                                  <Info size={14} className={styles.infoIcon} />
+                                  {descriptionTooltipId === item.id && (
+                                    <div className={styles.descriptionTooltip}>
+                                      <div className={styles.tooltipTitle}>{item.name}</div>
+                                      <div className={styles.tooltipDescription}>{item.description}</div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </>
                       ) : (
@@ -593,13 +642,6 @@ const Marketplace = () => {
                                 <Package size={48} />
                               </div>
                             )}
-
-                            {/* Category Badge - Bottom Left */}
-                            {item.categories && item.categories.length > 0 && (
-                              <div className={styles.categoryBadgeImage}>
-                                {item.categories[0]}
-                              </div>
-                            )}
                           </div>
 
                           {/* Content */}
@@ -607,40 +649,39 @@ const Marketplace = () => {
                             {/* Product/Service Card - No clickable title */}
                             <h3 className={styles.title}>{item.name}</h3>
 
-                            <p className={styles.description}>
-                              {item.description.length > 100
-                                ? `${item.description.substring(0, 100)}...`
-                                : item.description}
-                            </p>
+                            <div className={styles.descriptionWrapper}>
+                              <p className={styles.description}>
+                                {item.description}
+                              </p>
+                              {needsTooltip(item) && (
+                                <div
+                                  className={styles.infoIconWrapper}
+                                  onMouseEnter={() => setDescriptionTooltipId(item.id)}
+                                  onMouseLeave={() => setDescriptionTooltipId(null)}
+                                >
+                                  <Info size={14} className={styles.infoIcon} />
+                                  {descriptionTooltipId === item.id && (
+                                    <div className={styles.descriptionTooltip}>
+                                      <div className={styles.tooltipTitle}>{item.name}</div>
+                                      <div className={styles.tooltipDescription}>{item.description}</div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
 
-                            {(item.inquiryCount || item.views) && (
-                              <div className={styles.meta}>
+                            <div className={styles.footer}>
+                              <div className={styles.price}>{getItemPrice(item)}</div>
+                              {(item.inquiryCount || item.views) && (
                                 <div className={styles.views}>
-                                  <Eye size={14} />
+                                  <Eye size={13} />
                                   <span>
                                     {item.inquiryCount || item.views}{' '}
                                     {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
                                   </span>
                                 </div>
-                              </div>
-                            )}
-
-                            <div className={styles.footer}>
-                              <div className={styles.price}>{getItemPrice(item)}</div>
+                              )}
                             </div>
-
-                            {item.tags && item.tags.length > 0 && (
-                              <div className={styles.tags}>
-                                {item.tags.slice(0, 3).map((tag, i) => (
-                                  <span key={i} className={styles.tag}>
-                                    {tag}
-                                  </span>
-                                ))}
-                                {item.tags.length > 3 && (
-                                  <span className={styles.tag}>+{item.tags.length - 3}</span>
-                                )}
-                              </div>
-                            )}
                           </div>
                         </>
                       )}

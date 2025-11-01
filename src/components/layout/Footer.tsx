@@ -87,7 +87,7 @@ const Footer = () => {
 
         {/* Divider */}
         <div className="flex justify-center mt-2">
-          <div className="border-b border-gray-200 w-1/2 md:w-1/3"></div>
+          <div className="border-b border-gray-200 opacity-30 w-1/2 md:w-1/3"></div>
         </div>
 
         {/* Copyright - Below HR */}
