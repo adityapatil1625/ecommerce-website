@@ -27,7 +27,6 @@ const CreateListing = lazy(() => import('@pages/CreateListing'));
 const RegisterBusiness = lazy(() => import('@/pages/business-owner/RegisterBusiness'));
 const BusinessDashboard = lazy(() => import('@pages/BusinessDashboard'));
 const Profile = lazy(() => import('@pages/Profile'));
-const Login = lazy(() => import('@pages/Login'));
 const CreatePost = lazy(() => import('@pages/CreatePost'));
 const Search = lazy(() => import('@pages/Search'));
 const UserProfile = lazy(() => import('@pages/UserProfile'));
@@ -120,7 +119,6 @@ function AppContent() {
                   <Route path="/marketplace/create" element={<CreateListing />} />
                   <Route path="/business" element={<Navigate to="/business/dashboard" replace />} />
                   <Route path="/business/register" element={<RegisterBusiness />} />
-                  <Route path="/login" element={<Login />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/create-post" element={<CreatePost />} />
                 </Routes>
