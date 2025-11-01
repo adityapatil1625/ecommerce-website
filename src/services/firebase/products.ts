@@ -455,6 +455,28 @@ export const getAllProducts = async (
 };
 
 /**
+ * Get all enabled and active products for public marketplace
+ */
+export const getMarketplaceProducts = async (): Promise<Product[]> => {
+      try {
+            const q = query(
+                  collection(db, PRODUCTS_COLLECTION),
+                  where("active", "==", true),
+                  where("isEnabled", "==", true),
+                  where("isAvailable", "==", true),
+                  orderBy("createdAt", "desc")
+            );
+            const snapshot = await getDocs(q);
+            return snapshot.docs.map(
+                  (doc) => ({ id: doc.id, ...doc.data() } as Product)
+            );
+      } catch (error) {
+            console.error("Error getting marketplace products:", error);
+            throw error;
+      }
+};
+
+/**
  * Increment product inquiry count and optionally add user to inquiries list
  */
 export const incrementProductInquiry = async (
