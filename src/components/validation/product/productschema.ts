@@ -47,8 +47,8 @@ export const productSchema = z.object({
     .array(z.enum(BusinessCategory), {
       message: "Invalid category.",
     })
-    .min(1, "Please select at least one category.")
-    .max(5, "You can select a maximum of 5 categories."),
+    .length(1, "Please select only one category."),
+
 
   tags: z
     .array(
