@@ -188,14 +188,13 @@ const Marketplace = () => {
     return labels[sort];
   };
 
-  const getTypeCounts = () => {
-    const counts = {
-      all: items.length,
-      product: items.filter(i => i.type === 'product').length,
-      service: items.filter(i => i.type === 'service').length,
-      business: items.filter(i => i.type === 'business').length,
-    };
-    return counts;
+
+  const getBusinessInitials = (businessName: string) => {
+    return businessName
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase())
+      .join('')
+      .substring(0, 2);
   };
 
   const handleViewContact = async (item: MarketplaceItem, e: React.MouseEvent) => {
@@ -220,16 +219,18 @@ const Marketplace = () => {
     }
 
     try {
-      // Record inquiry (only first time)
+      // Record inquiry (only for products and services)
       if (item.type === 'product' || item.type === 'service') {
         await recordInquiry(item.id, item.type, user.uid, user.displayName || 'Anonymous');
+
+        // Fetch business details if not already cached
+        if (item.businessId && !businessDetails[item.businessId]) {
+          const business = await getBusiness(item.businessId);
+          setBusinessDetails(prev => ({ ...prev, [item.businessId!]: business }));
+        }
       }
 
-      // Fetch business details if not already cached
-      if (item.businessId && !businessDetails[item.businessId]) {
-        const business = await getBusiness(item.businessId);
-        setBusinessDetails(prev => ({ ...prev, [item.businessId!]: business }));
-      }
+      // For businesses, contact details are in originalData, no need to fetch
 
       // Mark as viewing
       setViewingContacts(prev => new Set(prev).add(item.id));
@@ -517,79 +518,102 @@ const Marketplace = () => {
                       <div className={styles.imageContainer}>
                         {item.images.length > 0 ? (
                           <img src={item.images[0]} alt={item.name} className={styles.image} />
+                        ) : item.type === 'business' ? (
+                          <div className={styles.businessInitials}>
+                            {getBusinessInitials(item.name)}
+                          </div>
                         ) : (
                           <div className={styles.noImage}>
-                            {item.type === 'business' ? <Briefcase size={48} /> : <Package size={48} />}
+                            <Package size={48} />
                           </div>
                         )}
-                        {/* Type Badge */}
-                        <div className={`${styles.typeBadge} ${typeBadge.color}`}>
+
+                        {/* Type Badge - Position based on type */}
+                        <div className={`${styles.typeBadge} ${typeBadge.color} ${item.type === 'business' ? styles.typeBadgeLeft : ''}`}>
                           {typeBadge.label}
                         </div>
+
+                        {/* Category Badge - Bottom Left */}
+                        {item.categories && item.categories.length > 0 && (
+                          <div className={styles.categoryBadgeImage}>
+                            {item.categories[0]}
+                          </div>
+                        )}
                       </div>
 
                       {/* Content */}
                       <div className={styles.content}>
-                        {item.categories && item.categories.length > 0 && (
-                          <span className={styles.category}>{item.categories[0]}</span>
-                        )}
+                        {item.type === 'business' ? (
+                          <>
+                            {/* Business Card - Simple */}
+                            <h3 className={styles.title}>
+                              {item.name}
+                              <svg className={styles.verifiedCheckmark} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                              </svg>
+                            </h3>
 
-                        <h3 className={styles.title}>{item.name || item.title}</h3>
+                            <p className={styles.description}>{item.description}</p>
+                          </>
+                        ) : (
+                          <>
+                            {/* Product/Service Card - Full details */}
+                            <h3 className={styles.title}>{item.name || item.title}</h3>
 
-                        <p className={styles.description}>
-                          {item.description.length > 100
-                            ? `${item.description.substring(0, 100)}...`
-                            : item.description}
-                        </p>
+                            <p className={styles.description}>
+                              {item.description.length > 100
+                                ? `${item.description.substring(0, 100)}...`
+                                : item.description}
+                            </p>
 
-                        {(item.inquiryCount || item.views) && (
-                          <div className={styles.meta}>
-                            <div className={styles.views}>
-                              <Eye size={14} />
-                              <span>
-                                {item.inquiryCount || item.views}{' '}
-                                {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-
-                        <div className={styles.footer}>
-                          <div className={styles.price}>{getItemPrice(item)}</div>
-                        </div>
-
-                        {item.tags && item.tags.length > 0 && (
-                          <div className={styles.tags}>
-                            {item.tags.slice(0, 3).map((tag, i) => (
-                              <span key={i} className={styles.tag}>
-                                {tag}
-                              </span>
-                            ))}
-                            {item.tags.length > 3 && (
-                              <span className={styles.tag}>+{item.tags.length - 3}</span>
+                            {(item.inquiryCount || item.views) && (
+                              <div className={styles.meta}>
+                                <div className={styles.views}>
+                                  <Eye size={14} />
+                                  <span>
+                                    {item.inquiryCount || item.views}{' '}
+                                    {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
+                                  </span>
+                                </div>
+                              </div>
                             )}
-                          </div>
+
+                            <div className={styles.footer}>
+                              <div className={styles.price}>{getItemPrice(item)}</div>
+                            </div>
+
+                            {item.tags && item.tags.length > 0 && (
+                              <div className={styles.tags}>
+                                {item.tags.slice(0, 3).map((tag, i) => (
+                                  <span key={i} className={styles.tag}>
+                                    {tag}
+                                  </span>
+                                ))}
+                                {item.tags.length > 3 && (
+                                  <span className={styles.tag}>+{item.tags.length - 3}</span>
+                                )}
+                              </div>
+                            )}
+                          </>
                         )}
                       </div>
                       </Link>
 
-                      {/* View Contact Button - Only for Products & Services */}
-                      {(item.type === 'product' || item.type === 'service') && (
-                        <>
-                          <button
-                            onClick={(e) => handleViewContact(item, e)}
-                            className={`${styles.viewContactButton} ${viewingContacts.has(item.id) ? styles.active : ''}`}
-                          >
-                            <User size={18} />
-                            <span>
-                              {currentLanguage === 'en' ? 'Contact Owner' : 'ಮಾಲೀಕರನ್ನು ಸಂಪರ್ಕಿಸಿ'}
-                            </span>
-                            {viewingContacts.has(item.id) ? (
-                              <ChevronDown size={18} />
-                            ) : (
-                              <ChevronUp size={18} />
-                            )}
-                          </button>
+                      {/* View Contact Button - For all types */}
+                      <button
+                        onClick={(e) => handleViewContact(item, e)}
+                        className={`${styles.viewContactButton} ${viewingContacts.has(item.id) ? styles.active : ''}`}
+                      >
+                        <User size={18} />
+                        <span>
+                          {currentLanguage === 'en' ? 'Contact Owner' : 'ಮಾಲೀಕರನ್ನು ಸಂಪರ್ಕಿಸಿ'}
+                        </span>
+                        {viewingContacts.has(item.id) ? (
+                          <ChevronDown size={18} />
+                        ) : (
+                          <ChevronUp size={18} />
+                        )}
+                      </button>
 
                           {/* Contact Details Overlay */}
                           <AnimatePresence mode="wait">
@@ -637,7 +661,58 @@ const Marketplace = () => {
                                     <X size={20} />
                                   </button>
                                 </div>
-                              {item.businessId && businessDetails[item.businessId] && (
+                              {/* For businesses, show contact details directly from originalData */}
+                              {item.type === 'business' && item.originalData && (
+                                <div className={styles.contactInfo}>
+                                  {/* Owner Name - icon only */}
+                                  <div className={styles.contactItem}>
+                                    <User size={16} />
+                                    <span className={styles.contactValue}>
+                                      {item.originalData.ownerName}
+                                    </span>
+                                  </div>
+
+                                  {/* Phone Numbers - comma separated */}
+                                  <div className={styles.contactItem}>
+                                    <Phone size={16} />
+                                    <span className={styles.contactValue}>
+                                      {(() => {
+                                        const business = item.originalData;
+                                        const phones = new Set<string>();
+
+                                        // Add all available phone numbers
+                                        if (business.ownerPhone) phones.add(business.ownerPhone);
+                                        if (business.contact?.phone) phones.add(business.contact.phone);
+                                        if (business.contact?.whatsapp) phones.add(business.contact.whatsapp);
+
+                                        const phoneList = Array.from(phones);
+
+                                        return phoneList.map((phone, index) => (
+                                          <span key={phone}>
+                                            <a href={`tel:${phone}`}>{phone}</a>
+                                            {index < phoneList.length - 1 && ', '}
+                                          </span>
+                                        ));
+                                      })()}
+                                    </span>
+                                  </div>
+
+                                  {/* Email - icon only */}
+                                  {item.originalData.contact?.email && (
+                                    <div className={styles.contactItem}>
+                                      <Mail size={16} />
+                                      <span className={styles.contactValue}>
+                                        <a href={`mailto:${item.originalData.contact.email}`}>
+                                          {item.originalData.contact.email}
+                                        </a>
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* For products/services, show business details */}
+                              {item.type !== 'business' && item.businessId && businessDetails[item.businessId] && (
                                 <div className={styles.contactInfo}>
                                   {/* Business Name - with title */}
                                   <div className={styles.contactItem}>
@@ -702,8 +777,6 @@ const Marketplace = () => {
                               </motion.div>
                             )}
                           </AnimatePresence>
-                        </>
-                      )}
                     </div>
                   </motion.div>
                 );

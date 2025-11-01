@@ -32,6 +32,7 @@
     gap: 0.25rem;
     padding: 0.25rem;
     background: #f1f5f9;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
 
     .typeTab {
@@ -668,6 +669,20 @@ button.categoryChip {
       color: #d1d5db;
     }
 
+    .businessInitials {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      color: #ffffff;
+      font-size: 4rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
     .soldBadge {
       position: absolute;
       top: 0.75rem;
@@ -684,13 +699,65 @@ button.categoryChip {
     .typeBadge {
       position: absolute;
       top: 0.75rem;
-      left: 0.75rem;
+      right: 0.75rem;
       padding: 0.375rem 0.75rem;
       border-radius: 6px;
       font-weight: 600;
       font-size: 0.75rem;
       letter-spacing: 0.025em;
       backdrop-filter: blur(8px);
+
+      &.typeBadgeLeft {
+        right: auto;
+        left: 0.75rem;
+      }
+    }
+
+    .verifiedBadgeIcon {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.4), 0 0 0 2px rgba(255, 255, 255, 0.8);
+      z-index: 2;
+      animation: pulse 2s ease-in-out infinite;
+
+      svg {
+        width: 24px;
+        height: 24px;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    .categoryBadgeImage {
+      position: absolute;
+      bottom: 0.5rem;
+      left: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(8px);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
   }
 
@@ -714,6 +781,46 @@ button.categoryChip {
       margin-bottom: 0.75rem;
     }
 
+    .businessHeader {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .verifiedBadge {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+      flex-shrink: 0;
+
+      .verifiedIcon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        background: #16a34a;
+        color: white;
+        border-radius: 50%;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .verifiedText {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: #16a34a;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+      }
+    }
+
     .title {
       font-size: 1.125rem;
       font-weight: 700;
@@ -724,6 +831,16 @@ button.categoryChip {
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+
+      .verifiedCheckmark {
+        width: 1em;
+        height: 1em;
+        margin-left: 0.5rem;
+        flex-shrink: 0;
+        vertical-align: middle;
+        display: inline-block;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+      }
     }
 
     .description {

@@ -519,35 +519,49 @@ export const getUnifiedMarketplaceItems = async (options?: {
         // Simplified query to avoid index requirement - filter in memory
         const businessesQuery = query(
           collection(db, BUSINESSES_COLLECTION),
-          where('isVerified', '==', true)
+          where('isActive', '==', true)
         );
         const businessesSnapshot = await getDocs(businessesQuery);
+        console.log('Businesses fetched:', businessesSnapshot.size);
 
         businessesSnapshot.docs.forEach((docSnap) => {
           const business = { id: docSnap.id, ...docSnap.data() } as Business;
 
-          // Filter in memory
-          if (!business.isActive) return;
+          // Filter in memory - only show verified and active businesses
+          if (business.status !== 'verified' || !business.isActive) {
+            console.log(`Skipping business ${business.businessName}: status=${business.status}, isActive=${business.isActive}`);
+            return;
+          }
 
-          // Use approvedCategories if available, fallback to category
-          const businessCategories = business.approvedCategories && business.approvedCategories.length > 0
-            ? business.approvedCategories
-            : (business.category ? [business.category] : []);
+          // Use approvedCategories if available
+          const businessCategories = business.approvedCategories || [];
+
+          // Build full address
+          const addressParts = [
+            business.address?.street,
+            business.address?.area,
+            business.address?.town,
+            business.address?.city,
+            business.address?.state,
+            business.address?.pincode
+          ].filter(Boolean);
+          const fullAddress = addressParts.join(', ') || 'Verified business in Humnabad';
 
           allItems.push({
             id: business.id,
             type: 'business',
             name: business.businessName,
-            description: business.description || business.businessDescription || '',
-            images: business.images || [],
+            description: fullAddress,
+            images: [],
             categories: businessCategories,
-            tags: business.tags || [],
-            location: business.address?.village || 'Unknown Location',
+            tags: [],
+            location: fullAddress,
             createdAt: business.createdAt,
             isAvailable: business.isActive,
             originalData: business,
           });
         });
+        console.log('Business items added:', allItems.filter(i => i.type === 'business').length);
       } catch (error) {
         console.error('Error fetching businesses:', error);
       }
@@ -686,11 +700,9 @@ export const getAllAvailableCategories = async (): Promise<string[]> => {
     businessesSnapshot.docs.forEach((doc) => {
       const data = doc.data();
       // Only include from verified and active businesses
-      if (data.isVerified && data.isActive) {
-        // Use approvedCategories if available, fallback to category
-        const categories = data.approvedCategories && data.approvedCategories.length > 0
-          ? data.approvedCategories
-          : (data.category ? [data.category] : []);
+      if (data.status === 'verified' && data.isActive) {
+        // Use approvedCategories
+        const categories = data.approvedCategories || [];
         categories.forEach((cat: string) => categoriesSet.add(cat));
       }
     });
