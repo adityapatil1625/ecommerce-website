@@ -183,7 +183,6 @@ const UserProfile = () => {
           });
 
         setPosts(userPosts.map(convertPostToFeed));
-        console.log(`Found ${userPosts.length} posts for user ${userId}`);
       } catch (err) {
         console.error('Error fetching user posts:', err);
       } finally {

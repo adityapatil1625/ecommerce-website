@@ -321,36 +321,32 @@ const Marketplace = () => {
               onClick={() => setSelectedType('all')}
               className={`${styles.typeTab} ${selectedType === 'all' ? styles.active : ''}`}
               title={currentLanguage === 'en' ? 'All' : 'ಎಲ್ಲಾ'}
-              style={selectedType === 'all' ? { color: '#ffffff' } : {}}
             >
-              <span className={styles.tabLabel} style={selectedType === 'all' ? { color: '#ffffff' } : {}}>All</span>
+              <span className={styles.tabLabel}>All</span>
             </button>
             <button
               onClick={() => setSelectedType('product')}
               className={`${styles.typeTab} ${selectedType === 'product' ? styles.active : ''}`}
               title={currentLanguage === 'en' ? 'Products' : 'ಉತ್ಪನ್ನಗಳು'}
-              style={selectedType === 'product' ? { color: '#ffffff' } : {}}
             >
-              <Package size={16} style={selectedType === 'product' ? { color: '#ffffff' } : {}} />
-              <span className={styles.tabLabel} style={selectedType === 'product' ? { color: '#ffffff' } : {}}>Products</span>
+              <Package size={16} />
+              <span className={styles.tabLabel}>Products</span>
             </button>
             <button
               onClick={() => setSelectedType('service')}
               className={`${styles.typeTab} ${selectedType === 'service' ? styles.active : ''}`}
               title={currentLanguage === 'en' ? 'Services' : 'ಸೇವೆಗಳು'}
-              style={selectedType === 'service' ? { color: '#ffffff' } : {}}
             >
-              <Tag size={16} style={selectedType === 'service' ? { color: '#ffffff' } : {}} />
-              <span className={styles.tabLabel} style={selectedType === 'service' ? { color: '#ffffff' } : {}}>Services</span>
+              <Tag size={16} />
+              <span className={styles.tabLabel}>Services</span>
             </button>
             <button
               onClick={() => setSelectedType('business')}
               className={`${styles.typeTab} ${selectedType === 'business' ? styles.active : ''}`}
               title={currentLanguage === 'en' ? 'Businesses' : 'ವ್ಯಾಪಾರಗಳು'}
-              style={selectedType === 'business' ? { color: '#ffffff' } : {}}
             >
-              <Briefcase size={16} style={selectedType === 'business' ? { color: '#ffffff' } : {}} />
-              <span className={styles.tabLabel} style={selectedType === 'business' ? { color: '#ffffff' } : {}}>Businesses</span>
+              <Briefcase size={16} />
+              <span className={styles.tabLabel}>Businesses</span>
             </button>
           </div>
         </div>
@@ -365,8 +361,8 @@ const Marketplace = () => {
                 type="text"
                 placeholder={
                   currentLanguage === 'en'
-                    ? 'Search...'
-                    : 'ಹುಡುಕಿ...'
+                    ? 'Search by name, tags...'
+                    : 'ಹೆಸರು, ಟ್ಯಾಗ್‌ಗಳ ಮೂಲಕ ಹುಡುಕಿ...'
                 }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -508,7 +504,6 @@ const Marketplace = () => {
             <div className={styles.listingsGrid}>
               {items.map((item, index) => {
                 const typeBadge = getItemTypeBadge(item.type);
-                console.log('Rendering item:', item.id, 'Type:', item.type, 'BusinessId:', item.businessId);
                 return (
                   <motion.div
                     key={`${item.type}-${item.id}`}
