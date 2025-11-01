@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import styles from './FloatingActionButton.module.scss';
-import { PostType } from '@/types/feed';
+import { PostType } from '@/types/enums';
 
 
 const FloatingActionButton = () => {

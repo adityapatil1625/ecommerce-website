@@ -6,6 +6,7 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  addDoc,
   query,
   where,
   orderBy,
@@ -25,6 +26,7 @@ import {
   UpdateListingData,
 } from "@/types/marketplace";
 import { BusinessStatus, UserRole, UserStatus, VerificationType } from "@/types/enums";
+import { SharePlatform } from "@/types/feed";
 
 // ========== HELPER FUNCTIONS ==========
 
@@ -1267,4 +1269,155 @@ export const getLatestRSVPs = async (
   });
 
   return { going, interested };
+};
+
+// ========== SHARE OPERATIONS ==========
+
+/**
+ * Track post share - increments share count and adds to shares subcollection
+ * @param postId - The post ID
+ * @param userId - The user ID who shared the post
+ * @param userName - The user name who shared the post
+ * @param platform - The platform used for sharing (SharePlatform enum)
+ * @returns boolean - true if successfully tracked
+ */
+export const trackPostShare = async (
+  postId: string,
+  userId: string,
+  userName: string,
+  platform: SharePlatform
+): Promise<boolean> => {
+  try {
+    const postRef = doc(db, 'posts', postId);
+    const sharesRef = collection(db, 'posts', postId, 'shares');
+
+    // Check if user already shared on this platform
+    const existingShareQuery = query(
+      sharesRef,
+      where('userId', '==', userId),
+      where('platform', '==', platform),
+      limit(1)
+    );
+    const existingShareSnapshot = await getDocs(existingShareQuery);
+
+    if (!existingShareSnapshot.empty) {
+      // User already shared on this platform - just update the timestamp and count
+      const existingShareDoc = existingShareSnapshot.docs[0];
+      await updateDoc(doc(db, 'posts', postId, 'shares', existingShareDoc.id), {
+        createdAt: serverTimestamp(), // Update to latest share time
+        shareCount: increment(1), // Track how many times they shared
+      });
+    } else {
+      // First time sharing on this platform - create new record
+      await addDoc(sharesRef, {
+        userId,
+        userName,
+        platform,
+        createdAt: serverTimestamp(),
+        shareCount: 1,
+      });
+    }
+
+    // Always update the total share count in post document
+    const platformField = `share.${platform}Count`;
+    await updateDoc(postRef, {
+      'share.totalCount': increment(1),
+      [platformField]: increment(1),
+      shares: increment(1), // Keep backward compatibility
+    });
+
+    return true;
+  } catch (error) {
+    console.error('Error tracking post share:', error);
+    return false;
+  }
+};
+
+/**
+ * Get all sharers for a post (with platform filter)
+ * @param postId - The post ID
+ * @param platform - Optional platform filter (SharePlatform enum or 'all')
+ * @returns Array of sharers with their info
+ */
+export const getAllSharers = async (
+  postId: string,
+  platform?: SharePlatform | 'all'
+) => {
+  try {
+    const sharesRef = collection(db, 'posts', postId, 'shares');
+
+    // Always fetch all shares first, then filter on client side if needed
+    // This avoids Firestore composite index issues
+    const q = query(sharesRef, orderBy('createdAt', 'desc'));
+
+    const querySnapshot = await getDocs(q);
+
+    const allSharers: Array<{
+      uid: string;
+      name: string;
+      photoURL: string | null;
+      platform: SharePlatform;
+      createdAt: any;
+    }> = [];
+
+    // Fetch all user photos in parallel for better performance
+    const userPhotoCache: Record<string, string | null> = {};
+
+    for (const docSnap of querySnapshot.docs) {
+      const data = docSnap.data();
+
+      // Fetch user photo only if not in cache
+      if (!(data.userId in userPhotoCache)) {
+        const userDoc = await getDoc(doc(db, 'users', data.userId));
+        const userData = userDoc.exists() ? userDoc.data() : null;
+        userPhotoCache[data.userId] = userData?.photoURL || null;
+      }
+
+      allSharers.push({
+        uid: data.userId,
+        name: data.userName,
+        photoURL: userPhotoCache[data.userId],
+        platform: data.platform as SharePlatform,
+        createdAt: data.createdAt,
+      });
+    }
+
+    // Filter on client side if specific platform requested
+    const filteredSharers = platform && platform !== 'all'
+      ? allSharers.filter(sharer => sharer.platform === platform)
+      : allSharers;
+
+    return filteredSharers;
+  } catch (error) {
+    console.error('Error getting sharers:', error);
+    return [];
+  }
+};
+
+/**
+ * Get share data for a post
+ * @param postId - The post ID
+ * @returns ShareData object with platform counts
+ */
+export const getPostShareData = async (postId: string) => {
+  try {
+    const postRef = doc(db, 'posts', postId);
+    const postDoc = await getDoc(postRef);
+
+    if (!postDoc.exists()) {
+      return null;
+    }
+
+    const postData = postDoc.data();
+    return postData.share || {
+      totalCount: 0,
+      whatsappCount: 0,
+      instagramCount: 0,
+      facebookCount: 0,
+      linkCopyCount: 0,
+    };
+  } catch (error) {
+    console.error('Error getting share data:', error);
+    return null;
+  }
 };

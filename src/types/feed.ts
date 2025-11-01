@@ -1,10 +1,8 @@
 import { Timestamp } from 'firebase/firestore';
+import { SharePlatform } from './enums';
 
-export enum PostType {
-  POST = 'post',
-  EVENT = 'event',
-  ANNOUNCEMENT = 'announcement',
-}
+// Re-export for backward compatibility
+export { SharePlatform };
 
 export type FeedType = 'text' | 'image' | 'video' | 'event' | 'announcement';
 export type FeedCategory = 'post' | 'event' | 'announcement';
@@ -48,6 +46,14 @@ export interface AnnouncementDetails {
   isRead?: boolean;
 }
 
+export interface ShareData {
+  totalCount: number;
+  whatsappCount: number;
+  instagramCount: number;
+  facebookCount: number;
+  copyCount: number;
+}
+
 export interface FeedPost {
   id: string;
   type: FeedType;
@@ -63,6 +69,7 @@ export interface FeedPost {
   likes: number;
   comments: number;
   shares: number;
+  share?: ShareData; // Share tracking with count and userIds
   isVerified?: boolean; // For official announcements
   isPinned?: boolean;
 
@@ -94,5 +101,15 @@ export interface EventRSVP {
   userId: string;
   userName: string;
   status: 'going' | 'interested';
+  createdAt: Timestamp;
+}
+
+// Share tracking
+export interface ShareRecord {
+  id: string;
+  feedId: string;
+  userId: string;
+  userName: string;
+  platform: SharePlatform;
   createdAt: Timestamp;
 }

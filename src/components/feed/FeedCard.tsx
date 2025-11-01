@@ -4,22 +4,22 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import {
   Heart,
-  Send,
   MapPin,
   BadgeCheck,
   Calendar,
   Megaphone,
   ChevronLeft,
   ChevronRight,
-  Copy,
-  Facebook,
 } from 'lucide-react';
-import type { FeedPost } from '@/types/feed';
-import { togglePostLike, isPostLiked, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus } from '@services/firebase/firestore';
+import type { FeedPost, SharePlatform } from '@/types/feed';
+import { togglePostLike, isPostLiked, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus, trackPostShare } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
 import EventCard from './EventCard';
 import AnnouncementCard from './AnnouncementCard';
 import LikesModal from './LikesModal';
+import SharesModal from './SharesModal';
+import ShareButton from './ShareButton';
+import SharePopup from './SharePopup';
 import styles from './FeedCard.module.scss';
 
 interface FeedCardProps {
@@ -44,8 +44,10 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showFullContent, setShowFullContent] = useState(false);
   const [showLikesModal, setShowLikesModal] = useState(false);
-  const [showShareMenu, setShowShareMenu] = useState(false);
-  const shareMenuRef = useRef<HTMLDivElement>(null);
+  const [showSharesModal, setShowSharesModal] = useState(false);
+  const [showSharePopup, setShowSharePopup] = useState(false);
+  const [shareCount, setShareCount] = useState(feed.shares || 0);
+  const shareButtonRef = useRef<HTMLDivElement>(null);
 
   // RSVP states for events
   const [rsvpStatus, setRsvpStatus] = useState<'going' | 'interested' | null>(null);
@@ -80,22 +82,10 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     loadLikeData();
   }, [feed.id, user, feed.category]);
 
-  // Close share menu when clicking outside
+  // Sync shareCount with feed prop changes
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (shareMenuRef.current && !shareMenuRef.current.contains(event.target as Node)) {
-        setShowShareMenu(false);
-      }
-    };
-
-    if (showShareMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [showShareMenu]);
+    setShareCount(feed.shares || 0);
+  }, [feed.shares]);
 
   const checkLikeStatus = async () => {
     if (!user) return;
@@ -204,27 +194,36 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     setShowLikesModal(true);
   };
 
-  const handleShare = () => {
-    setShowShareMenu(!showShareMenu);
+  const handleShareButtonClick = () => {
+    if (!user) {
+      toast.error('Please log in to share posts');
+      return;
+    }
+    setShowSharePopup(!showSharePopup);
   };
 
-  const handleCopyLink = async () => {
-    const shareUrl = `${window.location.origin}/feed/${feed.id}`;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      toast.success('Link copied to clipboard!');
-      setShowShareMenu(false);
-    } catch (error) {
-      console.error('Error copying link:', error);
-      toast.error('Failed to copy link');
+  const handleShareCountClick = () => {
+    if (!user) {
+      toast.error('Please log in to view shares');
+      return;
+    }
+    if (shareCount > 0) {
+      setShowSharesModal(true);
     }
   };
 
-  const handleShareToFacebook = () => {
-    const shareUrl = `${window.location.origin}/feed/${feed.id}`;
-    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-    window.open(facebookShareUrl, '_blank', 'width=600,height=400');
-    setShowShareMenu(false);
+  const handleShare = async (platform: SharePlatform) => {
+    if (!user) {
+      toast.error('Please log in to share posts');
+      return;
+    }
+
+    const success = await trackPostShare(feed.id, user.uid, user.name, platform);
+    if (success) {
+      setShareCount(prev => prev + 1);
+    }
+
+    setShowSharePopup(false);
   };
 
   const handleRSVP = async (status: 'going' | 'interested') => {
@@ -499,32 +498,22 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
             )}
           </div>
 
-          <div className="relative flex items-center ml-3" ref={shareMenuRef}>
-            <button
-              onClick={handleShare}
-              className="relative flex items-center justify-center p-0.5 bg-transparent border-0 text-gray-600 cursor-pointer transition-colors hover:text-gray-900"
-            >
-              <Send size={18} className="top-1 right-2 transform" />
-            </button>
-
-            {showShareMenu && (
-              <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-[100] min-w-[200px] animate-slideUp">
-                <button
-                  className="flex items-center gap-3 w-full px-4 py-3 bg-transparent border-0 text-gray-900 text-sm font-medium cursor-pointer transition-all hover:bg-gray-50 active:scale-[0.98] border-b border-gray-200"
-                  onClick={handleShareToFacebook}
-                >
-                  <Facebook size={18} className="flex-shrink-0 text-gray-600" />
-                  <span>Share to Facebook</span>
-                </button>
-                <button
-                  className="flex items-center gap-3 w-full px-4 py-3 bg-transparent border-0 text-gray-900 text-sm font-medium cursor-pointer transition-all hover:bg-gray-50 active:scale-[0.98]"
-                  onClick={handleCopyLink}
-                >
-                  <Copy size={18} className="flex-shrink-0 text-gray-600" />
-                  <span>Copy Link</span>
-                </button>
-              </div>
-            )}
+          <div className="flex items-center ml-3">
+            <div className="relative" ref={shareButtonRef}>
+              <ShareButton
+                shareCount={shareCount}
+                onClick={handleShareButtonClick}
+                onCountClick={handleShareCountClick}
+                isOpen={showSharePopup}
+              />
+              <SharePopup
+                isOpen={showSharePopup}
+                onClose={() => setShowSharePopup(false)}
+                postId={feed.id}
+                shareUrl={`${window.location.origin}/post/${feed.id}`}
+                onShare={handleShare}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -535,6 +524,13 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
         onClose={() => setShowLikesModal(false)}
         postId={feed.id}
         totalLikes={likeCount}
+      />
+
+      {/* Shares Modal */}
+      <SharesModal
+        isOpen={showSharesModal}
+        onClose={() => setShowSharesModal(false)}
+        postId={feed.id}
       />
     </motion.article>
   );
