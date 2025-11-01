@@ -15,6 +15,8 @@ import type { FeedPost, SharePlatform } from '@/types/feed';
 import { togglePostLike, isPostLiked, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus, trackPostShare } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
 import { getInitials } from '@/utils/getInitials';
+import { useVideoVisibility } from '@hooks/useVideoVisibility';
+import { VIDEO_AUTOPLAY_CONFIG } from '@/types/enums';
 import EventCard from './EventCard';
 import AnnouncementCard from './AnnouncementCard';
 import LikesModal from './LikesModal';
@@ -56,6 +58,12 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [rsvpGoing, setRsvpGoing] = useState(feed.eventDetails?.rsvpGoing || 0);
   const [rsvpInterested, setRsvpInterested] = useState(feed.eventDetails?.rsvpInterested || 0);
 
+  // Video visibility hook - only enabled when current media is a video
+  const isCurrentMediaVideo = feed.media && feed.media[currentImageIndex]?.type === 'video';
+  const { videoRef } = useVideoVisibility({
+    enabled: isCurrentMediaVideo,
+  });
+
   // Sync likeCount with feed prop changes
   useEffect(() => {
     setLikeCount(feed.likes);
@@ -88,6 +96,14 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   useEffect(() => {
     setShareCount(feed.shares || 0);
   }, [feed.shares]);
+
+  // Pause and reset video when carousel index changes away from a video
+  useEffect(() => {
+    if (videoRef.current && !isCurrentMediaVideo) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+  }, [currentImageIndex, isCurrentMediaVideo]);
 
   const checkLikeStatus = async () => {
     if (!user) return;
@@ -412,12 +428,12 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
               />
             ) : (
               <video
+                ref={videoRef}
                 src={feed.media[currentImageIndex].url}
                 controls
-                autoPlay
-                muted
-                loop
-                playsInline
+                muted={VIDEO_AUTOPLAY_CONFIG.MUTED}
+                loop={VIDEO_AUTOPLAY_CONFIG.LOOP}
+                playsInline={VIDEO_AUTOPLAY_CONFIG.PLAYS_INLINE}
                 className="w-full h-full object-contain block"
                 poster={feed.media[currentImageIndex].thumbnail}
               />
