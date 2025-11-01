@@ -117,6 +117,8 @@ export const createBusinessRegistration = async (
         totalContacts: 0,
         totalProducts: 0,
         activeProducts: 0,
+        totalServices: 0, 
+        activeServices: 0,
         lastUpdated: Timestamp.now(),
       },
 
