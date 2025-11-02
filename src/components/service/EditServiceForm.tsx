@@ -1,17 +1,22 @@
 // Filename: EditServiceForm.tsx
 import { useState, useEffect } from "react";
-import { SubmitHandler, useForm, useFieldArray } from "react-hook-form";
+import {
+      SubmitHandler,
+      useForm,
+      useFieldArray,
+      Controller,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@hooks/useAuth";
 import {
       editServiceSchema,
       EditServiceFormData,
-} from "@/components/validation/service/editServiceSchema"; // <-- MODIFIED
+} from "@/components/validation/service/editServiceSchema";
 import { getBusinessesByOwnerId } from "@services/firebase/business";
-import { getService, updateService } from "@/services/firebase/services"; // <-- MODIFIED
+import { getService, updateService } from "@/services/firebase/services";
 import { Business } from "@/types/business";
-import { UpdateServiceData } from "@/types/service"; // <-- MODIFIED
+import { UpdateServiceData } from "@/types/service";
 import {
       BusinessCategory,
       BusinessStatus,
@@ -36,6 +41,10 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
+// --- Import the CustomSelectDropdown Component ---
+// ASSUMPTION: The file is located at "../common/CustomSelectDropdown"
+import CustomSelectDropdown from "../common/CustomSelectDropdown";
+
 interface EditServiceFormProps {
       onSuccess?: () => void;
 }
@@ -43,14 +52,14 @@ interface EditServiceFormProps {
 const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       // Use useSearchParams to get the serviceId from query
       const [searchParams] = useSearchParams();
-      const serviceId = searchParams.get("serviceId"); // <-- MODIFIED
+      const serviceId = searchParams.get("serviceId");
 
       const { user } = useAuth();
       const navigate = useNavigate();
 
       const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
       const [loadingBusinesses, setLoadingBusinesses] = useState(true);
-      const [loadingService, setLoadingService] = useState(true); // <-- MODIFIED
+      const [loadingService, setLoadingService] = useState(true);
 
       // --- Image State ---
       const [existingImageUrls, setExistingImageUrls] = useState<string[]>([]);
@@ -64,8 +73,8 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       >([]);
       const [showSpecExamples, setShowSpecExamples] = useState(false);
 
-      const form = useForm<EditServiceFormData>({ // <-- MODIFIED
-            resolver: zodResolver(editServiceSchema), // <-- MODIFIED
+      const form = useForm<EditServiceFormData>({
+            resolver: zodResolver(editServiceSchema),
             mode: "onChange",
             defaultValues: {
                   businessId: "",
@@ -82,7 +91,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       });
 
       const {
-            register,
             handleSubmit,
             watch,
             setValue,
@@ -92,6 +100,8 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
             reset,
             formState: { errors, isValid },
       } = form;
+
+      const { register } = form;
 
       const { fields, append, remove } = useFieldArray({
             control,
@@ -107,6 +117,17 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       const specificationArray = watch("specification") || [];
       const isAvailable = watch("isAvailable");
       const isEnabled = watch("isEnabled");
+
+      // Convert business list for CustomSelectDropdown format
+      const businessOptions = userBusinesses.map((b) => ({
+            id: b.id,
+            name: b.businessName,
+      }));
+
+      // Find the currently selected business name for display purposes
+      const selectedBusinessName =
+            userBusinesses.find((b) => b.id === selectedBusinessId)
+                  ?.businessName || "";
 
       // --- Data Fetching ---
 
@@ -136,32 +157,32 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
       // 2. Fetch the Service to Edit (using serviceId from searchParams)
       useEffect(() => {
-            if (!serviceId || !user?.uid) { // <-- MODIFIED
-                  setLoadingService(false); // <-- MODIFIED
-                  if (!serviceId && !loadingBusinesses) { // <-- MODIFIED
+            if (!serviceId || !user?.uid) {
+                  setLoadingService(false);
+                  if (!serviceId && !loadingBusinesses) {
                         // Show error only if not loading
-                        toast.error("No service ID provided."); // <-- MODIFIED
-                        navigate("/manage/services"); // <-- MODIFIED
+                        toast.error("No service ID provided.");
+                        navigate("/manage/services");
                   }
                   return;
             }
 
-            const fetchService = async () => { // <-- MODIFIED
+            const fetchService = async () => {
                   try {
-                        setLoadingService(true); // <-- MODIFIED
-                        const service = await getService(serviceId); // <-- MODIFIED
+                        setLoadingService(true);
+                        const service = await getService(serviceId);
 
-                        if (!service) { // <-- MODIFIED
-                              toast.error("Service not found."); // <-- MODIFIED
-                              navigate("/manage/services"); // <-- MODIFIED
+                        if (!service) {
+                              toast.error("Service not found.");
+                              navigate("/manage/services");
                               return;
                         }
 
-                        if (service.createdBy !== user.uid) { // <-- MODIFIED
+                        if (service.createdBy !== user.uid) {
                               toast.error(
-                                    "You are not authorized to edit this service." // <-- MODIFIED
+                                    "You are not authorized to edit this service."
                               );
-                              navigate("/manage/services"); // <-- MODIFIED
+                              navigate("/manage/services");
                               return;
                         }
 
@@ -182,18 +203,18 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                               isEnabled: service.isEnabled,
                         });
 
-                        setExistingImageUrls(service.images || []); // <-- MODIFIED
+                        setExistingImageUrls(service.images || []);
                   } catch (error: any) {
-                        toast.error(`Failed to load service: ${error.message}`); // <-- MODIFIED
-                        navigate("/manage/services"); // <-- MODIFIED
+                        toast.error(`Failed to load service: ${error.message}`);
+                        navigate("/manage/services");
                   } finally {
-                        setLoadingService(false); // <-- MODIFIED
+                        setLoadingService(false);
                   }
             };
 
             // Run fetchService only when serviceId is available
-            fetchService(); // <-- MODIFIED
-      }, [serviceId, user, navigate, reset, loadingBusinesses]); // <-- MODIFIED
+            fetchService();
+      }, [serviceId, user, navigate, reset, loadingBusinesses]);
 
       // --- Image Handling (unchanged from product form) ---
       useEffect(() => {
@@ -345,9 +366,9 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       };
 
       // --- Form Submission ---
-      const onSubmit: SubmitHandler<EditServiceFormData> = async (data) => { // <-- MODIFIED
-            if (!user?.uid || !serviceId) { // <-- MODIFIED
-                  toast.error("Authentication error or missing service ID."); // <-- MODIFIED
+      const onSubmit: SubmitHandler<EditServiceFormData> = async (data) => {
+            if (!user?.uid || !serviceId) {
+                  toast.error("Authentication error or missing service ID.");
                   return;
             }
 
@@ -360,7 +381,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                   existingImageUrls.length === 0 &&
                   (!data.images || data.images.length === 0)
             ) {
-                  toast.error("Service must have at least one image."); // <-- MODIFIED
+                  toast.error("Service must have at least one image.");
                   return;
             }
 
@@ -372,7 +393,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                   : [];
 
             // Create the final update object based on UpdateServiceData type
-            const updateData: UpdateServiceData = { // <-- MODIFIED
+            const updateData: UpdateServiceData = {
                   businessId: formData.businessId,
                   name: formData.name,
                   description: formData.description,
@@ -390,20 +411,20 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
             };
 
             try {
-                  await updateService( // <-- MODIFIED
-                        serviceId, // <-- MODIFIED
+                  await updateService(
+                        serviceId,
                         user.uid,
                         updateData,
                         newImages,
                         imagesToDelete
                   );
 
-                  toast.success("Service updated successfully!"); // <-- MODIFIED
-                  onSuccess ? onSuccess() : navigate("/manage/services"); // <-- MODIFIED
+                  toast.success("Service updated successfully!");
+                  onSuccess ? onSuccess() : navigate("/manage/services");
             } catch (error: any) {
-                  console.error("Error updating service:", error); // <-- MODIFIED
+                  console.error("Error updating service:", error);
                   toast.error(
-                        `Failed to update service: ${ // <-- MODIFIED
+                        `Failed to update service: ${
                               error.message || "Unknown error"
                         }`
                   );
@@ -413,7 +434,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       };
 
       // --- Loading State ---
-      if (loadingService || loadingBusinesses) { // <-- MODIFIED
+      if (loadingService || loadingBusinesses) {
             return (
                   <div className="flex justify-center items-center h-96">
                         <Loader2
@@ -428,14 +449,14 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
             <div className="max-w-4xl mx-auto p-4 md:p-8">
                   <div className="bg-white rounded-lg shadow-md border border-gray-200 p-4 md:p-8">
                         <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                              <Package size={24} /> Edit Service {/* <-- MODIFIED */}
+                              <Package size={24} /> Edit Service
                         </h2>
 
                         <form
                               onSubmit={handleSubmit(onSubmit)}
                               className="space-y-6"
                         >
-                              {/* Business Selection */}
+                              {/* Business Selection (USING CUSTOM SELECT DROPDOWN) */}
                               <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                           Business{" "}
@@ -443,23 +464,76 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                 *
                                           </span>
                                     </label>
-                                    <select
-                                          {...register("businessId")}
-                                          className={`w-full px-3 py-2 border rounded-lg bg-white ${
+
+                                    <div
+                                          className={`flex items-center gap-3 px-3 py-2 border rounded-lg bg-white ${
                                                 errors.businessId
                                                       ? "border-red-500"
                                                       : "border-gray-300"
+                                          } focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 ${
+                                                userBusinesses.length === 0
+                                                      ? "bg-gray-100 cursor-not-allowed"
+                                                      : ""
                                           }`}
                                     >
-                                          <option value="">
-                                                Select Business...
-                                          </option>
-                                          {userBusinesses.map((b) => (
-                                                <option key={b.id} value={b.id}>
-                                                      {b.businessName}
-                                                </option>
-                                          ))}
-                                    </select>
+                                          <Package className="text-gray-400 w-5 h-5 flex-shrink-0" />
+                                          {loadingBusinesses ? (
+                                                <p className="text-sm text-gray-500">
+                                                      Loading businesses...
+                                                </p>
+                                          ) : userBusinesses.length === 0 ? (
+                                                <p className="text-sm text-red-500">
+                                                      No verified businesses
+                                                      available.
+                                                </p>
+                                          ) : (
+                                                <Controller
+                                                      name="businessId"
+                                                      control={control}
+                                                      render={({ field }) => (
+                                                            <CustomSelectDropdown
+                                                                  className="w-full"
+                                                                  options={
+                                                                        businessOptions
+                                                                  }
+                                                                  placeholder="Select Business..."
+                                                                  // Display value is the selected Business Name
+                                                                  value={
+                                                                        selectedBusinessName
+                                                                  }
+                                                                  onChange={(
+                                                                        text
+                                                                  ) => {
+                                                                        // Find the business ID corresponding to the selected name
+                                                                        const selectedOption =
+                                                                              businessOptions.find(
+                                                                                    (
+                                                                                          opt
+                                                                                    ) =>
+                                                                                          opt.name ===
+                                                                                          text
+                                                                              );
+                                                                        // Set the form value to the ID if matched, or clear the ID if the input is cleared
+                                                                        field.onChange(
+                                                                              selectedOption
+                                                                                    ? selectedOption.id
+                                                                                    : ""
+                                                                        );
+                                                                  }}
+                                                                  onSelect={(
+                                                                        option
+                                                                  ) => {
+                                                                        // CRITICAL: Set the form value to the business ID (option.id)
+                                                                        field.onChange(
+                                                                              option.id
+                                                                        );
+                                                                  }}
+                                                            />
+                                                      )}
+                                                />
+                                          )}
+                                    </div>
+
                                     {userBusinesses.length === 0 &&
                                           !loadingBusinesses && (
                                                 <p className="text-xs text-red-600 mt-1">
@@ -478,7 +552,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                           <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                Service Availability {/* <-- MODIFIED */}
+                                                Service Availability
                                           </label>
                                           <button
                                                 type="button"
@@ -527,7 +601,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     </div>
                                     <div>
                                           <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                Service Status {/* <-- MODIFIED */}
+                                                Service Status
                                           </label>
                                           <button
                                                 type="button"
@@ -579,7 +653,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                               {/* Service Name */}
                               <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                          Service Name {/* <-- MODIFIED */}
+                                          Service Name
                                           <span className="text-red-600">
                                                 *
                                           </span>
@@ -587,7 +661,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     <input
                                           type="text"
                                           {...register("name")}
-                                          placeholder="e.g., Website Design Package" // <-- MODIFIED
+                                          placeholder="e.g., Website Design Package"
                                           className={`w-full px-3 py-2 border rounded-lg ${
                                                 errors.name
                                                       ? "border-red-500"
@@ -612,7 +686,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     <textarea
                                           rows={4}
                                           {...register("description")}
-                                          placeholder="Describe your service..." // <-- MODIFIED
+                                          placeholder="Describe your service..."
                                           className={`w-full px-3 py-2 border rounded-lg resize-none ${
                                                 errors.description
                                                       ? "border-red-500"
@@ -656,7 +730,8 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     {showSpecExamples && (
                                           <blockquote className="mb-3 p-3 bg-gray-50 border-l-4 border-gray-300 text-sm text-gray-600">
                                                 <p className="font-medium mb-2">
-                                                      E.g., for a Design Service:
+                                                      E.g., for a Design
+                                                      Service:
                                                 </p>
                                                 <ul className="list-disc list-inside space-y-1">
                                                       <li>
@@ -693,7 +768,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                                         {...register(
                                                                               `specification.${index}.key`
                                                                         )}
-                                                                        placeholder="e.g., Revisions" // <-- MODIFIED
+                                                                        placeholder="e.g., Revisions"
                                                                         className={`w-full px-3 py-2 border rounded-lg ${
                                                                               errors
                                                                                     .specification?.[
@@ -725,7 +800,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                                         {...register(
                                                                               `specification.${index}.value`
                                                                         )}
-                                                                        placeholder="e.g., 3 Rounds" // <-- MODIFIED
+                                                                        placeholder="e.g., 3 Rounds"
                                                                         className={`w-full px-3 py-2 border rounded-lg ${
                                                                               errors
                                                                                     .specification?.[
@@ -851,7 +926,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                           Tags (Up to 10)
                                           <span
                                                 className="text-gray-400 cursor-help"
-                                                title="Tags help customers find your service." // <-- MODIFIED
+                                                title="Tags help customers find your service."
                                           >
                                                 <Info size={14} />
                                           </span>
@@ -860,7 +935,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                           <Tag className="text-gray-600 text-base md:text-lg flex-shrink-0" />
                                           <input
                                                 type="text"
-                                                placeholder="e.g., design" // <-- MODIFIED
+                                                placeholder="e.g., design"
                                                 value={tagInput}
                                                 onChange={(e) =>
                                                       setTagInput(
@@ -904,7 +979,11 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                                         }
                                                                         className="bg-transparent border-0 text-current cursor-pointer p-0 flex items-center justify-center transition-opacity hover:opacity-70"
                                                                   >
-                                                                        <X className="text-sm" />
+                                                                        <X
+                                                                              size={
+                                                                                    14
+                                                                              }
+                                                                        />
                                                                   </button>
                                                             </span>
                                                       )
@@ -935,7 +1014,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                 {...register("priceRange.min", {
                                                       valueAsNumber: true,
                                                 })}
-                                                placeholder="e.g., 5000" // <-- MODIFIED
+                                                placeholder="e.g., 5000"
                                                 min="0"
                                                 step="any"
                                                 className={`w-full px-3 py-2 border rounded-lg ${
@@ -967,7 +1046,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                                           v
                                                                     ),
                                                 })}
-                                                placeholder="e.g., 8000" // <-- MODIFIED
+                                                placeholder="e.g., 8000"
                                                 min="0"
                                                 step="any"
                                                 className={`w-full px-3 py-2 border rounded-lg ${
@@ -990,7 +1069,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                               {/* --- Modified Image Upload Section --- */}
                               <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                          Service Images (Up to 5 total) {/* <-- MODIFIED */}
+                                          Service Images (Up to 5 total)
                                     </label>
 
                                     {/* 1. Existing Images */}
@@ -1006,7 +1085,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                                         src={
                                                                               url
                                                                         }
-                                                                        alt="Existing service" // <-- MODIFIED
+                                                                        alt="Existing service"
                                                                         className="h-24 w-full object-cover rounded-md border border-gray-200"
                                                                   />
                                                                   <button

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { SubmitHandler, useForm, useFieldArray } from "react-hook-form";
+import { SubmitHandler, useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@hooks/useAuth";
@@ -35,6 +35,10 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
+// --- Import the CustomSelectDropdown Component ---
+// ASSUMPTION: The file is located at "../common/CustomSelectDropdown"
+import CustomSelectDropdown from "../common/CustomSelectDropdown"; 
+
 interface EditProductFormProps {
       onSuccess?: () => void;
 }
@@ -47,6 +51,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
       const { user } = useAuth();
       const navigate = useNavigate();
 
+      // State now holds ALL verified businesses
       const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
       const [loadingBusinesses, setLoadingBusinesses] = useState(true);
       const [loadingProduct, setLoadingProduct] = useState(true);
@@ -81,7 +86,6 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
       });
 
       const {
-            register,
             handleSubmit,
             watch,
             setValue,
@@ -91,6 +95,8 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
             reset,
             formState: { errors, isValid },
       } = form;
+      
+      const { register } = form;
 
       const { fields, append, remove } = useFieldArray({
             control,
@@ -106,6 +112,14 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
       const specificationArray = watch("specification") || [];
       const isAvailable = watch("isAvailable");
       const isEnabled = watch("isEnabled");
+      
+      // Convert business list for CustomSelectDropdown format
+      const businessOptions = userBusinesses.map(b => ({
+            id: b.id,
+            name: b.businessName,
+      }));
+      // Find the currently selected business name for display purposes
+      const selectedBusinessName = userBusinesses.find(b => b.id === selectedBusinessId)?.businessName || '';
 
       // --- Data Fetching ---
 
@@ -120,6 +134,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                         const businesses = await getBusinessesByOwnerId(
                               user.uid
                         );
+                        // Filter for only VERIFIED businesses as requested
                         const verifiedBusinesses = businesses.filter(
                               (b) => b.status === BusinessStatus.VERIFIED
                         );
@@ -435,7 +450,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                               onSubmit={handleSubmit(onSubmit)}
                               className="space-y-6"
                         >
-                              {/* Business Selection (NOW ENABLED) */}
+                              {/* Business Selection (USING CUSTOM SELECT DROPDOWN) */}
                               <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                           Business{" "}
@@ -443,23 +458,40 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                                                 *
                                           </span>
                                     </label>
-                                    <select
-                                          {...register("businessId")}
-                                          className={`w-full px-3 py-2 border rounded-lg bg-white ${
+                                    
+                                    <div
+                                        className={`flex items-center gap-3 px-3 py-2 border rounded-lg bg-white ${
                                                 errors.businessId
-                                                      ? "border-red-500"
-                                                      : "border-gray-300"
-                                          }`}
+                                                    ? "border-red-500"
+                                                    : "border-gray-300"
+                                        } focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500`}
                                     >
-                                          <option value="">
-                                                Select Business...
-                                          </option>
-                                          {userBusinesses.map((b) => (
-                                                <option key={b.id} value={b.id}>
-                                                      {b.businessName}
-                                                </option>
-                                          ))}
-                                    </select>
+                                        <Package className="text-gray-400 w-5 h-5 flex-shrink-0"/>
+                                        <Controller
+                                              name="businessId"
+                                              control={control}
+                                              render={({ field }) => (
+                                                    <CustomSelectDropdown
+                                                          className="w-full" 
+                                                          options={businessOptions}
+                                                          placeholder="Select Business..."
+                                                          // Display value is the selected Business Name
+                                                          value={selectedBusinessName} 
+                                                          onChange={(text) => {
+                                                                // On clear/manual input attempt, look up if the typed text matches an option name
+                                                                const selectedOption = businessOptions.find(opt => opt.name === text);
+                                                                // Set the form value to the ID if matched, or clear the ID if the input is cleared
+                                                                field.onChange(selectedOption ? selectedOption.id : '');
+                                                          }}
+                                                          onSelect={(option) => {
+                                                                // CRITICAL: Set the form value to the business ID (option.id)
+                                                                field.onChange(option.id);
+                                                          }}
+                                                    />
+                                              )}
+                                        />
+                                    </div>
+                                    
                                     {userBusinesses.length === 0 &&
                                           !loadingBusinesses && (
                                                 <p className="text-xs text-red-600 mt-1">
