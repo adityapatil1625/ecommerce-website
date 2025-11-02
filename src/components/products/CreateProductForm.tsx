@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { SubmitHandler, useForm, useFieldArray } from "react-hook-form";
+import { SubmitHandler, useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@hooks/useAuth";
@@ -28,6 +28,10 @@ import {
       Info,
 } from "lucide-react";
 import toast from "react-hot-toast";
+
+// --- Import the CustomSelectDropdown Component ---
+// ASSUMPTION: The file is located at "../common/CustomSelectDropdown"
+import CustomSelectDropdown from "../common/CustomSelectDropdown";
 
 interface CreateProductFormProps {
       onSuccess?: () => void;
@@ -90,6 +94,15 @@ const CreateProductForm: React.FC<CreateProductFormProps> = ({ onSuccess }) => {
       const priceRange = watch("priceRange");
       const specificationArray = watch("specification") || [];
 
+      // Convert business list for CustomSelectDropdown format
+      const businessOptions = userBusinesses.map(b => ({
+            id: b.id,
+            name: b.businessName,
+      }));
+
+      // Find the currently selected business name for display purposes
+      const selectedBusinessName = userBusinesses.find(b => b.id === selectedBusinessId)?.businessName || '';
+
       // Fetch user's verified businesses
       useEffect(() => {
             if (!user?.uid) {
@@ -105,8 +118,8 @@ const CreateProductForm: React.FC<CreateProductFormProps> = ({ onSuccess }) => {
                               (b) => b.status === BusinessStatus.VERIFIED
                         );
                         setUserBusinesses(verifiedBusinesses);
-                        if (businesses.length === 1) {
-                              setValue("businessId", businesses[0].id);
+                        if (verifiedBusinesses.length === 1) {
+                              setValue("businessId", verifiedBusinesses[0].id);
                         }
                   } catch (error) {
                         toast.error("Failed to load your businesses.");
@@ -148,10 +161,12 @@ const CreateProductForm: React.FC<CreateProductFormProps> = ({ onSuccess }) => {
                         // 1. Set the list of available categories for the UI
                         setAvailableCategories(categories);
 
-                        // 2. Automatically select the FIRST category to satisfy validation
-                        setValue("categories", [categories[0]], {
-                              shouldValidate: true,
-                        });
+                        // 2. Automatically select the FIRST category if none are selected
+                        if (selectedCategories.length === 0) {
+                              setValue("categories", [categories[0]], {
+                                    shouldValidate: true,
+                              });
+                        }
                   } else {
                         // No business, or business has no categories
                         setAvailableCategories([]);
@@ -162,7 +177,7 @@ const CreateProductForm: React.FC<CreateProductFormProps> = ({ onSuccess }) => {
                   setAvailableCategories([]);
                   setValue("categories", [], { shouldValidate: true });
             }
-      }, [selectedBusinessId, userBusinesses, setValue]);
+      }, [selectedBusinessId, userBusinesses, setValue, selectedCategories.length]);
 
       useEffect(() => {
             const { min, max } = priceRange;
@@ -326,31 +341,54 @@ const CreateProductForm: React.FC<CreateProductFormProps> = ({ onSuccess }) => {
                   </h2>
 
                   <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                        {/* Business Selection */}
+                        {/* Business Selection (USING CUSTOM SELECT DROPDOWN) */}
                         <div>
                               <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Business{" "}
                                     <span className="text-red-600">*</span>
                               </label>
-                              <select
-                                    {...register("businessId")}
-                                    disabled={
-                                          loadingBusinesses ||
-                                          userBusinesses.length === 0
-                                    }
-                                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                              
+                              <div
+                                  className={`flex items-center gap-3 px-3 py-2 border rounded-lg bg-white ${
                                           errors.businessId
-                                                ? "border-red-500"
-                                                : "border-gray-300"
-                                    }`}
+                                              ? "border-red-500"
+                                              : "border-gray-300"
+                                  } focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 ${
+                                    userBusinesses.length === 0 ? 'bg-gray-100 cursor-not-allowed' : ''
+                                  }`}
                               >
-                                    <option value="">Select Business...</option>
-                                    {userBusinesses.map((b) => (
-                                          <option key={b.id} value={b.id}>
-                                                {b.businessName}
-                                          </option>
-                                    ))}
-                              </select>
+                                  <Package className="text-gray-400 w-5 h-5 flex-shrink-0"/>
+                                  {loadingBusinesses ? (
+                                        <p className="text-sm text-gray-500">Loading businesses...</p>
+                                  ) : userBusinesses.length === 0 ? (
+                                        <p className="text-sm text-red-500">No verified businesses available.</p>
+                                  ) : (
+                                        <Controller
+                                              name="businessId"
+                                              control={control}
+                                              render={({ field }) => (
+                                                    <CustomSelectDropdown
+                                                          className="w-full" 
+                                                          options={businessOptions}
+                                                          placeholder="Select Business..."
+                                                          // Display value is the selected Business Name
+                                                          value={selectedBusinessName} 
+                                                          onChange={(text) => {
+                                                                // Find the business ID corresponding to the selected name
+                                                                const selectedOption = businessOptions.find(opt => opt.name === text);
+                                                                // Set the form value to the ID if matched, or clear the ID if the input is cleared
+                                                                field.onChange(selectedOption ? selectedOption.id : '');
+                                                          }}
+                                                          onSelect={(option) => {
+                                                                // CRITICAL: Set the form value to the business ID (option.id)
+                                                                field.onChange(option.id);
+                                                          }}
+                                                    />
+                                              )}
+                                        />
+                                  )}
+                              </div>
+                              
                               {errors.businessId && (
                                     <p className="text-xs text-red-600 mt-1">
                                           {errors.businessId.message}

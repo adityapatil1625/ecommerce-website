@@ -31,6 +31,9 @@ import toast from "react-hot-toast";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Timestamp } from "firebase/firestore";
 
+// --- Import CustomSelectDropdown Component (assuming path) ---
+import CustomSelectDropdown from "@/components/common/CustomSelectDropdown";
+
 // Add keyframe animation styles from ProductsManagement
 const accordionStyles = `
   @keyframes fadeIn {
@@ -308,6 +311,19 @@ const ManageServices = () => {
             return `₹${min.toLocaleString()} - ₹${max.toLocaleString()}`;
       };
 
+      // --- Data Preparation for CustomSelectDropdown ---
+      const businessOptions = userBusinesses.map((b) => ({
+            id: b.id,
+            name: b.businessName,
+      }));
+
+      // Find the currently selected business name for display (handles "all" option too)
+      const selectedBusinessName =
+            selectedBusinessId === "all"
+                  ? "All My Businesses"
+                  : userBusinesses.find((b) => b.id === selectedBusinessId)
+                          ?.businessName || "All My Businesses";
+
       // --- Data Fetching (Unchanged) ---
       useEffect(() => {
             if (!user?.uid) {
@@ -547,7 +563,9 @@ const ManageServices = () => {
                                                                                     Inquiries
                                                                               </span>
                                                                               <span className="text-lg font-bold text-indigo-600">
-                                                                                    {service.inquiryCount ||
+                                                                                    {service
+                                                                                          .inquiries
+                                                                                          ?.length ||
                                                                                           0}
                                                                               </span>
                                                                         </div>
@@ -798,6 +816,7 @@ const ManageServices = () => {
                                                                                                             {
                                                                                                                   spec.key
                                                                                                             }
+
                                                                                                             :{" "}
                                                                                                             {
                                                                                                                   spec.value
@@ -848,6 +867,7 @@ const ManageServices = () => {
                               <Link
                                     to="/manage/create-service"
                                     className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                                    onClick={() => {}} // dummy onClick to prevent Link refresh behavior
                               >
                                     <Plus size={18} />
                                     Add Your First Service
@@ -1147,43 +1167,77 @@ const ManageServices = () => {
                         <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-4 md:space-y-0 md:flex md:items-center md:justify-between gap-4">
                               <div className="flex-1 flex flex-col md:flex-row gap-4">
                                     <div className="relative flex-shrink-0 w-full md:w-60">
-                                          <select
-                                                id="business-filter"
-                                                value={selectedBusinessId}
-                                                onChange={(e) =>
-                                                      setSelectedBusinessId(
-                                                            e.target.value
-                                                      )
-                                                }
-                                                className="w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none bg-white text-sm"
-                                                disabled={
+                                          {/* Custom Select Filter Wrapper */}
+                                          <div
+                                                className={`
+                                                relative w-full
+                                                ${
                                                       loadingBusinesses ||
                                                       userBusinesses.length ===
                                                             0
+                                                            ? "bg-gray-100 rounded-lg border border-gray-300 pointer-events-none text-gray-500"
+                                                            : ""
                                                 }
+                                            `}
                                           >
-                                                <option value="all">
-                                                      All My Businesses
-                                                </option>
-                                                {userBusinesses.map(
-                                                      (business) => (
-                                                            <option
-                                                                  key={
-                                                                        business.id
-                                                                  }
-                                                                  value={
-                                                                        business.id
-                                                                  }
-                                                            >
-                                                                  {
-                                                                        business.businessName
-                                                                  }
-                                                            </option>
-                                                      )
-                                                )}
-                                          </select>
-                                          <ChevronRight className="absolute right-3 top-1/2 -translate-y-1/2 rotate-90 w-4 h-4 text-gray-400 pointer-events-none" />
+                                                <CustomSelectDropdown
+                                                      options={[
+                                                            {
+                                                                  id: "all",
+                                                                  name: "All My Businesses",
+                                                            },
+                                                            ...businessOptions,
+                                                      ]}
+                                                      // Pass the ID ('all' or business.id) as the value
+                                                      value={
+                                                            selectedBusinessName
+                                                      }
+                                                      // On select, update the filter state with the ID
+                                                      onSelect={(option) => {
+                                                            setSelectedBusinessId(
+                                                                  option.id
+                                                            );
+                                                      }}
+                                                      // On change (only triggered by internal logic when using onSelect)
+                                                      onChange={(name) => {
+                                                            // We must derive the ID from the name to update the state if the name changes
+                                                            const selectedOption =
+                                                                  businessOptions.find(
+                                                                        (opt) =>
+                                                                              opt.name ===
+                                                                              name
+                                                                  );
+                                                            if (
+                                                                  name ===
+                                                                  "All My Businesses"
+                                                            ) {
+                                                                  setSelectedBusinessId(
+                                                                        "all"
+                                                                  );
+                                                            } else if (
+                                                                  selectedOption
+                                                            ) {
+                                                                  setSelectedBusinessId(
+                                                                        selectedOption.id
+                                                                  );
+                                                            }
+                                                      }}
+                                                      placeholder="All My Businesses"
+                                                      className={`
+                                                            ${
+                                                                  loadingBusinesses ||
+                                                                  userBusinesses.length ===
+                                                                        0
+                                                                        ? "opacity-50"
+                                                                        : ""
+                                                            }
+                                                            w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm
+                                                      `}
+                                                />
+                                          </div>
+                                          {/* End Custom Select Filter Wrapper */}
                                     </div>
+
                                     <div className="relative flex-1">
                                           <Search
                                                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
@@ -1202,15 +1256,25 @@ const ManageServices = () => {
                                           />
                                     </div>
                               </div>
-
-                              <div className="flex-shrink-0">
-                                    <Link
-                                          to="/manage/create-service"
-                                          className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-                                    >
-                                          <Plus size={18} />
-                                          Create Service
-                                    </Link>
+                              <div className="flex-shrink-0 flex flex-col items-center md:items-end justify-center h-full">
+                                    {/* Check if we are done loading AND there are no verified businesses */}
+                                    {userBusinesses.length === 0 &&
+                                    !loadingBusinesses ? (
+                                          // Option 1: Show only the warning text block
+                                          <div className="px-3 py-2 text-xs text-yellow-800 bg-yellow-100 border border-yellow-400 rounded-lg text-center md:text-right w-full md:w-auto font-medium shadow-sm">
+                                                No verified business found to
+                                                create services.
+                                          </div>
+                                    ) : (
+                                          // Option 2: Show the functional Link button
+                                          <Link
+                                                to="/manage/create-service"
+                                                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                                          >
+                                                <Plus size={18} />
+                                                Create Service
+                                          </Link>
+                                    )}
                               </div>
                         </div>
 

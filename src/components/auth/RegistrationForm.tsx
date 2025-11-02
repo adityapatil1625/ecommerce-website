@@ -21,6 +21,9 @@ import {
   RegistrationFormData,
 } from '@/components/validation/user/RegistrationForm.schema';
 import { UpdateUserData } from '@/types/user';
+import SearchableDropdown from '../common/SearchableDropdown';
+import CustomSelectDropdown from '../common/CustomSelectDropdown'; // Assumed import path
+import { Controller } from 'react-hook-form';
 
 interface RegistrationFormProps {
   isOpen: boolean;
@@ -85,6 +88,7 @@ const RegistrationForm = ({
     register,
     handleSubmit,
     watch,
+    control,
     formState: { errors },
   } = useForm<RegistrationFormData>({
     resolver: zodResolver(registrationFormSchema),
@@ -105,6 +109,14 @@ const RegistrationForm = ({
   );
 
   const emailNotifications = watch('emailNotifications');
+  
+  // --- Gender Options for CustomSelectDropdown ---
+  const genderOptions = [
+    { id: 'male', name: t('auth.registration.genderMale') },
+    { id: 'female', name: t('auth.registration.genderFemale') },
+    { id: 'other', name: t('auth.registration.genderOther') },
+  ];
+  // ------------------------------------------------
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -333,7 +345,7 @@ const RegistrationForm = ({
               )}
             </div>
 
-            {/* Village */}
+            {/* Village (Searchable Dropdown) */}
             <div>
               <div
                 className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white"
@@ -350,24 +362,20 @@ const RegistrationForm = ({
                 }
               >
                 <MapPin className="text-xl text-gray-600 flex-shrink-0" />
-                <select
-                  {...register('location')}
-                  required
-                  className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer appearance-none pr-8"
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")`,
-                    backgroundRepeat: 'no-repeat',
-                    backgroundPosition: 'right 8px center',
-                    backgroundSize: '16px',
-                  }}
-                >
-                  <option value="">{t('auth.registration.selectVillage')}</option>
-                  {villages.map((village) => (
-                    <option key={village.id} value={village.name}>
-                      {village.name}
-                    </option> 
-                  ))}
-                </select>
+                <Controller
+                  name="location"
+                  control={control}
+                  render={({ field }) => (
+                    <SearchableDropdown
+                      options={villages}
+                      placeholder={t('auth.registration.selectVillage')}
+                      // Pass react-hook-form field props to SearchableDropdown
+                      value={field.value}
+                      onChange={field.onChange}
+                      onSelect={(option) => field.onChange(option.name)}
+                    />
+                  )}
+                />
               </div>
               {errors.location && (
                 <p className="text-red-500 text-xs mt-1 pl-4">
@@ -376,7 +384,7 @@ const RegistrationForm = ({
               )}
             </div>
 
-            {/* Gender */}
+            {/* Gender (Custom Select Dropdown) */}
             <div>
               <div
                 className="flex items-center gap-3 border border-gray-300 rounded-xl py-3.5 px-4 bg-gray-50 transition-all focus-within:bg-white"
@@ -393,22 +401,29 @@ const RegistrationForm = ({
                 }
               >
                 <User className="text-xl text-gray-600 flex-shrink-0" />
-                <select
-                  {...register('gender')}
-                  required
-                  className="flex-1 border-0 bg-transparent text-base text-gray-900 outline-none cursor-pointer appearance-none pr-8"
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e")`,
-                    backgroundRepeat: 'no-repeat',
-                    backgroundPosition: 'right 8px center',
-                    backgroundSize: '16px',
+                <Controller
+                  name="gender"
+                  control={control}
+                  render={({ field }) => {
+                    const currentGenderName = genderOptions.find(opt => opt.id === field.value)?.name || '';
+
+                    return (
+                      <CustomSelectDropdown
+                        options={genderOptions}
+                        placeholder={t('auth.registration.selectGender')}
+                        // Display value is the translated name
+                        value={currentGenderName}
+                        // On select, set the form field value to the ID ('male', 'female', 'other')
+                        onSelect={(option) => field.onChange(option.id)}
+                        // On change (only when clearing or internal logic runs, we must update with the ID)
+                        onChange={(name) => {
+                          const selectedOption = genderOptions.find(opt => opt.name === name);
+                          field.onChange(selectedOption ? selectedOption.id : '');
+                        }}
+                      />
+                    );
                   }}
-                >
-                  <option value="">{t('auth.registration.selectGender')}</option>
-                  <option value="male">{t('auth.registration.genderMale')}</option>
-                  <option value="female">{t('auth.registration.genderFemale')}</option>
-                  <option value="other">{t('auth.registration.genderOther')}</option>
-                </select>
+                />
               </div>
               {errors.gender && (
                 <p className="text-red-500 text-xs mt-1 pl-4">
@@ -464,7 +479,6 @@ const RegistrationForm = ({
                   <p className="text-[13px] text-gray-600 m-0 leading-relaxed">
                     {t('auth.registration.emailNotificationsDescription')}
                   </p> 
-                  {/* ^^^^ THE FIX (was </j>) ^^^^ */}
                 </div>
               </label>
             </div>
