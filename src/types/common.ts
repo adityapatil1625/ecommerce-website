@@ -1,9 +1,14 @@
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from "firebase/firestore";
 
-export type FollowingType = 'user' | 'village';
-export type ReportReason = 'spam' | 'inappropriate' | 'misleading' | 'other';
-export type ReportStatus = 'pending' | 'reviewed' | 'actioned';
-export type NotificationType = 'new_post' | 'new_event' | 'post_approved' | 'post_rejected' | 'new_follower';
+export type FollowingType = "user" | "village";
+export type ReportReason = "spam" | "inappropriate" | "misleading" | "other";
+export type ReportStatus = "pending" | "reviewed" | "actioned";
+export type NotificationType =
+  | "new_post"
+  | "new_event"
+  | "post_approved"
+  | "post_rejected"
+  | "new_follower";
 
 export interface Like {
   id: string;
@@ -24,7 +29,7 @@ export interface Report {
   id: string;
   reporterId: string;
   reporterName: string;
-  contentType: 'post' | 'listing';
+  contentType: "post" | "listing";
   contentId: string;
   reason: ReportReason;
   description: string;
@@ -45,34 +50,35 @@ export interface Notification {
   createdAt: Timestamp;
 }
 
-export interface NotificationData extends Omit<Notification, 'id' | 'createdAt'> {
+export interface NotificationData
+  extends Omit<Notification, "id" | "createdAt"> {
   createdAt: Date;
 }
 
 export interface CreateReportData {
-  contentType: 'post' | 'listing';
+  contentType: "post" | "listing";
   contentId: string;
   reason: ReportReason;
   description: string;
 }
 
 export interface PriceRange {
-      min: number;
-      max?: number;
+  min: number;
+  max?: number;
 }
 
 export interface specificationType {
-      key: string;
-      value: string;
+  key: string;
+  value: string;
 }
 
 export interface RatingType {
-      ratingBy: string;
-      rating: number;
-      ratedAt:Timestamp
+  ratingBy: string;
+  rating: number;
+  ratedAt: Timestamp;
 }
 
-export interface InquiryType{
-      inquiryBy: string;
-      inquiryAt: Timestamp;
+export interface InquiryType {
+  inquiryBy: string;
+  inquiryAt: Timestamp;
 }

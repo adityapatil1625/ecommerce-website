@@ -8,6 +8,7 @@ import { getBusiness, getBusinessesByOwnerId } from '@services/firebase/business
 import { UserRole } from '@/types/enums';
 import { useAuth } from '@hooks/useAuth';
 import ContentLayout from '@components/common/ContentLayout';
+import ItemDetailDrawer from '@components/marketplace/ItemDetailDrawer';
 import styles from './Marketplace.module.scss';
 
 type TypeFilter = 'product' | 'service' | 'business';
@@ -37,6 +38,9 @@ const Marketplace = () => {
   const [businessDetails, setBusinessDetails] = useState<Record<string, any>>({});
   const [userHasBusiness, setUserHasBusiness] = useState(false);
   const [descriptionTooltipId, setDescriptionTooltipId] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<MarketplaceItem | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerViewingContact, setDrawerViewingContact] = useState(false);
   const observerTarget = useRef(null);
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const sortDropdownRef = useRef<HTMLDivElement>(null);
@@ -290,6 +294,55 @@ const Marketplace = () => {
 
       // Mark as viewing
       setViewingContacts(prev => new Set(prev).add(item.id));
+    } catch (error) {
+      console.error('Error viewing contact:', error);
+      alert(currentLanguage === 'en' ? 'Error loading contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ದೋಷ');
+    }
+  };
+
+  const handleItemClick = (item: MarketplaceItem) => {
+    // Only open drawer for products and services
+    if (item.type === 'product' || item.type === 'service') {
+      setSelectedItem(item);
+      setDrawerOpen(true);
+      setDrawerViewingContact(false);
+    }
+  };
+
+  const handleDrawerClose = () => {
+    setDrawerOpen(false);
+    setDrawerViewingContact(false);
+    // Reset selected item after animation completes
+    setTimeout(() => setSelectedItem(null), 300);
+  };
+
+  const handleDrawerViewContact = async () => {
+    if (!selectedItem || !user) {
+      if (!user) {
+        alert(currentLanguage === 'en' ? 'Please login to view contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ');
+      }
+      return;
+    }
+
+    // Toggle view
+    if (drawerViewingContact) {
+      setDrawerViewingContact(false);
+      return;
+    }
+
+    try {
+      // Record inquiry (only for products and services)
+      if (selectedItem.type === 'product' || selectedItem.type === 'service') {
+        await recordInquiry(selectedItem.id, selectedItem.type, user.uid, user.name || 'Anonymous');
+      }
+
+      // Fetch business details if not already cached
+      if (selectedItem.businessId && !businessDetails[selectedItem.businessId]) {
+        const business = await getBusiness(selectedItem.businessId);
+        setBusinessDetails(prev => ({ ...prev, [selectedItem.businessId!]: business }));
+      }
+
+      setDrawerViewingContact(true);
     } catch (error) {
       console.error('Error viewing contact:', error);
       alert(currentLanguage === 'en' ? 'Error loading contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ದೋಷ');
@@ -578,7 +631,11 @@ const Marketplace = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: index * 0.02 }}
                   >
-                    <div className={styles.listingCard}>
+                    <div
+                      className={styles.listingCard}
+                      onClick={() => handleItemClick(item)}
+                      style={{ cursor: item.type !== 'business' ? 'pointer' : 'default' }}
+                    >
                       {item.type === 'business' ? (
                         <>
                           {/* Image */}
@@ -902,6 +959,18 @@ const Marketplace = () => {
           </>
         )}
       </div>
+
+      {/* Item Detail Drawer */}
+      <ItemDetailDrawer
+        item={selectedItem}
+        isOpen={drawerOpen}
+        onClose={handleDrawerClose}
+        businessDetails={selectedItem?.businessId ? businessDetails[selectedItem.businessId] : null}
+        onViewContact={handleDrawerViewContact}
+        viewingContact={drawerViewingContact}
+        currentLanguage={currentLanguage}
+        getItemPrice={getItemPrice}
+      />
     </ContentLayout>
   );
 };
