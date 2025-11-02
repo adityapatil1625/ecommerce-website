@@ -14,7 +14,6 @@ import {
   serverTimestamp,
   increment,
   QueryConstraint,
-  startAfter,
   QueryDocumentSnapshot,
   DocumentData,
 } from 'firebase/firestore';
@@ -27,11 +26,10 @@ import {
   MarketplaceCategory,
   ListingStatus,
 } from '@/types/marketplace';
-import { Product } from '@/types/business';
+import { Product } from '@/types/product';
 import { Business } from '@/types/business';
 
 const LISTINGS_COLLECTION = 'marketplace_listings';
-const USERS_COLLECTION = 'users';
 const PRODUCTS_COLLECTION = 'products';
 const SERVICES_COLLECTION = 'services';
 const BUSINESSES_COLLECTION = 'businesses';
@@ -448,10 +446,10 @@ export const getUnifiedMarketplaceItems = async (options?: {
             businessName,
             businessId: product.businessId,
             createdAt: product.createdAt,
-            inquiryCount: product.inquiryCount,
+            inquiryCount: product.inquiries.length,
             isAvailable: product.isAvailable,
-            rating: product.rating,
-            ratingCount: product.ratingCount,
+            rating: product.customerRating.average,
+            ratingCount: product.customerRating.ratings.length,
             originalData: product,
           });
         }
