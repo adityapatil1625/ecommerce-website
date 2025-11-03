@@ -45,15 +45,15 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
         const daysSinceEnded = Math.abs(Math.floor(endDiffMs / (1000 * 60 * 60 * 24)));
 
         if (daysSinceEnded === 0) {
-          setEndedText('Ended today');
+          setEndedText(t('feeds.event.endedToday'));
         } else if (daysSinceEnded === 1) {
-          setEndedText('Ended yesterday');
+          setEndedText(t('feeds.event.endedYesterday'));
         } else if (daysSinceEnded <= 7) {
-          setEndedText(`Ended ${daysSinceEnded} days ago`);
+          setEndedText(t('feeds.event.endedDaysAgo', { count: daysSinceEnded }));
         } else {
           // For older events, show the date
-          const locale = i18n.language === 'kn' ? 'kn-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US';
-          setEndedText(`Ended on ${endDate.toLocaleDateString(locale, {
+          const locale = i18n.language === 'kn' ? 'kn-IN' : 'en-US';
+          setEndedText(`${t('feeds.event.endedOn')} ${endDate.toLocaleDateString(locale, {
             month: 'long',
             day: 'numeric',
             year: endDate.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
@@ -69,12 +69,20 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
         const days = Math.floor(endDiffMs / (1000 * 60 * 60 * 24));
         const hours = Math.floor((endDiffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
 
+        const isKannada = i18n.language === 'kn';
+
         if (days > 0) {
-          setCountdown(`Ends in ${days} day${days > 1 ? 's' : ''}`);
+          const dayLabel = days > 1 ? t('feeds.event.days') : t('feeds.event.day');
+          setCountdown(isKannada
+            ? `${days} ${dayLabel}${t('feeds.event.in')} ${t('feeds.event.endsIn')}`
+            : `${t('feeds.event.endsIn')} ${days} ${dayLabel}`);
         } else if (hours > 0) {
-          setCountdown(`Ends in ${hours} hour${hours > 1 ? 's' : ''}`);
+          const hourLabel = hours > 1 ? t('feeds.event.hours') : t('feeds.event.hour');
+          setCountdown(isKannada
+            ? `${hours} ${hourLabel}${t('feeds.event.in')} ${t('feeds.event.endsIn')}`
+            : `${t('feeds.event.endsIn')} ${hours} ${hourLabel}`);
         } else {
-          setCountdown('Ending soon');
+          setCountdown(t('feeds.event.endingSoon'));
         }
         return;
       }
@@ -84,14 +92,25 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
       const hours = Math.floor((startDiffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
       const minutes = Math.floor((startDiffMs % (1000 * 60 * 60)) / (1000 * 60));
 
+      const isKannada = i18n.language === 'kn';
+
       if (days > 0) {
-        setCountdown(`Starts in ${days} day${days > 1 ? 's' : ''}`);
+        const dayLabel = days > 1 ? t('feeds.event.days') : t('feeds.event.day');
+        setCountdown(isKannada
+          ? `${days} ${dayLabel}${t('feeds.event.in')} ${t('feeds.event.startsIn')}`
+          : `${t('feeds.event.startsIn')} ${days} ${dayLabel}`);
       } else if (hours > 0) {
-        setCountdown(`Starts in ${hours} hour${hours > 1 ? 's' : ''}`);
+        const hourLabel = hours > 1 ? t('feeds.event.hours') : t('feeds.event.hour');
+        setCountdown(isKannada
+          ? `${hours} ${hourLabel}${t('feeds.event.in')} ${t('feeds.event.startsIn')}`
+          : `${t('feeds.event.startsIn')} ${hours} ${hourLabel}`);
       } else if (minutes > 0) {
-        setCountdown(`Starts in ${minutes} minute${minutes > 1 ? 's' : ''}`);
+        const minuteLabel = minutes > 1 ? t('feeds.event.minutes') : t('feeds.event.minute');
+        setCountdown(isKannada
+          ? `${minutes} ${minuteLabel}${t('feeds.event.in')} ${t('feeds.event.startsIn')}`
+          : `${t('feeds.event.startsIn')} ${minutes} ${minuteLabel}`);
       } else {
-        setCountdown('Starting soon');
+        setCountdown(t('feeds.event.startingSoon'));
       }
     };
 
@@ -99,11 +118,11 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
     const interval = setInterval(updateCountdown, 60000); // Update every minute
 
     return () => clearInterval(interval);
-  }, [eventDetails.startDate, eventDetails.endDate, i18n.language]);
+  }, [eventDetails.startDate, eventDetails.endDate, i18n.language, t]);
 
   const formatEventDate = (timestamp: Timestamp) => {
     const date = timestamp.toDate();
-    const locale = i18n.language === 'kn' ? 'kn-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US';
+    const locale = i18n.language === 'kn' ? 'kn-IN' : 'en-US';
 
     return {
       day: date.getDate(),
@@ -120,22 +139,6 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
         day: 'numeric'
       }),
     };
-  };
-
-  const getEventDuration = () => {
-    const startDate = eventDetails.startDate.toDate();
-    const endDate = eventDetails.endDate.toDate();
-    const diffMs = endDate.getTime() - startDate.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-
-    if (diffDays > 0) {
-      return `${diffDays + 1} day${diffDays > 0 ? 's' : ''}`;
-    } else if (diffHours > 0) {
-      return `${diffHours} hour${diffHours > 1 ? 's' : ''}`;
-    } else {
-      return 'Less than an hour';
-    }
   };
 
   const startDateInfo = formatEventDate(eventDetails.startDate);
@@ -155,20 +158,21 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
 
   // Format end date intelligently
   const getEndDateDisplay = () => {
-    const locale = i18n.language === 'kn' ? 'kn-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US';
+    const locale = i18n.language === 'kn' ? 'kn-IN' : 'en-US';
+    const atText = t('feeds.event.at');
 
     if (isSameDay) {
       // Same day: just show end time
       return endDateInfo.time;
     } else if (isSameMonth) {
       // Same month: show "Day DD at Time"
-      return `${endDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric' })} at ${endDateInfo.time}`;
+      return `${endDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric' })} ${atText} ${endDateInfo.time}`;
     } else if (isSameYear) {
       // Same year: show "Month DD at Time"
-      return `${endDate.toLocaleDateString(locale, { month: 'long', day: 'numeric' })} at ${endDateInfo.time}`;
+      return `${endDate.toLocaleDateString(locale, { month: 'long', day: 'numeric' })} ${atText} ${endDateInfo.time}`;
     } else {
       // Different year: show full date
-      return `${endDateInfo.fullDate} at ${endDateInfo.time}`;
+      return `${endDateInfo.fullDate} ${atText} ${endDateInfo.time}`;
     }
   };
 
@@ -186,10 +190,10 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
                 <Clock size={14} />
                 <div className={styles['event-datetime-text']}>
                   <div>
-                    {startDateInfo.fullDate} at {startDateInfo.time}
+                    {startDateInfo.fullDate} {t('feeds.event.at')} {startDateInfo.time}
                   </div>
                   <div className={styles['event-end-date']}>
-                    to {getEndDateDisplay()}
+                    {t('feeds.event.to')} {getEndDateDisplay()}
                   </div>
                 </div>
               </div>

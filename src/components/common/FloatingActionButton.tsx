@@ -88,20 +88,20 @@ const FloatingActionButton = () => {
     {
       type: PostType.ANNOUNCEMENT,
       icon: Megaphone,
-      label: 'Announcement',
+      label: t('nav.announcement'),
     },
     {
       type: PostType.EVENT,
       icon: Calendar,
-      label: 'Event',
+      label: t('nav.event'),
     },
     {
       type: PostType.POST,
       icon: FileText,
-      label: 'Post',
+      label: t('nav.post'),
     },
-    
-    
+
+
   ];
 
   return (

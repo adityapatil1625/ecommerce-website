@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Camera, MapPin, Tag, X, Video } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
@@ -19,6 +20,7 @@ import UploadCard from '@components/common/UploadCard';
 import FormField from '@components/common/FormField';
 
 const CreatePost = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, isAuthenticated, loading } = useAuth();
@@ -71,8 +73,8 @@ const CreatePost = () => {
       <>
         <div className="flex items-center justify-center min-h-[60vh] px-4">
           <div className="max-w-md w-full p-10 bg-white rounded-2xl shadow-md border border-gray-200 text-center">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">Complete Your Profile</h2>
-            <p className="text-gray-600 mb-8">Please complete your profile before creating a post</p>
+            <h2 className="text-2xl font-bold text-gray-900 mb-3">{t('createPost.completeProfile')}</h2>
+            <p className="text-gray-600 mb-8">{t('createPost.completeProfileMessage')}</p>
             <button
               onClick={() => setShowRegistration(true)}
               style={{ backgroundColor: '#1E3A8A', color: 'white' }}
@@ -80,14 +82,14 @@ const CreatePost = () => {
               onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1E40AF'}
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1E3A8A'}
             >
-              Complete Profile
+              {t('createPost.completeProfileButton')}
             </button>
             <button
               onClick={() => navigate('/')}
               style={{ color: '#6B7280' }}
               className="w-full py-2.5 bg-white border border-gray-300 rounded-lg font-medium transition-all hover:bg-gray-50 hover:border-gray-400"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -107,12 +109,12 @@ const CreatePost = () => {
 
     // Check if video is already selected
     if (video) {
-      toast.error('Cannot add photos when a video is selected');
+      toast.error(t('createPost.photoError'));
       return;
     }
 
     if (images.length + files.length > 4) {
-      toast.error('Maximum 4 images allowed');
+      toast.error(t('createPost.maxPhotos'));
       return;
     }
 
@@ -141,7 +143,7 @@ const CreatePost = () => {
   const handleVideoSelect = (file: File | null) => {
     if (file) {
       if (images.length > 0) {
-        toast.error('Cannot add video when photos are selected');
+        toast.error(t('createPost.videoError'));
         return;
       }
       setVideo(file);
@@ -158,7 +160,7 @@ const CreatePost = () => {
     if (!file) return;
 
     if (images.length > 0) {
-      toast.error('Cannot add video when photos are selected');
+      toast.error(t('createPost.videoError'));
       e.target.value = '';
       return;
     }
@@ -277,7 +279,7 @@ const CreatePost = () => {
     <div className="max-w-2xl mx-auto w-full px-4 md:px-0 py-6 md:py-8">
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
         <header className="flex items-center justify-between px-5 md:px-6 py-3 md:py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
-          <h1 className="text-lg md:text-xl font-bold text-gray-900 capitalize tracking-wide">{postType}</h1>
+          <h1 className="text-lg md:text-xl font-bold text-gray-900 capitalize tracking-wide">{t(`nav.${postType}`)}</h1>
           <button
             onClick={() => navigate('/')}
             className="flex items-center justify-center w-8 h-8 md:w-9 md:h-9 bg-white border-0 rounded-full cursor-pointer transition-all text-gray-500 hover:bg-red-50 hover:text-red-600 shadow-sm hover:shadow active:scale-95"
@@ -290,10 +292,10 @@ const CreatePost = () => {
           {/* Title - FIRST FIELD for Events and Announcements */}
           {(postType === 'event' || postType === 'announcement') && (
             <FormField
-              label="Title"
+              label={t('createPost.title')}
               value={title}
               onChange={(val) => val.length <= TITLE_MAX_LENGTH && setTitle(val)}
-              placeholder={postType === 'event' ? 'Enter event title' : 'Enter announcement title'}
+              placeholder={t('createPost.titlePlaceholder', { type: t(`nav.${postType}`).toLowerCase() })}
               maxLength={TITLE_MAX_LENGTH}
               required
             />
@@ -302,13 +304,13 @@ const CreatePost = () => {
           {/* Media Upload Section */}
           <div className="flex flex-col gap-3">
             <label className="text-sm md:text-base font-semibold text-gray-800 flex items-center gap-2">
-              Media <span className="text-xs md:text-sm font-normal text-gray-500">(Optional)</span>
+              {t('createPost.media')} <span className="text-xs md:text-sm font-normal text-gray-500">{t('createPost.mediaOptional')}</span>
             </label>
 
             {/* Info message about photo/video exclusivity */}
             {!images.length && !video && (
               <div className="text-xs md:text-sm text-blue-700 font-medium bg-blue-50 px-4 py-2.5 rounded-lg border border-blue-200">
-                ⓘ You can upload {postType === 'announcement' ? 'up to 4 photos only' : 'up to 4 photos OR 1 video (not both)'}
+                ⓘ {postType === 'announcement' ? t('createPost.photoOnlyInfo') : t('createPost.photoVideoInfo')}
               </div>
             )}
 
@@ -316,8 +318,8 @@ const CreatePost = () => {
             <div className={`grid gap-3 ${postType === 'announcement' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
               <UploadCard
                 icon={Camera}
-                title="Photos"
-                subtitle={postType === 'announcement' ? 'Max 4 • 5MB each • Formats: JPG, PNG, WebP' : 'Max 4 • 5MB each'}
+                title={t('createPost.photos')}
+                subtitle={postType === 'announcement' ? t('createPost.photosInfo') : t('createPost.photosInfoShort')}
                 accept="image/*"
                 multiple
                 disabled={images.length >= 4 || video !== null}
@@ -326,8 +328,8 @@ const CreatePost = () => {
               {postType !== 'announcement' && (
                 <UploadCard
                   icon={Video}
-                  title="Video"
-                  subtitle="Max 30MB • 30s"
+                  title={t('createPost.video')}
+                  subtitle={t('createPost.videoInfo')}
                   accept="video/mp4,video/webm,video/quicktime"
                   disabled={video !== null || images.length > 0}
                   onChange={handleVideoChange}
@@ -346,10 +348,10 @@ const CreatePost = () => {
 
           {/* Content */}
           <FormField
-            label="Content"
+            label={t('createPost.content')}
             value={content}
             onChange={(val) => val.length <= CONTENT_MAX_LENGTH && setContent(val)}
-            placeholder="What's on your mind?"
+            placeholder={t('createPost.contentPlaceholder')}
             maxLength={CONTENT_MAX_LENGTH}
             type="textarea"
             required
@@ -360,14 +362,14 @@ const CreatePost = () => {
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                 <FormField
-                  label="Starts At"
+                  label={t('createPost.startsAt')}
                   value={eventStartDateTime}
                   onChange={setEventStartDateTime}
                   type="datetime-local"
                   required
                 />
                 <FormField
-                  label="Ends At"
+                  label={t('createPost.endsAt')}
                   value={eventEndDateTime}
                   onChange={setEventEndDateTime}
                   type="datetime-local"
@@ -376,10 +378,10 @@ const CreatePost = () => {
                 />
               </div>
               <FormField
-                label="Venue"
+                label={t('createPost.venue')}
                 value={eventVenue}
                 onChange={setEventVenue}
-                placeholder="Enter venue location"
+                placeholder={t('createPost.venuePlaceholder')}
                 required
               />
             </>
@@ -388,10 +390,10 @@ const CreatePost = () => {
           {/* Location - Only for Posts and Announcements */}
           {postType !== 'event' && (
             <FormField
-              label="Location"
+              label={t('createPost.location')}
               value={location}
               onChange={setLocation}
-              placeholder="Enter location"
+              placeholder={t('createPost.locationPlaceholder')}
               icon={<MapPin className="text-gray-600 text-lg md:text-xl flex-shrink-0" />}
               required
             />
@@ -400,13 +402,13 @@ const CreatePost = () => {
           {/* Tags */}
           <div className="flex flex-col gap-2">
             <label className="text-sm md:text-base font-semibold text-gray-800 flex items-center gap-2">
-              Tags <span className="text-xs md:text-sm font-normal text-gray-500">(Optional)</span>
+              {t('createPost.tags')} <span className="text-xs md:text-sm font-normal text-gray-500">{t('createPost.tagsOptional')}</span>
             </label>
             <div className="flex gap-2 items-center py-3 md:py-3.5 px-4 bg-white border-2 border-gray-300 rounded-xl transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
               <Tag className="text-gray-600 text-lg md:text-xl flex-shrink-0" />
               <input
                 type="text"
-                placeholder="Add tags (e.g., festival, agriculture)"
+                placeholder={t('createPost.tagsPlaceholder')}
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyPress={(e) => {
@@ -422,7 +424,7 @@ const CreatePost = () => {
                 onClick={addTag}
                 className="py-2 px-4 md:px-5 bg-blue-600 text-white border-0 rounded-lg font-semibold text-xs md:text-sm cursor-pointer transition-all hover:bg-blue-700 active:scale-95 flex-shrink-0"
               >
-                Add
+                {t('createPost.addTag')}
               </button>
             </div>
             {tags.length > 0 && (
@@ -450,7 +452,7 @@ const CreatePost = () => {
               onClick={() => navigate('/')}
               className="flex-1 py-3 px-5 bg-white text-gray-600 border border-gray-300 rounded-lg font-medium text-sm md:text-base transition-all hover:bg-gray-50 hover:border-gray-400 hover:text-gray-700 active:scale-[0.98]"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -464,9 +466,9 @@ const CreatePost = () => {
               {isSubmitting ? (
                 <span className="flex items-center justify-center gap-2">
                   <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                  Submitting...
+                  {t('createPost.submitting')}
                 </span>
-              ) : 'Submit'}
+              ) : t('common.submit')}
             </button>
           </div>
         </form>

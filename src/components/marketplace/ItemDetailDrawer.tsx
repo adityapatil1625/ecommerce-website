@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Package, Tag, Eye, Phone, Mail, User, Building2, MapPin, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MarketplaceItem } from '@services/firebase/marketplace';
+import { useTranslation } from 'react-i18next';
 import styles from './ItemDetailDrawer.module.scss';
 
 interface ItemDetailDrawerProps {
@@ -11,7 +12,6 @@ interface ItemDetailDrawerProps {
   businessDetails: any;
   onViewContact: () => void;
   viewingContact: boolean;
-  currentLanguage: 'en' | 'kn';
   getItemPrice: (item: MarketplaceItem) => string;
 }
 
@@ -22,9 +22,9 @@ const ItemDetailDrawer = ({
   businessDetails,
   onViewContact,
   viewingContact,
-  currentLanguage,
   getItemPrice,
 }: ItemDetailDrawerProps) => {
+  const { t } = useTranslation();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   if (!item) return null;
@@ -124,7 +124,7 @@ const ItemDetailDrawer = ({
                 ) : (
                   <div className={styles.noImage}>
                     <Package size={48} />
-                    <p>{currentLanguage === 'en' ? 'No image' : 'ಚಿತ್ರವಿಲ್ಲ'}</p>
+                    <p>{t('marketplace.noImage')}</p>
                   </div>
                 )}
               </div>
@@ -148,7 +148,7 @@ const ItemDetailDrawer = ({
                 {/* Description */}
                 <div className={styles.section}>
                   <h3 className={styles.sectionTitle}>
-                    {currentLanguage === 'en' ? 'Description' : 'ವಿವರಣೆ'}
+                    {t('marketplace.description')}
                   </h3>
                   <p className={styles.description}>{item.description}</p>
                 </div>
@@ -157,7 +157,7 @@ const ItemDetailDrawer = ({
                 {item.type === 'product' && item.originalData?.specification && Array.isArray(item.originalData.specification) && item.originalData.specification.length > 0 && (
                   <div className={styles.section}>
                     <h3 className={styles.sectionTitle}>
-                      {currentLanguage === 'en' ? 'Specifications' : 'ವಿಶೇಷಣಗಳು'}
+                      {t('marketplace.specifications')}
                     </h3>
                     <div className={styles.specifications}>
                       {item.originalData.specification.map((spec: any, index: number) => (
@@ -185,7 +185,7 @@ const ItemDetailDrawer = ({
                 >
                   <User size={16} />
                   <span>
-                    {currentLanguage === 'en' ? 'View Owner Contact' : 'ಮಾಲೀಕರ ಸಂಪರ್ಕ'}
+                    {t('marketplace.viewOwnerContact')}
                   </span>
                   {viewingContact ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </button>
@@ -333,7 +333,7 @@ const ItemDetailDrawer = ({
                   ) : (
                     <div className={styles.noImage}>
                       <Package size={48} />
-                      <p>{currentLanguage === 'en' ? 'No image' : 'ಚಿತ್ರವಿಲ್ಲ'}</p>
+                      <p>{t('marketplace.noImage')}</p>
                     </div>
                   )}
                 </div>
@@ -357,7 +357,7 @@ const ItemDetailDrawer = ({
                   {/* Description */}
                   <div className={styles.section}>
                     <h3 className={styles.sectionTitle}>
-                      {currentLanguage === 'en' ? 'Description' : 'ವಿವರಣೆ'}
+                      {t('marketplace.description')}
                     </h3>
                     <p className={styles.description}>{item.description}</p>
                   </div>
@@ -366,7 +366,7 @@ const ItemDetailDrawer = ({
                   {item.type === 'product' && item.originalData?.specification && Array.isArray(item.originalData.specification) && item.originalData.specification.length > 0 && (
                     <div className={styles.section}>
                       <h3 className={styles.sectionTitle}>
-                        {currentLanguage === 'en' ? 'Specifications' : 'ವಿಶೇಷಣಗಳು'}
+                        {t('marketplace.specifications')}
                       </h3>
                       <div className={styles.specifications}>
                         {item.originalData.specification.map((spec: any, index: number) => (
@@ -394,7 +394,7 @@ const ItemDetailDrawer = ({
                   >
                     <User size={16} />
                     <span>
-                      {currentLanguage === 'en' ? 'View Owner Contact' : 'ಮಾಲೀಕರ ಸಂಪರ್ಕ'}
+                      {t('marketplace.viewOwnerContact')}
                     </span>
                     {viewingContact ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </button>

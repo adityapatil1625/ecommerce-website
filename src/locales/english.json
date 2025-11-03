@@ -44,7 +44,11 @@
     "logout": "Logout",
     "createPost": "Create post",
     "searching": "Searching...",
-    "noPeopleFound": "No people found for \"{{query}}\""
+    "noPeopleFound": "No people found for \"{{query}}\"",
+    "why": "Why?",
+    "post": "Post",
+    "event": "Event",
+    "announcement": "Announcement"
   },
   "footer": {
     "about": "About Humnabad",
@@ -236,6 +240,26 @@
       "hoursAgo": "{{count}}h ago",
       "daysAgo": "{{count}}d ago"
     },
+    "event": {
+      "endsIn": "Ends in",
+      "startsIn": "Starts in",
+      "in": "in",
+      "endingSoon": "Ending soon",
+      "startingSoon": "Starting soon",
+      "endedToday": "Ended today",
+      "endedYesterday": "Ended yesterday",
+      "endedDaysAgo": "Ended {{count}} days ago",
+      "endedOn": "Ended on",
+      "at": "at",
+      "to": "to",
+      "day": "day",
+      "days": "days",
+      "hour": "hour",
+      "hours": "hours",
+      "minute": "minute",
+      "minutes": "minutes",
+      "lessThanHour": "Less than an hour"
+    },
     "endMessage": "You've reached the end! No more posts to load.",
     "loadingMore": "Loading more posts...",
     "loading": "Loading posts..."
@@ -347,6 +371,64 @@
     "marketplaceDescription": "List your products and services to reach your community.",
     "postOptions": "Post options"
   },
+  "about": {
+    "hero": {
+      "badge": "Welcome to Humnabad",
+      "title1": "Your Community.",
+      "title2": "Not Lost in the Crowd.",
+      "subtitle1": "Tired of disappearing in Facebook and Instagram's endless scroll?",
+      "subtitle2": "Welcome to Humnabad",
+      "subtitle3": "where your voice actually matters."
+    },
+    "why": {
+      "title": "Why Humnabad?",
+      "subtitle1": "Because giant platforms don't care about",
+      "subtitle2": "your",
+      "subtitle3": "neighborhood.",
+      "missionTitle": "Built for Humnabad, By People Who Care",
+      "missionText1": "We're not here to make billions by selling your attention. We're here to give you a platform that actually serves",
+      "missionText2": "your community",
+      "missionText3": "Connect with neighbors, support local businesses, and stay informed about what's happening around you—without the noise.",
+      "missionText4": "This is just the beginning. Help us make Humnabad the place where our community thrives online, just like it does offline."
+    },
+    "features": {
+      "title": "What Makes Us Different",
+      "verifiedUsers": {
+        "title": "100% Verified Users",
+        "description": "Aadhaar-verified accounts. No fake profiles, no spam. Just real people from your region."
+      },
+      "security": {
+        "title": "End-to-End Security",
+        "description": "Your posts and data are protected with industry-standard security measures."
+      },
+      "communityFeed": {
+        "title": "Local Community Feed",
+        "description": "See what's happening in your circle. Events, announcements, and posts that actually matter to you."
+      },
+      "marketplace": {
+        "title": "Marketplace for Local Business",
+        "description": "Promote your products, services, and jobs to people who'll actually visit your shop."
+      },
+      "marketing": {
+        "title": "Product Marketing",
+        "description": "Business owners can showcase products, post jobs, and reach the entire Humnabad taluk without getting lost in algorithms."
+      },
+      "events": {
+        "title": "Events & Announcements",
+        "description": "Never miss local festivals, community events, or important announcements again."
+      }
+    },
+    "cta": {
+      "title": "Ready to Connect?",
+      "subtitle": "Join your community. Share your stories. Support local businesses.",
+      "joinCommunity": "Join Community",
+      "browseMarketplace": "Browse Marketplace"
+    },
+    "footer": {
+      "madeWith": "Made with ❤️ for the people of Humnabad",
+      "platformBy": "A platform by locals, for locals. No corporate nonsense."
+    }
+  },
   "marketplace": {
     "title": "Marketplace",
     "subtitle": "Discover local products and services",
@@ -360,12 +442,85 @@
     "resultsCount_one": "{{count}} listing found",
     "noListingsTitle": "No listings found",
     "noListingsMessage": "Try adjusting your search or filters",
+    "noImage": "No image",
+    "description": "Description",
+    "specifications": "Specifications",
+    "viewOwnerContact": "View Owner Contact",
+    "viewOwnerDetails": "View Owner Details",
+    "businessContact": "Business Contact",
+    "business": "Business",
+    "views": "views",
+    "discover": "Discover local products, services, and businesses",
+    "services": "Services",
+    "products": "Products",
+    "businesses": "Businesses",
+    "registerBusiness": "Register Business",
+    "getStarted": "Get Started",
+    "searchByName": "Search by name, tags...",
+    "allCategories": "All Categories",
+    "selected": "selected",
+    "clearAll": "Clear All",
+    "noItemsFound": "No items found",
+    "tryAdjustingFilters": "Try adjusting your search or filters",
+    "reachedEnd": "You have reached the end",
+    "type": {
+      "service": "Service",
+      "product": "Product",
+      "business": "Business"
+    },
+    "sort": {
+      "latest": "Latest",
+      "popular": "Popular",
+      "alphabetical": "A-Z"
+    },
+    "cta": {
+      "heading1": "Want to sell your products or services?",
+      "description1": "Register your business and start reaching customers in Humnabad",
+      "heading2": "Sell your products & services to local customers",
+      "description2": "Join hundreds of local businesses in Humnabad. Register for free!"
+    },
+    "alerts": {
+      "pleaseLogin": "Please login to view contact details",
+      "errorLoadingContact": "Error loading contact details"
+    },
     "categories": {
       "products": "Products",
       "services": "Services",
       "localGoods": "Local Goods",
       "other": "Other"
     }
+  },
+  "createPost": {
+    "title": "Title",
+    "titlePlaceholder": "Enter {{type}} title",
+    "content": "Content",
+    "contentPlaceholder": "What's on your mind?",
+    "media": "Media",
+    "mediaOptional": "(Optional)",
+    "photos": "Photos",
+    "photosInfo": "Max 4 • 5MB each • Formats: JPG, PNG, WebP",
+    "photosInfoShort": "Max 4 • 5MB each",
+    "video": "Video",
+    "videoInfo": "Max 30MB • 30s",
+    "photoVideoInfo": "You can upload up to 4 photos OR 1 video (not both)",
+    "photoOnlyInfo": "You can upload up to 4 photos only",
+    "startsAt": "Starts At",
+    "endsAt": "Ends At",
+    "venue": "Venue",
+    "venuePlaceholder": "Enter venue location",
+    "location": "Location",
+    "locationPlaceholder": "Enter location",
+    "tags": "Tags",
+    "tagsOptional": "(Optional)",
+    "tagsPlaceholder": "Add tags (e.g., festival, agriculture)",
+    "addTag": "Add",
+    "completeProfile": "Complete Your Profile",
+    "completeProfileMessage": "Please complete your profile before creating a post",
+    "completeProfileButton": "Complete Profile",
+    "submitting": "Submitting...",
+    "photoError": "Cannot add photos when a video is selected",
+    "videoError": "Cannot add video when photos are selected",
+    "maxPhotos": "Maximum 4 images allowed"
   },
   "validation": {
     "required": "This field is required",

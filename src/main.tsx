@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '@contexts/AuthContext';
 import App from './App';
-import './i18n/config';
+import './config/i18n';
 import './styles/main.scss';
 import './styles/tailwind.css';
 

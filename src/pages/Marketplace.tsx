@@ -15,7 +15,7 @@ type TypeFilter = 'product' | 'service' | 'business';
 type SortOption = 'latest' | 'popular' | 'alphabetical';
 
 const Marketplace = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -80,8 +80,6 @@ const Marketplace = () => {
 
     return titleTruncated || descTruncated;
   };
-
-  const currentLanguage = i18n.language as 'en' | 'kn';
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -207,7 +205,7 @@ const Marketplace = () => {
 
   const getItemPrice = (item: MarketplaceItem) => {
     if (!item.price) {
-      return currentLanguage === 'en' ? 'Contact for price' : 'ಬೆಲೆಗಾಗಿ ಸಂಪರ್ಕಿಸಿ';
+      return t('marketplace.contactForPrice');
     }
 
     if (typeof item.price === 'number') {
@@ -223,7 +221,7 @@ const Marketplace = () => {
       return `₹${item.price.min.toLocaleString('en-IN')}`;
     }
 
-    return currentLanguage === 'en' ? 'Contact for price' : 'ಬೆಲೆಗಾಗಿ ಸಂಪರ್ಕಿಸಿ';
+    return t('marketplace.contactForPrice');
   };
 
   const getItemLink = (item: MarketplaceItem) => {
@@ -241,9 +239,9 @@ const Marketplace = () => {
 
   const getSortLabel = (sort: SortOption) => {
     const labels = {
-      latest: currentLanguage === 'en' ? 'Latest' : 'ಇತ್ತೀಚಿನದು',
-      popular: currentLanguage === 'en' ? 'Popular' : 'ಜನಪ್ರಿಯ',
-      alphabetical: currentLanguage === 'en' ? 'A-Z' : 'ಅ-ಹ',
+      latest: t('marketplace.sort.latest'),
+      popular: t('marketplace.sort.popular'),
+      alphabetical: t('marketplace.sort.alphabetical'),
     };
     return labels[sort];
   };
@@ -263,7 +261,7 @@ const Marketplace = () => {
 
     if (!user) {
       // Redirect to login or show login modal
-      alert(currentLanguage === 'en' ? 'Please login to view contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ');
+      alert(t('marketplace.alerts.pleaseLogin'));
       return;
     }
 
@@ -296,7 +294,7 @@ const Marketplace = () => {
       setViewingContacts(prev => new Set(prev).add(item.id));
     } catch (error) {
       console.error('Error viewing contact:', error);
-      alert(currentLanguage === 'en' ? 'Error loading contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ದೋಷ');
+      alert(t('marketplace.alerts.errorLoadingContact'));
     }
   };
 
@@ -319,7 +317,7 @@ const Marketplace = () => {
   const handleDrawerViewContact = async () => {
     if (!selectedItem || !user) {
       if (!user) {
-        alert(currentLanguage === 'en' ? 'Please login to view contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ');
+        alert(t('marketplace.alerts.pleaseLogin'));
       }
       return;
     }
@@ -345,7 +343,7 @@ const Marketplace = () => {
       setDrawerViewingContact(true);
     } catch (error) {
       console.error('Error viewing contact:', error);
-      alert(currentLanguage === 'en' ? 'Error loading contact details' : 'ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡುವಲ್ಲಿ ದೋಷ');
+      alert(t('marketplace.alerts.errorLoadingContact'));
     }
   };
 
@@ -365,18 +363,14 @@ const Marketplace = () => {
               </div>
               <div className={styles.ctaText}>
                 <h3>
-                  {currentLanguage === 'en'
-                    ? 'Want to sell your products or services?'
-                    : 'ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಮಾರಾಟ ಮಾಡಲು ಬಯಸುವಿರಾ?'}
+                  {t('marketplace.cta.heading1')}
                 </h3>
                 <p>
-                  {currentLanguage === 'en'
-                    ? 'Register your business and start reaching customers in Humnabad'
-                    : 'ನಿಮ್ಮ ವ್ಯಾಪಾರವನ್ನು ನೋಂದಾಯಿಸಿ ಮತ್ತು ಹುಮನಾಬಾದದಲ್ಲಿ ಗ್ರಾಹಕರನ್ನು ತಲುಪಲು ಪ್ರಾರಂಭಿಸಿ'}
+                  {t('marketplace.cta.description1')}
                 </p>
               </div>
               <Link to="/business/register" className={styles.ctaButton}>
-                <span>{currentLanguage === 'en' ? 'Register Business' : 'ವ್ಯಾಪಾರ ನೋಂದಣಿ'}</span>
+                <span>{t('marketplace.registerBusiness')}</span>
                 <ArrowRight size={20} />
               </Link>
             </div>
@@ -396,18 +390,14 @@ const Marketplace = () => {
               </div>
               <div className={styles.ctaText}>
                 <h3>
-                  {currentLanguage === 'en'
-                    ? 'Sell your products & services to local customers'
-                    : 'ಸ್ಥಳೀಯ ಗ್ರಾಹಕರಿಗೆ ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಸೇವೆಗಳನ್ನು ಮಾರಾಟ ಮಾಡಿ'}
+                  {t('marketplace.cta.heading2')}
                 </h3>
                 <p>
-                  {currentLanguage === 'en'
-                    ? 'Join hundreds of local businesses in Humnabad. Register for free!'
-                    : 'ಹುಮನಾಬಾದದಲ್ಲಿ ನೂರಾರು ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಗಳಿಗೆ ಸೇರಿ. ಉಚಿತವಾಗಿ ನೋಂದಾಯಿಸಿ!'}
+                  {t('marketplace.cta.description2')}
                 </p>
               </div>
               <Link to="/business/register" className={styles.ctaButton}>
-                <span>{currentLanguage === 'en' ? 'Get Started' : 'ಪ್ರಾರಂಭಿಸಿ'}</span>
+                <span>{t('marketplace.getStarted')}</span>
                 <ArrowRight size={20} />
               </Link>
             </div>
@@ -417,11 +407,9 @@ const Marketplace = () => {
         {/* Header with Tabs */}
         <div className={styles.headerRow}>
           <div className={styles.headerLeft}>
-            <h1>{currentLanguage === 'en' ? 'Marketplace' : 'ಮಾರುಕಟ್ಟೆ'}</h1>
+            <h1>{t('marketplace.title')}</h1>
             <p>
-              {currentLanguage === 'en'
-                ? 'Discover local products, services, and businesses'
-                : 'ಸ್ಥಳೀಯ ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳು ಮತ್ತು ವ್ಯಾಪಾರಗಳನ್ನು ಅನ್ವೇಷಿಸಿ'}
+              {t('marketplace.discover')}
             </p>
           </div>
 
@@ -433,10 +421,10 @@ const Marketplace = () => {
                 navigate('/marketplace?tab=service', { replace: true });
               }}
               className={`${styles.typeTab} ${selectedType === 'service' ? styles.active : ''}`}
-              title={currentLanguage === 'en' ? 'Services' : 'ಸೇವೆಗಳು'}
+              title={t('marketplace.services')}
             >
               <Tag size={16} />
-              <span className={styles.tabLabel}>Services</span>
+              <span className={styles.tabLabel}>{t('marketplace.type.service')}</span>
             </button>
             <button
               onClick={() => {
@@ -444,10 +432,10 @@ const Marketplace = () => {
                 navigate('/marketplace?tab=product', { replace: true });
               }}
               className={`${styles.typeTab} ${selectedType === 'product' ? styles.active : ''}`}
-              title={currentLanguage === 'en' ? 'Products' : 'ಉತ್ಪನ್ನಗಳು'}
+              title={t('marketplace.products')}
             >
               <Package size={16} />
-              <span className={styles.tabLabel}>Products</span>
+              <span className={styles.tabLabel}>{t('marketplace.type.product')}</span>
             </button>
             <button
               onClick={() => {
@@ -455,10 +443,10 @@ const Marketplace = () => {
                 navigate('/marketplace?tab=business', { replace: true });
               }}
               className={`${styles.typeTab} ${selectedType === 'business' ? styles.active : ''}`}
-              title={currentLanguage === 'en' ? 'Businesses' : 'ವ್ಯಾಪಾರಗಳು'}
+              title={t('marketplace.businesses')}
             >
               <Briefcase size={16} />
-              <span className={styles.tabLabel}>Businesses</span>
+              <span className={styles.tabLabel}>{t('marketplace.type.business')}</span>
             </button>
           </div>
         </div>
@@ -471,11 +459,7 @@ const Marketplace = () => {
               <Search className={styles.searchIcon} size={18} />
               <input
                 type="text"
-                placeholder={
-                  currentLanguage === 'en'
-                    ? 'Search by name, tags...'
-                    : 'ಹೆಸರು, ಟ್ಯಾಗ್‌ಗಳ ಮೂಲಕ ಹುಡುಕಿ...'
-                }
+                placeholder={t('marketplace.searchByName')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={styles.searchInput}
@@ -503,8 +487,8 @@ const Marketplace = () => {
                     <SlidersHorizontal size={16} />
                     <span>
                       {selectedCategories.length === 0
-                        ? (currentLanguage === 'en' ? 'All Categories' : 'ಎಲ್ಲಾ ವರ್ಗಗಳು')
-                        : `${selectedCategories.length} ${currentLanguage === 'en' ? 'selected' : 'ಆಯ್ಕೆ'}`}
+                        ? (t('marketplace.allCategories'))
+                        : `${selectedCategories.length} ${t('marketplace.selected')}`}
                     </span>
                     <ChevronDown size={16} />
                   </button>
@@ -517,7 +501,7 @@ const Marketplace = () => {
                             onClick={() => setSelectedCategories([])}
                             className={styles.clearButton}
                           >
-                            {currentLanguage === 'en' ? 'Clear All' : 'ಎಲ್ಲವನ್ನು ತೆರವುಗೊಳಿಸಿ'}
+                            {t('marketplace.clearAll')}
                           </button>
                         </div>
                       )}
@@ -566,7 +550,7 @@ const Marketplace = () => {
                         className={`${styles.sortOption} ${sortBy === 'latest' ? styles.active : ''}`}
                       >
                         <Clock size={16} />
-                        <span>{currentLanguage === 'en' ? 'Latest' : 'ಇತ್ತೀಚಿನದು'}</span>
+                        <span>{t('marketplace.sort.latest')}</span>
                       </button>
                       <button
                         onClick={() => {
@@ -576,7 +560,7 @@ const Marketplace = () => {
                         className={`${styles.sortOption} ${sortBy === 'popular' ? styles.active : ''}`}
                       >
                         <TrendingUp size={16} />
-                        <span>{currentLanguage === 'en' ? 'Popular' : 'ಜನಪ್ರಿಯ'}</span>
+                        <span>{t('marketplace.sort.popular')}</span>
                       </button>
                       <button
                         onClick={() => {
@@ -586,7 +570,7 @@ const Marketplace = () => {
                         className={`${styles.sortOption} ${sortBy === 'alphabetical' ? styles.active : ''}`}
                       >
                         <SortAsc size={16} />
-                        <span>{currentLanguage === 'en' ? 'A-Z' : 'ಅ-ಹ'}</span>
+                        <span>{t('marketplace.sort.alphabetical')}</span>
                       </button>
                     </div>
                   </div>
@@ -613,11 +597,9 @@ const Marketplace = () => {
         ) : items.length === 0 ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyIcon}>📦</div>
-            <h3>{currentLanguage === 'en' ? 'No items found' : 'ಯಾವುದೇ ಐಟಂಗಳು ಕಂಡುಬಂದಿಲ್ಲ'}</h3>
+            <h3>{t('marketplace.noItemsFound')}</h3>
             <p>
-              {currentLanguage === 'en'
-                ? 'Try adjusting your search or filters'
-                : 'ನಿಮ್ಮ ಹುಡುಕಾಟ ಅಥವಾ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಸರಿಹೊಂದಿಸಲು ಪ್ರಯತ್ನಿಸಿ'}
+              {t('marketplace.tryAdjustingFilters')}
             </p>
           </div>
         ) : (
@@ -734,7 +716,7 @@ const Marketplace = () => {
                                   <Eye size={13} />
                                   <span>
                                     {item.inquiryCount || item.views}{' '}
-                                    {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
+                                    {t('marketplace.views')}
                                   </span>
                                 </div>
                               )}
@@ -750,7 +732,7 @@ const Marketplace = () => {
                       >
                         <User size={18} />
                         <span>
-                          {currentLanguage === 'en' ? 'View Owner Details' : 'ಮಾಲೀಕರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ'}
+                          {t('marketplace.viewOwnerDetails')}
                         </span>
                         {viewingContacts.has(item.id) ? (
                           <ChevronDown size={18} />
@@ -796,7 +778,7 @@ const Marketplace = () => {
                                 >
                                 <div className={styles.contactHeader}>
                                   <Building2 size={18} />
-                                  <h4>{currentLanguage === 'en' ? 'Business Contact' : 'ವ್ಯಾಪಾರ ಸಂಪರ್ಕ'}</h4>
+                                  <h4>{t('marketplace.businessContact')}</h4>
                                   <button
                                     onClick={(e) => handleViewContact(item, e)}
                                     className={styles.closeButton}
@@ -863,7 +845,7 @@ const Marketplace = () => {
                                     <Building2 size={16} />
                                     <div>
                                       <span className={styles.contactLabel}>
-                                        {currentLanguage === 'en' ? 'Business' : 'ವ್ಯಾಪಾರ'}
+                                        {t('marketplace.business')}
                                       </span>
                                       <span className={styles.contactValue}>
                                         {businessDetails[item.businessId].businessName}
@@ -951,7 +933,7 @@ const Marketplace = () => {
               <div className={styles.endMessage}>
                 <div className={styles.endLine}></div>
                 <span className={styles.endText}>
-                  {currentLanguage === 'en' ? 'You have reached the end' : 'ನೀವು ಕೊನೆಯನ್ನು ತಲುಪಿದ್ದೀರಿ'}
+                  {t('marketplace.reachedEnd')}
                 </span>
                 <div className={styles.endLine}></div>
               </div>
@@ -968,7 +950,7 @@ const Marketplace = () => {
         businessDetails={selectedItem?.businessId ? businessDetails[selectedItem.businessId] : null}
         onViewContact={handleDrawerViewContact}
         viewingContact={drawerViewingContact}
-        currentLanguage={currentLanguage}
+        
         getItemPrice={getItemPrice}
       />
     </ContentLayout>

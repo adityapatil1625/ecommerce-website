@@ -1,102 +1,46 @@
-import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Languages } from 'lucide-react';
+import { useEffect } from 'react';
+import { Language } from '@/types/enums';
 
 const LanguageSwitcher = () => {
   const { i18n } = useTranslation();
-  const [showDropdown, setShowDropdown] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const showLanguageToggle = import.meta.env.VITE_SHOW_LANGUAGE_TOGGLE === 'true';
 
-  // Check if translator should be shown based on environment variable
-  const showTranslator = import.meta.env.VITE_SHOW_TRANSLATOR === 'true';
+  const currentLang = (i18n.language || 'en') as Language;
+  const isKannada = currentLang === Language.KANNADA;
 
-  // Close dropdown when clicking outside
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setShowDropdown(false);
-      }
-    };
+    if (!showLanguageToggle && currentLang !== Language.ENGLISH) {
+      i18n.changeLanguage(Language.ENGLISH);
+    }
+  }, [showLanguageToggle, currentLang, i18n]);
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  if (!showLanguageToggle) return null;
 
-  const changeLanguage = (lng: string) => {
-    i18n.changeLanguage(lng);
-    setShowDropdown(false);
+  const toggleLanguage = () => {
+    i18n.changeLanguage(isKannada ? Language.ENGLISH : Language.KANNADA);
   };
 
-  const currentLanguage = i18n.language || 'en';
-
-  // Don't render if translator is disabled
-  if (!showTranslator) {
-    return null;
-  }
-
   return (
-    <div className="relative" ref={dropdownRef}>
-      {/* Translator Icon Button */}
-      <button
-        onClick={() => setShowDropdown(!showDropdown)}
-        className="p-2 rounded-full hover:bg-gray-100 transition-all cursor-pointer flex items-center justify-center"
-        aria-label="Change language"
-        title="Translate"
+    <button
+      onClick={toggleLanguage}
+      className="relative w-14 h-7 flex items-center rounded-full bg-gray-200 shadow-inner transition-all"
+    >
+      {/* Background text */}
+      <div className="absolute w-full flex justify-between text-[10px] font-bold px-2 z-0">
+        <span className={`${!isKannada ? 'text-gray-900' : 'text-gray-500'}`}>EN</span>
+        <span className={`${isKannada ? 'text-gray-900' : 'text-gray-500'}`}>KN</span>
+      </div>
+
+      {/* Sliding Knob showing ACTIVE language */}
+      <div
+        className={`absolute top-[2px] h-6 w-6 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center shadow-md transition-all duration-300 ${
+          isKannada ? 'translate-x-[30px]' : 'translate-x-[3px]'
+        }`}
       >
-        <Languages className="w-5 h-5 text-gray-700" />
-      </button>
-
-      {/* Dropdown Menu */}
-      {showDropdown && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50 overflow-hidden">
-          <div className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide border-b border-gray-200">
-            Translate
-          </div>
-
-          <button
-            onClick={() => changeLanguage('en')}
-            className={`w-full flex items-center justify-between px-4 py-3 text-sm hover:bg-gray-50 transition-colors ${
-              currentLanguage === 'en' ? 'bg-blue-50 text-blue-900 font-semibold' : 'text-gray-700'
-            }`}
-          >
-            <span>English</span>
-            {currentLanguage === 'en' && (
-              <svg className="w-4 h-4 text-blue-900" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-              </svg>
-            )}
-          </button>
-
-          <button
-            onClick={() => changeLanguage('hi')}
-            className={`w-full flex items-center justify-between px-4 py-3 text-sm hover:bg-gray-50 transition-colors ${
-              currentLanguage === 'hi' ? 'bg-blue-50 text-blue-900 font-semibold' : 'text-gray-700'
-            }`}
-          >
-            <span>हिंदी</span>
-            {currentLanguage === 'hi' && (
-              <svg className="w-4 h-4 text-blue-900" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-              </svg>
-            )}
-          </button>
-
-          <button
-            onClick={() => changeLanguage('kn')}
-            className={`w-full flex items-center justify-between px-4 py-3 text-sm hover:bg-gray-50 transition-colors ${
-              currentLanguage === 'kn' ? 'bg-blue-50 text-blue-900 font-semibold' : 'text-gray-700'
-            }`}
-          >
-            <span>ಕನ್ನಡ</span>
-            {currentLanguage === 'kn' && (
-              <svg className="w-4 h-4 text-blue-900" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-              </svg>
-            )}
-          </button>
-        </div>
-      )}
-    </div>
+        {isKannada ? 'KN' : 'EN'}
+      </div>
+    </button>
   );
 };
 
