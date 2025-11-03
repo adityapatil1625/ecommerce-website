@@ -13,10 +13,14 @@ interface UseVideoVisibilityReturn {
 
 /**
  * Custom hook to manage video autoplay based on visibility
- * - Autoplays video only once when it enters viewport on initial load
- * - Pauses video when it leaves viewport
- * - Auto-resumes from same point when scrolling back (unless video completed)
- * - Does not autoplay again once video has completed
+ *
+ * Behavior:
+ * - Initial load: Auto-plays once when video enters viewport
+ * - Scroll away: Always pauses (during initial play or manual replay)
+ * - Scroll back during playback: Auto-resumes from paused point
+ * - After completion: No auto-resume when scrolling back
+ * - Manual replay after completion: Pauses on scroll away, resumes on scroll back
+ * - Manual replay completion: No auto-resume again (requires manual play)
  */
 export const useVideoVisibility = (
   options: UseVideoVisibilityOptions = {}
@@ -30,8 +34,12 @@ export const useVideoVisibility = (
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   const handleManualPlay = useCallback(() => {
-    // Manual play doesn't change state - video continues normal lifecycle
-  }, []);
+    // If video was completed and user manually plays, reset to PLAYING state
+    // This ensures the video will pause when scrolling away during manual replay
+    if (playbackState === VideoPlaybackState.COMPLETED) {
+      setPlaybackState(VideoPlaybackState.PLAYING);
+    }
+  }, [playbackState]);
 
   useEffect(() => {
     if (!enabled || !videoRef.current) return;
@@ -61,7 +69,8 @@ export const useVideoVisibility = (
               });
               setPlaybackState(VideoPlaybackState.PLAYING);
             } else if (playbackState === VideoPlaybackState.PLAYING) {
-              // Video was playing before - resume from same point
+              // Auto-resume if video is paused (happens when user scrolls away during playback)
+              // This works for both initial playback and manual replay
               if (videoElement.paused) {
                 videoElement.play().catch((error) => {
                   console.error('Video resume failed:', error);
@@ -69,8 +78,8 @@ export const useVideoVisibility = (
               }
             }
           } else {
-            // Video is not visible - pause it
-            if (!videoElement.paused && playbackState !== VideoPlaybackState.COMPLETED) {
+            // Video is not visible - pause it (always pause when out of view)
+            if (!videoElement.paused) {
               videoElement.pause();
             }
           }
