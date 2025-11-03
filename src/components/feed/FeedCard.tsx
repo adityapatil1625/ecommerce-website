@@ -60,7 +60,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
   // Video visibility hook - only enabled when current media is a video
   const isCurrentMediaVideo = feed.media && feed.media[currentImageIndex]?.type === 'video';
-  const { videoRef } = useVideoVisibility({
+  const { videoRef, handleManualPlay } = useVideoVisibility({
     enabled: isCurrentMediaVideo,
   });
 
@@ -104,6 +104,23 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       videoRef.current.currentTime = 0;
     }
   }, [currentImageIndex, isCurrentMediaVideo]);
+
+  // Listen for manual play events on the video
+  useEffect(() => {
+    if (!videoRef.current || !isCurrentMediaVideo) return;
+
+    const videoElement = videoRef.current;
+
+    const handlePlay = () => {
+      handleManualPlay();
+    };
+
+    videoElement.addEventListener('play', handlePlay);
+
+    return () => {
+      videoElement.removeEventListener('play', handlePlay);
+    };
+  }, [isCurrentMediaVideo, handleManualPlay]);
 
   const checkLikeStatus = async () => {
     if (!user) return;
