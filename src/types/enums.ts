@@ -3,6 +3,16 @@
  * All predefined string values should use these enums for type safety
  */
 
+// ============= LANGUAGE ENUMS =============
+
+/**
+ * Supported Languages
+ */
+export enum Language {
+  ENGLISH = 'en',
+  KANNADA = 'kn',
+}
+
 // ============= USER ENUMS =============
 
 /**

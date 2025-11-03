@@ -9,7 +9,7 @@ const SideNav = () => {
   const navItems = [
     { label: t('nav.feeds'), value: '/', icon: Home },
     { label: t('nav.marketplace'), value: '/marketplace', icon: ShoppingBag },
-    { label: 'Why?', value: '/about', icon: Sparkles },
+    { label: t('nav.why'), value: '/about', icon: Sparkles },
   ];
 
   const isActive = (path: string) => {
