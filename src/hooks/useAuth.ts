@@ -8,7 +8,10 @@ import {
   signOut as firebaseSignOut,
   setupRecaptcha,
 } from '@services/firebase/auth';
-import { updateUser } from '@services/firebase/firestore';
+// NOTE: We will use the updateProfile function from AuthContext so
+// the local AuthContext user state is updated immediately after
+// a profile change. This avoids stale UI state where backend is
+// updated but the context user is not
 import { UpdateUserData } from '@/types/user';
 import { ConfirmationResult, RecaptchaVerifier } from 'firebase/auth';
 import toast from 'react-hot-toast';
@@ -75,11 +78,16 @@ export const useAuth = () => {
   // Update Profile Mutation
   const updateProfile = useMutation({
     mutationFn: async (updates: UpdateUserData) => {
-      if (!context.user?.uid) throw new Error('Not authenticated');
-      await updateUser(context.user.uid, updates);
+      // Delegate to the AuthContext updateProfile function so that
+      // the context's local `user` is updated immediately.
+      if (typeof context.updateProfile !== 'function') {
+        throw new Error('updateProfile function not available in AuthContext');
+      }
+      await context.updateProfile(updates as any);
     },
     onSuccess: () => {
       toast.success('Profile updated successfully!');
+      // Invalidate any queries that depend on user data
       queryClient.invalidateQueries({ queryKey: ['user'] });
     },
     onError: (error: any) => {
