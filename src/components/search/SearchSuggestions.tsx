@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@hooks/useAuth';
+import { useLoginModal } from '@/contexts/LoginModalContext';
 import { User } from '@/types/user';
 import { Loader2, MapPin } from 'lucide-react';
 
@@ -8,23 +10,32 @@ interface SearchSuggestionsProps {
   loading: boolean;
   onSelect: () => void;
   query: string;
+  isMobileOverlay?: boolean;
 }
 
-const SearchSuggestions = ({ suggestions, loading, onSelect, query }: SearchSuggestionsProps) => {
+const SearchSuggestions = ({ suggestions, loading, onSelect, query, isMobileOverlay = false }: SearchSuggestionsProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { openLoginModal } = useLoginModal();
 
   const handleUserClick = (userId: string) => {
+    if (!user) return openLoginModal();
+
     navigate(`/user/${userId}`);
-    onSelect(); // Close dropdown and clear search
+    onSelect();
   };
 
   if (query.length < 2) {
     return null;
   }
 
+  const containerClasses = isMobileOverlay
+    ? "bg-white overflow-hidden"
+    : "absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden z-50 max-h-[400px] overflow-y-auto";
+
   return (
-    <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-lg shadow-xl overflow-hidden z-50 max-h-[400px] overflow-y-auto">
+    <div className={containerClasses}>
       {loading && (
         <div className="flex items-center justify-center p-4">
           <Loader2 className="animate-spin text-blue-900" />

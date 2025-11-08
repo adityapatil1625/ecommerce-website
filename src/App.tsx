@@ -7,6 +7,7 @@ import Loading from '@components/common/Loading';
 import AuthLoader from '@components/common/AuthLoader';
 import FloatingActionButton from '@components/common/FloatingActionButton';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { LoginModalProvider } from '@/contexts/LoginModalContext';
 import { useAuth } from '@/hooks/useAuth';
 import { usePWA } from '@/hooks/usePWA';
 import InstallPrompt from '@/components/pwa/InstallPrompt';
@@ -152,7 +153,9 @@ function AppContent() {
 function App() {
   return (
     <AuthProvider>
-      <AppContent />
+      <LoginModalProvider>
+        <AppContent />
+      </LoginModalProvider>
     </AuthProvider>
   );
 }

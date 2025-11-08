@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   Heart,
@@ -14,6 +15,7 @@ import {
 import type { FeedPost, SharePlatform } from '@/types/feed';
 import { togglePostLike, isPostLiked, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus, trackPostShare } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
+import { useLoginModal } from '@/contexts/LoginModalContext';
 import { getInitials } from '@/utils/getInitials';
 import { useVideoVisibility } from '@hooks/useVideoVisibility';
 import { VIDEO_AUTOPLAY_CONFIG } from '@/types/enums';
@@ -35,6 +37,7 @@ interface FeedCardProps {
 
 const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimation = false }: FeedCardProps) => {
   const { user } = useAuth();
+  const { openLoginModal } = useLoginModal();
   const { t } = useTranslation();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(feed.likes);
@@ -163,11 +166,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   };
 
   const toggleLikeStatus = async () => {
-    if (!user) {
-      alert('Please log in to like posts');
-      return;
-    }
-
+    if (!user) return openLoginModal();
     if (loading) return;
 
     const newLikedState = !liked;
@@ -218,40 +217,27 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
   const openLikesPopup = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!user) {
-      alert('Please log in to view likes');
-      return;
-    }
-    // Don't open popup if only 1 like
-    if (likeCount <= 1) {
-      return;
-    }
+    if (!user) return openLoginModal();
+    if (likeCount <= 1) return;
+
     setShowLikesModal(true);
   };
 
   const handleShareButtonClick = () => {
-    if (!user) {
-      toast.error('Please log in to share posts');
-      return;
-    }
+    if (!user) return openLoginModal();
+
     setShowSharePopup(!showSharePopup);
   };
 
   const handleShareCountClick = () => {
-    if (!user) {
-      toast.error('Please log in to view shares');
-      return;
-    }
-    if (shareCount > 0) {
-      setShowSharesModal(true);
-    }
+    if (!user) return openLoginModal();
+    if (shareCount === 0) return;
+
+    setShowSharesModal(true);
   };
 
   const handleShare = async (platform: SharePlatform) => {
-    if (!user) {
-      toast.error('Please log in to share posts');
-      return;
-    }
+    if (!user) return openLoginModal();
 
     const success = await trackPostShare(feed.id, user.uid, user.name, platform);
     if (success) {
@@ -262,11 +248,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   };
 
   const handleRSVP = async (status: 'going' | 'interested') => {
-    if (!user) {
-      alert('Please log in to RSVP');
-      return;
-    }
-
+    if (!user) return openLoginModal();
     if (loading) return;
 
     setLoading(true);
