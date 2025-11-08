@@ -1,12 +1,10 @@
-import { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useState, useRef, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Home,
-  Plus,
   User,
   Search,
   X,
-  Info,
   ShoppingBag,
   LogOut,
   UserCircle,
@@ -31,9 +29,12 @@ const Header = () => {
   const { user, isAuthenticated, hasAdminAccess, logout } = useAuth();
   const { showLogin, openLoginModal, closeLoginModal } = useLoginModal();
   const [showRegistration, setShowRegistration] = useState(false);
-  const [showBusinessRegistration, setShowBusinessRegistration] = useState(false);
-  const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [showBusinessRegistration, setShowBusinessRegistration] =
+    useState(false);
+  const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(
+    null
+  );
+  const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -45,33 +46,23 @@ const Header = () => {
   // Close suggestions and dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target as Node)
+      ) {
         setShowSuggestions(false);
       }
-      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
         setShowProfileDropdown(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  const handleCreatePost = () => {
-    if (isAuthenticated) {
-      // Check if user has completed profile
-      if (user && !user.location) {
-        setRedirectAfterAuth('/create-post');
-        setShowRegistration(true);
-      } else {
-        navigate('/create-post');
-      }
-    } else {
-      // User not logged in
-      setRedirectAfterAuth('/create-post');
-      openLoginModal();
-    }
-  };
 
   const handleLoginSuccess = () => {
     // Check if user needs to complete profile
@@ -93,12 +84,12 @@ const Header = () => {
   const handleLogout = async () => {
     await logout();
     setShowProfileDropdown(false);
-    navigate('/');
+    navigate("/");
   };
 
   const handleManageProfile = () => {
     setShowProfileDropdown(false);
-    navigate('/profile');
+    navigate("/profile");
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -128,12 +119,12 @@ const Header = () => {
   };
 
   const clearSearch = () => {
-    setSearchQuery('');
+    setSearchQuery("");
     setShowSuggestions(false);
   };
 
   const handleSuggestionSelect = () => {
-    setSearchQuery('');
+    setSearchQuery("");
     setShowSuggestions(false);
   };
 
@@ -147,11 +138,16 @@ const Header = () => {
       <header className="hidden md:block fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
         <div className="flex items-center justify-between h-16 px-6 max-w-[1400px] mx-auto">
           {/* Left: Logo */}
-          <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+          <Link
+            to="/"
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+          >
             <div className="w-9 h-9 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-base shadow-lg">
               H
             </div>
-            <span className="text-xl font-bold text-blue-900 tracking-tight">{t('home.hero.cityName')}</span>
+            <span className="text-xl font-bold text-blue-900 tracking-tight">
+              {t("home.hero.cityName")}
+            </span>
           </Link>
 
           {/* Center: Search Bar */}
@@ -160,7 +156,7 @@ const Header = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
               <input
                 type="text"
-                placeholder={t('nav.searchPeople')}
+                placeholder={t("nav.searchPeople")}
                 value={searchQuery}
                 onChange={handleSearchChange}
                 onFocus={handleSearchFocus}
@@ -202,9 +198,13 @@ const Header = () => {
                 >
                   <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 overflow-hidden">
                     {user.photoURL ? (
-                      <img src={user.photoURL} alt={user.name} className="w-full h-full object-cover" />
+                      <img
+                        src={user.photoURL}
+                        alt={user.name}
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
-                      user.name?.charAt(0)?.toUpperCase() || 'U'
+                      user.name?.charAt(0)?.toUpperCase() || "U"
                     )}
                   </div>
                 </button>
@@ -217,14 +217,22 @@ const Header = () => {
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 overflow-hidden">
                           {user.photoURL ? (
-                            <img src={user.photoURL} alt={user.name} className="w-full h-full object-cover" />
+                            <img
+                              src={user.photoURL}
+                              alt={user.name}
+                              className="w-full h-full object-cover"
+                            />
                           ) : (
-                            user.name?.charAt(0)?.toUpperCase() || 'U'
+                            user.name?.charAt(0)?.toUpperCase() || "U"
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-gray-900 truncate">{user.name || 'User'}</p>
-                          <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                          <p className="text-sm font-semibold text-gray-900 truncate">
+                            {user.name || "User"}
+                          </p>
+                          <p className="text-xs text-gray-500 truncate">
+                            {user.email}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -235,19 +243,19 @@ const Header = () => {
                       className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       <UserCircle className="text-lg" />
-                      <span>{t('nav.myProfile')}</span>
+                      <span>{t("nav.myProfile")}</span>
                     </button>
 
                     {user.role === UserRole.BUSINESS_OWNER && (
                       <button
                         onClick={() => {
                           setShowProfileDropdown(false);
-                          navigate('/manage/business-overview');
+                          navigate("/manage/business-overview");
                         }}
                         className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Briefcase className="text-lg" />
-                        <span>{t('nav.businessDashboard')}</span>
+                        <span>{t("nav.businessDashboard")}</span>
                       </button>
                     )}
 
@@ -255,12 +263,12 @@ const Header = () => {
                       <button
                         onClick={() => {
                           setShowProfileDropdown(false);
-                          navigate('/operations');
+                          navigate("/operations");
                         }}
                         className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                       >
                         <Shield className="text-lg" />
-                        <span>{t('nav.adminPanel')}</span>
+                        <span>{t("nav.adminPanel")}</span>
                       </button>
                     )}
 
@@ -271,7 +279,7 @@ const Header = () => {
                       className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
                     >
                       <LogOut className="text-lg" />
-                      <span>{t('nav.logout')}</span>
+                      <span>{t("nav.logout")}</span>
                     </button>
                   </div>
                 )}
@@ -282,7 +290,9 @@ const Header = () => {
                 onClick={openLoginModal}
               >
                 <User className="text-lg text-gray-600" />
-                <span className="text-sm font-semibold text-gray-900">{t('nav.signIn')}</span>
+                <span className="text-sm font-semibold text-gray-900">
+                  {t("nav.signIn")}
+                </span>
               </button>
             )}
           </div>
@@ -294,8 +304,11 @@ const Header = () => {
           ======================================== */}
       <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-gray-200 px-4 py-2 shadow-sm">
         <div className="flex justify-between items-center h-12">
-          <Link to="/" className="text-xl font-bold text-blue-900 tracking-tight">
-            {t('home.hero.cityName')}
+          <Link
+            to="/"
+            className="text-xl font-bold text-blue-900 tracking-tight"
+          >
+            {t("home.hero.cityName")}
           </Link>
 
           <div className="flex items-center gap-1">
@@ -325,7 +338,7 @@ const Header = () => {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  placeholder={t('nav.searchPeople')}
+                  placeholder={t("nav.searchPeople")}
                   value={searchQuery}
                   onChange={handleSearchChange}
                   autoFocus
@@ -364,47 +377,65 @@ const Header = () => {
         <Link
           to="/"
           className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-            isActive('/') ? 'text-blue-900' : 'text-gray-600'
+            isActive("/") ? "text-blue-900" : "text-gray-600"
           }`}
         >
-          {isActive('/') ? <Home className="text-2xl" /> : <Home className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">{t('nav.feeds')}</span>
+          {isActive("/") ? (
+            <Home className="text-2xl" />
+          ) : (
+            <Home className="text-2xl" />
+          )}
+          <span className="text-xs font-medium mt-0.5">{t("nav.feeds")}</span>
         </Link>
 
         <Link
           to="/marketplace"
           className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-            isActive('/marketplace') ? 'text-blue-900' : 'text-gray-600'
+            isActive("/marketplace") ? "text-blue-900" : "text-gray-600"
           }`}
         >
-          {isActive('/marketplace') ? <ShoppingBag className="text-2xl" /> : <ShoppingBag className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">{t('nav.marketplace')}</span>
+          {isActive("/marketplace") ? (
+            <ShoppingBag className="text-2xl" />
+          ) : (
+            <ShoppingBag className="text-2xl" />
+          )}
+          <span className="text-xs font-medium mt-0.5">
+            {t("nav.marketplace")}
+          </span>
         </Link>
 
         <Link
           to="/about"
           className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-            isActive('/about') ? 'text-blue-900' : 'text-gray-600'
+            isActive("/about") ? "text-blue-900" : "text-gray-600"
           }`}
         >
-          {isActive('/about') ? <Info className="text-2xl" /> : <Info className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">{t('nav.about')}</span>
+          {isActive("/about") ? (
+            <Sparkles className="text-2xl" />
+          ) : (
+            <Sparkles className="text-2xl" />
+          )}
+          <span className="text-xs font-medium mt-0.5">{t("nav.why")}</span>
         </Link>
 
         <button
           className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-            isActive('/profile') ? 'text-blue-900' : 'text-gray-600'
+            isActive("/profile") ? "text-blue-900" : "text-gray-600"
           }`}
           onClick={() => {
             if (isAuthenticated) {
-              navigate('/profile');
+              navigate("/profile");
             } else {
               openLoginModal();
             }
           }}
         >
-          {isActive('/profile') ? <User className="text-2xl" /> : <User className="text-2xl" />}
-          <span className="text-xs font-medium mt-0.5">{t('nav.profile')}</span>
+          {isActive("/profile") ? (
+            <User className="text-2xl" />
+          ) : (
+            <User className="text-2xl" />
+          )}
+          <span className="text-xs font-medium mt-0.5">{t("nav.profile")}</span>
         </button>
       </nav>
 

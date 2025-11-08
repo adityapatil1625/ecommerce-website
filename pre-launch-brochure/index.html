@@ -4,432 +4,1402 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Humnabad - Coming Soon | Your Community, Your Platform</title>
-    <meta name="description" content="Connect with your Humnabad community. A regional platform built for locals, by locals. Coming soon!">
+    <meta name="description" content="Connect with your Humnabad community. A regional platform built for locals, by locals. Launching soon!">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1E40AF;
+            --primary-light: #3B82F6;
+            --primary-dark: #1E3A8A;
+            --accent: #7C3AED;
+            --success: #10B981;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: var(--gray-900);
+            background-color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Language Toggle */
+        .lang-toggle-wrapper {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .coming-soon-badge {
+            background: linear-gradient(135deg, var(--accent), var(--primary-light));
+            color: white;
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+            animation: pulse 2s infinite;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .lang-toggle {
+            background: white;
+            border: 2px solid var(--gray-200);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--gray-700);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .lang-toggle:hover {
+            border-color: var(--primary-light);
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Fireworks Animation */
+        .sparkles-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            bottom: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+        }
+
+        @keyframes launch {
+            0% {
+                bottom: 0;
+                opacity: 1;
+            }
+            100% {
+                bottom: var(--target-height);
+                opacity: 0;
+            }
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), var(--y));
+                opacity: 0;
+            }
+        }
+
+        @keyframes trail {
+            0% {
+                height: 40px;
+                opacity: 1;
+            }
+            100% {
+                height: 0;
+                opacity: 0;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 6rem 1rem 4rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: #DBEAFE;
+            color: var(--primary);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(2.25rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: var(--gray-900);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            line-height: 1.75;
+        }
+
+        .hero strong {
+            color: var(--gray-900);
+            font-weight: 700;
+        }
+
+        /* Stats Grid */
+        .stats-section {
+            margin-bottom: 4rem;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.875rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--gray-900);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-100);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            display: inline-flex;
+            padding: 0.75rem;
+            background: #DBEAFE;
+            color: var(--primary);
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            flex-shrink: 0;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        /* Why Section - With Background */
+        .why-section {
+            margin-bottom: 4rem;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.125rem;
+            color: var(--gray-600);
+            margin-bottom: 3rem;
+        }
+
+        .section-subtitle em {
+            color: var(--primary-light);
+            font-weight: 600;
+            font-style: normal;
+        }
+
+        .mission-box {
+            background: linear-gradient(135deg, #EFF6FF 0%, #F3E8FF 100%);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .mission-box h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--gray-900);
+        }
+
+        .mission-box p {
+            color: var(--gray-700);
+            line-height: 1.75;
+            margin-bottom: 1rem;
+        }
+
+        .mission-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .mission-box strong {
+            color: var(--gray-900);
+        }
+
+        /* Features Grid - Matching About Page */
+        .features-section {
+            margin-bottom: 4rem;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--gray-100);
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .feature-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #BFDBFE;
+        }
+
+        .feature-icon-wrapper {
+            flex-shrink: 0;
+        }
+
+        .feature-icon {
+            width: 3rem;
+            height: 3rem;
+            background: #DBEAFE;
+            color: var(--primary);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .feature-content h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-900);
+        }
+
+        .feature-content p {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            line-height: 1.65;
+        }
+
+        /* Early Access Section */
+        .early-access {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 100%);
+            border-radius: 1rem;
+            padding: 3rem 2rem;
+            margin-bottom: 4rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .early-access h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .early-access-subtitle {
+            font-size: 1.125rem;
+            color: #DBEAFE;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .form-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: white;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: white;
+            color: var(--primary);
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin-top: 0.5rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-message {
+            margin-top: 1rem;
+            padding: 0.875rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            text-align: center;
+        }
+
+        .form-message.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #D1FAE5;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .form-message.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #FEE2E2;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem 1rem 3rem;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .footer p {
+            margin-bottom: 0.25rem;
+        }
+
+        /* Language Specific Styles */
+        [lang="kn"] {
+            font-family: 'Noto Sans Kannada', 'Inter', sans-serif;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .lang-toggle-wrapper {
+                top: 10px;
+                right: 10px;
+                flex-direction: column-reverse;
+                align-items: flex-end;
+                gap: 0.5rem;
+            }
+
+            .coming-soon-badge {
+                padding: 0.375rem 1rem;
+                font-size: 0.75rem;
+            }
+
+            .lang-toggle {
+                padding: 0.375rem 0.875rem;
+                font-size: 0.75rem;
+            }
+
+            .lang-toggle-wrapper {
+                top: 10px;
+                right: 10px;
+            }
+
+            .coming-soon-badge {
+                padding: 0.375rem 1rem;
+                font-size: 0.75rem;
+                top: 10px;
+                left: 10px;
+            }
+
+            .hero {
+                padding: 4rem 1rem 3rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 0.75rem;
+            }
+
+            .stat-card {
+                padding: 0.75rem !important;
+            }
+
+            .stat-icon {
+                padding: 0.5rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+
+            .stat-icon svg {
+                width: 20px !important;
+                height: 20px !important;
+            }
+
+            .stat-value {
+                font-size: 1.125rem !important;
+                line-height: 1.2;
+                margin-bottom: 0.125rem;
+            }
+
+            .stat-label {
+                font-size: 0.6875rem !important;
+                line-height: 1.3;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .feature-card {
+                padding: 1.25rem;
+            }
+
+            .mission-box {
+                padding: 1.5rem;
+            }
+
+            .mission-box h3 {
+                font-size: 1.25rem;
+            }
+
+            .early-access {
+                padding: 2rem 1.5rem;
+            }
+
+            .early-access h2 {
+                font-size: 1.5rem;
+            }
+
+            .early-access-subtitle {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <!-- Load Kannada font -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- ============================================
-         CONFIGURATION SECTION
-         Edit these values to customize the brochure
-         ============================================ -->
-    <script>
-        // IMPORTANT: Edit these configuration values
-        const CONFIG = {
-            // Launch Configuration
-            LAUNCH_DATE: '2025-12-31', // Format: YYYY-MM-DD
-            DAYS_BEFORE_LAUNCH: 30, // Days before launch to show this brochure
+    <!-- Sparkles Container -->
+    <div class="sparkles-container" id="sparklesContainer"></div>
 
-            // Website & Contact
-            WEBSITE_URL: 'https://humnabad.com',
-            CONTACT_EMAIL: 'hello@humnabad.com',
-            CONTACT_PHONE: '+91 9876543210',
-            INSTAGRAM_URL: 'https://instagram.com/humnabad',
-
-            // Brand Colors (can be modified)
-            PRIMARY_COLOR: '#1E3A8A',
-            ACCENT_COLOR: '#10B981',
-            SECONDARY_COLOR: '#64748B',
-
-            // QR Code (will be generated for WEBSITE_URL)
-            SHOW_QR_CODE: true
-        };
-    </script>
-
-    <!-- Flip Container -->
-    <div class="flip-container" id="flipContainer">
-        <div class="flipper" id="flipper">
-
-            <!-- ==================== FRONT SIDE - ENGLISH ==================== -->
-            <div class="front">
-                <!-- Header -->
-                <header class="header">
-                    <div class="logo">HUMNABAD</div>
-                    <button class="lang-toggle" onclick="flipCard()" aria-label="Switch to Kannada">
-                        <span>ಕನ್ನಡ</span>
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                            <path d="M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2Z" stroke="currentColor" stroke-width="2"/>
-                            <path d="M2 10H18M10 2C11.5 4 12 7 12 10C12 13 11.5 16 10 18M10 2C8.5 4 8 7 8 10C8 13 8.5 16 10 18" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                    </button>
-                </header>
-
-                <!-- Hero Section -->
-                <section class="hero">
-                    <div class="badge">Coming Soon</div>
-                    <h1 class="hero-title">
-                        Your Community.<br/>
-                        <span class="gradient-text">Not Lost in the Crowd.</span>
-                    </h1>
-                    <p class="hero-subtitle">
-                        Tired of disappearing in Facebook and Instagram's endless scroll?<br/>
-                        <strong>Welcome to Humnabad</strong> - where your voice actually matters.
-                    </p>
-
-                    <!-- Countdown -->
-                    <div class="countdown" id="countdown-en">
-                        <div class="countdown-item">
-                            <span class="countdown-number" id="days-en">--</span>
-                            <span class="countdown-label">Days</span>
-                        </div>
-                        <div class="countdown-item">
-                            <span class="countdown-number" id="hours-en">--</span>
-                            <span class="countdown-label">Hours</span>
-                        </div>
-                        <div class="countdown-item">
-                            <span class="countdown-number" id="minutes-en">--</span>
-                            <span class="countdown-label">Minutes</span>
-                        </div>
-                        <div class="countdown-item">
-                            <span class="countdown-number" id="seconds-en">--</span>
-                            <span class="countdown-label">Seconds</span>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Why Section -->
-                <section class="why-section">
-                    <h2 class="section-title">Why Humnabad?</h2>
-                    <p class="section-subtitle">Because giant platforms don't care about <em>your</em> neighborhood.</p>
-
-                    <div class="features-grid">
-                        <div class="feature-card">
-                            <div class="feature-icon">🔒</div>
-                            <h3>100% Verified Users</h3>
-                            <p>Aadhaar-verified accounts. No fake profiles, no spam. Just real people from your region.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">🛡️</div>
-                            <h3>End-to-End Security</h3>
-                            <p>Your posts and data are protected with industry-standard security measures.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">👥</div>
-                            <h3>Local Community Feed</h3>
-                            <p>See what's happening in <em>your</em> circle. Events, announcements, and posts that actually matter to you.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">🏪</div>
-                            <h3>Marketplace for Local Business</h3>
-                            <p>Promote your products, services, and jobs to people who'll actually visit your shop. Not random strangers.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">📢</div>
-                            <h3>Product Marketing</h3>
-                            <p>Business owners can showcase products, post jobs, and reach the entire Humnabad taluk without getting lost in algorithms.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">🎯</div>
-                            <h3>Events & Announcements</h3>
-                            <p>Never miss local festivals, community events, or important announcements again.</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Mission Section -->
-                <section class="mission-section">
-                    <div class="mission-content">
-                        <h2>Built for Humnabad, By People Who Care</h2>
-                        <p>
-                            We're not here to make billions by selling your attention. We're here to give you a platform
-                            that actually serves <strong>your community</strong>. Connect with neighbors, support local businesses,
-                            and stay informed about what's happening around you—without the noise.
-                        </p>
-                        <p>
-                            This is just the beginning. Help us make Humnabad the place where our community thrives online,
-                            just like it does offline.
-                        </p>
-                    </div>
-                </section>
-
-                <!-- Screenshots Preview -->
-                <section class="screenshots-section">
-                    <h2 class="section-title">Sneak Peek</h2>
-                    <div class="screenshots-grid">
-                        <div class="screenshot-card">
-                            <div class="screenshot-placeholder">
-                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                    <polyline points="21 15 16 10 5 21"></polyline>
-                                </svg>
-                            </div>
-                            <p class="screenshot-label">Community Feed</p>
-                        </div>
-                        <div class="screenshot-card">
-                            <div class="screenshot-placeholder">
-                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="9" cy="21" r="1"></circle>
-                                    <circle cx="20" cy="21" r="1"></circle>
-                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                                </svg>
-                            </div>
-                            <p class="screenshot-label">Local Marketplace</p>
-                        </div>
-                        <div class="screenshot-card">
-                            <div class="screenshot-placeholder">
-                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
-                                    <path d="M22 11v-1a2 2 0 0 0-2-2h-2"></path>
-                                    <path d="M4 8H2a2 2 0 0 0-2 2v1"></path>
-                                </svg>
-                            </div>
-                            <p class="screenshot-label">Verified Profiles</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- CTA Section -->
-                <section class="cta-section">
-                    <h2>Ready to Connect?</h2>
-                    <p>Scan the QR code or visit us online when we launch!</p>
-
-                    <div class="qr-container" id="qr-en">
-                        <!-- QR Code will be inserted here -->
-                    </div>
-
-                    <div class="contact-info">
-                        <div class="contact-item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                            </svg>
-                            <a href="#" id="website-link-en">humnabad.com</a>
-                        </div>
-                        <div class="contact-item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                                <path d="m22 7-10 6L2 7"></path>
-                            </svg>
-                            <a href="#" id="email-link-en">hello@humnabad.com</a>
-                        </div>
-                        <div class="contact-item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                            </svg>
-                            <a href="#" id="phone-link-en">+91 9876543210</a>
-                        </div>
-                        <div class="contact-item contact-social">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                            </svg>
-                            <a href="#" id="instagram-link-en">@humnabad</a>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Footer -->
-                <footer class="footer">
-                    <p>Made with ❤️ for the people of Humnabad</p>
-                    <p class="footer-note">A platform by locals, for locals. No corporate nonsense.</p>
-                </footer>
-            </div>
-
-            <!-- ==================== BACK SIDE - KANNADA ==================== -->
-            <div class="back">
-                <!-- Header -->
-                <header class="header">
-                    <div class="logo">ಹುಮನಾಬಾದ್</div>
-                    <button class="lang-toggle" onclick="flipCard()" aria-label="Switch to English">
-                        <span>English</span>
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                            <path d="M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2Z" stroke="currentColor" stroke-width="2"/>
-                            <path d="M2 10H18M10 2C11.5 4 12 7 12 10C12 13 11.5 16 10 18M10 2C8.5 4 8 7 8 10C8 13 8.5 16 10 18" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                    </button>
-                </header>
-
-                <!-- Hero Section -->
-                <section class="hero">
-                    <div class="badge">ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ</div>
-                    <h1 class="hero-title">
-                        ನಿಮ್ಮ ಸಮುದಾಯ.<br/>
-                        <span class="gradient-text">ಗುಂಪಿನಲ್ಲಿ ಕಳೆದುಹೋಗದೆ.</span>
-                    </h1>
-                    <p class="hero-subtitle">
-                        Facebook ಮತ್ತು Instagram ನ ಅಂತ್ಯವಿಲ್ಲದ ಸ್ಕ್ರಾಲ್‌ನಲ್ಲಿ ಕಣ್ಮರೆಯಾಗುತ್ತಿದ್ದೀರಾ?<br/>
-                        <strong>ಹುಮನಾಬಾದ್‌ಗೆ ಸ್ವಾಗತ</strong> - ಇಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿ ನಿಜವಾಗಿಯೂ ಮುಖ್ಯವಾಗಿದೆ.
-                    </p>
-
-                    <!-- Countdown -->
-                    <div class="countdown" id="countdown-kn">
-                        <div class="countdown-item">
-                            <span class="countdown-number" id="days-kn">--</span>
-                            <span class="countdown-label">ದಿನಗಳು</span>
-                        </div>
-                        <div class="countdown-item">
-                            <span class="countdown-number" id="hours-kn">--</span>
-                            <span class="countdown-label">ಗಂಟೆಗಳು</span>
-                        </div>
-                        <div class="countdown-item">
-                            <span class="countdown-number" id="minutes-kn">--</span>
-                            <span class="countdown-label">ನಿಮಿಷಗಳು</span>
-                        </div>
-                        <div class="countdown-item">
-                            <span class="countdown-number" id="seconds-kn">--</span>
-                            <span class="countdown-label">ಸೆಕೆಂಡುಗಳು</span>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Why Section -->
-                <section class="why-section">
-                    <h2 class="section-title">ಹುಮನಾಬಾದ್ ಯಾಕೆ?</h2>
-                    <p class="section-subtitle">ಏಕೆಂದರೆ ದೈತ್ಯ ವೇದಿಕೆಗಳು <em>ನಿಮ್ಮ</em> ನೆರೆಹೊರೆಯ ಬಗ್ಗೆ ಕಾಳಜಿ ವಹಿಸುವುದಿಲ್ಲ.</p>
-
-                    <div class="features-grid">
-                        <div class="feature-card">
-                            <div class="feature-icon">🔒</div>
-                            <h3>100% ಪರಿಶೀಲಿತ ಬಳಕೆದಾರರು</h3>
-                            <p>ಆಧಾರ್-ಪರಿಶೀಲಿತ ಖಾತೆಗಳು. ನಕಲಿ ಪ್ರೊಫೈಲ್‌ಗಳಿಲ್ಲ, ಸ್ಪ್ಯಾಮ್ ಇಲ್ಲ. ನಿಮ್ಮ ಪ್ರದೇಶದ ನಿಜವಾದ ಜನರು ಮಾತ್ರ.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">🛡️</div>
-                            <h3>ಎಂಡ್-ಟು-ಎಂಡ್ ಸುರಕ್ಷತೆ</h3>
-                            <p>ನಿಮ್ಮ ಪೋಸ್ಟ್‌ಗಳು ಮತ್ತು ಡೇಟಾವನ್ನು ಉದ್ಯಮ-ಮಾನದಂಡದ ಭದ್ರತಾ ಕ್ರಮಗಳಿಂದ ರಕ್ಷಿಸಲಾಗಿದೆ.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">👥</div>
-                            <h3>ಸ್ಥಳೀಯ ಸಮುದಾಯ ಫೀಡ್</h3>
-                            <p><em>ನಿಮ್ಮ</em> ವಲಯದಲ್ಲಿ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂದು ನೋಡಿ. ಈವೆಂಟ್‌ಗಳು, ಘೋಷಣೆಗಳು ಮತ್ತು ನಿಮಗೆ ಮುಖ್ಯವಾದ ಪೋಸ್ಟ್‌ಗಳು.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">🏪</div>
-                            <h3>ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಕ್ಕಾಗಿ ಮಾರುಕಟ್ಟೆ</h3>
-                            <p>ನಿಮ್ಮ ಅಂಗಡಿಗೆ ನಿಜವಾಗಿಯೂ ಭೇಟಿ ನೀಡುವ ಜನರಿಗೆ ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳು ಮತ್ತು ಉದ್ಯೋಗಗಳನ್ನು ಪ್ರಚಾರ ಮಾಡಿ.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">📢</div>
-                            <h3>ಉತ್ಪನ್ನ ಮಾರ್ಕೆಟಿಂಗ್</h3>
-                            <p>ವ್ಯಾಪಾರ ಮಾಲೀಕರು ಉತ್ಪನ್ನಗಳನ್ನು ಪ್ರದರ್ಶಿಸಬಹುದು, ಉದ್ಯೋಗಗಳನ್ನು ಪೋಸ್ಟ್ ಮಾಡಬಹುದು ಮತ್ತು ಇಡೀ ಹುಮನಾಬಾದ್ ತಾಲೂಕನ್ನು ತಲುಪಬಹುದು.</p>
-                        </div>
-
-                        <div class="feature-card">
-                            <div class="feature-icon">🎯</div>
-                            <h3>ಈವೆಂಟ್‌ಗಳು ಮತ್ತು ಘೋಷಣೆಗಳು</h3>
-                            <p>ಸ್ಥಳೀಯ ಹಬ್ಬಗಳು, ಸಮುದಾಯ ಕಾರ್ಯಕ್ರಮಗಳು ಅಥವಾ ಪ್ರಮುಖ ಘೋಷಣೆಗಳನ್ನು ಮತ್ತೆ ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ.</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Mission Section -->
-                <section class="mission-section">
-                    <div class="mission-content">
-                        <h2>ಹುಮನಾಬಾದ್‌ಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ, ಕಾಳಜಿವಹಿಸುವ ಜನರಿಂದ</h2>
-                        <p>
-                            ನಿಮ್ಮ ಗಮನವನ್ನು ಮಾರಾಟ ಮಾಡುವ ಮೂಲಕ ಶತಕೋಟಿಗಳನ್ನು ಗಳಿಸಲು ನಾವು ಇಲ್ಲಿಲ್ಲ. ನಿಜವಾಗಿಯೂ <strong>ನಿಮ್ಮ ಸಮುದಾಯಕ್ಕೆ</strong> ಸೇವೆ ಸಲ್ಲಿಸುವ ವೇದಿಕೆಯನ್ನು ನೀಡಲು ನಾವು ಇಲ್ಲಿದ್ದೇವೆ.
-                            ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಸಂಪರ್ಕ ಸಾಧಿಸಿ, ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಗಳನ್ನು ಬೆಂಬಲಿಸಿ, ಮತ್ತು ನಿಮ್ಮ ಸುತ್ತಲೂ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂಬುದರ ಬಗ್ಗೆ ತಿಳಿದಿರಿ—ಶಬ್ದವಿಲ್ಲದೆ.
-                        </p>
-                        <p>
-                            ಇದು ಕೇವಲ ಆರಂಭ. ನಮ್ಮ ಸಮುದಾಯವು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಅಭಿವೃದ್ಧಿ ಹೊಂದುವ ಸ್ಥಳವನ್ನು ಹುಮನಾಬಾದ್ ಮಾಡಲು ನಮಗೆ ಸಹಾಯ ಮಾಡಿ.
-                        </p>
-                    </div>
-                </section>
-
-                <!-- Screenshots Preview -->
-                <section class="screenshots-section">
-                    <h2 class="section-title">ಸ್ನೀಕ್ ಪೀಕ್</h2>
-                    <div class="screenshots-grid">
-                        <div class="screenshot-card">
-                            <div class="screenshot-placeholder">
-                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                    <polyline points="21 15 16 10 5 21"></polyline>
-                                </svg>
-                            </div>
-                            <p class="screenshot-label">ಸಮುದಾಯ ಫೀಡ್</p>
-                        </div>
-                        <div class="screenshot-card">
-                            <div class="screenshot-placeholder">
-                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="9" cy="21" r="1"></circle>
-                                    <circle cx="20" cy="21" r="1"></circle>
-                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                                </svg>
-                            </div>
-                            <p class="screenshot-label">ಸ್ಥಳೀಯ ಮಾರುಕಟ್ಟೆ</p>
-                        </div>
-                        <div class="screenshot-card">
-                            <div class="screenshot-placeholder">
-                                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
-                                    <path d="M22 11v-1a2 2 0 0 0-2-2h-2"></path>
-                                    <path d="M4 8H2a2 2 0 0 0-2 2v1"></path>
-                                </svg>
-                            </div>
-                            <p class="screenshot-label">ಪರಿಶೀಲಿತ ಪ್ರೊಫೈಲ್‌ಗಳು</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- CTA Section -->
-                <section class="cta-section">
-                    <h2>ಸಂಪರ್ಕಿಸಲು ಸಿದ್ಧರಿದ್ದೀರಾ?</h2>
-                    <p>QR ಕೋಡ್ ಅನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ನಾವು ಪ್ರಾರಂಭಿಸಿದಾಗ ನಮ್ಮನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಭೇಟಿ ಮಾಡಿ!</p>
-
-                    <div class="qr-container" id="qr-kn">
-                        <!-- QR Code will be inserted here -->
-                    </div>
-
-                    <div class="contact-info">
-                        <div class="contact-item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                            </svg>
-                            <a href="#" id="website-link-kn">humnabad.com</a>
-                        </div>
-                        <div class="contact-item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                                <path d="m22 7-10 6L2 7"></path>
-                            </svg>
-                            <a href="#" id="email-link-kn">hello@humnabad.com</a>
-                        </div>
-                        <div class="contact-item">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                            </svg>
-                            <a href="#" id="phone-link-kn">+91 9876543210</a>
-                        </div>
-                        <div class="contact-item contact-social">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                            </svg>
-                            <a href="#" id="instagram-link-kn">@humnabad</a>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Footer -->
-                <footer class="footer">
-                    <p>ಹುಮನಾಬಾದ್ ಜನರಿಗಾಗಿ ❤️ ನೊಂದಿಗೆ ತಯಾರಿಸಲಾಗಿದೆ</p>
-                    <p class="footer-note">ಸ್ಥಳೀಯರಿಂದ, ಸ್ಥಳೀಯರಿಗಾಗಿ ಒಂದು ವೇದಿಕೆ. ಕಾರ್ಪೊರೇಟ್ ಅಸಂಬದ್ಧತೆ ಇಲ್ಲ.</p>
-                </footer>
-            </div>
-
-        </div>
+    <!-- Language Toggle & Coming Soon Badge -->
+    <div class="lang-toggle-wrapper">
+        <div class="coming-soon-badge" id="comingSoonBadge">🚀 &nbsp; Launching Soon</div>
+        <button class="lang-toggle" id="langToggle" onclick="toggleLanguage()">ಕನ್ನಡ</button>
     </div>
 
-    <!-- Main JavaScript -->
-    <script src="script.js"></script>
+    <!-- English Version -->
+    <div id="content-en" class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-badge">Building Something Special</div>
+            <h1>
+                Your Community.<br/>
+                <span class="gradient-text">Not Lost in the Crowd.</span>
+            </h1>
+            <p>
+                Tired of disappearing in Facebook and Instagram's endless scroll?<br/>
+                <strong>Welcome to Humnabad</strong> - where your voice actually matters.
+            </p>
+        </section>
+
+        <!-- City Statistics -->
+        <section class="stats-section">
+            <h2 class="section-title">Humnabad at a Glance</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">1,45,851</div>
+                        <div class="stat-label">Population</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">621 km²</div>
+                        <div class="stat-label">Total Area</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">148</div>
+                        <div class="stat-label">Villages</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">457m</div>
+                        <div class="stat-label">Elevation</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Section -->
+        <section class="why-section">
+            <h2 class="section-title">Why Humnabad?</h2>
+            <p class="section-subtitle">
+                Because giant platforms don't care about <em>your</em> neighborhood.
+            </p>
+
+            <div class="mission-box">
+                <h3>Built for Humnabad, By People Who Care</h3>
+                <p>
+                    We're not here to make billions by selling your attention. We're here to give you a platform
+                    that actually serves <strong>your community</strong>. Connect with neighbors, support local businesses,
+                    and stay informed about what's happening around you—without the noise.
+                </p>
+                <p>
+                    This is just the beginning. Help us make Humnabad the place where our community thrives online,
+                    just like it does offline.
+                </p>
+            </div>
+        </section>
+
+        <!-- Platform Features -->
+        <section class="features-section">
+            <h2 class="section-title">What Makes Us Different</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>100% Verified Users</h3>
+                        <p>Aadhaar-verified accounts. No fake profiles, no spam. Just real people from your region.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>End-to-End Security</h3>
+                        <p>Your posts and data are protected with industry-standard security measures.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Local Community Feed</h3>
+                        <p>See what's happening in your circle. Events, announcements, and posts that actually matter to you.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <path d="M16 10a4 4 0 0 1-8 0"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Marketplace for Local Business</h3>
+                        <p>Promote your products, services, and jobs to people who'll actually visit your shop.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 11 18-5v12L3 14v-3z"></path>
+                                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Product Marketing</h3>
+                        <p>Business owners can showcase products and reach the entire Humnabad taluk without getting lost in algorithms.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="12" r="6"></circle>
+                                <circle cx="12" cy="12" r="2"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Events & Announcements</h3>
+                        <p>Never miss local festivals, community events, or important announcements again.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Early Access Form -->
+        <section class="early-access">
+            <h2>Request Early Access</h2>
+            <p class="early-access-subtitle">
+                Be among the first to experience Humnabad. Join our exclusive waitlist and get priority access when we launch!
+            </p>
+
+            <form id="earlyAccessForm" class="form-container">
+                <div class="form-group">
+                    <label for="name" class="form-label">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="form-input"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        class="form-input"
+                        placeholder="+91 98765 43210"
+                        inputmode="tel"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Request Early Access
+                </button>
+
+                <div id="formMessage" class="form-message" style="display: none;"></div>
+            </form>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Made with ❤️ for the people of Humnabad</p>
+            <p>A platform by locals, for locals. No corporate nonsense.</p>
+        </footer>
+    </div>
+
+    <!-- Kannada Version -->
+    <div id="content-kn" class="container hidden" lang="kn">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-badge">ವಿಶೇಷವಾದದ್ದನ್ನು ನಿರ್ಮಿಸುತ್ತಿದ್ದೇವೆ</div>
+            <h1>
+                ನಿಮ್ಮ ಸಮುದಾಯ.<br/>
+                <span class="gradient-text">ಗುಂಪಿನಲ್ಲಿ ಕಳೆದುಹೋಗದೆ.</span>
+            </h1>
+            <p>
+                Facebook ಮತ್ತು Instagram ನ ಅಂತ್ಯವಿಲ್ಲದ ಸ್ಕ್ರಾಲ್‌ನಲ್ಲಿ ಕಣ್ಮರೆಯಾಗುತ್ತಿದ್ದೀರಾ?<br/>
+                <strong>ಹುಮನಾಬಾದ್‌ಗೆ ಸ್ವಾಗತ</strong> - ಇಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿ ನಿಜವಾಗಿಯೂ ಮುಖ್ಯವಾಗಿದೆ.
+            </p>
+        </section>
+
+        <!-- City Statistics -->
+        <section class="stats-section">
+            <h2 class="section-title">ಹುಮನಾಬಾದ್ ಒಂದು ನೋಟದಲ್ಲಿ</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">1,45,851</div>
+                        <div class="stat-label">ಜನಸಂಖ್ಯೆ</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">621 km²</div>
+                        <div class="stat-label">ಒಟ್ಟು ವಿಸ್ತೀರ್ಣ</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">148</div>
+                        <div class="stat-label">ಗ್ರಾಮಗಳು</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">457m</div>
+                        <div class="stat-label">ಎತ್ತರ</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Section -->
+        <section class="why-section">
+            <h2 class="section-title">ಹುಮನಾಬಾದ್ ಯಾಕೆ?</h2>
+            <p class="section-subtitle">
+                ಏಕೆಂದರೆ ದೈತ್ಯ ವೇದಿಕೆಗಳು <em>ನಿಮ್ಮ</em> ನೆರೆಹೊರೆಯ ಬಗ್ಗೆ ಕಾಳಜಿ ವಹಿಸುವುದಿಲ್ಲ.
+            </p>
+
+            <div class="mission-box">
+                <h3>ಹುಮನಾಬಾದ್‌ಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ, ಕಾಳಜಿ ವಹಿಸುವ ಜನರಿಂದ</h3>
+                <p>
+                    ನಿಮ್ಮ ಗಮನವನ್ನು ಮಾರಾಟ ಮಾಡುವ ಮೂಲಕ ಶತಕೋಟಿಗಳನ್ನು ಗಳಿಸಲು ನಾವು ಇಲ್ಲಿಲ್ಲ. ನಿಜವಾಗಿಯೂ <strong>ನಿಮ್ಮ ಸಮುದಾಯಕ್ಕೆ</strong> ಸೇವೆ ಸಲ್ಲಿಸುವ ವೇದಿಕೆಯನ್ನು ನೀಡಲು ನಾವು ಇಲ್ಲಿದ್ದೇವೆ. ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಸಂಪರ್ಕ ಸಾಧಿಸಿ, ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಗಳನ್ನು ಬೆಂಬಲಿಸಿ, ಮತ್ತು ನಿಮ್ಮ ಸುತ್ತಲೂ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂಬುದರ ಬಗ್ಗೆ ತಿಳಿದಿರಿ—ಯಾವುದೇ ಗದ್ದಲವಿಲ್ಲದೆ.
+                </p>
+                <p>
+                    ಇದು ಕೇವಲ ಆರಂಭ. ನಮ್ಮ ಸಮುದಾಯವು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಅಭಿವೃದ್ಧಿ ಹೊಂದುವ ಸ್ಥಳವನ್ನು ಹುಮನಾಬಾದ್ ಮಾಡಲು ನಮಗೆ ಸಹಾಯ ಮಾಡಿ, ಅದು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಇರುವಂತೆಯೇ.
+                </p>
+            </div>
+        </section>
+
+        <!-- Platform Features -->
+        <section class="features-section">
+            <h2 class="section-title">ನಮ್ಮನ್ನು ವಿಶೇಷವಾಗಿಸುವುದು ಏನು</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>100% ಪರಿಶೀಲಿತ ಬಳಕೆದಾರರು</h3>
+                        <p>ಆಧಾರ್ ಪರಿಶೀಲಿತ ಖಾತೆಗಳು. ನಕಲಿ ಪ್ರೊಫೈಲ್‌ಗಳಿಲ್ಲ, ಸ್ಪ್ಯಾಮ್ ಇಲ್ಲ. ನಿಮ್ಮ ಪ್ರದೇಶದ ನಿಜವಾದ ಜನರು ಮಾತ್ರ.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>ಸಂಪೂರ್ಣ ಸುರಕ್ಷತೆ</h3>
+                        <p>ನಿಮ್ಮ ಪೋಸ್ಟ್‌ಗಳು ಮತ್ತು ಡೇಟಾವನ್ನು ಉದ್ಯಮ-ಮಾನದಂಡದ ಭದ್ರತಾ ಕ್ರಮಗಳಿಂದ ರಕ್ಷಿಸಲಾಗಿದೆ.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>ಸ್ಥಳೀಯ ಸಮುದಾಯ ಫೀಡ್</h3>
+                        <p>ನಿಮ್ಮ ವಲಯದಲ್ಲಿ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂದು ನೋಡಿ. ಕಾರ್ಯಕ್ರಮಗಳು, ಘೋಷಣೆಗಳು ಮತ್ತು ನಿಮಗೆ ನಿಜವಾಗಿಯೂ ಮುಖ್ಯವಾದ ಪೋಸ್ಟ್‌ಗಳು.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <path d="M16 10a4 4 0 0 1-8 0"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಕ್ಕಾಗಿ ಮಾರುಕಟ್ಟೆ</h3>
+                        <p>ನಿಮ್ಮ ಅಂಗಡಿಗೆ ನಿಜವಾಗಿಯೂ ಭೇಟಿ ನೀಡುವ ಜನರಿಗೆ ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳು ಮತ್ತು ಉದ್ಯೋಗಗಳನ್ನು ಪ್ರಚಾರ ಮಾಡಿ.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m3 11 18-5v12L3 14v-3z"></path>
+                                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>ಉತ್ಪನ್ನ ಮಾರ್ಕೆಟಿಂಗ್</h3>
+                        <p>ವ್ಯಾಪಾರ ಮಾಲೀಕರು ಉತ್ಪನ್ನಗಳನ್ನು ಪ್ರದರ್ಶಿಸಬಹುದು ಮತ್ತು ಅಲ್ಗಾರಿದಮ್‌ಗಳಲ್ಲಿ ಕಳೆದುಹೋಗದೆ ಇಡೀ ಹುಮನಾಬಾದ್ ತಾಲೂಕನ್ನು ತಲುಪಬಹುದು.</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <div class="feature-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="12" r="6"></circle>
+                                <circle cx="12" cy="12" r="2"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಘೋಷಣೆಗಳು</h3>
+                        <p>ಸ್ಥಳೀಯ ಹಬ್ಬಗಳು, ಸಮುದಾಯ ಕಾರ್ಯಕ್ರಮಗಳು ಅಥವಾ ಪ್ರಮುಖ ಘೋಷಣೆಗಳನ್ನು ಮತ್ತೆ ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Early Access Form -->
+        <section class="early-access">
+            <h2>ಮುಂಚಿನ ಪ್ರವೇಶಕ್ಕಾಗಿ ವಿನಂತಿಸಿ</h2>
+            <p class="early-access-subtitle">
+                ಹುಮನಾಬಾದ್ ಅನುಭವಿಸುವ ಮೊದಲಿಗರಲ್ಲಿ ಒಬ್ಬರಾಗಿರಿ. ನಮ್ಮ ವಿಶೇಷ ಕಾಯುವ ಪಟ್ಟಿಗೆ ಸೇರಿ ಮತ್ತು ನಾವು ಪ್ರಾರಂಭಿಸಿದಾಗ ಆದ್ಯತೆಯ ಪ್ರವೇಶವನ್ನು ಪಡೆಯಿರಿ!
+            </p>
+
+            <form id="earlyAccessFormKn" class="form-container">
+                <div class="form-group">
+                    <label for="nameKn" class="form-label">ಪೂರ್ಣ ಹೆಸರು</label>
+                    <input
+                        type="text"
+                        id="nameKn"
+                        name="name"
+                        class="form-input"
+                        placeholder="ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು ನಮೂದಿಸಿ"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneKn" class="form-label">ದೂರವಾಣಿ ಸಂಖ್ಯೆ</label>
+                    <input
+                        type="tel"
+                        id="phoneKn"
+                        name="phone"
+                        class="form-input"
+                        placeholder="+91 98765 43210"
+                        inputmode="tel"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtnKn">
+                    ಮುಂಚಿನ ಪ್ರವೇಶಕ್ಕಾಗಿ ವಿನಂತಿಸಿ
+                </button>
+
+                <div id="formMessageKn" class="form-message" style="display: none;"></div>
+            </form>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>ಹುಮನಾಬಾದ್ ಜನರಿಗಾಗಿ ❤️ ನೊಂದಿಗೆ ತಯಾರಿಸಲಾಗಿದೆ</p>
+            <p>ಸ್ಥಳೀಯರಿಂದ, ಸ್ಥಳೀಯರಿಗಾಗಿ ಒಂದು ವೇದಿಕೆ. ಕಾರ್ಪೊರೇಟ್ ಅಸಂಬದ್ಧತೆ ಇಲ್ಲ.</p>
+        </footer>
+    </div>
+
+    <script>
+        // ===== REALISTIC FIREWORKS ANIMATION =====
+        const fireworkColors = [
+            '#FF1744', '#F50057', '#D500F9', '#651FFF',
+            '#3D5AFE', '#2979FF', '#00B0FF', '#00E5FF',
+            '#1DE9B6', '#00E676', '#76FF03', '#FFEA00',
+            '#FFC400', '#FF9100', '#FF3D00'
+        ];
+
+        function createFirework() {
+            const container = document.getElementById('sparklesContainer');
+            const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+
+            // Random position from left 20% to right 20% of screen
+            const startX = 20 + Math.random() * 60; // 20% to 80% of screen width
+            const targetHeight = 40 + Math.random() * 40; // 40% to 80% of screen height
+
+            // Create rocket
+            const rocket = document.createElement('div');
+            rocket.className = 'firework';
+            rocket.style.left = startX + '%';
+            rocket.style.backgroundColor = color;
+            rocket.style.boxShadow = `0 0 10px ${color}`;
+            container.appendChild(rocket);
+
+            // Create trail effect
+            const trail = document.createElement('div');
+            trail.style.position = 'absolute';
+            trail.style.bottom = '0';
+            trail.style.left = startX + '%';
+            trail.style.width = '2px';
+            trail.style.background = `linear-gradient(to top, ${color}, transparent)`;
+            trail.style.animation = 'trail 1s ease-out forwards';
+            container.appendChild(trail);
+
+            // Launch rocket
+            const launchDuration = 1000 + Math.random() * 500;
+            rocket.style.setProperty('--target-height', targetHeight + '%');
+            rocket.style.animation = `launch ${launchDuration}ms ease-out forwards`;
+
+            // Explode at peak
+            setTimeout(() => {
+                rocket.remove();
+                trail.remove();
+                explode(startX, 100 - targetHeight, color);
+            }, launchDuration);
+        }
+
+        function explode(x, y, color) {
+            const container = document.getElementById('sparklesContainer');
+            const particleCount = 30 + Math.floor(Math.random() * 30); // 30-60 particles
+            const explosionRadius = 100 + Math.random() * 100; // pixels
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = x + '%';
+                particle.style.top = y + '%';
+                particle.style.backgroundColor = color;
+                particle.style.boxShadow = `0 0 6px ${color}`;
+
+                // Random explosion direction (360 degrees)
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const velocity = 0.5 + Math.random() * 0.5;
+                const distance = explosionRadius * velocity;
+
+                const offsetX = Math.cos(angle) * distance;
+                const offsetY = Math.sin(angle) * distance;
+
+                particle.style.setProperty('--x', offsetX + 'px');
+                particle.style.setProperty('--y', offsetY + 'px');
+
+                const duration = 1000 + Math.random() * 500;
+                particle.style.animation = `explode ${duration}ms ease-out forwards`;
+
+                container.appendChild(particle);
+
+                // Remove particle after animation
+                setTimeout(() => {
+                    particle.remove();
+                }, duration);
+            }
+
+            // Create sparkle effect at explosion center
+            createSparkles(x, y, color);
+        }
+
+        function createSparkles(x, y, color) {
+            const container = document.getElementById('sparklesContainer');
+            // Fireworks and celebration relevant emojis only
+            const celebrationEmojis = [
+                '🎉', '🎊', '🎆', '🎇', // Party poppers and fireworks
+                '✨', '⭐', '🌟', '💫', // Stars and sparkles
+                '🎈', '🎁', // Balloons and gifts
+                '💥', '☄️', '🔥',      // Explosions and effects
+                '🌈'                    // Rainbow
+            ];
+
+            const sparkleCount = 8; // More sparkles for variety
+
+            for (let i = 0; i < sparkleCount; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.style.position = 'absolute';
+                    sparkle.style.left = x + '%';
+                    sparkle.style.top = y + '%';
+                    sparkle.textContent = celebrationEmojis[Math.floor(Math.random() * celebrationEmojis.length)];
+
+                    // Small, tiny sizes (0.5rem to 0.9rem)
+                    const size = 0.5 + Math.random() * 0.4;
+                    sparkle.style.fontSize = size + 'rem';
+                    sparkle.style.color = color;
+                    sparkle.style.textShadow = `0 0 5px ${color}`;
+                    sparkle.style.animation = 'explode 1.2s ease-out forwards';
+
+                    // Spread across much larger area (100-250px radius)
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = 100 + Math.random() * 150;
+                    sparkle.style.setProperty('--x', Math.cos(angle) * distance + 'px');
+                    sparkle.style.setProperty('--y', Math.sin(angle) * distance + 'px');
+
+                    container.appendChild(sparkle);
+
+                    setTimeout(() => sparkle.remove(), 1200);
+                }, i * 80);
+            }
+        }
+
+        // Launch fireworks continuously for 1 minute
+        let fireworkInterval;
+        let fireworkTimeout;
+
+        function startFireworks() {
+            // Launch fireworks at random intervals (every 300-800ms)
+            function launchRandomFirework() {
+                createFirework();
+                const nextDelay = 300 + Math.random() * 500;
+                fireworkTimeout = setTimeout(launchRandomFirework, nextDelay);
+            }
+
+            launchRandomFirework();
+
+            // Stop after 1 minute (60000ms)
+            setTimeout(() => {
+                clearTimeout(fireworkTimeout);
+            }, 60000);
+        }
+
+        // Trigger fireworks on page load
+        window.addEventListener('load', () => {
+            setTimeout(startFireworks, 500);
+        });
+
+        // ===== CONFIGURATION =====
+        // IMPORTANT: Replace this URL with your actual Google Apps Script Web App URL
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzIMBNZEbT8bN7jXQ4BLvPbJCwTiZ0eK_DpqysqnmIr8HH8wZ-BuxLsJ9EQedqdqddfag/exec';
+
+        // ===== LANGUAGE TOGGLE =====
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            const contentEn = document.getElementById('content-en');
+            const contentKn = document.getElementById('content-kn');
+            const langToggle = document.getElementById('langToggle');
+            const comingSoonBadge = document.getElementById('comingSoonBadge');
+
+            if (currentLang === 'en') {
+                contentEn.classList.add('hidden');
+                contentKn.classList.remove('hidden');
+                langToggle.textContent = 'English';
+                comingSoonBadge.textContent = '🚀 ಶೀಘ್ರದಲ್ಲೇ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ';
+                currentLang = 'kn';
+            } else {
+                contentKn.classList.add('hidden');
+                contentEn.classList.remove('hidden');
+                langToggle.textContent = 'ಕನ್ನಡ';
+                comingSoonBadge.textContent = '🚀 Launching Soon';
+                currentLang = 'en';
+            }
+        }
+
+        // ===== FORM SUBMISSION LOGIC (English) =====
+        const formEn = document.getElementById('earlyAccessForm');
+        const submitBtnEn = document.getElementById('submitBtn');
+        const formMessageEn = document.getElementById('formMessage');
+
+        if (formEn) {
+            formEn.addEventListener('submit', async (e) => {
+                e?.preventDefault();
+                const nameInput = document.getElementById('name');
+                const phoneInput = document.getElementById('phone');
+
+                await handleFormSubmit(
+                    nameInput?.value?.trim() || '',
+                    phoneInput?.value?.trim() || '',
+                    submitBtnEn,
+                    formMessageEn,
+                    'Request Early Access',
+                    {
+                        success: '🎉 Thank you! You\'re on our beta waitlist. We\'ll send you early access when we launch!',
+                        error: '❌ Something went wrong. Please try again or contact us directly.'
+                    }
+                );
+                formEn?.reset();
+            });
+        }
+
+        // ===== FORM SUBMISSION LOGIC (Kannada) =====
+        const formKn = document.getElementById('earlyAccessFormKn');
+        const submitBtnKn = document.getElementById('submitBtnKn');
+        const formMessageKn = document.getElementById('formMessageKn');
+
+        if (formKn) {
+            formKn.addEventListener('submit', async (e) => {
+                e?.preventDefault();
+                const nameInputKn = document.getElementById('nameKn');
+                const phoneInputKn = document.getElementById('phoneKn');
+
+                await handleFormSubmit(
+                    nameInputKn?.value?.trim() || '',
+                    phoneInputKn?.value?.trim() || '',
+                    submitBtnKn,
+                    formMessageKn,
+                    'ಮುಂಚಿನ ಪ್ರವೇಶಕ್ಕಾಗಿ ವಿನಂತಿಸಿ',
+                    {
+                        success: '🎉 ಧನ್ಯವಾದಗಳು! ನೀವು ನಮ್ಮ ಬೀಟಾ ಕಾಯುವ ಪಟ್ಟಿಯಲ್ಲಿದ್ದೀರಿ. ನಾವು ಪ್ರಾರಂಭಿಸಿದಾಗ ನಿಮಗೆ ಮುಂಚಿನ ಪ್ರವೇಶವನ್ನು ಕಳುಹಿಸುತ್ತೇವೆ!',
+                        error: '❌ ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನೇರವಾಗಿ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+                    }
+                );
+                formKn?.reset();
+            });
+        }
+
+        // ===== SHARED FORM HANDLER =====
+        async function handleFormSubmit(name, phone, submitBtn, formMessage, btnText, messages) {
+            // Validate with null checks
+            if (!name || !phone) {
+                showMessage(formMessage, currentLang === 'en' ? 'Please fill in all fields' : 'ದಯವಿಟ್ಟು ಎಲ್ಲಾ ಕ್ಷೇತ್ರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ', 'error');
+                return;
+            }
+
+            // Disable button with null checks
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = currentLang === 'en' ? 'Submitting...' : 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...';
+            }
+
+            try {
+                // Send to Google Apps Script
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        phone: phone,
+                        language: currentLang,
+                        timestamp: new Date().toISOString()
+                    })
+                });
+
+                showMessage(formMessage, messages?.success || 'Success!', 'success');
+
+            } catch (error) {
+                console.error('Submission error:', error);
+                showMessage(formMessage, messages?.error || 'Error occurred', 'error');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = btnText;
+                }
+            }
+        }
+
+        function showMessage(messageElement, text, type) {
+            if (!messageElement) return;
+
+            messageElement.textContent = text;
+            messageElement.className = `form-message ${type}`;
+            messageElement.style.display = 'block';
+
+            setTimeout(() => {
+                if (messageElement) {
+                    messageElement.style.display = 'none';
+                }
+            }, 5000);
+        }
+    </script>
 </body>
 </html>
