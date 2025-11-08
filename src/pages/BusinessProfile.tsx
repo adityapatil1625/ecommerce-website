@@ -428,7 +428,7 @@ const BusinessProfile = () => {
 
                   {/* Content */}
                   <div className={marketplaceStyles.content}>
-                    <h3 className={marketplaceStyles.title}>{item.name || item.title}</h3>
+                    <h3 className={marketplaceStyles.title}>{item.name}</h3>
 
                     <div className={marketplaceStyles.descriptionWrapper}>
                       <p className={marketplaceStyles.description}>
@@ -513,7 +513,7 @@ const BusinessProfile = () => {
 
                   {/* Content */}
                   <div className={marketplaceStyles.content}>
-                    <h3 className={marketplaceStyles.title}>{item.name || item.title}</h3>
+                    <h3 className={marketplaceStyles.title}>{item.name}</h3>
 
                     <div className={marketplaceStyles.descriptionWrapper}>
                       <p className={marketplaceStyles.description}>
