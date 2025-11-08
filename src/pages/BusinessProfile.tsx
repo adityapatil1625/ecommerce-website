@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Info, CheckCircle, Star, Tag, Edit2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -19,6 +19,7 @@ const BusinessProfile = () => {
   const { businessId } = useParams<{ businessId: string }>();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [business, setBusiness] = useState<Business | null>(null);
   const [products, setProducts] = useState<MarketplaceItem[]>([]);
@@ -104,6 +105,31 @@ const BusinessProfile = () => {
       setSelectedTab('services');
     }
   }, [loading, products.length, services.length]);
+
+  // Handle opening item from URL parameters (for shared links)
+  useEffect(() => {
+    const itemIdFromUrl = searchParams.get("itemId");
+    const itemTypeFromUrl = searchParams.get("itemType") as "product" | "service" | null;
+
+    if (itemIdFromUrl && itemTypeFromUrl && !loading && !drawerOpen) {
+      // Combine products and services to find the item
+      const allItems = [...products, ...services];
+      const item = allItems.find(i => i.id === itemIdFromUrl && i.type === itemTypeFromUrl);
+
+      if (item) {
+        // Check if user is logged in
+        if (!user) {
+          // Redirect to login with return URL
+          navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+          return;
+        }
+
+        // Open the item detail drawer (URL params will stay in the URL)
+        setSelectedItem(item);
+        setDrawerOpen(true);
+      }
+    }
+  }, [searchParams, products, services, loading, user, navigate, drawerOpen]);
 
   const fetchBusinessData = async () => {
     try {
