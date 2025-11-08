@@ -700,6 +700,24 @@ button.categoryChip {
       text-transform: uppercase;
     }
 
+    .imageRatingBadge {
+      position: absolute;
+      bottom: 0.375rem;
+      left: 0.375rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.125rem;
+      padding: 0.25rem 0.375rem;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      color: white;
+      border-radius: 4px;
+      font-size: 0.625rem;
+      font-weight: 500;
+      z-index: 3;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
     .soldBadge {
       position: absolute;
       top: 0.75rem;
@@ -969,18 +987,17 @@ button.categoryChip {
             border-top: 6px solid rgba(0, 0, 0, 0.9);
           }
 
-          // Mobile responsive
+          // Mobile responsive - Keep tooltip within card bounds
           @media (max-width: 768px) {
-            right: auto;
-            left: 50%;
-            transform: translateX(-50%);
-            min-width: 250px;
-            max-width: calc(100vw - 2rem);
+            right: 0.5rem;
+            left: auto;
+            transform: none;
+            max-width: calc(100% - 1rem);
 
             &::after {
-              left: 50%;
-              right: auto;
-              transform: translateX(-50%);
+              right: 0.5rem;
+              left: auto;
+              transform: none;
             }
           }
         }

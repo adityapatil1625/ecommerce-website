@@ -1,15 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Tag, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Eye, Info, CheckCircle, Star } from 'lucide-react';
+import { MapPin, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Info, CheckCircle, Star, Tag, Edit2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getBusiness, addOrUpdateBusinessRating } from '@services/firebase/business';
 import { getUnifiedMarketplaceItems, MarketplaceItem } from '@services/firebase/marketplace';
 import { Business } from '@/types/business';
 import { useAuth } from '@hooks/useAuth';
-import Loading from '@components/common/Loading';
 import ContentLayout from '@components/common/ContentLayout';
 import StarRating from '@components/common/StarRating';
+import ItemDetailDrawer from '@components/marketplace/ItemDetailDrawer';
 import styles from './BusinessProfile.module.scss';
 import marketplaceStyles from './Marketplace.module.scss';
 
@@ -29,6 +29,13 @@ const BusinessProfile = () => {
   const [userRating, setUserRating] = useState<number | null>(null);
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
   const [ratingSuccess, setRatingSuccess] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<MarketplaceItem | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerViewingContact, setDrawerViewingContact] = useState(false);
+  const [businessDetails, setBusinessDetails] = useState<Record<string, any>>({});
+  const [showRatingPopover, setShowRatingPopover] = useState(false);
+  const ratingButtonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
 
   const currentLanguage = i18n.language as 'en' | 'kn';
 
@@ -52,6 +59,28 @@ const BusinessProfile = () => {
 
     fetchUserRating();
   }, [business, user]);
+
+  // Handle outside click to close popover
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        showRatingPopover &&
+        ratingButtonRef.current &&
+        popoverRef.current &&
+        !ratingButtonRef.current.contains(event.target as Node) &&
+        !popoverRef.current.contains(event.target as Node)
+      ) {
+        setShowRatingPopover(false);
+      }
+    };
+
+    if (showRatingPopover) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }
+  }, [showRatingPopover]);
 
   // Auto-switch to services tab if products is empty
   useEffect(() => {
@@ -107,6 +136,7 @@ const BusinessProfile = () => {
     try {
       await addOrUpdateBusinessRating(businessId, user.uid, rate);
       setUserRating(rate);
+      setShowRatingPopover(false); // Close popover
       setRatingSuccess(true);
 
       // Refresh business data to get updated average
@@ -138,7 +168,7 @@ const BusinessProfile = () => {
 
   const getItemPrice = (item: MarketplaceItem) => {
     if (!item.price) {
-      return currentLanguage === 'en' ? 'Contact for price' : 'ಬೆಲೆಗಾಗಿ ಸಂಪರ್ಕಿಸಿ';
+      return t('marketplace.contactForPrice');
     }
 
     if (typeof item.price === 'number') {
@@ -154,7 +184,46 @@ const BusinessProfile = () => {
       return `₹${item.price.min.toLocaleString('en-IN')}`;
     }
 
-    return currentLanguage === 'en' ? 'Contact for price' : 'ಬೆಲೆಗಾಗಿ ಸಂಪರ್ಕಿಸಿ';
+    return t('marketplace.contactForPrice');
+  };
+
+  const handleItemClick = (item: MarketplaceItem) => {
+    setSelectedItem(item);
+    setDrawerOpen(true);
+    setDrawerViewingContact(false);
+  };
+
+  const handleDrawerClose = () => {
+    setDrawerOpen(false);
+    setDrawerViewingContact(false);
+    setTimeout(() => setSelectedItem(null), 300);
+  };
+
+  const handleDrawerViewContact = async () => {
+    if (!selectedItem || !user) {
+      if (!user) {
+        alert(t('marketplace.alerts.pleaseLogin'));
+      }
+      return;
+    }
+
+    if (drawerViewingContact) {
+      setDrawerViewingContact(false);
+      return;
+    }
+
+    try {
+      // Fetch business details if not already cached
+      if (selectedItem.businessId && !businessDetails[selectedItem.businessId]) {
+        const businessData = await getBusiness(selectedItem.businessId);
+        setBusinessDetails(prev => ({ ...prev, [selectedItem.businessId!]: businessData }));
+      }
+
+      setDrawerViewingContact(true);
+    } catch (error) {
+      console.error('Error viewing contact:', error);
+      alert(t('marketplace.alerts.errorLoadingContact'));
+    }
   };
 
   if (loading) {
@@ -212,26 +281,29 @@ const BusinessProfile = () => {
           </div>
 
           <div className={styles.businessInfo}>
-            <div className={styles.businessTitle}>
-              <h1>
-                {business.businessName}
-                <svg className={styles.verifiedCheckmark} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </h1>
-            </div>
-
-            {/* Categories */}
-            {business.approvedCategories && business.approvedCategories.length > 0 && (
-              <div className={styles.categories}>
-                {business.approvedCategories.map((category, index) => (
-                  <span key={index} className={styles.categoryBadge}>
-                    <Tag size={14} />
-                    {category}
-                  </span>
-                ))}
+            <div className={styles.businessTitleRow}>
+              <div className={styles.businessTitle}>
+                <h1>
+                  {business.businessName}
+                  <svg className={styles.verifiedCheckmark} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </h1>
               </div>
-            )}
+
+              {/* Average Rating Display - Opposite to title */}
+              {business.customerRating?.average > 0 && (
+                <div className={styles.averageRatingBadge}>
+                  <Star size={16} fill="#f59e0b" color="#f59e0b" />
+                  <span className={styles.ratingScore}>
+                    {business.customerRating.average.toFixed(1)}
+                  </span>
+                  <span className={styles.ratingCount}>
+                    ({business.customerRating.ratings?.length || 0})
+                  </span>
+                </div>
+              )}
+            </div>
 
             {/* Address */}
             {business.address && (
@@ -250,63 +322,69 @@ const BusinessProfile = () => {
               </div>
             )}
 
-            {/* Business Rating Section */}
-            <div className={styles.businessRatingsContainer}>
-              {/* Average Rating Display */}
-              {business.customerRating?.average > 0 && (
-                <div className={styles.compactRatingBadge}>
-                  <Star size={16} fill="#f59e0b" color="#f59e0b" />
-                  <span className={styles.ratingScore}>
-                    {business.customerRating.average.toFixed(1)}/5
-                  </span>
-                  <span className={styles.ratingCount}>
-                    ({business.customerRating.ratings?.length || 0})
-                  </span>
-                </div>
-              )}
+            {/* Contact CTA and Rating CTA Row */}
+            <div className={styles.ctaRow}>
+              <button
+                onClick={handleContactClick}
+                className={`${styles.contactCta} ${showContactDetails ? styles.active : ''}`}
+              >
+                <User size={16} />
+                <span>
+                  {currentLanguage === 'en' ? 'View Owner Details' : 'ಮಾಲೀಕರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ'}
+                </span>
+                {showContactDetails ? (
+                  <ChevronUp size={16} />
+                ) : (
+                  <ChevronDown size={16} />
+                )}
+              </button>
 
-              {/* User Rating Section */}
+              {/* Rating CTA - Opposite to Contact CTA */}
               {user && (
-                <div className={styles.compactUserRating}>
-                  <span className={styles.compactRatingLabel}>
-                    {userRating ? t('marketplace.yourRating') : t('marketplace.rateThisBusiness')}:
-                  </span>
-                  <StarRating
-                    rating={userRating || 0}
-                    onChange={handleRatingChange}
-                    disabled={isSubmittingRating}
-                    size={18}
-                    showLabel={false}
-                  />
-                  {ratingSuccess && (
-                    <motion.span
-                      className={styles.inlineSuccessMessage}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                    >
-                      <CheckCircle size={14} />
-                    </motion.span>
-                  )}
+                <div className={styles.inlineRatingButton}>
+                  <button
+                    ref={ratingButtonRef}
+                    className={`${styles.ratingCtaButton} ${ratingSuccess ? styles.success : ''}`}
+                    onClick={() => !ratingSuccess && setShowRatingPopover(!showRatingPopover)}
+                    aria-label={t('marketplace.rateThisBusiness')}
+                  >
+                    {ratingSuccess ? (
+                      <CheckCircle size={22} color="#10b981" fill="#10b981" strokeWidth={2.5} />
+                    ) : (
+                      <>
+                        <Star size={24} fill={userRating ? "#f59e0b" : "none"} color="#f59e0b" strokeWidth={2.5} />
+                        <Edit2 size={16} className={styles.editIcon} />
+                      </>
+                    )}
+                  </button>
+
+                  {/* Rating Popover */}
+                  <AnimatePresence>
+                    {showRatingPopover && !ratingSuccess && (
+                      <motion.div
+                        ref={popoverRef}
+                        className={styles.inlineRatingPopover}
+                        initial={{ opacity: 0, scale: 0.8, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.8, y: 10 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <div className={styles.popoverHeader}>
+                          {userRating ? t('marketplace.yourRating') : t('marketplace.rateThisBusiness')}
+                        </div>
+                        <StarRating
+                          rating={userRating || 0}
+                          onChange={handleRatingChange}
+                          disabled={isSubmittingRating}
+                          size={24}
+                          showLabel={false}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               )}
             </div>
-
-            {/* Contact CTA */}
-            <button
-              onClick={handleContactClick}
-              className={`${styles.contactCta} ${showContactDetails ? styles.active : ''}`}
-            >
-              <User size={16} />
-              <span>
-                {currentLanguage === 'en' ? 'View Owner Details' : 'ಮಾಲೀಕರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ'}
-              </span>
-              {showContactDetails ? (
-                <ChevronUp size={16} />
-              ) : (
-                <ChevronDown size={16} />
-              )}
-            </button>
 
             {/* Contact Details Accordion */}
             <AnimatePresence initial={false}>
@@ -415,8 +493,12 @@ const BusinessProfile = () => {
             >
               {products.map((item) => (
                 <div key={item.id} className={marketplaceStyles.listingCard}>
-                  {/* Image */}
-                  <div className={marketplaceStyles.imageContainer}>
+                  {/* Image - Clickable */}
+                  <div
+                    className={marketplaceStyles.imageContainer}
+                    onClick={() => handleItemClick(item)}
+                    style={{ cursor: 'pointer' }}
+                  >
                     {item.images.length > 0 ? (
                       <img src={item.images[0]} alt={item.name} className={marketplaceStyles.image} />
                     ) : (
@@ -428,7 +510,14 @@ const BusinessProfile = () => {
 
                   {/* Content */}
                   <div className={marketplaceStyles.content}>
-                    <h3 className={marketplaceStyles.title}>{item.name}</h3>
+                    {/* Title - Clickable */}
+                    <h3
+                      className={marketplaceStyles.title}
+                      onClick={() => handleItemClick(item)}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {item.name}
+                    </h3>
 
                     <div className={marketplaceStyles.descriptionWrapper}>
                       <p className={marketplaceStyles.description}>
@@ -453,13 +542,9 @@ const BusinessProfile = () => {
 
                     <div className={marketplaceStyles.footer}>
                       <div className={marketplaceStyles.price}>{getItemPrice(item)}</div>
-                      {(item.inquiryCount || item.views) && (
-                        <div className={marketplaceStyles.views}>
-                          <Eye size={13} />
-                          <span>
-                            {item.inquiryCount || item.views}{' '}
-                            {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
-                          </span>
+                      {item.originalData?.customerRating?.average > 0 && (
+                        <div className={marketplaceStyles.ratingBadge}>
+                          ⭐ {item.originalData.customerRating.average.toFixed(1)} ({item.originalData.customerRating.ratings?.length || 0})
                         </div>
                       )}
                     </div>
@@ -500,8 +585,12 @@ const BusinessProfile = () => {
             >
               {services.map((item) => (
                 <div key={item.id} className={marketplaceStyles.listingCard}>
-                  {/* Image */}
-                  <div className={marketplaceStyles.imageContainer}>
+                  {/* Image - Clickable */}
+                  <div
+                    className={marketplaceStyles.imageContainer}
+                    onClick={() => handleItemClick(item)}
+                    style={{ cursor: 'pointer' }}
+                  >
                     {item.images.length > 0 ? (
                       <img src={item.images[0]} alt={item.name} className={marketplaceStyles.image} />
                     ) : (
@@ -513,7 +602,14 @@ const BusinessProfile = () => {
 
                   {/* Content */}
                   <div className={marketplaceStyles.content}>
-                    <h3 className={marketplaceStyles.title}>{item.name}</h3>
+                    {/* Title - Clickable */}
+                    <h3
+                      className={marketplaceStyles.title}
+                      onClick={() => handleItemClick(item)}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {item.name}
+                    </h3>
 
                     <div className={marketplaceStyles.descriptionWrapper}>
                       <p className={marketplaceStyles.description}>
@@ -538,13 +634,9 @@ const BusinessProfile = () => {
 
                     <div className={marketplaceStyles.footer}>
                       <div className={marketplaceStyles.price}>{getItemPrice(item)}</div>
-                      {(item.inquiryCount || item.views) && (
-                        <div className={marketplaceStyles.views}>
-                          <Eye size={13} />
-                          <span>
-                            {item.inquiryCount || item.views}{' '}
-                            {currentLanguage === 'en' ? 'views' : 'ವೀಕ್ಷಣೆಗಳು'}
-                          </span>
+                      {item.originalData?.customerRating?.average > 0 && (
+                        <div className={marketplaceStyles.ratingBadge}>
+                          ⭐ {item.originalData.customerRating.average.toFixed(1)} ({item.originalData.customerRating.ratings?.length || 0})
                         </div>
                       )}
                     </div>
@@ -584,6 +676,17 @@ const BusinessProfile = () => {
           </div>
         )}
       </div>
+
+      {/* Item Detail Drawer */}
+      <ItemDetailDrawer
+        item={selectedItem}
+        isOpen={drawerOpen}
+        onClose={handleDrawerClose}
+        businessDetails={selectedItem?.businessId ? businessDetails[selectedItem.businessId] : null}
+        onViewContact={handleDrawerViewContact}
+        viewingContact={drawerViewingContact}
+        getItemPrice={getItemPrice}
+      />
     </ContentLayout>
   );
 };
