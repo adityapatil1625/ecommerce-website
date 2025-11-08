@@ -45,8 +45,10 @@ const Marketplace = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const tabFromUrl = searchParams.get("tab") as TypeFilter | null;
+  const itemIdFromUrl = searchParams.get("itemId");
+  const itemTypeFromUrl = searchParams.get("itemType") as "product" | "service" | null;
   const [items, setItems] = useState<MarketplaceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -174,6 +176,27 @@ const Marketplace = () => {
     fetchItems(true);
     fetchCategories();
   }, []);
+
+  // Handle opening item from URL parameters
+  useEffect(() => {
+    if (itemIdFromUrl && itemTypeFromUrl && items.length > 0 && !loading && !drawerOpen) {
+      // Find the item in the loaded items
+      const item = items.find(i => i.id === itemIdFromUrl && i.type === itemTypeFromUrl);
+
+      if (item) {
+        // Check if user is logged in
+        if (!user) {
+          // Redirect to login with return URL
+          navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+          return;
+        }
+
+        // Open the item detail drawer (URL params will stay in the URL)
+        setSelectedItem(item);
+        setDrawerOpen(true);
+      }
+    }
+  }, [itemIdFromUrl, itemTypeFromUrl, items, loading, user, navigate, drawerOpen]);
 
   const fetchCategories = async () => {
     const allCategories = await getAllAvailableCategories();
@@ -361,12 +384,25 @@ const Marketplace = () => {
       setSelectedItem(item);
       setDrawerOpen(true);
       setDrawerViewingContact(false);
+
+      // Update URL with item parameters for sharing
+      const newParams = new URLSearchParams(searchParams);
+      newParams.set('itemId', item.id);
+      newParams.set('itemType', item.type);
+      setSearchParams(newParams, { replace: true });
     }
   };
 
   const handleDrawerClose = () => {
     setDrawerOpen(false);
     setDrawerViewingContact(false);
+
+    // Remove item parameters from URL
+    const newParams = new URLSearchParams(searchParams);
+    newParams.delete('itemId');
+    newParams.delete('itemType');
+    setSearchParams(newParams, { replace: true });
+
     // Reset selected item after animation completes
     setTimeout(() => setSelectedItem(null), 300);
   };
@@ -374,7 +410,8 @@ const Marketplace = () => {
   const handleDrawerViewContact = async () => {
     if (!selectedItem || !user) {
       if (!user) {
-        alert(t("marketplace.alerts.pleaseLogin"));
+        // Redirect to login with return URL
+        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
       }
       return;
     }

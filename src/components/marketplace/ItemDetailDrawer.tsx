@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Package, Phone, Mail, User, Building2, MapPin, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, CheckCircle, Edit2, Star } from 'lucide-react';
 import { MarketplaceItem, addRating, getUserRating } from '@services/firebase/marketplace';
+import { recordProductView } from '@services/firebase/products';
+import { recordServiceView } from '@services/firebase/services';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import StarRating from '@components/common/StarRating';
@@ -50,6 +52,25 @@ const ItemDetailDrawer = ({
     if (isOpen) {
       fetchUserRating();
     }
+  }, [item, user, isOpen]);
+
+  // Record view when drawer opens
+  useEffect(() => {
+    const recordView = async () => {
+      if (item && user && isOpen) {
+        try {
+          if (item.type === 'product') {
+            await recordProductView(item.id, user.uid);
+          } else if (item.type === 'service') {
+            await recordServiceView(item.id, user.uid);
+          }
+        } catch (error) {
+          console.error('Error recording view:', error);
+        }
+      }
+    };
+
+    recordView();
   }, [item, user, isOpen]);
 
   // Handle outside click to close popover

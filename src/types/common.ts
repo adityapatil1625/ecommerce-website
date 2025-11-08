@@ -82,3 +82,8 @@ export interface InquiryType {
   userId: string;
   timestamp: Timestamp;
 }
+
+export interface ViewType {
+  userId: string;
+  timestamp: Timestamp;
+}

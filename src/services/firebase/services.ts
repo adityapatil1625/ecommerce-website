@@ -25,7 +25,7 @@ import {
       getBusiness,
       getBusinessesByOwnerId,
 } from "@services/firebase/business";
-import { InquiryType, RatingType } from "@/types/common";
+import { InquiryType, RatingType, ViewType } from "@/types/common";
 
 const SERVICES_COLLECTION = "services";
 const BUSINESSES_COLLECTION = "businesses";
@@ -99,6 +99,7 @@ export const createService = async (
                   },
 
                   inquiries: [],
+                  views: [],
 
                   deletedAt: null,
                   createdAt: serverTimestamp() as Timestamp,
@@ -634,7 +635,53 @@ export const addOrUpdateServiceRating = async (
       }
 };
 
+/**
+ * Record a view when user opens service detail drawer
+ * Ignores duplicate views from the same user within 1 hour
+ */
+export const recordServiceView = async (
+      serviceId: string,
+      userId: string
+): Promise<void> => {
+      try {
+            const serviceRef = doc(db, SERVICES_COLLECTION, serviceId);
+            const serviceSnap = await getDoc(serviceRef);
 
+            if (!serviceSnap.exists()) {
+                  throw new Error("Service not found");
+            }
+
+            const serviceData = serviceSnap.data();
+            const existingViews = (serviceData.views || []) as ViewType[];
+
+            // Check if user has viewed within the last hour
+            const oneHourAgo = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000);
+            const recentView = existingViews.find((view) =>
+                  view.userId === userId &&
+                  view.timestamp &&
+                  view.timestamp.toMillis() > oneHourAgo.toMillis()
+            );
+
+            // If user has viewed within the last hour, ignore this view
+            if (recentView) {
+                  return;
+            }
+
+            // Add new view
+            const newView: ViewType = {
+                  userId,
+                  timestamp: Timestamp.now(),
+            };
+
+            await updateDoc(serviceRef, {
+                  views: arrayUnion(newView),
+            });
+
+      } catch (error) {
+            console.error("Error recording service view:", error);
+            // Non-critical, so we don't throw
+      }
+};
 
 // ==================== ADMIN FUNCTIONS ====================
 /**

@@ -1,6 +1,6 @@
 import { BaseType } from "./core";
 import { BusinessCategory } from "./enums";
-import { InquiryType, PriceRange, RatingType, specificationType } from "./common";
+import { InquiryType, PriceRange, RatingType, specificationType, ViewType } from "./common";
 
 export interface Product extends BaseType {
       id: string;
@@ -27,6 +27,7 @@ export interface Product extends BaseType {
       };
 
       inquiries: InquiryType[];
+      views: ViewType[];
 
       createdBy: string;
 }

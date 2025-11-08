@@ -29,7 +29,7 @@ import {
   UserRole,
 } from "@/types/enums";
 import { uploadBusinessDocument } from "./storage";
-import { InquiryType, RatingType } from "@/types/common";
+import { InquiryType, RatingType, ViewType } from "@/types/common";
 
 const BUSINESSES_COLLECTION = "businesses";
 const PRODUCTS_COLLECTION = "products";
@@ -135,6 +135,7 @@ export const createBusinessRegistration = async (
         average: 0,
       },
       inquiries: [],
+      views: [],
 
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
@@ -841,5 +842,53 @@ export const addOrUpdateBusinessRating = async (
   } catch (error) {
     console.error("Error adding/updating business rating:", error);
     throw error;
+  }
+};
+
+/**
+ * Record a view when user visits business profile page
+ * Ignores duplicate views from the same user within 1 hour
+ */
+export const recordBusinessView = async (
+  businessId: string,
+  userId: string
+): Promise<void> => {
+  try {
+    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
+    const businessSnap = await getDoc(businessRef);
+
+    if (!businessSnap.exists()) {
+      throw new Error("Business not found");
+    }
+
+    const businessData = businessSnap.data();
+    const existingViews = (businessData.views || []) as ViewType[];
+
+    // Check if user has viewed within the last hour
+    const oneHourAgo = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000);
+    const recentView = existingViews.find((view) =>
+      view.userId === userId &&
+      view.timestamp &&
+      view.timestamp.toMillis() > oneHourAgo.toMillis()
+    );
+
+    // If user has viewed within the last hour, ignore this view
+    if (recentView) {
+      return;
+    }
+
+    // Add new view
+    const newView: ViewType = {
+      userId,
+      timestamp: Timestamp.now(),
+    };
+
+    await updateDoc(businessRef, {
+      views: arrayUnion(newView),
+    });
+
+  } catch (error) {
+    console.error("Error recording business view:", error);
+    // Non-critical, so we don't throw
   }
 };

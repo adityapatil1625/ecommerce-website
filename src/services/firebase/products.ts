@@ -25,7 +25,7 @@ import {
   getBusiness,
   getBusinessesByOwnerId,
 } from "@services/firebase/business";
-import { InquiryType, RatingType } from "@/types/common";
+import { InquiryType, RatingType, ViewType } from "@/types/common";
 
 const PRODUCTS_COLLECTION = "products";
 const BUSINESSES_COLLECTION = "businesses";
@@ -95,6 +95,7 @@ export const createProduct = async (
       },
 
       inquiries: [],
+      views: [],
 
       deletedAt: null,
       createdAt: serverTimestamp() as Timestamp,
@@ -620,6 +621,54 @@ export const getUserProductRating = async (
   } catch (error) {
     console.error("Error getting user product rating:", error);
     return null;
+  }
+};
+
+/**
+ * Record a view when user opens product detail drawer
+ * Ignores duplicate views from the same user within 1 hour
+ */
+export const recordProductView = async (
+  productId: string,
+  userId: string
+): Promise<void> => {
+  try {
+    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+    const productSnap = await getDoc(productRef);
+
+    if (!productSnap.exists()) {
+      throw new Error("Product not found");
+    }
+
+    const productData = productSnap.data();
+    const existingViews = (productData.views || []) as ViewType[];
+
+    // Check if user has viewed within the last hour
+    const oneHourAgo = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000);
+    const recentView = existingViews.find((view) =>
+      view.userId === userId &&
+      view.timestamp &&
+      view.timestamp.toMillis() > oneHourAgo.toMillis()
+    );
+
+    // If user has viewed within the last hour, ignore this view
+    if (recentView) {
+      return;
+    }
+
+    // Add new view
+    const newView: ViewType = {
+      userId,
+      timestamp: Timestamp.now(),
+    };
+
+    await updateDoc(productRef, {
+      views: arrayUnion(newView),
+    });
+
+  } catch (error) {
+    console.error("Error recording product view:", error);
+    // Non-critical, so we don't throw
   }
 };
 

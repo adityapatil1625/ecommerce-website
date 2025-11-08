@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Info, CheckCircle, Star, Tag, Edit2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getBusiness, addOrUpdateBusinessRating } from '@services/firebase/business';
+import { getBusiness, addOrUpdateBusinessRating, recordBusinessView } from '@services/firebase/business';
 import { getUnifiedMarketplaceItems, MarketplaceItem } from '@services/firebase/marketplace';
 import { Business } from '@/types/business';
 import { useAuth } from '@hooks/useAuth';
@@ -19,6 +19,7 @@ const BusinessProfile = () => {
   const { businessId } = useParams<{ businessId: string }>();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [business, setBusiness] = useState<Business | null>(null);
   const [products, setProducts] = useState<MarketplaceItem[]>([]);
   const [services, setServices] = useState<MarketplaceItem[]>([]);
@@ -59,6 +60,21 @@ const BusinessProfile = () => {
 
     fetchUserRating();
   }, [business, user]);
+
+  // Record business view when page loads
+  useEffect(() => {
+    const recordView = async () => {
+      if (businessId && user) {
+        try {
+          await recordBusinessView(businessId, user.uid);
+        } catch (error) {
+          console.error('Error recording business view:', error);
+        }
+      }
+    };
+
+    recordView();
+  }, [businessId, user]);
 
   // Handle outside click to close popover
   useEffect(() => {
@@ -191,11 +207,24 @@ const BusinessProfile = () => {
     setSelectedItem(item);
     setDrawerOpen(true);
     setDrawerViewingContact(false);
+
+    // Update URL with item parameters for sharing
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('itemId', item.id);
+    newParams.set('itemType', item.type);
+    setSearchParams(newParams, { replace: true });
   };
 
   const handleDrawerClose = () => {
     setDrawerOpen(false);
     setDrawerViewingContact(false);
+
+    // Remove item parameters from URL
+    const newParams = new URLSearchParams(searchParams);
+    newParams.delete('itemId');
+    newParams.delete('itemType');
+    setSearchParams(newParams, { replace: true });
+
     setTimeout(() => setSelectedItem(null), 300);
   };
 
@@ -349,10 +378,10 @@ const BusinessProfile = () => {
                     aria-label={t('marketplace.rateThisBusiness')}
                   >
                     {ratingSuccess ? (
-                      <CheckCircle size={22} color="#10b981" fill="#10b981" strokeWidth={2.5} />
+                      <CheckCircle size={18} color="#10b981" fill="#10b981" strokeWidth={2.5} />
                     ) : (
                       <>
-                        <Star size={24} fill={userRating ? "#f59e0b" : "none"} color="#f59e0b" strokeWidth={2.5} />
+                        <Star size={20} fill={userRating ? "#f59e0b" : "none"} color="#f59e0b" strokeWidth={2.5} />
                         <Edit2 size={16} className={styles.editIcon} />
                       </>
                     )}
