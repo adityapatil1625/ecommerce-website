@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
+import { useLoginModal } from '@/contexts/LoginModalContext';
 import { UserRole } from '@/types/enums';
 import { useSearchSuggestions } from '@/hooks/useSearchSuggestions';
 import LoginModal from '@components/auth/LoginModal';
@@ -28,7 +29,7 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, hasAdminAccess, logout } = useAuth();
-  const [showLogin, setShowLogin] = useState(false);
+  const { showLogin, openLoginModal, closeLoginModal } = useLoginModal();
   const [showRegistration, setShowRegistration] = useState(false);
   const [showBusinessRegistration, setShowBusinessRegistration] = useState(false);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
@@ -68,7 +69,7 @@ const Header = () => {
     } else {
       // User not logged in
       setRedirectAfterAuth('/create-post');
-      setShowLogin(true);
+      openLoginModal();
     }
   };
 
@@ -107,7 +108,22 @@ const Header = () => {
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isAuthenticated) return openLoginModal();
+
     setSearchQuery(e.target.value);
+    setShowSuggestions(true);
+  };
+
+  const handleSearchFocus = () => {
+    if (!isAuthenticated) return openLoginModal();
+    if (searchQuery.length < 2) return;
+
+    setShowSuggestions(true);
+  };
+
+  const handleSearchClick = () => {
+    if (!isAuthenticated) return openLoginModal();
+
     setShowSuggestions(true);
   };
 
@@ -147,7 +163,7 @@ const Header = () => {
                 placeholder={t('nav.searchPeople')}
                 value={searchQuery}
                 onChange={handleSearchChange}
-                onFocus={() => searchQuery.length >= 2 && setShowSuggestions(true)}
+                onFocus={handleSearchFocus}
                 className="w-full pl-10 pr-10 py-2.5 bg-gray-100 border-0 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white transition-all"
               />
               {searchQuery && (
@@ -263,7 +279,7 @@ const Header = () => {
             ) : (
               <button
                 className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-all"
-                onClick={() => setShowLogin(true)}
+                onClick={openLoginModal}
               >
                 <User className="text-lg text-gray-600" />
                 <span className="text-sm font-semibold text-gray-900">{t('nav.signIn')}</span>
@@ -288,14 +304,14 @@ const Header = () => {
 
             <button
               className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              onClick={() => setShowSuggestions(true)}
+              onClick={handleSearchClick}
             >
               <Search className="text-xl text-gray-600" />
             </button>
           </div>
         </div>
 
-        {/* Mobile Search Overlay */}
+        {/* Mobile Search Overlay - Full Screen */}
         {showSuggestions && (
           <div className="fixed inset-0 bg-white z-50 flex flex-col">
             <div className="flex items-center gap-3 p-4 border-b border-gray-200">
@@ -332,11 +348,9 @@ const Header = () => {
               <SearchSuggestions
                 suggestions={suggestions}
                 loading={loading}
-                onSelect={() => {
-                  handleSuggestionSelect();
-                  setShowSuggestions(false);
-                }}
+                onSelect={handleSuggestionSelect}
                 query={searchQuery}
+                isMobileOverlay={true}
               />
             </div>
           </div>
@@ -385,7 +399,7 @@ const Header = () => {
             if (isAuthenticated) {
               navigate('/profile');
             } else {
-              setShowLogin(true);
+              openLoginModal();
             }
           }}
         >
@@ -399,7 +413,7 @@ const Header = () => {
           ======================================== */}
       <LoginModal
         isOpen={showLogin}
-        onClose={() => setShowLogin(false)}
+        onClose={closeLoginModal}
         onSuccess={handleLoginSuccess}
       />
       <RegistrationForm
