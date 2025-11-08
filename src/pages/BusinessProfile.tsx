@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Tag, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Eye, Info } from 'lucide-react';
+import { MapPin, Tag, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Eye, Info, CheckCircle, Star } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getBusiness } from '@services/firebase/business';
+import { getBusiness, addOrUpdateBusinessRating } from '@services/firebase/business';
 import { getUnifiedMarketplaceItems, MarketplaceItem } from '@services/firebase/marketplace';
 import { Business } from '@/types/business';
+import { useAuth } from '@hooks/useAuth';
 import Loading from '@components/common/Loading';
 import ContentLayout from '@components/common/ContentLayout';
+import StarRating from '@components/common/StarRating';
 import styles from './BusinessProfile.module.scss';
 import marketplaceStyles from './Marketplace.module.scss';
 
@@ -16,6 +18,7 @@ type OfferingsTab = 'products' | 'services';
 const BusinessProfile = () => {
   const { businessId } = useParams<{ businessId: string }>();
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const [business, setBusiness] = useState<Business | null>(null);
   const [products, setProducts] = useState<MarketplaceItem[]>([]);
   const [services, setServices] = useState<MarketplaceItem[]>([]);
@@ -23,6 +26,9 @@ const BusinessProfile = () => {
   const [showContactDetails, setShowContactDetails] = useState(false);
   const [selectedTab, setSelectedTab] = useState<OfferingsTab>('products');
   const [descriptionTooltipId, setDescriptionTooltipId] = useState<string | null>(null);
+  const [userRating, setUserRating] = useState<number | null>(null);
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+  const [ratingSuccess, setRatingSuccess] = useState(false);
 
   const currentLanguage = i18n.language as 'en' | 'kn';
 
@@ -31,6 +37,21 @@ const BusinessProfile = () => {
       fetchBusinessData();
     }
   }, [businessId]);
+
+  // Fetch user's existing rating when business loads
+  useEffect(() => {
+    const fetchUserRating = async () => {
+      if (business && user) {
+        const ratings = business.customerRating?.ratings || [];
+        const existingRating = ratings.find((r: any) => r.userId === user.uid);
+        setUserRating(existingRating ? existingRating.rate : null);
+      } else {
+        setUserRating(null);
+      }
+    };
+
+    fetchUserRating();
+  }, [business, user]);
 
   // Auto-switch to services tab if products is empty
   useEffect(() => {
@@ -76,6 +97,31 @@ const BusinessProfile = () => {
   const handleContactClick = () => {
     setShowContactDetails(!showContactDetails);
     // TODO: Record enquiry
+  };
+
+  const handleRatingChange = async (rate: number) => {
+    if (!businessId || !user) return;
+
+    setIsSubmittingRating(true);
+    setRatingSuccess(false);
+    try {
+      await addOrUpdateBusinessRating(businessId, user.uid, rate);
+      setUserRating(rate);
+      setRatingSuccess(true);
+
+      // Refresh business data to get updated average
+      const updatedBusiness = await getBusiness(businessId);
+      setBusiness(updatedBusiness);
+
+      // Hide success message after 3 seconds
+      setTimeout(() => {
+        setRatingSuccess(false);
+      }, 3000);
+    } catch (error) {
+      console.error('Error submitting rating:', error);
+    } finally {
+      setIsSubmittingRating(false);
+    }
   };
 
   const getBusinessInitials = (businessName: string) => {
@@ -203,6 +249,48 @@ const BusinessProfile = () => {
                 </span>
               </div>
             )}
+
+            {/* Business Rating Section */}
+            <div className={styles.businessRatingsContainer}>
+              {/* Average Rating Display */}
+              {business.customerRating?.average > 0 && (
+                <div className={styles.compactRatingBadge}>
+                  <Star size={16} fill="#f59e0b" color="#f59e0b" />
+                  <span className={styles.ratingScore}>
+                    {business.customerRating.average.toFixed(1)}/5
+                  </span>
+                  <span className={styles.ratingCount}>
+                    ({business.customerRating.ratings?.length || 0})
+                  </span>
+                </div>
+              )}
+
+              {/* User Rating Section */}
+              {user && (
+                <div className={styles.compactUserRating}>
+                  <span className={styles.compactRatingLabel}>
+                    {userRating ? t('marketplace.yourRating') : t('marketplace.rateThisBusiness')}:
+                  </span>
+                  <StarRating
+                    rating={userRating || 0}
+                    onChange={handleRatingChange}
+                    disabled={isSubmittingRating}
+                    size={18}
+                    showLabel={false}
+                  />
+                  {ratingSuccess && (
+                    <motion.span
+                      className={styles.inlineSuccessMessage}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                    >
+                      <CheckCircle size={14} />
+                    </motion.span>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* Contact CTA */}
             <button

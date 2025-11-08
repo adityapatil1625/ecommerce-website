@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, Eye, Tag, Package, Briefcase, ArrowRight, Phone, Mail, User, ChevronDown, ChevronUp, Building2, X, SlidersHorizontal, TrendingUp, Clock, SortAsc, ExternalLink, Info } from 'lucide-react';
+import { Search, Tag, Package, Briefcase, ArrowRight, Phone, Mail, User, ChevronDown, ChevronUp, Building2, X, SlidersHorizontal, TrendingUp, Clock, SortAsc, ExternalLink, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getUnifiedMarketplaceItems, MarketplaceItem, recordInquiry, getAllAvailableCategories } from '@services/firebase/marketplace';
 import { getBusiness, getBusinessesByOwnerId } from '@services/firebase/business';
@@ -711,13 +711,9 @@ const Marketplace = () => {
 
                             <div className={styles.footer}>
                               <div className={styles.price}>{getItemPrice(item)}</div>
-                              {(item.inquiryCount || item.views) && (
-                                <div className={styles.views}>
-                                  <Eye size={13} />
-                                  <span>
-                                    {item.inquiryCount || item.views}{' '}
-                                    {t('marketplace.views')}
-                                  </span>
+                              {item.originalData?.customerRating?.average > 0 && (
+                                <div className={styles.ratingBadge}>
+                                  ⭐ {item.originalData.customerRating.average.toFixed(1)} ({item.originalData.customerRating.ratings?.length || 0})
                                 </div>
                               )}
                             </div>

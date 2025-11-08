@@ -202,20 +202,27 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
-      background: rgba(255, 255, 255, 0.9);
-      border: none;
+      width: 28px;
+      height: 28px;
+      background: white;
+      border: 1.5px solid rgba(0, 0, 0, 0.1);
       border-radius: 50%;
       cursor: pointer;
       transition: all 0.2s;
       color: var(--text-primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
       z-index: 2;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
 
       &:hover {
         background: white;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        border-color: rgba(0, 0, 0, 0.15);
+        transform: translateY(-50%) scale(1.05);
       }
 
       &:active {
@@ -223,11 +230,11 @@
       }
 
       &.prevButton {
-        left: 0.5rem;
+        left: 0.375rem;
       }
 
       &.nextButton {
-        right: 0.5rem;
+        right: 0.375rem;
       }
     }
 
@@ -235,8 +242,9 @@
       position: absolute;
       bottom: 0.375rem;
       right: 0.375rem;
-      padding: 0.2rem 0.4rem;
-      background: rgba(0, 0, 0, 0.7);
+      padding: 0.25rem 0.375rem;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
       color: white;
       border-radius: 4px;
       font-size: 0.625rem;
@@ -267,31 +275,23 @@
   }
 }
 
-// Category Badge (on image overlay)
-.categoryBadge {
+// Rating Badge on Image - Bottom Left
+.imageRatingBadge {
   position: absolute;
   bottom: 0.375rem;
   left: 0.375rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.2rem 0.4rem;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
-  color: var(--primary-color);
+  gap: 0.125rem;
+  padding: 0.25rem 0.375rem;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  color: white;
   border-radius: 4px;
-  font-size: 0.5625rem;
+  font-size: 0.625rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
   z-index: 3;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(30, 58, 138, 0.12);
-
-  svg {
-    width: 9px;
-    height: 9px;
-  }
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 // Details
@@ -351,6 +351,218 @@
         color: var(--primary-color);
       }
     }
+  }
+
+  .ratingsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .averageRatingCard {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.08) 0%, rgba(251, 191, 36, 0.02) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 8px;
+    padding: 0.875rem;
+  }
+
+  .averageRatingHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .averageScore {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #f59e0b;
+    line-height: 1;
+    min-width: 3rem;
+    text-align: center;
+  }
+
+  .averageDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .ratingCountText {
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .userRatingCard {
+    background: rgba(249, 250, 251, 0.6);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 8px;
+    padding: 0.875rem;
+  }
+
+  .ratingSectionTitle {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.625rem 0;
+    letter-spacing: -0.01em;
+  }
+
+  .ratingInputContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .successMessage {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    border-radius: 6px;
+    color: #16a34a;
+    font-size: 0.75rem;
+    font-weight: 500;
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  .ratingHint {
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+    margin: 0.5rem 0 0 0;
+    font-style: italic;
+  }
+
+  .loginPrompt {
+    background: rgba(59, 130, 246, 0.05);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    border-radius: 8px;
+    padding: 0.875rem;
+    text-align: center;
+
+    p {
+      margin: 0;
+      font-size: 0.75rem;
+      color: #3b82f6;
+      font-weight: 500;
+    }
+  }
+
+  // Simple Rating Info (where category was)
+  .ratingInfo {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #f59e0b;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  // Simple Price (no background, no label)
+  .simplePrice {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+
+  // Collapsible Rating Button & Popover
+  .ratingButtonContainer {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 100;
+  }
+
+  .ratingButton {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+    border: 1.5px solid rgba(251, 191, 36, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 3px 10px rgba(251, 191, 36, 0.25);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &.success {
+      background: #ecfdf5;
+      border-color: rgba(16, 185, 129, 0.4);
+      animation: successPulse 0.6s ease-out;
+    }
+
+    .editIcon {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      background: #fbbf24;
+      color: white;
+      border-radius: 50%;
+      padding: 3.5px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+  }
+
+  @keyframes successPulse {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.12);
+    }
+  }
+
+  .ratingPopover {
+    position: absolute;
+    bottom: 0;
+    right: calc(100% + 0.75rem);
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    padding: 0.625rem 0.75rem;
+    width: fit-content;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    max-width: calc(100vw - 4rem);
+
+    @media (max-width: 768px) {
+      right: 0.5rem;
+      left: auto;
+      transform: none;
+      bottom: calc(100% + 0.5rem);
+      max-width: calc(100vw - 3rem);
+    }
+  }
+
+  .popoverHeader {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
   }
 
   .section {

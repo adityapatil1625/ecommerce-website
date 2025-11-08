@@ -488,7 +488,18 @@
       "services": "Services",
       "localGoods": "Local Goods",
       "other": "Other"
-    }
+    },
+    "rateThisItem": "Rate this item",
+    "rateThisBusiness": "Rate this business",
+    "yourRating": "Your Rating",
+    "ratingSubmitted": "Rating submitted successfully!",
+    "clickToChangeRating": "Click on the stars to change your rating",
+    "loginToRate": "Please login to rate this item",
+    "basedOnRatings": "{{count}} rating",
+    "basedOnRatings_plural": "{{count}} ratings",
+    "price": "Price",
+    "rating": "Rating",
+    "ratings": "ratings"
   },
   "createPost": {
     "title": "Title",

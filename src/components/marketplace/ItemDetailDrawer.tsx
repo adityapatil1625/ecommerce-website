@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Package, Tag, Eye, Phone, Mail, User, Building2, MapPin, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
-import { MarketplaceItem } from '@services/firebase/marketplace';
+import { X, Package, Phone, Mail, User, Building2, MapPin, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, CheckCircle, Edit2, Star } from 'lucide-react';
+import { MarketplaceItem, addRating, getUserRating } from '@services/firebase/marketplace';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@hooks/useAuth';
+import StarRating from '@components/common/StarRating';
 import styles from './ItemDetailDrawer.module.scss';
 
 interface ItemDetailDrawerProps {
@@ -25,7 +27,74 @@ const ItemDetailDrawer = ({
   getItemPrice,
 }: ItemDetailDrawerProps) => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [userRating, setUserRating] = useState<number | null>(null);
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+  const [ratingSuccess, setRatingSuccess] = useState(false);
+  const [showRatingPopover, setShowRatingPopover] = useState(false);
+  const ratingButtonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  // Fetch user's existing rating when item changes
+  useEffect(() => {
+    const fetchUserRating = async () => {
+      if (item && user) {
+        const rating = await getUserRating(item.id, item.type, user.uid);
+        setUserRating(rating);
+      } else {
+        setUserRating(null);
+      }
+    };
+
+    if (isOpen) {
+      fetchUserRating();
+    }
+  }, [item, user, isOpen]);
+
+  // Handle outside click to close popover
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        showRatingPopover &&
+        ratingButtonRef.current &&
+        popoverRef.current &&
+        !ratingButtonRef.current.contains(event.target as Node) &&
+        !popoverRef.current.contains(event.target as Node)
+      ) {
+        setShowRatingPopover(false);
+      }
+    };
+
+    if (showRatingPopover) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }
+  }, [showRatingPopover]);
+
+  const handleRatingChange = async (rate: number) => {
+    if (!item || !user) return;
+
+    setIsSubmittingRating(true);
+    setRatingSuccess(false);
+    try {
+      await addRating(item.id, item.type, user.uid, rate);
+      setUserRating(rate);
+      setShowRatingPopover(false); // Close popover
+      setRatingSuccess(true);
+
+      // Reset success state after 3 seconds
+      setTimeout(() => {
+        setRatingSuccess(false);
+      }, 3000);
+    } catch (error) {
+      console.error('Error submitting rating:', error);
+    } finally {
+      setIsSubmittingRating(false);
+    }
+  };
 
   if (!item) return null;
 
@@ -91,11 +160,10 @@ const ItemDetailDrawer = ({
                         alt={item.name}
                         className={styles.image}
                       />
-                      {/* Category Badge on Image */}
-                      {item.categories && item.categories.length > 0 && (
-                        <div className={styles.categoryBadge}>
-                          <Tag size={9} />
-                          <span>{item.categories[0]}</span>
+                      {/* Rating on Image - Bottom Left */}
+                      {item.originalData?.customerRating?.average > 0 && (
+                        <div className={styles.imageRatingBadge}>
+                          ⭐ {item.originalData.customerRating.average.toFixed(1)} ({item.originalData.customerRating.ratings?.length || 0})
                         </div>
                       )}
                       {hasMultipleImages && (
@@ -134,16 +202,8 @@ const ItemDetailDrawer = ({
                 {/* Title */}
                 <h1 className={styles.title}>{item.name}</h1>
 
-                {/* Price */}
-                <div className={styles.priceSection}>
-                  <span className={styles.price}>{getItemPrice(item)}</span>
-                  {(item.inquiryCount || item.views) && (
-                    <div className={styles.views}>
-                      <Eye size={14} />
-                      <span>{item.inquiryCount || item.views}</span>
-                    </div>
-                  )}
-                </div>
+                {/* Price - Simple */}
+                <div className={styles.simplePrice}>{getItemPrice(item)}</div>
 
                 {/* Description */}
                 <div className={styles.section}>
@@ -255,6 +315,52 @@ const ItemDetailDrawer = ({
                     </motion.div>
                   )}
                 </AnimatePresence>
+
+                {/* Collapsible Rating Button */}
+                {user && (
+                  <div className={styles.ratingButtonContainer}>
+                    <button
+                      ref={ratingButtonRef}
+                      className={`${styles.ratingButton} ${ratingSuccess ? styles.success : ''}`}
+                      onClick={() => !ratingSuccess && setShowRatingPopover(!showRatingPopover)}
+                      aria-label={t('marketplace.rateThisItem')}
+                    >
+                      {ratingSuccess ? (
+                        <CheckCircle size={22} color="#10b981" fill="#10b981" strokeWidth={2.5} />
+                      ) : (
+                        <>
+                          <Star size={24} fill={userRating ? "#f59e0b" : "none"} color="#f59e0b" strokeWidth={2.5} />
+                          <Edit2 size={16} className={styles.editIcon} />
+                        </>
+                      )}
+                    </button>
+
+                    {/* Rating Popover - Horizontal to the left */}
+                    <AnimatePresence>
+                      {showRatingPopover && !ratingSuccess && (
+                        <motion.div
+                          ref={popoverRef}
+                          className={styles.ratingPopover}
+                          initial={{ opacity: 0, scale: 0.8, x: 10 }}
+                          animate={{ opacity: 1, scale: 1, x: 0 }}
+                          exit={{ opacity: 0, scale: 0.8, x: 10 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className={styles.popoverHeader}>
+                            {userRating ? t('marketplace.yourRating') : t('marketplace.rateThisItem')}
+                          </div>
+                          <StarRating
+                            rating={userRating || 0}
+                            onChange={handleRatingChange}
+                            disabled={isSubmittingRating}
+                            size={24}
+                            showLabel={false}
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>
@@ -300,11 +406,10 @@ const ItemDetailDrawer = ({
                           alt={item.name}
                           className={styles.image}
                         />
-                        {/* Category Badge on Image */}
-                        {item.categories && item.categories.length > 0 && (
-                          <div className={styles.categoryBadge}>
-                            <Tag size={9} />
-                            <span>{item.categories[0]}</span>
+                        {/* Rating on Image - Bottom Left */}
+                        {item.originalData?.customerRating?.average > 0 && (
+                          <div className={styles.imageRatingBadge}>
+                            ⭐ {item.originalData.customerRating.average.toFixed(1)} ({item.originalData.customerRating.ratings?.length || 0})
                           </div>
                         )}
                         {hasMultipleImages && (
@@ -343,16 +448,8 @@ const ItemDetailDrawer = ({
                   {/* Title */}
                   <h1 className={styles.title}>{item.name}</h1>
 
-                  {/* Price */}
-                  <div className={styles.priceSection}>
-                    <span className={styles.price}>{getItemPrice(item)}</span>
-                    {(item.inquiryCount || item.views) && (
-                      <div className={styles.views}>
-                        <Eye size={14} />
-                        <span>{item.inquiryCount || item.views}</span>
-                      </div>
-                    )}
-                  </div>
+                  {/* Price - Simple */}
+                  <div className={styles.simplePrice}>{getItemPrice(item)}</div>
 
                   {/* Description */}
                   <div className={styles.section}>
@@ -464,6 +561,51 @@ const ItemDetailDrawer = ({
                       </motion.div>
                     )}
                   </AnimatePresence>
+
+                  {/* Collapsible Rating Button */}
+                  {user && (
+                    <div className={styles.ratingButtonContainer}>
+                      <button
+                        className={`${styles.ratingButton} ${ratingSuccess ? styles.success : ''}`}
+                        onClick={() => !ratingSuccess && setShowRatingPopover(!showRatingPopover)}
+                        aria-label={t('marketplace.rateThisItem')}
+                      >
+                        {ratingSuccess ? (
+                          <CheckCircle size={22} color="#10b981" fill="#10b981" strokeWidth={2.5} />
+                        ) : (
+                          <>
+                            <Star size={24} fill={userRating ? "#f59e0b" : "none"} color="#f59e0b" strokeWidth={2.5} />
+                            <Edit2 size={16} className={styles.editIcon} />
+                          </>
+                        )}
+                      </button>
+
+                      {/* Rating Popover - Horizontal to the left */}
+                      <AnimatePresence>
+                        {showRatingPopover && !ratingSuccess && (
+                          <motion.div
+                            ref={popoverRef}
+                            className={styles.ratingPopover}
+                            initial={{ opacity: 0, scale: 0.8, x: 10 }}
+                            animate={{ opacity: 1, scale: 1, x: 0 }}
+                            exit={{ opacity: 0, scale: 0.8, x: 10 }}
+                            transition={{ duration: 0.2 }}
+                          >
+                            <div className={styles.popoverHeader}>
+                              {userRating ? t('marketplace.yourRating') : t('marketplace.rateThisItem')}
+                            </div>
+                            <StarRating
+                              rating={userRating || 0}
+                              onChange={handleRatingChange}
+                              disabled={isSubmittingRating}
+                              size={24}
+                              showLabel={false}
+                            />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

@@ -73,9 +73,9 @@ export interface specificationType {
 }
 
 export interface RatingType {
-  ratingBy: string;
-  rating: number;
-  ratedAt: Timestamp;
+  userId: string;
+  rate: number; // out of 5
+  timestamp: Timestamp;
 }
 
 export interface InquiryType {

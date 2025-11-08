@@ -549,9 +549,9 @@ export const incrementProductInquiry = async (
  */
 const recalculateAverageRating = (ratings: RatingType[]): number => {
   if (ratings.length === 0) return 0;
-  const sum = ratings.reduce((acc, r) => acc + r.rating, 0);
+  const sum = ratings.reduce((acc, r) => acc + r.rate, 0);
   // Round to one decimal place (e.g., 4.3)
-  return Math.round((sum / ratings.length) * 10) / 10; 
+  return Math.round((sum / ratings.length) * 10) / 10;
 };
 
 
@@ -587,13 +587,13 @@ export const addOrUpdateProductRating = async (
 
     // Find if the user has already rated
     const existingRating = existingRatings.find(
-      (r) => r.ratingBy === userId
+      (r) => r.userId === userId
     );
 
     const newRating: RatingType = {
-      ratingBy: userId,
-      rating: ratingValue,
-      ratedAt: Timestamp.now(), //
+      userId: userId,
+      rate: ratingValue,
+      timestamp: Timestamp.now(),
     };
 
     let ratingsForCalculation: RatingType[] = [];
@@ -608,7 +608,7 @@ export const addOrUpdateProductRating = async (
 
       // Update the in-memory array for correct average calculation
       ratingsForCalculation = existingRatings.filter(
-        (r) => r.ratingBy !== userId
+        (r) => r.userId !== userId
       );
       ratingsForCalculation.push(newRating);
 
@@ -636,6 +636,32 @@ export const addOrUpdateProductRating = async (
   } catch (error) {
     console.error('Error adding/updating product rating:', error);
     throw error;
+  }
+};
+
+/**
+ * Get user's rating for a specific product
+ */
+export const getUserProductRating = async (
+  productId: string,
+  userId: string
+): Promise<number | null> => {
+  try {
+    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+    const productSnap = await getDoc(productRef);
+
+    if (!productSnap.exists()) {
+      return null;
+    }
+
+    const product = { id: productSnap.id, ...productSnap.data() } as Product;
+    const existingRatings: RatingType[] = product.customerRating?.ratings || [];
+
+    const userRating = existingRatings.find((r) => r.userId === userId);
+    return userRating ? userRating.rate : null;
+  } catch (error) {
+    console.error('Error getting user product rating:', error);
+    return null;
   }
 };
 

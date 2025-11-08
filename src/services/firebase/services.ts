@@ -548,7 +548,7 @@ export const incrementServiceInquiry = async (
  */
 const recalculateAverageRating = (ratings: RatingType[]): number => {
       if (ratings.length === 0) return 0;
-      const sum = ratings.reduce((acc, r) => acc + r.rating, 0);
+      const sum = ratings.reduce((acc, r) => acc + r.rate, 0);
       // Round to one decimal place (e.g., 4.3)
       return Math.round((sum / ratings.length) * 10) / 10;
 };
@@ -586,13 +586,13 @@ export const addOrUpdateServiceRating = async (
 
             // Find if the user has already rated
             const existingRating = existingRatings.find(
-                  (r) => r.ratingBy === userId
+                  (r) => r.userId === userId
             );
 
             const newRating: RatingType = {
-                  ratingBy: userId,
-                  rating: ratingValue,
-                  ratedAt: Timestamp.now(), //
+                  userId: userId,
+                  rate: ratingValue,
+                  timestamp: Timestamp.now(),
             };
 
             let ratingsForCalculation: RatingType[] = [];
@@ -606,7 +606,7 @@ export const addOrUpdateServiceRating = async (
 
                   // Update the in-memory array for correct average calculation
                   ratingsForCalculation = existingRatings.filter(
-                        (r) => r.ratingBy !== userId
+                        (r) => r.userId !== userId
                   );
                   ratingsForCalculation.push(newRating);
             } else {

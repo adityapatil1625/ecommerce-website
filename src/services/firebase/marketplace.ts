@@ -716,3 +716,126 @@ export const getAllAvailableCategories = async (): Promise<string[]> => {
     return [];
   }
 };
+
+/**
+ * Add or update a rating for a product, service, or business
+ */
+export const addRating = async (
+  itemId: string,
+  itemType: 'product' | 'service' | 'business',
+  userId: string,
+  rate: number
+): Promise<void> => {
+  try {
+    if (rate < 1 || rate > 5) {
+      throw new Error('Rating must be between 1 and 5');
+    }
+
+    // Determine collection based on item type
+    let collectionName: string;
+    switch (itemType) {
+      case 'product':
+        collectionName = PRODUCTS_COLLECTION;
+        break;
+      case 'service':
+        collectionName = SERVICES_COLLECTION;
+        break;
+      case 'business':
+        collectionName = BUSINESSES_COLLECTION;
+        break;
+      default:
+        throw new Error('Invalid item type');
+    }
+
+    const itemRef = doc(db, collectionName, itemId);
+    const itemDoc = await getDoc(itemRef);
+
+    if (!itemDoc.exists()) {
+      throw new Error('Item not found');
+    }
+
+    const itemData = itemDoc.data();
+    const currentRatings = itemData.customerRating?.ratings || [];
+
+    // Check if user has already rated
+    const existingRatingIndex = currentRatings.findIndex(
+      (r: any) => r.userId === userId
+    );
+
+    let updatedRatings;
+    if (existingRatingIndex >= 0) {
+      // Update existing rating
+      updatedRatings = [...currentRatings];
+      updatedRatings[existingRatingIndex] = {
+        userId,
+        rate,
+        timestamp: Timestamp.now(),
+      };
+    } else {
+      // Add new rating
+      updatedRatings = [
+        ...currentRatings,
+        {
+          userId,
+          rate,
+          timestamp: Timestamp.now(),
+        },
+      ];
+    }
+
+    // Calculate new average
+    const totalRating = updatedRatings.reduce((sum: number, r: any) => sum + r.rate, 0);
+    const average = updatedRatings.length > 0 ? Number((totalRating / updatedRatings.length).toFixed(1)) : 0;
+
+    // Update document
+    await updateDoc(itemRef, {
+      'customerRating.ratings': updatedRatings,
+      'customerRating.average': average,
+    });
+  } catch (error) {
+    console.error('Error adding rating:', error);
+    throw error;
+  }
+};
+
+/**
+ * Get user's rating for an item
+ */
+export const getUserRating = async (
+  itemId: string,
+  itemType: 'product' | 'service' | 'business',
+  userId: string
+): Promise<number | null> => {
+  try {
+    let collectionName: string;
+    switch (itemType) {
+      case 'product':
+        collectionName = PRODUCTS_COLLECTION;
+        break;
+      case 'service':
+        collectionName = SERVICES_COLLECTION;
+        break;
+      case 'business':
+        collectionName = BUSINESSES_COLLECTION;
+        break;
+      default:
+        throw new Error('Invalid item type');
+    }
+
+    const itemRef = doc(db, collectionName, itemId);
+    const itemDoc = await getDoc(itemRef);
+
+    if (!itemDoc.exists()) {
+      return null;
+    }
+
+    const itemData = itemDoc.data();
+    const ratings = itemData.customerRating?.ratings || [];
+
+    const userRating = ratings.find((r: any) => r.userId === userId);
+    return userRating ? userRating.rate : null;
+  } catch (error) {
+    console.error('Error getting user rating:', error);
+    return null;
+  }
+};

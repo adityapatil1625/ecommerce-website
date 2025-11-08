@@ -488,7 +488,18 @@
       "services": "ಸೇವೆಗಳು",
       "localGoods": "ಸ್ಥಳೀಯ ಸರಕುಗಳು",
       "other": "ಇತರೆ"
-    }
+    },
+    "rateThisItem": "ರೇಟ್ ಮಾಡಿ",
+    "rateThisBusiness": "ವ್ಯಾಪಾರವನ್ನು ರೇಟ್ ಮಾಡಿ",
+    "yourRating": "ನಿಮ್ಮ ರೇಟಿಂಗ್",
+    "ratingSubmitted": "ರೇಟಿಂಗ್ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ!",
+    "clickToChangeRating": "ನಿಮ್ಮ ರೇಟಿಂಗ್ ಬದಲಾಯಿಸಲು ನಕ್ಷತ್ರಗಳ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ",
+    "loginToRate": "ರೇಟ್ ಮಾಡಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ",
+    "basedOnRatings": "{{count}} ರೇಟಿಂಗ್",
+    "basedOnRatings_plural": "{{count}} ರೇಟಿಂಗ್‌ಗಳು",
+    "price": "ಬೆಲೆ",
+    "rating": "ರೇಟಿಂಗ್",
+    "ratings": "ರೇಟಿಂಗ್‌ಗಳು"
   },
   "createPost": {
     "title": "ಶೀರ್ಷಿಕೆ",
