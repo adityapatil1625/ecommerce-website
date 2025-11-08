@@ -683,7 +683,7 @@ const maskAadhar = (aadharNumber: string): string => {
 };
 
 // inquiries
-const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+const ONE_HOUR_MS = 1 * 60 * 60 * 1000;
 
 /**
  * Increment business contact count and add user to inquiries list,
@@ -709,18 +709,18 @@ export const incrementBusinessInquiry = async (
 
     let shouldAddInquiry = false;
 
-    // --- Step 2: Check 24-hour limit if userId is provided ---
+    // --- Step 2: Check 1-hour limit if userId is provided ---
     if (userId) {
       const lastInquiry = existingInquiries
-        .filter((inquiry) => inquiry.inquiryBy === userId)
-        .sort((a, b) => b.inquiryAt.toMillis() - a.inquiryAt.toMillis())[0];
+        .filter((inquiry) => inquiry.userId === userId)
+        .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())[0];
 
       const now = Timestamp.now().toMillis();
 
       if (lastInquiry) {
-        const lastInquiryTime = lastInquiry.inquiryAt.toMillis();
-        // Allow adding if the last inquiry was outside the 24-hour window
-        if (now - lastInquiryTime >= TWENTY_FOUR_HOURS_MS) {
+        const lastInquiryTime = lastInquiry.timestamp.toMillis();
+        // Allow adding if the last inquiry was outside the 1-hour window
+        if (now - lastInquiryTime >= ONE_HOUR_MS) {
           shouldAddInquiry = true;
         }
       } else {
@@ -740,11 +740,11 @@ export const incrementBusinessInquiry = async (
       "analytics.lastUpdated": Timestamp.now(),
     };
 
-    // Only add the user to the array if the 24-hour check passes
+    // Only add the user to the array if the 1-hour check passes
     if (shouldAddInquiry && userId) {
       const newInquiry: InquiryType = {
-        inquiryBy: userId,
-        inquiryAt: Timestamp.now(),
+        userId: userId,
+        timestamp: Timestamp.now(),
       };
       updateData.inquiries = arrayUnion(newInquiry);
     }

@@ -472,15 +472,15 @@ export const incrementProductInquiry = async (
 
     // Find the most recent inquiry by this user
     const lastInquiry = existingInquiries
-      .filter((inquiry) => inquiry.inquiryBy === userId)
-      .sort((a, b) => b.inquiryAt.toMillis() - a.inquiryAt.toMillis())[0];
+      .filter((inquiry) => inquiry.userId === userId)
+      .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())[0];
 
     const now = Timestamp.now().toMillis();
     let shouldAddInquiry = true;
 
     if (lastInquiry) {
-      const lastInquiryTime = lastInquiry.inquiryAt.toMillis();
-      // Check if the last inquiry was within the last 24 hours
+      const lastInquiryTime = lastInquiry.timestamp.toMillis();
+      // Check if the last inquiry was within the last 1 hour
       if (now - lastInquiryTime < ONE_HOUR_MS) {
         shouldAddInquiry = false;
       }
@@ -488,8 +488,8 @@ export const incrementProductInquiry = async (
 
     if (shouldAddInquiry) {
       const newInquiry: InquiryType = {
-        inquiryBy: userId,
-        inquiryAt: Timestamp.now(),
+        userId: userId,
+        timestamp: Timestamp.now(),
       };
 
       await updateDoc(productRef, {

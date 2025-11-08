@@ -522,14 +522,12 @@ export const getUnifiedMarketplaceItems = async (options?: {
           where('isActive', '==', true)
         );
         const businessesSnapshot = await getDocs(businessesQuery);
-        console.log('Businesses fetched:', businessesSnapshot.size);
 
         businessesSnapshot.docs.forEach((docSnap) => {
           const business = { id: docSnap.id, ...docSnap.data() } as Business;
 
           // Filter in memory - only show verified and active businesses
           if (business.status !== 'verified' || !business.isActive) {
-            console.log(`Skipping business ${business.businessName}: status=${business.status}, isActive=${business.isActive}`);
             return;
           }
 
@@ -561,7 +559,6 @@ export const getUnifiedMarketplaceItems = async (options?: {
             originalData: business,
           });
         });
-        console.log('Business items added:', allItems.filter(i => i.type === 'business').length);
       } catch (error) {
         console.error('Error fetching businesses:', error);
       }
@@ -624,6 +621,7 @@ export const getUnifiedMarketplaceItems = async (options?: {
 
 /**
  * Record an inquiry when user views contact details
+ * Ignores duplicate inquiries from the same user within 1 hour
  */
 export const recordInquiry = async (
   itemId: string,
@@ -632,22 +630,43 @@ export const recordInquiry = async (
   userName: string
 ): Promise<void> => {
   try {
-    const inquiryRef = doc(collection(db, 'inquiries'));
-    const inquiryData = {
-      itemId,
-      itemType,
-      userId,
-      userName,
-      createdAt: serverTimestamp(),
-    };
-
-    await setDoc(inquiryRef, inquiryData);
-
-    // Increment inquiry count on the item
     const collectionName = itemType === 'product' ? PRODUCTS_COLLECTION : SERVICES_COLLECTION;
     const itemRef = doc(db, collectionName, itemId);
+
+    // Get current item data
+    const itemDoc = await getDoc(itemRef);
+    if (!itemDoc.exists()) {
+      throw new Error('Item not found');
+    }
+
+    const itemData = itemDoc.data();
+    const currentInquiries = itemData.inquiries || [];
+
+    // Check if user has inquired within the last hour
+    const oneHourAgo = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000); // 1 hour ago
+    const recentInquiry = currentInquiries.find((inquiry: any) =>
+      inquiry.userId === userId &&
+      inquiry.timestamp &&
+      inquiry.timestamp.toMillis() > oneHourAgo.toMillis()
+    );
+
+    // If user has inquired within the last hour, ignore this inquiry
+    if (recentInquiry) {
+      return;
+    }
+
+    // Add new inquiry with updated field names
+    const newInquiry = {
+      userId,
+      timestamp: Timestamp.now(),
+    };
+
+    const updatedInquiries = [...currentInquiries, newInquiry];
+
+    // Update document with new inquiry
     await updateDoc(itemRef, {
-      inquiryCount: increment(1),
+      inquiries: updatedInquiries,
+      inquiryCount: updatedInquiries.length,
     });
 
   } catch (error) {

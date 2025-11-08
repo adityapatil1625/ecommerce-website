@@ -79,6 +79,6 @@ export interface RatingType {
 }
 
 export interface InquiryType {
-  inquiryBy: string;
-  inquiryAt: Timestamp;
+  userId: string;
+  timestamp: Timestamp;
 }

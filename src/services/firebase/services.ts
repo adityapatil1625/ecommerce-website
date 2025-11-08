@@ -458,8 +458,8 @@ export const getAllServices = async (
 /**
  * Increment service inquiry count and optionally add user to inquiries list
  */
-// Define 24 hours in milliseconds
-const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000; // 86,400,000
+// Define 1 hour in milliseconds
+const ONE_HOUR_MS = 1 * 60 * 60 * 1000; 
 
 /**
  * Increment service inquiry count and add user to inquiries list, restricting new
@@ -498,19 +498,19 @@ export const incrementServiceInquiry = async (
 
             // Find the most recent inquiry by this user
             const lastInquiry = existingInquiries
-                  .filter((inquiry) => inquiry.inquiryBy === userId)
+                  .filter((inquiry) => inquiry.userId === userId)
                   .sort(
                         (a, b) =>
-                              b.inquiryAt.toMillis() - a.inquiryAt.toMillis()
+                              b.timestamp.toMillis() - a.timestamp.toMillis()
                   )[0];
 
             const now = Timestamp.now().toMillis();
             let shouldAddInquiry = true;
 
             if (lastInquiry) {
-                  const lastInquiryTime = lastInquiry.inquiryAt.toMillis();
-                  // Check if the last inquiry was within the last 24 hours
-                  if (now - lastInquiryTime < TWENTY_FOUR_HOURS_MS) {
+                  const lastInquiryTime = lastInquiry.timestamp.toMillis();
+                  // Check if the last inquiry was within the last 1 hour
+                  if (now - lastInquiryTime < ONE_HOUR_MS) {
                         shouldAddInquiry = false;
                   }
             }
@@ -522,8 +522,8 @@ export const incrementServiceInquiry = async (
 
             if (shouldAddInquiry) {
                   const newInquiry: InquiryType = {
-                        inquiryBy: userId,
-                        inquiryAt: Timestamp.now(), //
+                        userId: userId,
+                        timestamp: Timestamp.now(), //
                   };
 
                   // Use arrayUnion to add the new entry.
