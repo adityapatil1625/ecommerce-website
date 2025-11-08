@@ -10,17 +10,18 @@ import {
   UserCircle,
   Briefcase,
   Shield,
-} from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useAuth } from '@hooks/useAuth';
-import { useLoginModal } from '@/contexts/LoginModalContext';
-import { UserRole } from '@/types/enums';
-import { useSearchSuggestions } from '@/hooks/useSearchSuggestions';
-import LoginModal from '@components/auth/LoginModal';
-import RegistrationForm from '@components/auth/RegistrationForm';
-import BusinessRegistrationForm from '@components/business/BusinessRegistrationForm';
-import SearchSuggestions from '@components/search/SearchSuggestions';
-import LanguageSwitcher from '@components/common/LanguageSwitcher';
+  Sparkles,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "@hooks/useAuth";
+import { useLoginModal } from "@/contexts/LoginModalContext";
+import { UserRole } from "@/types/enums";
+import { useSearchSuggestions } from "@/hooks/useSearchSuggestions";
+import LoginModal from "@components/auth/LoginModal";
+import RegistrationForm from "@components/auth/RegistrationForm";
+import BusinessRegistrationForm from "@components/business/BusinessRegistrationForm";
+import SearchSuggestions from "@components/search/SearchSuggestions";
+import LanguageSwitcher from "@components/common/LanguageSwitcher";
 
 const Header = () => {
   const { t } = useTranslation();
