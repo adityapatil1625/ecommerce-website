@@ -9,15 +9,26 @@ import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
 import FeedCard from '@components/feed/FeedCard';
 import ContentLayout from '@components/common/ContentLayout';
+import { useAuth } from '@hooks/useAuth';
+import { useLoginModal } from '@contexts/LoginModalContext';
 
 const UserProfile = () => {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
+  const { user: currentUser } = useAuth();
+  const { openLoginModal } = useLoginModal();
   const [user, setUser] = useState<User | null>(null);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Check if user is logged in
+  useEffect(() => {
+    if (!currentUser) {
+      openLoginModal();
+    }
+  }, [currentUser, openLoginModal]);
 
   // Convert Post to FeedPost
   const convertPostToFeed = (post: Post): FeedPost => {

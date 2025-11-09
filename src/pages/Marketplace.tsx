@@ -86,40 +86,6 @@ const Marketplace = () => {
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const sortDropdownRef = useRef<HTMLDivElement>(null);
 
-  // Helper function to require authentication before executing an action
-  const requireAuth = <T extends any[]>(
-    callback: (...args: T) => void | Promise<void>
-  ) => {
-    return (...args: T) => {
-      if (!user) {
-        openLoginModal();
-        return;
-      }
-      return callback(...args);
-    };
-  };
-
-  // Helper function to require authentication for event handlers
-  const requireAuthForEvent = <E extends React.SyntheticEvent>(
-    callback?: (e: E) => void | Promise<void>,
-    preventDefault: boolean = false
-  ) => {
-    return (e: E) => {
-      if (!user) {
-        e.preventDefault();
-        if ((e as any).target?.blur) {
-          (e.target as any).blur();
-        }
-        openLoginModal();
-        return;
-      }
-      if (preventDefault) {
-        e.preventDefault();
-      }
-      callback?.(e);
-    };
-  };
-
   // Helper function to check if text is truncated
   const isTextTruncated = (
     text: string,
@@ -360,12 +326,17 @@ const Marketplace = () => {
       .substring(0, 2);
   };
 
-  const handleViewContact = requireAuth(async (
+  const handleViewContact = async (
     item: MarketplaceItem,
     e: React.MouseEvent
   ) => {
     e.preventDefault(); // Prevent navigation
     e.stopPropagation();
+
+    if (!user) {
+      openLoginModal();
+      return;
+    }
 
     // Toggle view
     if (viewingContacts.has(item.id)) {
@@ -406,9 +377,14 @@ const Marketplace = () => {
       console.error("Error viewing contact:", error);
       alert(t("marketplace.alerts.errorLoadingContact"));
     }
-  });
+  };
 
-  const handleItemClick = requireAuth((item: MarketplaceItem) => {
+  const handleItemClick = (item: MarketplaceItem) => {
+    if (!user) {
+      openLoginModal();
+      return;
+    }
+
     // Only open drawer for products and services
     if (item.type === "product" || item.type === "service") {
       setSelectedItem(item);
@@ -421,9 +397,14 @@ const Marketplace = () => {
       newParams.set('itemType', item.type);
       setSearchParams(newParams, { replace: true });
     }
-  });
+  };
 
-  const handleBusinessCardClick = requireAuthForEvent();
+  const handleBusinessCardClick = (e: React.MouseEvent) => {
+    if (!user) {
+      e.preventDefault();
+      openLoginModal();
+    }
+  };
 
   const handleDrawerClose = () => {
     setDrawerOpen(false);
@@ -439,7 +420,12 @@ const Marketplace = () => {
     setTimeout(() => setSelectedItem(null), 300);
   };
 
-  const handleDrawerViewContact = requireAuth(async () => {
+  const handleDrawerViewContact = async () => {
+    if (!user) {
+      openLoginModal();
+      return;
+    }
+
     if (!selectedItem) {
       return;
     }
@@ -478,7 +464,7 @@ const Marketplace = () => {
       console.error("Error viewing contact:", error);
       alert(t("marketplace.alerts.errorLoadingContact"));
     }
-  });
+  };
 
   return (
     <ContentLayout>
@@ -543,9 +529,8 @@ const Marketplace = () => {
                 setSelectedType("service");
                 navigate("/marketplace?tab=service", { replace: true });
               }}
-              className={`${styles.typeTab} ${
-                selectedType === "service" ? styles.active : ""
-              }`}
+              className={`${styles.typeTab} ${selectedType === "service" ? styles.active : ""
+                }`}
               title={t("marketplace.services")}
             >
               <Tag size={16} />
@@ -558,9 +543,8 @@ const Marketplace = () => {
                 setSelectedType("product");
                 navigate("/marketplace?tab=product", { replace: true });
               }}
-              className={`${styles.typeTab} ${
-                selectedType === "product" ? styles.active : ""
-              }`}
+              className={`${styles.typeTab} ${selectedType === "product" ? styles.active : ""
+                }`}
               title={t("marketplace.products")}
             >
               <Package size={16} />
@@ -573,9 +557,8 @@ const Marketplace = () => {
                 setSelectedType("business");
                 navigate("/marketplace?tab=business", { replace: true });
               }}
-              className={`${styles.typeTab} ${
-                selectedType === "business" ? styles.active : ""
-              }`}
+              className={`${styles.typeTab} ${selectedType === "business" ? styles.active : ""
+                }`}
               title={t("marketplace.businesses")}
             >
               <Briefcase size={16} />
@@ -594,16 +577,18 @@ const Marketplace = () => {
               <Search
                 className={styles.searchIcon}
                 size={18}
-                onClick={requireAuthForEvent()}
                 style={{ cursor: user ? 'default' : 'pointer' }}
               />
               <input
                 type="text"
                 placeholder={t("marketplace.searchByName")}
                 value={searchQuery}
-                onChange={requireAuthForEvent((e) => setSearchQuery(e.target.value))}
-                onClick={requireAuthForEvent()}
-                onFocus={requireAuthForEvent()}
+                onFocus={() => {
+                  if (!user) {
+                    openLoginModal();
+                  }
+                }}
+                onChange={(e) => setSearchQuery(e.target.value)}      
                 className={styles.searchInput}
               />
               {searchQuery && (
@@ -626,7 +611,7 @@ const Marketplace = () => {
                   ref={categoryDropdownRef}
                 >
                   <button
-                    onClick={requireAuth(() => setShowCategoryDropdown(!showCategoryDropdown))}
+                    onClick={() => { setShowCategoryDropdown(!showCategoryDropdown);}}
                     className={styles.categoryButton}
                   >
                     <SlidersHorizontal size={16} />
@@ -634,8 +619,8 @@ const Marketplace = () => {
                       {selectedCategories.length === 0
                         ? t("marketplace.allCategories")
                         : `${selectedCategories.length} ${t(
-                            "marketplace.selected"
-                          )}`}
+                          "marketplace.selected"
+                        )}`}
                     </span>
                     <ChevronDown size={16} />
                   </button>
@@ -683,7 +668,7 @@ const Marketplace = () => {
               {/* Sort Dropdown */}
               <div className={styles.sortDropdownWrapper} ref={sortDropdownRef}>
                 <button
-                  onClick={requireAuth(() => setShowSortDropdown(!showSortDropdown))}
+                  onClick={() => { setShowSortDropdown(!showSortDropdown);}}
                   className={styles.sortButton}
                 >
                   <SortAsc size={16} />
@@ -699,9 +684,8 @@ const Marketplace = () => {
                           setSortBy("latest");
                           setShowSortDropdown(false);
                         }}
-                        className={`${styles.sortOption} ${
-                          sortBy === "latest" ? styles.active : ""
-                        }`}
+                        className={`${styles.sortOption} ${sortBy === "latest" ? styles.active : ""
+                          }`}
                       >
                         <Clock size={16} />
                         <span>{t("marketplace.sort.latest")}</span>
@@ -711,9 +695,8 @@ const Marketplace = () => {
                           setSortBy("popular");
                           setShowSortDropdown(false);
                         }}
-                        className={`${styles.sortOption} ${
-                          sortBy === "popular" ? styles.active : ""
-                        }`}
+                        className={`${styles.sortOption} ${sortBy === "popular" ? styles.active : ""
+                          }`}
                       >
                         <TrendingUp size={16} />
                         <span>{t("marketplace.sort.popular")}</span>
@@ -723,9 +706,8 @@ const Marketplace = () => {
                           setSortBy("alphabetical");
                           setShowSortDropdown(false);
                         }}
-                        className={`${styles.sortOption} ${
-                          sortBy === "alphabetical" ? styles.active : ""
-                        }`}
+                        className={`${styles.sortOption} ${sortBy === "alphabetical" ? styles.active : ""
+                          }`}
                       >
                         <SortAsc size={16} />
                         <span>{t("marketplace.sort.alphabetical")}</span>
@@ -944,17 +926,17 @@ const Marketplace = () => {
                               </div>
                               {item.originalData?.customerRating?.average >
                                 0 && (
-                                <div className={styles.ratingBadge}>
-                                  ⭐{" "}
-                                  {item.originalData.customerRating.average.toFixed(
-                                    1
-                                  )}{" "}
-                                  (
-                                  {item.originalData.customerRating.ratings
-                                    ?.length || 0}
-                                  )
-                                </div>
-                              )}
+                                  <div className={styles.ratingBadge}>
+                                    ⭐{" "}
+                                    {item.originalData.customerRating.average.toFixed(
+                                      1
+                                    )}{" "}
+                                    (
+                                    {item.originalData.customerRating.ratings
+                                      ?.length || 0}
+                                    )
+                                  </div>
+                                )}
                             </div>
                           </div>
                         </>
@@ -963,9 +945,8 @@ const Marketplace = () => {
                       {/* View Contact Button - For all types */}
                       <button
                         onClick={(e) => handleViewContact(item, e)}
-                        className={`${styles.viewContactButton} ${
-                          viewingContacts.has(item.id) ? styles.active : ""
-                        }`}
+                        className={`${styles.viewContactButton} ${viewingContacts.has(item.id) ? styles.active : ""
+                          }`}
                       >
                         <User size={18} />
                         <span>{t("marketplace.viewOwnerDetails")}</span>
@@ -1156,23 +1137,22 @@ const Marketplace = () => {
                                     {/* Email - icon only */}
                                     {businessDetails[item.businessId].contact
                                       .email && (
-                                      <div className={styles.contactItem}>
-                                        <Mail size={16} />
-                                        <span className={styles.contactValue}>
-                                          <a
-                                            href={`mailto:${
-                                              businessDetails[item.businessId]
-                                                .contact.email
-                                            }`}
-                                          >
-                                            {
-                                              businessDetails[item.businessId]
-                                                .contact.email
-                                            }
-                                          </a>
-                                        </span>
-                                      </div>
-                                    )}
+                                        <div className={styles.contactItem}>
+                                          <Mail size={16} />
+                                          <span className={styles.contactValue}>
+                                            <a
+                                              href={`mailto:${businessDetails[item.businessId]
+                                                  .contact.email
+                                                }`}
+                                            >
+                                              {
+                                                businessDetails[item.businessId]
+                                                  .contact.email
+                                              }
+                                            </a>
+                                          </span>
+                                        </div>
+                                      )}
                                   </div>
                                 )}
                             </motion.div>
