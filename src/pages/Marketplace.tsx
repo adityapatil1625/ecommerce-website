@@ -34,6 +34,7 @@ import {
 } from "@services/firebase/business";
 import { UserRole } from "@/types/enums";
 import { useAuth } from "@hooks/useAuth";
+import { useLoginModal } from "@contexts/LoginModalContext";
 import ContentLayout from "@components/common/ContentLayout";
 import ItemDetailDrawer from "@components/marketplace/ItemDetailDrawer";
 import styles from "./Marketplace.module.scss";
@@ -44,6 +45,7 @@ type SortOption = "latest" | "popular" | "alphabetical";
 const Marketplace = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { openLoginModal } = useLoginModal();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabFromUrl = searchParams.get("tab") as TypeFilter | null;
@@ -83,6 +85,40 @@ const Marketplace = () => {
   const observerTarget = useRef(null);
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const sortDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Helper function to require authentication before executing an action
+  const requireAuth = <T extends any[]>(
+    callback: (...args: T) => void | Promise<void>
+  ) => {
+    return (...args: T) => {
+      if (!user) {
+        openLoginModal();
+        return;
+      }
+      return callback(...args);
+    };
+  };
+
+  // Helper function to require authentication for event handlers
+  const requireAuthForEvent = <E extends React.SyntheticEvent>(
+    callback?: (e: E) => void | Promise<void>,
+    preventDefault: boolean = false
+  ) => {
+    return (e: E) => {
+      if (!user) {
+        e.preventDefault();
+        if ((e as any).target?.blur) {
+          (e.target as any).blur();
+        }
+        openLoginModal();
+        return;
+      }
+      if (preventDefault) {
+        e.preventDefault();
+      }
+      callback?.(e);
+    };
+  };
 
   // Helper function to check if text is truncated
   const isTextTruncated = (
@@ -324,18 +360,12 @@ const Marketplace = () => {
       .substring(0, 2);
   };
 
-  const handleViewContact = async (
+  const handleViewContact = requireAuth(async (
     item: MarketplaceItem,
     e: React.MouseEvent
   ) => {
     e.preventDefault(); // Prevent navigation
     e.stopPropagation();
-
-    if (!user) {
-      // Redirect to login or show login modal
-      alert(t("marketplace.alerts.pleaseLogin"));
-      return;
-    }
 
     // Toggle view
     if (viewingContacts.has(item.id)) {
@@ -354,8 +384,8 @@ const Marketplace = () => {
         await recordInquiry(
           item.id,
           item.type,
-          user.uid,
-          user.name || "Anonymous"
+          user!.uid,
+          user!.name || "Anonymous"
         );
 
         // Fetch business details if not already cached
@@ -376,9 +406,9 @@ const Marketplace = () => {
       console.error("Error viewing contact:", error);
       alert(t("marketplace.alerts.errorLoadingContact"));
     }
-  };
+  });
 
-  const handleItemClick = (item: MarketplaceItem) => {
+  const handleItemClick = requireAuth((item: MarketplaceItem) => {
     // Only open drawer for products and services
     if (item.type === "product" || item.type === "service") {
       setSelectedItem(item);
@@ -391,7 +421,9 @@ const Marketplace = () => {
       newParams.set('itemType', item.type);
       setSearchParams(newParams, { replace: true });
     }
-  };
+  });
+
+  const handleBusinessCardClick = requireAuthForEvent();
 
   const handleDrawerClose = () => {
     setDrawerOpen(false);
@@ -407,12 +439,8 @@ const Marketplace = () => {
     setTimeout(() => setSelectedItem(null), 300);
   };
 
-  const handleDrawerViewContact = async () => {
-    if (!selectedItem || !user) {
-      if (!user) {
-        // Redirect to login with return URL
-        navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
-      }
+  const handleDrawerViewContact = requireAuth(async () => {
+    if (!selectedItem) {
       return;
     }
 
@@ -428,8 +456,8 @@ const Marketplace = () => {
         await recordInquiry(
           selectedItem.id,
           selectedItem.type,
-          user.uid,
-          user.name || "Anonymous"
+          user!.uid,
+          user!.name || "Anonymous"
         );
       }
 
@@ -450,7 +478,7 @@ const Marketplace = () => {
       console.error("Error viewing contact:", error);
       alert(t("marketplace.alerts.errorLoadingContact"));
     }
-  };
+  });
 
   return (
     <ContentLayout>
@@ -563,12 +591,19 @@ const Marketplace = () => {
           <div className={styles.searchRow}>
             {/* Search Bar */}
             <div className={styles.searchBar}>
-              <Search className={styles.searchIcon} size={18} />
+              <Search
+                className={styles.searchIcon}
+                size={18}
+                onClick={requireAuthForEvent()}
+                style={{ cursor: user ? 'default' : 'pointer' }}
+              />
               <input
                 type="text"
                 placeholder={t("marketplace.searchByName")}
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={requireAuthForEvent((e) => setSearchQuery(e.target.value))}
+                onClick={requireAuthForEvent()}
+                onFocus={requireAuthForEvent()}
                 className={styles.searchInput}
               />
               {searchQuery && (
@@ -591,9 +626,7 @@ const Marketplace = () => {
                   ref={categoryDropdownRef}
                 >
                   <button
-                    onClick={() =>
-                      setShowCategoryDropdown(!showCategoryDropdown)
-                    }
+                    onClick={requireAuth(() => setShowCategoryDropdown(!showCategoryDropdown))}
                     className={styles.categoryButton}
                   >
                     <SlidersHorizontal size={16} />
@@ -650,7 +683,7 @@ const Marketplace = () => {
               {/* Sort Dropdown */}
               <div className={styles.sortDropdownWrapper} ref={sortDropdownRef}>
                 <button
-                  onClick={() => setShowSortDropdown(!showSortDropdown)}
+                  onClick={requireAuth(() => setShowSortDropdown(!showSortDropdown))}
                   className={styles.sortButton}
                 >
                   <SortAsc size={16} />
@@ -746,6 +779,7 @@ const Marketplace = () => {
                           <Link
                             to={`/business/${item.id}`}
                             className={styles.imageContainer}
+                            onClick={handleBusinessCardClick}
                           >
                             {item.images.length > 0 ? (
                               <img
@@ -780,6 +814,7 @@ const Marketplace = () => {
                               <Link
                                 to={`/business/${item.id}`}
                                 className={styles.businessTitleLink}
+                                onClick={handleBusinessCardClick}
                               >
                                 <h3 className={styles.title}>
                                   {item.name}
@@ -802,6 +837,7 @@ const Marketplace = () => {
                               <Link
                                 to={`/business/${item.id}`}
                                 className={styles.externalLinkIcon}
+                                onClick={handleBusinessCardClick}
                               >
                                 <ExternalLink size={20} />
                               </Link>
