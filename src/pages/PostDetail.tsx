@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { DocumentSnapshot } from 'firebase/firestore';
 import FeedCard from '@components/feed/FeedCard';
 import FeedCardSkeleton from '@components/feed/FeedCardSkeleton';
+import FeedControls, { SortOption } from '@components/feed/FeedControls';
 import ContentLayout from '@components/common/ContentLayout';
 import { getPost, getPostsPaginated } from '@services/firebase/firestore';
-import { FeedPost } from '@/types/feed';
-import { convertPostToFeed } from '@utils/feedUtils';
+import { FeedPost, FeedCategory } from '@/types/feed';
+import { convertPostToFeed, processFeeds } from '@utils/feedUtils';
 
 const PostDetail = () => {
   const { postId } = useParams<{ postId: string }>();
@@ -20,6 +21,8 @@ const PostDetail = () => {
   const [hasMore, setHasMore] = useState(true);
   const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
   const [isHighlighted, setIsHighlighted] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<'all' | FeedCategory>('all');
+  const [selectedSort, setSelectedSort] = useState<SortOption>('newest');
   const observerTarget = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -152,12 +155,23 @@ const PostDetail = () => {
     );
   }
 
+  // Process feeds with filtering, sorting, and pinning
+  const processedFeeds = processFeeds(feedPosts, selectedCategory, selectedSort);
+
   return (
     <ContentLayout>
+      {/* Feed Controls - Always show at top */}
+      <FeedControls
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
+        selectedSort={selectedSort}
+        onSortChange={setSelectedSort}
+      />
+
       {/* Shared Post - shown first with hover animation on all sides */}
       <div
         ref={cardRef}
-        className={`mb-4 transition-all duration-500 ${
+        className={`mt-4 mb-4 transition-all duration-500 ${
           isHighlighted ? 'shadow-md animate-[pulse_2s_ease-in-out]' : ''
         }`}
       >
@@ -165,13 +179,11 @@ const PostDetail = () => {
       </div>
 
       {/* Divider */}
-      {feedPosts.length > 0 && (
-        <div className="my-6 border-t border-gray-200" />
-      )}
+      <div className="my-6 border-t border-gray-200" />
 
       {/* Feed Posts - shown below the shared post */}
       <div className="space-y-4">
-        {feedPosts.map((feed, index) => (
+        {processedFeeds.map((feed, index) => (
           <FeedCard
             key={feed.id}
             feed={feed}
