@@ -17,7 +17,7 @@ type OfferingsTab = 'products' | 'services';
 
 const BusinessProfile = () => {
   const { businessId } = useParams<{ businessId: string }>();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -39,7 +39,6 @@ const BusinessProfile = () => {
   const ratingButtonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  const currentLanguage = i18n.language as 'en' | 'kn';
 
   useEffect(() => {
     if (businessId) {
@@ -290,7 +289,7 @@ const BusinessProfile = () => {
               {businessId && getBusinessInitials(businessId.toUpperCase())}
             </div>
             <div className={styles.loadingText}>
-              {currentLanguage === 'en' ? 'Loading business details...' : 'ವ್ಯಾಪಾರ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...'}
+              {t('marketplace.createListingForm.loadingBusiness')}
             </div>
           </div>
         </div>
@@ -302,10 +301,10 @@ const BusinessProfile = () => {
     return (
       <ContentLayout>
         <div className={styles.errorState}>
-          <h2>{currentLanguage === 'en' ? 'Business not found' : 'ವ್ಯಾಪಾರ ಕಂಡುಬಂದಿಲ್ಲ'}</h2>
+          <h2>{t('marketplace.createListingForm.businessNotFound')}</h2>
           <Link to="/marketplace?tab=business" className={styles.backLink}>
             <ArrowLeft size={16} />
-            {currentLanguage === 'en' ? 'Back to Marketplace' : 'ಮಾರುಕಟ್ಟೆಗೆ ಹಿಂತಿರುಗಿ'}
+            {t('marketplace.createListingForm.backToMarketplace')}
           </Link>
         </div>
       </ContentLayout>
@@ -318,7 +317,7 @@ const BusinessProfile = () => {
         {/* Back Button */}
         <Link to="/marketplace?tab=business" className={styles.backButton}>
           <ArrowLeft size={18} />
-          <span>{currentLanguage === 'en' ? 'Back to Marketplace' : 'ಮಾರುಕಟ್ಟೆಗೆ ಹಿಂತಿರುಗಿ'}</span>
+          <span>{t('marketplace.createListingForm.backToMarketplace')}</span>
         </Link>
 
         {/* Business Header */}
@@ -385,7 +384,7 @@ const BusinessProfile = () => {
               >
                 <User size={16} />
                 <span>
-                  {currentLanguage === 'en' ? 'View Owner Details' : 'ಮಾಲೀಕರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ'}
+                  {t('marketplace.createListingForm.viewOwnerDetails')}
                 </span>
                 {showContactDetails ? (
                   <ChevronUp size={16} />
@@ -463,7 +462,7 @@ const BusinessProfile = () => {
                   <div className={styles.contactItem}>
                     <div className={styles.contactLabel}>
                       <User size={16} />
-                      <span>{currentLanguage === 'en' ? 'Owner Name' : 'ಮಾಲೀಕರ ಹೆಸರು'}</span>
+                      <span>{t('marketplace.createListingForm.ownerName')}</span>
                     </div>
                     <div className={styles.contactValue}>{business.ownerName}</div>
                   </div>
@@ -472,7 +471,7 @@ const BusinessProfile = () => {
                   <div className={styles.contactItem}>
                     <div className={styles.contactLabel}>
                       <Phone size={16} />
-                      <span>{currentLanguage === 'en' ? 'Phone' : 'ದೂರವಾಣಿ'}</span>
+                      <span>{t('marketplace.createListingForm.phone')}</span>
                     </div>
                     <div className={styles.contactValue}>
                       {(() => {
@@ -495,7 +494,7 @@ const BusinessProfile = () => {
                     <div className={styles.contactItem}>
                       <div className={styles.contactLabel}>
                         <Mail size={16} />
-                        <span>{currentLanguage === 'en' ? 'Email' : 'ಇಮೇಲ್'}</span>
+                        <span>{t('marketplace.createListingForm.email')}</span>
                       </div>
                       <div className={styles.contactValue}>
                         <a href={`mailto:${business.contact.email}`}>{business.contact.email}</a>
@@ -519,7 +518,7 @@ const BusinessProfile = () => {
               >
                 <Package size={18} />
                 <span>
-                  {currentLanguage === 'en' ? 'Products' : 'ಉತ್ಪನ್ನಗಳು'} ({products.length})
+                  {t('marketplace.createListingForm.products')} ({products.length})
                 </span>
               </button>
               <button
@@ -529,7 +528,7 @@ const BusinessProfile = () => {
               >
                 <Tag size={18} />
                 <span>
-                  {currentLanguage === 'en' ? 'Services' : 'ಸೇವೆಗಳು'} ({services.length})
+                  {t('marketplace.createListingForm.services')} ({services.length})
                 </span>
               </button>
             </div>
@@ -617,9 +616,7 @@ const BusinessProfile = () => {
                   >
                     <Package size={48} />
                     <p>
-                      {currentLanguage === 'en'
-                        ? 'No products available yet'
-                        : 'ಇನ್ನೂ ಯಾವುದೇ ಉತ್ಪನ್ನಗಳು ಲಭ್ಯವಿಲ್ಲ'}
+                      {t('marketplace.createListingForm.noProductsYet')}
                     </p>
                   </motion.div>
                 )}
@@ -709,9 +706,7 @@ const BusinessProfile = () => {
                   >
                     <Tag size={48} />
                     <p>
-                      {currentLanguage === 'en'
-                        ? 'No services available yet'
-                        : 'ಇನ್ನೂ ಯಾವುದೇ ಸೇವೆಗಳು ಲಭ್ಯವಿಲ್ಲ'}
+                      {t('marketplace.createListingForm.noServicesYet')}
                     </p>
                   </motion.div>
                 )}
@@ -724,9 +719,7 @@ const BusinessProfile = () => {
           <div className={styles.emptyState}>
             <Package size={48} />
             <p>
-              {currentLanguage === 'en'
-                ? 'No products or services available yet'
-                : 'ಇನ್ನೂ ಯಾವುದೇ ಉತ್ಪನ್ನಗಳು ಅಥವಾ ಸೇವೆಗಳು ಲಭ್ಯವಿಲ್ಲ'}
+              {t('marketplace.createListingForm.noItemsYet')}
             </p>
           </div>
         )}

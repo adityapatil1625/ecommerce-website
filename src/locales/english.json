@@ -43,6 +43,8 @@
     "adminPanel": "Admin Panel",
     "logout": "Logout",
     "createPost": "Create post",
+    "browseMarketplace": "Browse Marketplace",
+    "businessReviewTime": "Business registrations are reviewed by our team within 24-48 hours.",
     "searching": "Searching...",
     "noPeopleFound": "No people found for \"{{query}}\"",
     "why": "Why?",
@@ -340,6 +342,18 @@
       "accessDeniedMessage": "This page requires {{role}} role. Your current role: {{userRole}}",
       "noAdminPrivileges": "You don't have admin privileges to access this page.",
       "goToHome": "Go to Home"
+    },
+    "requireAuth": {
+      "login": {
+        "title": "Login Required",
+        "description": "You need to be logged in to access this feature.",
+        "buttonText": "Login / Register"
+      },
+      "businessOwner": {
+        "title": "Business Account Required",
+        "description": "Only registered business owners can create marketplace listings. Register your business to start selling.",
+        "buttonText": "Register Business"
+      }
     }
   },
   "profile": {
@@ -348,7 +362,7 @@
     "manager": "Manager",
     "posts": "Posts",
     "listings": "Listings",
-    "businesses":"Businesses",
+    "businesses": "Businesses",
     "location": "Location",
     "editProfile": "Edit Profile",
     "completeProfileTitle": "Complete Your Profile",
@@ -481,7 +495,9 @@
     },
     "alerts": {
       "pleaseLogin": "Please login to view contact details",
-      "errorLoadingContact": "Error loading contact details"
+      "errorLoadingContact": "Error loading contact details",
+      "deleteListingConfirm": "Are you sure you want to delete this listing?",
+      "deleteListingFailed": "Failed to delete listing"
     },
     "categories": {
       "products": "Products",
@@ -499,7 +515,21 @@
     "basedOnRatings_plural": "{{count}} ratings",
     "price": "Price",
     "rating": "Rating",
-    "ratings": "ratings"
+    "ratings": "ratings",
+    "createListingForm": {
+      "loadingBusiness": "Loading business details...",
+      "businessNotFound": "Business not found",
+      "backToMarketplace": "Back to Marketplace",
+      "viewOwnerDetails": "View Owner Details",
+      "ownerName": "Owner Name",
+      "phone": "Phone",
+      "email": "Email",
+      "products": "Products",
+      "services": "Services",
+      "noProductsYet": "No products available yet",
+      "noServicesYet": "No services available yet",
+      "noItemsYet": "No products or services available yet"
+    }
   },
   "createPost": {
     "title": "Title",

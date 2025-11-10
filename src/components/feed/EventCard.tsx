@@ -16,6 +16,11 @@ interface EventCardProps {
   loading: boolean;
 }
 
+// Helper function to format countdown text with correct word order
+const formatCountdownText = (count: number, time: string, action: string, inWord: string, lang: string) =>
+  lang === 'kn' ? `${count} ${time}${inWord} ${action}` : `${action} ${count} ${time}`;
+
+
 const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loading }: EventCardProps) => {
   const { t, i18n } = useTranslation();
   const [countdown, setCountdown] = useState<string>('');
@@ -69,18 +74,24 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
         const days = Math.floor(endDiffMs / (1000 * 60 * 60 * 24));
         const hours = Math.floor((endDiffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
 
-        const isKannada = i18n.language === 'kn';
-
         if (days > 0) {
           const dayLabel = days > 1 ? t('feeds.event.days') : t('feeds.event.day');
-          setCountdown(isKannada
-            ? `${days} ${dayLabel}${t('feeds.event.in')} ${t('feeds.event.endsIn')}`
-            : `${t('feeds.event.endsIn')} ${days} ${dayLabel}`);
+          setCountdown(formatCountdownText(
+            days,
+            dayLabel,
+            t('feeds.event.endsIn'),
+            t('feeds.event.in'),
+            i18n.language
+          ));
         } else if (hours > 0) {
           const hourLabel = hours > 1 ? t('feeds.event.hours') : t('feeds.event.hour');
-          setCountdown(isKannada
-            ? `${hours} ${hourLabel}${t('feeds.event.in')} ${t('feeds.event.endsIn')}`
-            : `${t('feeds.event.endsIn')} ${hours} ${hourLabel}`);
+          setCountdown(formatCountdownText(
+            hours,
+            hourLabel,
+            t('feeds.event.endsIn'),
+            t('feeds.event.in'),
+            i18n.language
+          ));
         } else {
           setCountdown(t('feeds.event.endingSoon'));
         }
@@ -92,23 +103,33 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
       const hours = Math.floor((startDiffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
       const minutes = Math.floor((startDiffMs % (1000 * 60 * 60)) / (1000 * 60));
 
-      const isKannada = i18n.language === 'kn';
-
       if (days > 0) {
         const dayLabel = days > 1 ? t('feeds.event.days') : t('feeds.event.day');
-        setCountdown(isKannada
-          ? `${days} ${dayLabel}${t('feeds.event.in')} ${t('feeds.event.startsIn')}`
-          : `${t('feeds.event.startsIn')} ${days} ${dayLabel}`);
+        setCountdown(formatCountdownText(
+          days,
+          dayLabel,
+          t('feeds.event.startsIn'),
+          t('feeds.event.in'),
+          i18n.language
+        ));
       } else if (hours > 0) {
         const hourLabel = hours > 1 ? t('feeds.event.hours') : t('feeds.event.hour');
-        setCountdown(isKannada
-          ? `${hours} ${hourLabel}${t('feeds.event.in')} ${t('feeds.event.startsIn')}`
-          : `${t('feeds.event.startsIn')} ${hours} ${hourLabel}`);
+        setCountdown(formatCountdownText(
+          hours,
+          hourLabel,
+          t('feeds.event.startsIn'),
+          t('feeds.event.in'),
+          i18n.language
+        ));
       } else if (minutes > 0) {
         const minuteLabel = minutes > 1 ? t('feeds.event.minutes') : t('feeds.event.minute');
-        setCountdown(isKannada
-          ? `${minutes} ${minuteLabel}${t('feeds.event.in')} ${t('feeds.event.startsIn')}`
-          : `${t('feeds.event.startsIn')} ${minutes} ${minuteLabel}`);
+        setCountdown(formatCountdownText(
+          minutes,
+          minuteLabel,
+          t('feeds.event.startsIn'),
+          t('feeds.event.in'),
+          i18n.language
+        ));
       } else {
         setCountdown(t('feeds.event.startingSoon'));
       }
