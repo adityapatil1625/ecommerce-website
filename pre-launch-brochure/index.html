@@ -182,7 +182,7 @@
             font-family: 'Poppins', sans-serif;
             font-size: clamp(2.25rem, 5vw, 3.5rem);
             font-weight: 800;
-            line-height: 1.2;
+            line-height: 1.4;
             margin-bottom: 1.5rem;
             color: var(--gray-900);
         }
@@ -193,6 +193,17 @@
             -webkit-text-fill-color: transparent;
             background-clip: text;
             display: inline-block;
+            min-width: 240px;
+        }
+
+        @media (min-width: 768px) {
+            .gradient-text {
+                min-width: 320px;
+            }
+        }
+
+        .typewriter-cursor {
+            opacity: 0;
         }
 
         .hero p {
@@ -638,14 +649,14 @@
     <div id="content-en" class="container">
         <!-- Hero Section -->
         <section class="hero">
-            <div class="hero-badge">Building Something Special</div>
+            <div class="hero-badge">About Humnabad.in</div>
             <h1>
-                Your Community.<br/>
-                <span class="gradient-text">Not Lost in the Crowd.</span>
+                <span class="gradient-text" id="typewriterText"></span><span class="typewriter-cursor">|</span><br/>
+                Our Local Community
             </h1>
             <p>
-                Tired of disappearing in Facebook and Instagram's endless scroll?<br/>
-                <strong>Welcome to Humnabad</strong> - where your voice actually matters.
+                A dedicated platform designed to bring together the people, businesses, and communities across Humnabad taluk.<br/>
+                <strong>Share, discover, and grow</strong> with your neighbors.
             </p>
         </section>
 
@@ -711,21 +722,21 @@
 
         <!-- Why Section -->
         <section class="why-section">
-            <h2 class="section-title">Why Humnabad?</h2>
+            <h2 class="section-title">Why Humnabad.in?</h2>
             <p class="section-subtitle">
-                Because giant platforms don't care about <em>your</em> neighborhood.
+                We built this platform to serve the unique needs of <em>our local community</em> in Humnabad taluk.
             </p>
 
             <div class="mission-box">
-                <h3>Built for Humnabad, By People Who Care</h3>
+                <h3>Built for the people of Humnabad, By People Who Care</h3>
                 <p>
-                    We're not here to make billions by selling your attention. We're here to give you a platform
-                    that actually serves <strong>your community</strong>. Connect with neighbors, support local businesses,
-                    and stay informed about what's happening around you—without the noise.
+                    Humnabad.in is designed to bring people and businesses together in meaningful ways. We provide a platform where you can stay connected with your community, discover local services, and support neighborhood businesses.
                 </p>
                 <p>
-                    This is just the beginning. Help us make Humnabad the place where our community thrives online,
-                    just like it does offline.
+                    Whether you're looking for local products, sharing community updates, or promoting your business, Humnabad.in helps you connect with the people who matter most.
+                </p>
+                <p>
+                    Join us in building a stronger, more connected Humnabad—one post, one business, and one conversation at a time.
                 </p>
             </div>
         </section>
@@ -878,14 +889,14 @@
     <div id="content-kn" class="container hidden" lang="kn">
         <!-- Hero Section -->
         <section class="hero">
-            <div class="hero-badge">ವಿಶೇಷವಾದದ್ದನ್ನು ನಿರ್ಮಿಸುತ್ತಿದ್ದೇವೆ</div>
+            <div class="hero-badge">Humnabad.in ಬಗ್ಗೆ</div>
             <h1>
-                ನಿಮ್ಮ ಸಮುದಾಯ.<br/>
-                <span class="gradient-text">ಗುಂಪಿನಲ್ಲಿ ಕಳೆದುಹೋಗದೆ.</span>
+                <span class="gradient-text" id="typewriterTextKn"></span><span class="typewriter-cursor">|</span><br/>
+                ನಮ್ಮ ಸ್ಥಳೀಯ ಸಮುದಾಯ
             </h1>
             <p>
-                Facebook ಮತ್ತು Instagram ನ ಅಂತ್ಯವಿಲ್ಲದ ಸ್ಕ್ರಾಲ್‌ನಲ್ಲಿ ಕಣ್ಮರೆಯಾಗುತ್ತಿದ್ದೀರಾ?<br/>
-                <strong>ಹುಮನಾಬಾದ್‌ಗೆ ಸ್ವಾಗತ</strong> - ಇಲ್ಲಿ ನಿಮ್ಮ ಧ್ವನಿ ನಿಜವಾಗಿಯೂ ಮುಖ್ಯವಾಗಿದೆ.
+                ಹುಮನಾಬಾದ್ ತಾಲೂಕಿನಾದ್ಯಂತ ಜನರು, ವ್ಯಾಪಾರಗಳು ಮತ್ತು ಸಮುದಾಯಗಳನ್ನು ಒಟ್ಟುಗೂಡಿಸಲು ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ಸಮರ್ಪಿತ ವೇದಿಕೆ.<br/>
+                <strong>ಹಂಚಿಕೊಳ್ಳಿ, ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಬೆಳೆಯಿರಿ</strong> ನಿಮ್ಮ ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ.
             </p>
         </section>
 
@@ -1400,6 +1411,63 @@
                 }
             }, 5000);
         }
+
+        // Typewriter effect
+        function initTypewriter(elementId, words) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            let currentWordIndex = 0;
+            let displayText = '';
+            let isDeleting = false;
+
+            const typingSpeed = 100; // milliseconds per character
+            const deletingSpeed = 50;
+            const pauseDuration = 2000; // pause before deleting
+
+            function type() {
+                const currentWord = words[currentWordIndex];
+
+                if (!isDeleting) {
+                    // Typing
+                    if (displayText.length < currentWord.length) {
+                        displayText = currentWord.slice(0, displayText.length + 1);
+                        element.textContent = displayText;
+                        setTimeout(type, typingSpeed);
+                    } else {
+                        // Pause before deleting
+                        setTimeout(() => {
+                            isDeleting = true;
+                            type();
+                        }, pauseDuration);
+                    }
+                } else {
+                    // Deleting
+                    if (displayText.length > 0) {
+                        displayText = displayText.slice(0, -1);
+                        element.textContent = displayText;
+                        setTimeout(type, deletingSpeed);
+                    } else {
+                        // Move to next word
+                        isDeleting = false;
+                        currentWordIndex = (currentWordIndex + 1) % words.length;
+                        type();
+                    }
+                }
+            }
+
+            type();
+        }
+
+        // Initialize typewriter effects for both languages
+        const englishWords = ["Empowering", "Connecting", "Building", "Growing", "Uniting"];
+        const kannadaWords = ["ಬಲಪಡಿಸುವುದು", "ಸಂಪರ್ಕಿಸುವುದು", "ನಿರ್ಮಿಸುವುದು", "ಬೆಳೆಯುವುದು", "ಒಗ್ಗೂಡಿಸುವುದು"];
+
+        // Start typewriter effect after page loads
+        window.addEventListener('load', () => {
+            initTypewriter('typewriterText', englishWords);
+            initTypewriter('typewriterTextKn', kannadaWords);
+        });
     </script>
 </body>
 </html>

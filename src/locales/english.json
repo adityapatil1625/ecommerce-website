@@ -78,12 +78,14 @@
       "exploreButton": "Explore Humnabad"
     },
     "stats": {
-      "title": "Humnabad at a Glance",
-      "population": "Population",
-      "villages": "Villages",
+      "title": "Serving Our Community",
+      "population": "People We Serve",
+      "villages": "Villages Connected",
       "area": "Area (sq km)",
-      "totalArea": "Total Area",
-      "elevation": "Elevation"
+      "totalArea": "Coverage Area",
+      "elevation": "Elevation",
+      "dataNote": "Population figures based on 2011 Census data (most recent official count). Current estimates suggest ~20-25% growth.",
+      "dataYear": "2011 Census"
     },
     "about": {
       "title": "About Humnabad",
@@ -387,60 +389,60 @@
   },
   "about": {
     "hero": {
-      "badge": "Welcome to Humnabad",
-      "title1": "Your Community.",
-      "title2": "Not Lost in the Crowd.",
-      "subtitle1": "Tired of disappearing in Facebook and Instagram's endless scroll?",
-      "subtitle2": "Welcome to Humnabad",
-      "subtitle3": "where your voice actually matters."
+      "badge": "About Humnabad.in",
+      "title": "Our Local Community",
+      "rotatingWords": ["Empowering", "Connecting", "Building", "Growing", "Uniting"],
+      "subtitle1": "A dedicated platform designed to bring together the people, businesses, and communities across Humnabad taluk.",
+      "subtitle2": "Share, discover, and grow",
+      "subtitle3": "with your neighbors."
     },
     "why": {
-      "title": "Why Humnabad?",
-      "subtitle1": "Because giant platforms don't care about",
-      "subtitle2": "your",
-      "subtitle3": "neighborhood.",
-      "missionTitle": "Built for Humnabad, By People Who Care",
-      "missionText1": "We're not here to make billions by selling your attention. We're here to give you a platform that actually serves",
+      "title": "Why Humnabad.in?",
+      "subtitle1": "We built this platform to serve the unique needs of",
+      "subtitle2": "our local community",
+      "subtitle3": "in Humnabad taluk.",
+      "missionTitle": "Our Mission: Strengthening Local Connections",
+      "missionText1": "Humnabad.in is designed to bring people and businesses together in meaningful ways. We provide a platform where you can stay connected with your community, discover local services, and support neighborhood businesses.",
       "missionText2": "your community",
-      "missionText3": "Connect with neighbors, support local businesses, and stay informed about what's happening around you—without the noise.",
-      "missionText4": "This is just the beginning. Help us make Humnabad the place where our community thrives online, just like it does offline."
+      "missionText3": "Whether you're looking for local products, sharing community updates, or promoting your business, Humnabad.in helps you connect with the people who matter most.",
+      "missionText4": "Join us in building a stronger, more connected Humnabad—one post, one business, and one conversation at a time."
     },
     "features": {
-      "title": "What Makes Us Different",
+      "title": "Platform Features",
       "verifiedUsers": {
-        "title": "100% Verified Users",
-        "description": "Aadhaar-verified accounts. No fake profiles, no spam. Just real people from your region."
+        "title": "Verified Community Members",
+        "description": "Connect with verified residents and businesses from across Humnabad taluk through our secure verification process."
       },
       "security": {
-        "title": "End-to-End Security",
-        "description": "Your posts and data are protected with industry-standard security measures."
+        "title": "Secure & Private",
+        "description": "Your information and communications are protected with modern security standards to keep your data safe."
       },
       "communityFeed": {
-        "title": "Local Community Feed",
-        "description": "See what's happening in your circle. Events, announcements, and posts that actually matter to you."
+        "title": "Community Feed",
+        "description": "Stay updated with local news, events, and announcements from across Humnabad's 87 villages and communities."
       },
       "marketplace": {
-        "title": "Marketplace for Local Business",
-        "description": "Promote your products, services, and jobs to people who'll actually visit your shop."
+        "title": "Local Marketplace",
+        "description": "Discover products and services from local businesses, or list your own offerings to reach community members."
       },
       "marketing": {
-        "title": "Product Marketing",
-        "description": "Business owners can showcase products, post jobs, and reach the entire Humnabad taluk without getting lost in algorithms."
+        "title": "Business Promotion",
+        "description": "Local businesses can showcase products, list services, and connect directly with customers across the taluk."
       },
       "events": {
-        "title": "Events & Announcements",
-        "description": "Never miss local festivals, community events, or important announcements again."
+        "title": "Events & Updates",
+        "description": "Never miss important community events, festivals, or local announcements happening in your area."
       }
     },
     "cta": {
-      "title": "Ready to Connect?",
-      "subtitle": "Join your community. Share your stories. Support local businesses.",
-      "joinCommunity": "Join Community",
+      "title": "Join Our Community",
+      "subtitle": "Connect with neighbors, support local businesses, and stay informed about what's happening in Humnabad.",
+      "joinCommunity": "Explore Community Feed",
       "browseMarketplace": "Browse Marketplace"
     },
     "footer": {
-      "madeWith": "Made with ❤️ for the people of Humnabad",
-      "platformBy": "A platform by locals, for locals. No corporate nonsense."
+      "madeWith": "Made with care for the people of Humnabad",
+      "platformBy": "A community platform connecting Humnabad taluk"
     }
   },
   "marketplace": {

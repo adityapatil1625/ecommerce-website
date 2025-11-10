@@ -11,10 +11,10 @@ export const cityInfo: CityInfo = {
     longitude: 77.1333,
   },
   statistics: {
-    population: 332362,
+    population: 332362, // 2011 Census (official)
     area: 982, // sq km
     elevation: 638, // meters (2093 feet)
-    villages: 86,
+    villages: 87, // villages + 2 towns
     panchayats: 34,
     density: 338, // per sq km
     malePercentage: 51,
