@@ -19,7 +19,10 @@ const SearchSuggestions = ({ suggestions, loading, onSelect, query, isMobileOver
   const { user } = useAuth();
   const { openLoginModal } = useLoginModal();
 
-  const handleUserClick = (userId: string) => {
+  const handleUserClick = (userId: string, event: React.MouseEvent | React.TouchEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+
     if (!user) return openLoginModal();
 
     navigate(`/user/${userId}`);
@@ -54,8 +57,9 @@ const SearchSuggestions = ({ suggestions, loading, onSelect, query, isMobileOver
           {suggestions.map((user) => (
             <button
               key={user.uid}
-              onClick={() => handleUserClick(user.uid)}
-              className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors cursor-pointer text-left"
+              onClick={(e) => handleUserClick(user.uid, e)}
+              onTouchEnd={(e) => handleUserClick(user.uid, e)}
+              className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 active:bg-gray-100 transition-colors cursor-pointer text-left"
             >
               {/* Avatar */}
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 overflow-hidden">
