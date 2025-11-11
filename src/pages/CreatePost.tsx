@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Camera, MapPin, Tag, X, Video } from 'lucide-react';
+import { Camera, MapPin, Tag, X } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import { createPost } from '@services/firebase/firestore';
@@ -15,7 +15,6 @@ import type { CreatePostData } from '@/types/post';
 import RegistrationForm from '@components/auth/RegistrationForm';
 import Loading from '@components/common/Loading';
 import SubmissionBlocker from '@components/common/SubmissionBlocker';
-import MediaPreview from '@components/common/MediaPreview';
 import UploadCard from '@components/common/UploadCard';
 import FormField from '@components/common/FormField';
 
@@ -39,10 +38,9 @@ const CreatePost = () => {
   }, [postTypeParam]);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [images, setImages] = useState<File[]>([]);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
-  const [video, setVideo] = useState<File | null>(null);
-  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
+  const [mediaPreviews, setMediaPreviews] = useState<string[]>([]);
+  const [mediaTypes, setMediaTypes] = useState<('image' | 'video')[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [location, setLocation] = useState('');
@@ -104,76 +102,79 @@ const CreatePost = () => {
     );
   }
 
-  const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMediaSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
+    if (!files.length) return;
 
-    // Check if video is already selected
-    if (video) {
-      toast.error(t('createPost.photoError'));
+    const isVideo = files[0].type.startsWith('video/');
+    const hasVideo = mediaTypes.includes('video');
+    const hasImage = mediaTypes.includes('image');
+
+    // Prevent mixing photos & videos
+    if ((isVideo && hasImage) || (!isVideo && hasVideo)) {
+      toast.error(t(`createPost.errors.${isVideo ? 'alreadyHasPhotos' : 'alreadyHasVideo'}`));
+      e.target.value = '';
       return;
     }
 
-    if (images.length + files.length > 4) {
-      toast.error(t('createPost.maxPhotos'));
+    // Enforce limits: one video OR up to 4 images
+    const exceedsLimit = isVideo ? mediaFiles.length > 0 : (mediaFiles.length + files.length > 4);
+    if (exceedsLimit) {
+      toast.error(t(`createPost.errors.${isVideo ? 'onlyOneVideo' : 'maxPhotosExceeded'}`));
+      e.target.value = '';
       return;
     }
 
     try {
-      const compressedFiles: File[] = [];
-      const previews: string[] = [];
+      const newFiles: File[] = [];
+      const newPreviews: string[] = [];
+      const newTypes: ('image' | 'video')[] = [];
 
       for (const file of files) {
-        const compressed = await compressImage(file);
-        compressedFiles.push(compressed);
-        previews.push(URL.createObjectURL(compressed));
+        const isVideo = file.type.startsWith('video/');
+
+        if (isVideo) {
+          // Only allow 1 video
+          if (mediaFiles.length > 0 || newFiles.length > 0) {
+            toast.error(t('createPost.errors.onlyOneVideo'));
+            continue;
+          }
+
+          // Validate video
+          const validation = await validateVideo(file);
+          if (!validation.isValid) {
+            toast.error(validation.error || t('createPost.errors.invalidVideo'));
+            e.target.value = '';
+            continue;
+          }
+          newFiles.push(file);
+          newPreviews.push(URL.createObjectURL(file));
+          newTypes.push('video');
+          toast.success(t('createPost.success.videoValidated', { seconds: validation.duration?.toFixed(1) }));
+        } else {
+          // Compress image
+          const compressed = await compressImage(file);
+          newFiles.push(compressed);
+          newPreviews.push(URL.createObjectURL(compressed));
+          newTypes.push('image');
+        }
       }
 
-      setImages([...images, ...compressedFiles]);
-      setImagePreviews([...imagePreviews, ...previews]);
+      setMediaFiles([...mediaFiles, ...newFiles]);
+      setMediaPreviews([...mediaPreviews, ...newPreviews]);
+      setMediaTypes([...mediaTypes, ...newTypes]);
     } catch (error) {
-      toast.error('Failed to process images');
+      toast.error(t('createPost.errors.imageProcessingFailed'));
     }
   };
 
-  const removeImage = (index: number) => {
-    setImages(images.filter((_, i) => i !== index));
-    setImagePreviews(imagePreviews.filter((_, i) => i !== index));
-  };
+  const removeMedia = (index: number) => {
+    // Revoke the object URL to free memory
+    URL.revokeObjectURL(mediaPreviews[index]);
 
-  const handleVideoSelect = (file: File | null) => {
-    if (file) {
-      if (images.length > 0) {
-        toast.error(t('createPost.videoError'));
-        return;
-      }
-      setVideo(file);
-      setVideoPreview(URL.createObjectURL(file));
-    } else {
-      setVideo(null);
-      if (videoPreview) URL.revokeObjectURL(videoPreview);
-      setVideoPreview(null);
-    }
-  };
-
-  const handleVideoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (images.length > 0) {
-      toast.error(t('createPost.videoError'));
-      e.target.value = '';
-      return;
-    }
-
-    const validation = await validateVideo(file);
-    if (!validation.isValid) {
-      toast.error(validation.error || 'Invalid video file');
-      e.target.value = '';
-      return;
-    }
-
-    handleVideoSelect(file);
-    toast.success(`Video validated! Duration: ${validation.duration?.toFixed(1)}s`);
+    setMediaFiles(mediaFiles.filter((_, i) => i !== index));
+    setMediaPreviews(mediaPreviews.filter((_, i) => i !== index));
+    setMediaTypes(mediaTypes.filter((_, i) => i !== index));
   };
 
   const addTag = () => {
@@ -220,19 +221,23 @@ const CreatePost = () => {
     setIsSubmitting(true);
 
     try {
-      // Upload images first
+      // Separate images and videos from media files
+      const imageFiles = mediaFiles.filter((_, index) => mediaTypes[index] === 'image');
+      const videoFiles = mediaFiles.filter((_, index) => mediaTypes[index] === 'video');
+
+      // Upload images
       let imageUrls: string[] = [];
-      if (images.length > 0) {
-        imageUrls = await uploadPostImages(user.uid, images);
+      if (imageFiles.length > 0) {
+        imageUrls = await uploadPostImages(user.uid, imageFiles);
       }
 
-      // Upload video if present
+      // Upload videos (only first video if multiple exist)
       let videoUrl: string | null = null;
-      if (video) {
-        toast.loading('Uploading video...');
-        videoUrl = await uploadPostVideo(user.uid, video);
+      if (videoFiles.length > 0) {
+        toast.loading(t('createPost.uploadingVideo'));
+        videoUrl = await uploadPostVideo(user.uid, videoFiles[0]);
         toast.dismiss();
-        toast.success('Video uploaded successfully!');
+        toast.success(t('createPost.success.videoUploaded'));
       }
 
       // Prepare post data
@@ -308,42 +313,49 @@ const CreatePost = () => {
             </label>
 
             {/* Info message about photo/video exclusivity */}
-            {!images.length && !video && (
+            {mediaFiles.length === 0 && (
               <div className="text-xs md:text-sm text-blue-700 font-medium bg-blue-50 px-4 py-2.5 rounded-lg border border-blue-200">
                 ⓘ {postType === 'announcement' ? t('createPost.photoOnlyInfo') : t('createPost.photoVideoInfo')}
               </div>
             )}
 
-            {/* Unified Media Upload Area */}
-            <div className={`grid gap-3 ${postType === 'announcement' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
-              <UploadCard
-                icon={Camera}
-                title={t('createPost.photos')}
-                subtitle={postType === 'announcement' ? t('createPost.photosInfo') : t('createPost.photosInfoShort')}
-                accept="image/*"
-                multiple
-                disabled={images.length >= 4 || video !== null}
-                onChange={handleImageSelect}
-              />
-              {postType !== 'announcement' && (
-                <UploadCard
-                  icon={Video}
-                  title={t('createPost.video')}
-                  subtitle={t('createPost.videoInfo')}
-                  accept="video/mp4,video/webm,video/quicktime"
-                  disabled={video !== null || images.length > 0}
-                  onChange={handleVideoChange}
-                />
-              )}
-            </div>
-
-            {/* Unified Media Preview Grid */}
-            <MediaPreview
-              imagePreviews={imagePreviews}
-              videoPreview={videoPreview}
-              onRemoveImage={removeImage}
-              onRemoveVideo={() => handleVideoSelect(null)}
+            {/* Single Media Upload Card */}
+            <UploadCard
+              icon={Camera}
+              title={postType === 'announcement' ? t('createPost.photos') : t('createPost.uploadMediaTitle')}
+              subtitle={postType === 'announcement'
+                ? t('createPost.photosInfo')
+                : t('createPost.uploadMediaSubtitle')}
+              accept={postType === 'announcement' ? 'image/*' : 'image/*,video/mp4,video/webm,video/quicktime'}
+              multiple
+              disabled={
+                (mediaTypes.some(type => type === 'video')) ||
+                (mediaTypes.some(type => type === 'image') && mediaFiles.length >= 4)
+              }
+              onChange={handleMediaSelect}
             />
+
+            {/* Media Preview Grid */}
+            {mediaFiles.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {mediaPreviews.map((preview, index) => (
+                  <div key={index} className="relative group">
+                    {mediaTypes[index] === 'video' ? (
+                      <video src={preview} className="w-full h-28 object-cover rounded-lg" autoPlay muted loop />
+                    ) : (
+                      <img src={preview} alt={`Preview ${index + 1}`} className="w-full h-28 object-cover rounded-lg" />
+                    )}
+                    <button type="button" onClick={() => removeMedia(index)} className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600">
+                      <X className="w-4 h-4" />
+                    </button>
+                    <div className="absolute bottom-1 left-1 bg-black/60 text-white text-xs px-2 py-0.5 rounded">
+                      {mediaTypes[index] === 'video' ? 'Video' : 'Image'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
           </div>
 
           {/* Content */}
@@ -456,11 +468,10 @@ const CreatePost = () => {
             </button>
             <button
               type="submit"
-              className={`flex-1 py-3 px-5 border-0 rounded-lg font-semibold text-sm md:text-base transition-all active:scale-[0.98] ${
-                isSubmitting || (postType === 'post' ? !content.trim() : (!title.trim() || !content.trim()))
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg'
-              }`}
+              className={`flex-1 py-3 px-5 border-0 rounded-lg font-semibold text-sm md:text-base transition-all active:scale-[0.98] ${isSubmitting || (postType === 'post' ? !content.trim() : (!title.trim() || !content.trim()))
+                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg'
+                }`}
               disabled={isSubmitting || (postType === 'post' ? !content.trim() : (!title.trim() || !content.trim()))}
             >
               {isSubmitting ? (
@@ -472,11 +483,11 @@ const CreatePost = () => {
             </button>
           </div>
         </form>
-      </div>
+      </div >
 
       {/* Submission Blocker */}
-      <SubmissionBlocker isSubmitting={isSubmitting} />
-    </div>
+      < SubmissionBlocker isSubmitting={isSubmitting} />
+    </div >
   );
 };
 
