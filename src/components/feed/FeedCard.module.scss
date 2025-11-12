@@ -73,10 +73,24 @@
   border-radius: $radius-full;
   overflow: hidden;
   flex-shrink: 0;
+  transition: all $transition-fast;
 
   @include respond-to('mobile') {
     width: 32px;
     height: 32px;
+  }
+
+  &[role="button"] {
+    cursor: pointer;
+
+    &:hover {
+      opacity: 0.9;
+      transform: scale(1.03);
+    }
+
+    &:active {
+      transform: scale(0.86);
+    }
   }
 
   img {
@@ -110,6 +124,11 @@
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
   font-size: $font-size-sm;
+
+  &:hover,
+  &:focus {
+    color: darken($color-text-primary, 30%); 
+  }
 
   @include respond-to('mobile') {
     font-size: 13px;
