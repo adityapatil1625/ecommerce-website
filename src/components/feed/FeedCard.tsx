@@ -39,6 +39,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const { user } = useAuth();
   const { openLoginModal } = useLoginModal();
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(feed.likes);
   const [latestLikers, setLatestLikers] = useState<Array<{
@@ -289,6 +290,22 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     }
   };
 
+  const handleProfileClick = (
+    e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>
+  ) => {
+    e.stopPropagation();
+    if (!user) return openLoginModal();
+
+    const path =
+      user.uid === feed.author.id ? '/profile' : `/user/${feed.author.id}`;
+
+    // Scroll to top before navigation
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    navigate(path);
+  };
+
+
   const formatTime = (timestamp: any) => {
     if (!timestamp) return '';
     const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
@@ -344,7 +361,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       {/* Author Header */}
       <div className={styles.authorHeader}>
         <div className={styles.authorInfo}>
-          <div className={styles.avatar}>
+          <div className={styles.avatar} role="button" tabIndex={0} style={{ cursor: 'pointer' }} onClick={handleProfileClick} onKeyDown={(e) => e.key === 'Enter' && handleProfileClick(e)} >
             {feed.author.avatar && !avatarError ? (
               <img
                 src={feed.author.avatar}
@@ -358,7 +375,18 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
             )}
           </div>
           <div className={styles.authorDetails}>
-            <div className={styles.authorName}>
+            <div
+              className={styles.authorName}
+              role="button"
+              tabIndex={0}
+              onClick={handleProfileClick}
+              onKeyDown={(e: React.KeyboardEvent<HTMLDivElement>) =>
+                (e.key === 'Enter' || e.key === ' ')
+                  ? (e.preventDefault(), handleProfileClick(e))
+                  : null
+              }
+              style={{ cursor: 'pointer' }}
+            >
               {feed.author.name}
               {feed.isVerified && (
                 <BadgeCheck className={styles.verifiedBadge} />
@@ -465,8 +493,8 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
                   <button
                     key={index}
                     className={`w-2 h-2 rounded-full border-0 cursor-pointer transition-all p-0 ${index === currentImageIndex
-                        ? 'bg-white w-6 rounded'
-                        : 'bg-white/50 hover:bg-white/80'
+                      ? 'bg-white w-6 rounded'
+                      : 'bg-white/50 hover:bg-white/80'
                       }`}
                     onClick={() => setCurrentImageIndex(index)}
                     aria-label={`Go to media ${index + 1}`}
