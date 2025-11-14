@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { LogIn, ShieldAlert, Briefcase } from 'lucide-react';
-import { UserRole } from '@/types/enums';
 import styles from './RequireAuth.module.scss';
 
 interface RequireAuthProps {
@@ -9,80 +8,47 @@ interface RequireAuthProps {
 }
 
 const RequireAuth = ({ type }: RequireAuthProps) => {
-  const { i18n } = useTranslation();
-  const location = useLocation();
-  const currentLanguage = i18n.language as 'en' | 'kn';
+  const { t } = useTranslation();
 
-  const messages = {
-    login: {
-      icon: LogIn,
-      title: {
-        en: 'Login Required',
-        kn: 'ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ',
-      },
-      description: {
-        en: 'You need to be logged in to access this feature.',
-        kn: 'ಈ ವೈಶಿಷ್ಟ್ಯವನ್ನು ಪ್ರವೇಶಿಸಲು ನೀವು ಲಾಗಿನ್ ಆಗಿರಬೇಕು.',
-      },
-      buttonText: {
-        en: 'Login / Register',
-        kn: 'ಲಾಗಿನ್ / ನೋಂದಣಿ',
-      },
-      buttonLink: '/login',
-    },
-    business_owner: {
-      icon: Briefcase,
-      title: {
-        en: 'Business Account Required',
-        kn: 'ವ್ಯಾಪಾರ ಖಾತೆ ಅಗತ್ಯವಿದೆ',
-      },
-      description: {
-        en: 'Only registered business owners can create marketplace listings. Register your business to start selling.',
-        kn: 'ನೋಂದಾಯಿತ ವ್ಯಾಪಾರ ಮಾಲೀಕರು ಮಾತ್ರ ಮಾರುಕಟ್ಟೆ ಪಟ್ಟಿಗಳನ್ನು ರಚಿಸಬಹುದು. ಮಾರಾಟ ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ವ್ಯಾಪಾರವನ್ನು ನೋಂದಾಯಿಸಿ.',
-      },
-      buttonText: {
-        en: 'Register Business',
-        kn: 'ವ್ಯಾಪಾರ ನೋಂದಣಿ',
-      },
-      buttonLink: '/business/register',
-    },
-  };
-
-  const config = messages[type];
-  const Icon = config.icon;
+  const Icon = type === 'login' ? LogIn : Briefcase;
 
   return (
     <div className={styles.container}>
       <div className={styles.card}>
+        {/* Icon */}
         <div className={styles.iconWrapper}>
           <Icon className={styles.icon} />
         </div>
 
-        <h1 className={styles.title}>{config.title[currentLanguage]}</h1>
+        {/* Title */}
+        <h1 className={styles.title}>
+          {t(`auth.requireAuth.${type === 'login' ? 'login' : 'businessOwner'}.title`)}
+        </h1>
 
-        <p className={styles.description}>{config.description[currentLanguage]}</p>
+        {/* Description */}
+        <p className={styles.description}>
+          {t(`auth.requireAuth.${type === 'login' ? 'login' : 'businessOwner'}.description`)}
+        </p>
 
+        {/* Action Buttons */}
         <div className={styles.actions}>
           <Link
-            to={config.buttonLink}
+            to={type === 'login' ? '/login' : '/business/register'}
             className={styles.primaryButton}
           >
-            {config.buttonText[currentLanguage]}
+            {t(`auth.requireAuth.${type === 'login' ? 'login' : 'businessOwner'}.buttonText`)}
           </Link>
 
           <Link to="/marketplace" className={styles.secondaryButton}>
-            {currentLanguage === 'en' ? 'Browse Marketplace' : 'ಮಾರುಕಟ್ಟೆಯನ್ನು ವೀಕ್ಷಿಸಿ'}
+            {t('nav.browseMarketplace')}
           </Link>
         </div>
 
+        {/* Info for business owners */}
         {type === 'business_owner' && (
           <div className={styles.infoBox}>
             <ShieldAlert size={16} />
-            <span>
-              {currentLanguage === 'en'
-                ? 'Business registrations are reviewed by our team within 24-48 hours.'
-                : 'ವ್ಯಾಪಾರ ನೋಂದಣಿಗಳನ್ನು ನಮ್ಮ ತಂಡವು 24-48 ಗಂಟೆಗಳಲ್ಲಿ ಪರಿಶೀಲಿಸುತ್ತದೆ.'}
-            </span>
+            <span>{t('nav.businessReviewTime')}</span>
           </div>
         )}
       </div>
