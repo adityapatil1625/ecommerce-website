@@ -531,7 +531,27 @@
     "submitting": "Submitting...",
     "photoError": "Cannot add photos when a video is selected",
     "videoError": "Cannot add video when photos are selected",
-    "maxPhotos": "Maximum 4 images allowed"
+    "maxPhotos": "Maximum 4 images allowed",
+    "maxMedia": "Maximum 4 media items allowed (photos and videos combined)",
+    "uploadMediaTitle": "Photos or Video",
+    "uploadMediaSubtitle": "Max 4 photos OR 1 video (images: any format, videos: MP4/WebM, max 30s, 30MB)",
+    "uploadingVideo": "Uploading video...",
+    "errors": {
+      "alreadyHasPhotos": "You already added photos. Remove them to upload a video, or keep up to 4 photos.",
+      "alreadyHasVideo": "You already added a video. Remove it to upload photos (up to 4).",
+      "onlyOneVideo": "Only 1 video is allowed. Remove existing media first.",
+      "maxPhotosExceeded": "You can upload up to 4 photos. Please remove some photos or select fewer files.",
+      "invalidVideo": "This video file is not valid. Check format, duration, or size.",
+      "imageProcessingFailed": "Unable to process the image. Please try a different file.",
+      "uploadFailed": "Failed to upload media. Please try again.",
+      "postCreationFailed": "Failed to create post"
+    },
+    "success": {
+      "videoValidated": "Video validated! Duration: {{seconds}}s",
+      "imagesUploaded": "Images uploaded successfully!",
+      "videoUploaded": "Video uploaded successfully!",
+      "postSubmitted": "Post submitted for review!"
+    }
   },
   "validation": {
     "required": "This field is required",
