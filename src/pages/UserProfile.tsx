@@ -269,7 +269,7 @@ const UserProfile = () => {
 
               {/* Name and Info */}
               <div className="flex-1 sm:pt-8 md:pt-0">
-                <h1 className="text-xl md:text-2xl font-bold text-white mb-1 md:mb-2">
+                <h1 className="text-xl md:text-2xl font-bold text-gray-800 md:text-white mb-1 md:mb-2">
                   {user.name}
                 </h1>
                 {user.location && (

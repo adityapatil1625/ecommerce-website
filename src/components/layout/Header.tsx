@@ -44,26 +44,41 @@ const Header = () => {
   // Get search suggestions
   const { suggestions, loading } = useSearchSuggestions(searchQuery);
 
-  // Close suggestions and dropdown when clicking outside
+  // Close suggestions and dropdown when clicking outside (desktop only)
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        searchRef.current &&
-        !searchRef.current.contains(event.target as Node)
-      ) {
-        setShowSuggestions(false);
-      }
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(event.target as Node)
-      ) {
-        setShowProfileDropdown(false);
-      }
-    };
+  const isMobile = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 767px)').matches;
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+    const target = event.target as Node;
+
+    // If mobile overlay is open, do not close it via outside clicks/taps.
+    if (isMobile() && showSuggestions) return;
+
+    // Desktop: if clicked outside the search area, close suggestions
+    if (
+      searchRef.current &&
+      !searchRef.current.contains(target) &&
+      !isMobile()
+    ) {
+      setShowSuggestions(false);
+    }
+
+    // Close profile dropdown if clicking outside (works for both)
+    if (profileRef.current && !profileRef.current.contains(target)) {
+      setShowProfileDropdown(false);
+    }
+  };
+
+  document.addEventListener('mousedown', handleClickOutside);
+  document.addEventListener('touchstart', handleClickOutside, { passive: true });
+
+  return () => {
+    document.removeEventListener('mousedown', handleClickOutside);
+    document.removeEventListener('touchstart', handleClickOutside);
+  };
+}, [showSuggestions]);
 
   const handleLoginSuccess = () => {
     // Check if user needs to complete profile
@@ -124,6 +139,10 @@ const Header = () => {
     setShowSuggestions(false);
   };
 
+  const clearSearchInput = () => {
+    setSearchQuery("");
+  };
+
   const handleSuggestionSelect = () => {
     setSearchQuery("");
     setShowSuggestions(false);
@@ -168,6 +187,7 @@ const Header = () => {
                   type="button"
                   onClick={clearSearch}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  aria-label="Clear search"
                 >
                   <X className="text-lg" />
                 </button>
@@ -327,11 +347,17 @@ const Header = () => {
 
         {/* Mobile Search Overlay - Full Screen */}
         {showSuggestions && (
-          <div className="fixed inset-0 bg-white z-50 flex flex-col">
+          <div
+            className="fixed inset-0 bg-white z-50 flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("nav.searchPeople")}
+          >
             <div className="flex items-center gap-3 p-4 border-b border-gray-200">
               <button
                 onClick={() => setShowSuggestions(false)}
                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                aria-label="Close search"
               >
                 <X className="text-xl text-gray-600" />
               </button>
@@ -344,12 +370,14 @@ const Header = () => {
                   onChange={handleSearchChange}
                   autoFocus
                   className="w-full pl-10 pr-10 py-2.5 bg-gray-100 border-0 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white transition-all"
+                  aria-label={t("nav.searchPeople")}
                 />
                 {searchQuery && (
                   <button
                     type="button"
-                    onClick={clearSearch}
+                    onClick={clearSearchInput}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                    aria-label="Clear search"
                   >
                     <X className="text-lg" />
                   </button>
