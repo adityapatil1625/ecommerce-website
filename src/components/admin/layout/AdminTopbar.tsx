@@ -14,17 +14,32 @@ const AdminTopbar = () => {
     navigate('/');
   };
 
+  const handleMenuItemClick = (path: string) => {
+    setShowUserDropdown(false);
+    navigate(path);
+  };
+
   const isAdminPanel = user?.role === UserRole.ADMIN;
 
+  // Menu configuration based on role
+  const profileMenuItem = isAdminPanel
+    ? { path: '/operations/profile', label: 'Manage Profile' }
+    : { path: '/profile', label: 'My Profile' };
+
+  const settingsMenuItem = isAdminPanel
+    ? { path: '/operations/preferences', label: 'Preferences' }
+    : { path: '/manage/business-overview', label: 'Business Dashboard' };
+
   return (
-    <header className={`bg-white border-b border-gray-200 sticky top-0 z-20 ${isAdminPanel ? 'px-8' : 'px-5 md:px-8'}`}>
+    <header className={`bg-white border-b border-gray-200 ${isAdminPanel ? 'sticky top-0 z-20 px-8' : 'fixed md:sticky top-0 w-full z-20 px-5 md:px-8'}`}>
       <div className={`flex items-center justify-between ${isAdminPanel ? 'h-16' : 'h-14 md:h-16'}`}>
         {/* Left: Page title */}
-        <h2 className={`font-semibold text-gray-900 ${isAdminPanel ? 'text-xl' : 'text-lg md:text-xl ml-8 md:ml-0'}`}>{user?.role === UserRole.ADMIN ? "Dashboard" : "Overview"}</h2>
+        <h2 className={`font-semibold text-gray-900 ${isAdminPanel ? 'text-xl' : 'text-lg md:text-xl ml-10 md:ml-0'}`}>
+          {isAdminPanel ? 'Dashboard' : 'Overview'}
+        </h2>
 
-        {/* Right: User dropdown */}
-        <div className="flex items-center gap-2">
-          {/* User Dropdown */}
+        {/* Right: User dropdown - hidden on mobile for business dashboard */}
+        <div className={`flex items-center gap-2 ${isAdminPanel ? '' : 'hidden md:flex'}`}>
           <div className="relative">
             <button
               onClick={() => setShowUserDropdown(!showUserDropdown)}
@@ -62,53 +77,25 @@ const AdminTopbar = () => {
                     )}
                   </div>
 
-                  {/* Menu Items */}
-                  {user?.role === UserRole.ADMIN ?
-                 ( <button
-                    onClick={() => {
-                      setShowUserDropdown(false);
-                      navigate('/operations/profile');
-                    }}
+                  {/* Profile Menu Item */}
+                  <button
+                    onClick={() => handleMenuItemClick(profileMenuItem.path)}
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                   >
                     <UserCircle2 className="text-base text-gray-500" />
-                    <span>Manage Profile</span>
+                    <span>{profileMenuItem.label}</span>
                   </button>
-                  ): ( <button
-                  onClick={() => {
-                    setShowUserDropdown(false);
-                    navigate('/profile');
-                  }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  <UserCircle2 className="text-base text-gray-500" />
-                  <span>My Profile</span>
-                </button>
-                )}
 
-                {user?.role === UserRole.ADMIN ?
-                 (<button
-                    onClick={() => {
-                      setShowUserDropdown(false);
-                      navigate('/operations/preferences');
-                    }}
+                  {/* Settings Menu Item */}
+                  <button
+                    onClick={() => handleMenuItemClick(settingsMenuItem.path)}
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                   >
                     <Settings className="text-base text-gray-500" />
-                    <span>Preferences</span>
+                    <span>{settingsMenuItem.label}</span>
                   </button>
-                  ):(
-                  <button
-                  onClick={() => {
-                    setShowUserDropdown(false);
-                    navigate('/manage/business-overview');
-                  }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  <Settings className="text-base text-gray-500" />
-                  <span>Business Dashboard</span>
-                </button>)}
 
+                  {/* Logout */}
                   <div className="border-t border-gray-100 mt-1 pt-1">
                     <button
                       onClick={() => {
