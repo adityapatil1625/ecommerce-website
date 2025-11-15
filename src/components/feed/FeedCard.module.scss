@@ -1,5 +1,6 @@
 @use '@styles/abstracts/variables' as *;
 @use '@styles/abstracts/mixins' as *;
+@use 'sass:color';
 
 .feedCard {
   background: $color-bg-primary;
@@ -127,7 +128,7 @@
 
   &:hover,
   &:focus {
-    color: darken($color-text-primary, 30%); 
+    color: color.adjust($color-text-primary, $lightness: -30%);
   }
 
   @include respond-to('mobile') {
