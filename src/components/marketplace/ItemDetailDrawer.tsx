@@ -181,12 +181,6 @@ const ItemDetailDrawer = ({
                         alt={item.name}
                         className={styles.image}
                       />
-                      {/* Rating on Image - Bottom Left */}
-                      {item.originalData?.customerRating?.average > 0 && (
-                        <div className={styles.imageRatingBadge}>
-                          ⭐ {item.originalData.customerRating.average.toFixed(1)} ({item.originalData.customerRating.ratings?.length || 0})
-                        </div>
-                      )}
                       {hasMultipleImages && (
                         <>
                           <button
@@ -223,8 +217,23 @@ const ItemDetailDrawer = ({
                 {/* Title */}
                 <h1 className={styles.title}>{item.name}</h1>
 
-                {/* Price - Simple */}
-                <div className={styles.simplePrice}>{getItemPrice(item)}</div>
+                {/* Price and Rating Row */}
+                <div className={styles.priceRatingRow}>
+                  <div className={styles.drawerPrice}>{getItemPrice(item)}</div>
+
+                  {/* Rating */}
+                  {item.originalData?.customerRating?.average > 0 && (
+                    <div className={styles.drawerRatingRow}>
+                      <div className={styles.drawerRatingBadge}>
+                        {item.originalData.customerRating.average.toFixed(1)}
+                        <Star size={10} fill="white" strokeWidth={0} />
+                      </div>
+                      <span className={styles.drawerRatingCount}>
+                        ({item.originalData.customerRating.ratings?.length || 0})
+                      </span>
+                    </div>
+                  )}
+                </div>
 
                 {/* Description */}
                 <div className={styles.section}>
@@ -259,15 +268,13 @@ const ItemDetailDrawer = ({
                   </div>
                 )}
 
-                {/* View Contact Button */}
+                {/* Contact Owner Button */}
                 <button
                   onClick={onViewContact}
                   className={styles.viewContactButton}
                 >
-                  <User size={16} />
-                  <span>
-                    {t('marketplace.viewOwnerContact')}
-                  </span>
+                  <Phone size={16} />
+                  <span>Contact Owner</span>
                   {viewingContact ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </button>
 
@@ -279,7 +286,7 @@ const ItemDetailDrawer = ({
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
+                      transition={{ duration: 0.15, ease: 'easeOut' }}
                     >
                       <div className={styles.contactInfo}>
                         {/* Business Name */}
@@ -469,8 +476,23 @@ const ItemDetailDrawer = ({
                   {/* Title */}
                   <h1 className={styles.title}>{item.name}</h1>
 
-                  {/* Price - Simple */}
-                  <div className={styles.simplePrice}>{getItemPrice(item)}</div>
+                  {/* Price and Rating Row */}
+                  <div className={styles.priceRatingRow}>
+                    <div className={styles.drawerPrice}>{getItemPrice(item)}</div>
+
+                    {/* Rating */}
+                    {item.originalData?.customerRating?.average > 0 && (
+                      <div className={styles.drawerRatingRow}>
+                        <div className={styles.drawerRatingBadge}>
+                          {item.originalData.customerRating.average.toFixed(1)}
+                          <Star size={10} fill="white" strokeWidth={0} />
+                        </div>
+                        <span className={styles.drawerRatingCount}>
+                          ({item.originalData.customerRating.ratings?.length || 0})
+                        </span>
+                      </div>
+                    )}
+                  </div>
 
                   {/* Description */}
                   <div className={styles.section}>
@@ -505,15 +527,13 @@ const ItemDetailDrawer = ({
                     </div>
                   )}
 
-                  {/* View Contact Button */}
+                  {/* Contact Owner Button */}
                   <button
                     onClick={onViewContact}
                     className={styles.viewContactButton}
                   >
-                    <User size={16} />
-                    <span>
-                      {t('marketplace.viewOwnerContact')}
-                    </span>
+                    <Phone size={14} />
+                    <span>Contact Owner</span>
                     {viewingContact ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </button>
 
@@ -525,7 +545,7 @@ const ItemDetailDrawer = ({
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: 0.15, ease: 'easeOut' }}
                       >
                         <div className={styles.contactInfo}>
                           {/* Business Name */}

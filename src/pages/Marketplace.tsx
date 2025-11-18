@@ -8,10 +8,8 @@ import {
   Briefcase,
   ArrowRight,
   Phone,
-  Mail,
   User,
   ChevronDown,
-  ChevronUp,
   Building2,
   X,
   SlidersHorizontal,
@@ -19,7 +17,7 @@ import {
   Clock,
   SortAsc,
   ExternalLink,
-  Info,
+  Star,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -74,9 +72,6 @@ const Marketplace = () => {
     {}
   );
   const [userHasBusiness, setUserHasBusiness] = useState(false);
-  const [descriptionTooltipId, setDescriptionTooltipId] = useState<
-    string | null
-  >(null);
   const [selectedItem, setSelectedItem] = useState<MarketplaceItem | null>(
     null
   );
@@ -85,54 +80,6 @@ const Marketplace = () => {
   const observerTarget = useRef(null);
   const categoryDropdownRef = useRef<HTMLDivElement>(null);
   const sortDropdownRef = useRef<HTMLDivElement>(null);
-
-  // Helper function to check if text is truncated
-  const isTextTruncated = (
-    text: string,
-    maxLines: number,
-    fontSize: number,
-    lineHeight: number,
-    maxWidth: number
-  ) => {
-    // Create a temporary element to measure text
-    const temp = document.createElement("div");
-    temp.style.position = "absolute";
-    temp.style.visibility = "hidden";
-    temp.style.width = `${maxWidth}px`;
-    temp.style.fontSize = `${fontSize}rem`;
-    temp.style.lineHeight = `${lineHeight}`;
-    temp.style.wordWrap = "break-word";
-    temp.textContent = text;
-    document.body.appendChild(temp);
-
-    const height = temp.offsetHeight;
-    const maxHeight = fontSize * lineHeight * maxLines * 16; // Convert rem to px (assuming 16px base)
-
-    document.body.removeChild(temp);
-    return height > maxHeight;
-  };
-
-  const needsTooltip = (item: MarketplaceItem) => {
-    // Approximate card width (accounting for padding)
-    const cardWidth = 250; // Based on grid minmax
-    const contentPadding = 24; // 0.75rem * 2 = 1.5rem = 24px
-    const iconSpace = 18; // Info icon + gap
-    const maxWidth = cardWidth - contentPadding - iconSpace;
-
-    // Check if title is truncated (1 line, 0.9375rem, 1.3 line-height)
-    const titleTruncated = isTextTruncated(item.name, 1, 0.9375, 1.3, maxWidth);
-
-    // Check if description is truncated (2 lines, 0.8125rem, 1.4 line-height)
-    const descTruncated = isTextTruncated(
-      item.description,
-      2,
-      0.8125,
-      1.4,
-      maxWidth
-    );
-
-    return titleTruncated || descTruncated;
-  };
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -774,19 +721,6 @@ const Marketplace = () => {
                                 {getBusinessInitials(item.name)}
                               </div>
                             )}
-                            {/* Business Rating Badge - Bottom Left of Image */}
-                            {item.originalData?.customerRating?.average > 0 && (
-                              <div className={styles.imageRatingBadge}>
-                                ⭐{" "}
-                                {item.originalData.customerRating.average.toFixed(
-                                  1
-                                )}{" "}
-                                (
-                                {item.originalData.customerRating.ratings
-                                  ?.length || 0}
-                                )
-                              </div>
-                            )}
                           </Link>
 
                           {/* Content */}
@@ -798,7 +732,7 @@ const Marketplace = () => {
                                 className={styles.businessTitleLink}
                                 onClick={handleBusinessCardClick}
                               >
-                                <h3 className={styles.title}>
+                                <h3 className={styles.title} title={item.name}>
                                   {item.name}
                                   <svg
                                     className={styles.verifiedCheckmark}
@@ -821,37 +755,34 @@ const Marketplace = () => {
                                 className={styles.externalLinkIcon}
                                 onClick={handleBusinessCardClick}
                               >
-                                <ExternalLink size={20} />
+                                <ExternalLink size={16} />
                               </Link>
                             </div>
 
-                            <div className={styles.descriptionWrapper}>
-                              <p className={styles.description}>
-                                {item.description}
-                              </p>
-                              {needsTooltip(item) && (
-                                <div
-                                  className={styles.infoIconWrapper}
-                                  onMouseEnter={() =>
-                                    setDescriptionTooltipId(item.id)
-                                  }
-                                  onMouseLeave={() =>
-                                    setDescriptionTooltipId(null)
-                                  }
-                                >
-                                  <Info size={14} className={styles.infoIcon} />
-                                  {descriptionTooltipId === item.id && (
-                                    <div className={styles.descriptionTooltip}>
-                                      <div className={styles.tooltipTitle}>
-                                        {item.name}
-                                      </div>
-                                      <div
-                                        className={styles.tooltipDescription}
-                                      >
-                                        {item.description}
-                                      </div>
-                                    </div>
-                                  )}
+                            <div className={styles.footer}>
+                              {/* Contact Button for Business */}
+                              <button
+                                onClick={(e) => handleViewContact(item, e)}
+                                className={`${styles.viewContactButton} ${viewingContacts.has(item.id) ? styles.active : ""
+                                  }`}
+                              >
+                                <Phone size={16} />
+                                <span>Contact</span>
+                              </button>
+
+                              {/* Rating on right side for Business */}
+                              {item.originalData?.customerRating?.average > 0 && (
+                                <div className={styles.ratingRow}>
+                                  <div className={styles.ratingBadge}>
+                                    {item.originalData.customerRating.average.toFixed(
+                                      1
+                                    )}
+                                    <Star size={10} fill="white" strokeWidth={0} />
+                                  </div>
+                                  <span className={styles.ratingCount}>
+                                    ({item.originalData.customerRating.ratings
+                                      ?.length || 0})
+                                  </span>
                                 </div>
                               )}
                             </div>
@@ -885,77 +816,46 @@ const Marketplace = () => {
                               className={styles.title}
                               onClick={() => handleItemClick(item)}
                               style={{ cursor: "pointer" }}
+                              title={item.name}
                             >
                               {item.name}
                             </h3>
-
-                            <div className={styles.descriptionWrapper}>
-                              <p className={styles.description}>
-                                {item.description}
-                              </p>
-                              {needsTooltip(item) && (
-                                <div
-                                  className={styles.infoIconWrapper}
-                                  onMouseEnter={() =>
-                                    setDescriptionTooltipId(item.id)
-                                  }
-                                  onMouseLeave={() =>
-                                    setDescriptionTooltipId(null)
-                                  }
-                                >
-                                  <Info size={14} className={styles.infoIcon} />
-                                  {descriptionTooltipId === item.id && (
-                                    <div className={styles.descriptionTooltip}>
-                                      <div className={styles.tooltipTitle}>
-                                        {item.name}
-                                      </div>
-                                      <div
-                                        className={styles.tooltipDescription}
-                                      >
-                                        {item.description}
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-                            </div>
 
                             <div className={styles.footer}>
                               <div className={styles.price}>
                                 {getItemPrice(item)}
                               </div>
+
+                              {/* Rating on right side opposite to price */}
                               {item.originalData?.customerRating?.average >
                                 0 && (
-                                  <div className={styles.ratingBadge}>
-                                    ⭐{" "}
-                                    {item.originalData.customerRating.average.toFixed(
-                                      1
-                                    )}{" "}
-                                    (
-                                    {item.originalData.customerRating.ratings
-                                      ?.length || 0}
-                                    )
+                                  <div className={styles.ratingRow}>
+                                    <div className={styles.ratingBadge}>
+                                      {item.originalData.customerRating.average.toFixed(
+                                        1
+                                      )}
+                                      <Star size={10} fill="white" strokeWidth={0} />
+                                    </div>
+                                    <span className={styles.ratingCount}>
+                                      ({item.originalData.customerRating.ratings
+                                        ?.length || 0})
+                                    </span>
                                   </div>
                                 )}
                             </div>
+
+                            {/* Full-width Contact Button */}
+                            <button
+                              onClick={(e) => handleViewContact(item, e)}
+                              className={`${styles.viewContactButton} ${styles.fullWidth} ${viewingContacts.has(item.id) ? styles.active : ""
+                                }`}
+                            >
+                              <Phone size={16} />
+                              <span>Contact</span>
+                            </button>
                           </div>
                         </>
                       )}
-
-                      {/* View Contact Button - For all types */}
-                      <button
-                        onClick={(e) => handleViewContact(item, e)}
-                        className={`${styles.viewContactButton} ${viewingContacts.has(item.id) ? styles.active : ""
-                          }`}
-                      >
-                        <User size={18} />
-                        <span>{t("marketplace.viewOwnerDetails")}</span>
-                        {viewingContacts.has(item.id) ? (
-                          <ChevronDown size={18} />
-                        ) : (
-                          <ChevronUp size={18} />
-                        )}
-                      </button>
 
                       {/* Contact Details Overlay */}
                       <AnimatePresence mode="wait">
@@ -967,7 +867,7 @@ const Marketplace = () => {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{
-                              duration: 0.2,
+                              duration: 0.25,
                               ease: [0.4, 0, 0.2, 1],
                             }}
                             onClick={(e) => {
@@ -978,14 +878,21 @@ const Marketplace = () => {
                           >
                             <motion.div
                               className={styles.contactDetails}
-                              initial={{ y: "100%" }}
-                              animate={{ y: 0 }}
-                              exit={{ y: "100%" }}
+                              initial={{
+                                scale: 0.95,
+                                opacity: 0
+                              }}
+                              animate={{
+                                scale: 1,
+                                opacity: 1
+                              }}
+                              exit={{
+                                scale: 0.95,
+                                opacity: 0
+                              }}
                               transition={{
-                                type: "spring",
-                                stiffness: 300,
-                                damping: 30,
-                                mass: 0.8,
+                                duration: 0.2,
+                                ease: [0.4, 0, 0.2, 1],
                               }}
                               onClick={(e) => {
                                 e.preventDefault();
@@ -1007,62 +914,59 @@ const Marketplace = () => {
                               {item.type === "business" &&
                                 item.originalData && (
                                   <div className={styles.contactInfo}>
-                                    {/* Owner Name - icon only */}
+                                    {/* Owner Name */}
                                     <div className={styles.contactItem}>
-                                      <User size={16} />
-                                      <span className={styles.contactValue}>
-                                        {item.originalData.ownerName}
-                                      </span>
-                                    </div>
-
-                                    {/* Phone Numbers - comma separated */}
-                                    <div className={styles.contactItem}>
-                                      <Phone size={16} />
-                                      <span className={styles.contactValue}>
-                                        {(() => {
-                                          const business = item.originalData;
-                                          const phones = new Set<string>();
-
-                                          // Add all available phone numbers
-                                          if (business.ownerPhone)
-                                            phones.add(business.ownerPhone);
-                                          if (business.contact?.phone)
-                                            phones.add(business.contact.phone);
-                                          if (business.contact?.whatsapp)
-                                            phones.add(
-                                              business.contact.whatsapp
-                                            );
-
-                                          const phoneList = Array.from(phones);
-
-                                          return phoneList.map(
-                                            (phone, index) => (
-                                              <span key={phone}>
-                                                <a href={`tel:${phone}`}>
-                                                  {phone}
-                                                </a>
-                                                {index < phoneList.length - 1 &&
-                                                  ", "}
-                                              </span>
-                                            )
-                                          );
-                                        })()}
-                                      </span>
-                                    </div>
-
-                                    {/* Email - icon only */}
-                                    {item.originalData.contact?.email && (
-                                      <div className={styles.contactItem}>
-                                        <Mail size={16} />
+                                      <User size={18} />
+                                      <div>
+                                        <span className={styles.contactLabel}>
+                                          Owner
+                                        </span>
                                         <span className={styles.contactValue}>
-                                          <a
-                                            href={`mailto:${item.originalData.contact.email}`}
-                                          >
-                                            {item.originalData.contact.email}
-                                          </a>
+                                          {item.originalData.ownerName}
                                         </span>
                                       </div>
-                                    )}
+                                    </div>
+
+                                    {/* Phone Numbers */}
+                                    <div className={styles.contactItem}>
+                                      <Phone size={18} />
+                                      <div>
+                                        <span className={styles.contactLabel}>
+                                          Contact
+                                        </span>
+                                        <span className={styles.contactValue}>
+                                          {(() => {
+                                            const business = item.originalData;
+                                            const phones = new Set<string>();
+
+                                            // Add all available phone numbers
+                                            if (business.ownerPhone)
+                                              phones.add(business.ownerPhone);
+                                            if (business.contact?.phone)
+                                              phones.add(business.contact.phone);
+                                            if (business.contact?.whatsapp)
+                                              phones.add(
+                                                business.contact.whatsapp
+                                              );
+
+                                            const phoneList = Array.from(phones);
+
+                                            return phoneList.map(
+                                              (phone, index) => (
+                                                <span key={phone}>
+                                                  <a href={`tel:${phone}`}>
+                                                    {phone}
+                                                  </a>
+                                                  {index < phoneList.length - 1 &&
+                                                    ", "}
+                                                </span>
+                                              )
+                                            );
+                                          })()}
+                                        </span>
+                                      </div>
+                                    </div>
+
                                   </div>
                                 )}
 
@@ -1071,12 +975,12 @@ const Marketplace = () => {
                                 item.businessId &&
                                 businessDetails[item.businessId] && (
                                   <div className={styles.contactInfo}>
-                                    {/* Business Name - with title */}
+                                    {/* Business Name */}
                                     <div className={styles.contactItem}>
-                                      <Building2 size={16} />
+                                      <Building2 size={18} />
                                       <div>
                                         <span className={styles.contactLabel}>
-                                          {t("marketplace.business")}
+                                          Business
                                         </span>
                                         <span className={styles.contactValue}>
                                           {
@@ -1087,72 +991,63 @@ const Marketplace = () => {
                                       </div>
                                     </div>
 
-                                    {/* Owner Name - icon only */}
+                                    {/* Owner Name */}
                                     <div className={styles.contactItem}>
-                                      <User size={16} />
-                                      <span className={styles.contactValue}>
-                                        {
-                                          businessDetails[item.businessId]
-                                            .ownerName
-                                        }
-                                      </span>
+                                      <User size={18} />
+                                      <div>
+                                        <span className={styles.contactLabel}>
+                                          Owner
+                                        </span>
+                                        <span className={styles.contactValue}>
+                                          {
+                                            businessDetails[item.businessId]
+                                              .ownerName
+                                          }
+                                        </span>
+                                      </div>
                                     </div>
 
-                                    {/* Phone Numbers - comma separated */}
+                                    {/* Phone Numbers */}
                                     <div className={styles.contactItem}>
-                                      <Phone size={16} />
-                                      <span className={styles.contactValue}>
-                                        {(() => {
-                                          const business =
-                                            businessDetails[item.businessId];
-                                          const phones = new Set<string>();
+                                      <Phone size={18} />
+                                      <div>
+                                        <span className={styles.contactLabel}>
+                                          Contact
+                                        </span>
+                                        <span className={styles.contactValue}>
+                                          {(() => {
+                                            const business =
+                                              businessDetails[item.businessId];
+                                            const phones = new Set<string>();
 
-                                          // Add all available phone numbers
-                                          if (business.ownerPhone)
-                                            phones.add(business.ownerPhone);
-                                          if (business.contact.phone)
-                                            phones.add(business.contact.phone);
-                                          if (business.contact.whatsapp)
-                                            phones.add(
-                                              business.contact.whatsapp
+                                            // Add all available phone numbers
+                                            if (business.ownerPhone)
+                                              phones.add(business.ownerPhone);
+                                            if (business.contact.phone)
+                                              phones.add(business.contact.phone);
+                                            if (business.contact.whatsapp)
+                                              phones.add(
+                                                business.contact.whatsapp
+                                              );
+
+                                            const phoneList = Array.from(phones);
+
+                                            return phoneList.map(
+                                              (phone, index) => (
+                                                <span key={phone}>
+                                                  <a href={`tel:${phone}`}>
+                                                    {phone}
+                                                  </a>
+                                                  {index < phoneList.length - 1 &&
+                                                    ", "}
+                                                </span>
+                                              )
                                             );
-
-                                          const phoneList = Array.from(phones);
-
-                                          return phoneList.map(
-                                            (phone, index) => (
-                                              <span key={phone}>
-                                                <a href={`tel:${phone}`}>
-                                                  {phone}
-                                                </a>
-                                                {index < phoneList.length - 1 &&
-                                                  ", "}
-                                              </span>
-                                            )
-                                          );
-                                        })()}
-                                      </span>
+                                          })()}
+                                        </span>
+                                      </div>
                                     </div>
 
-                                    {/* Email - icon only */}
-                                    {businessDetails[item.businessId].contact
-                                      .email && (
-                                        <div className={styles.contactItem}>
-                                          <Mail size={16} />
-                                          <span className={styles.contactValue}>
-                                            <a
-                                              href={`mailto:${businessDetails[item.businessId]
-                                                  .contact.email
-                                                }`}
-                                            >
-                                              {
-                                                businessDetails[item.businessId]
-                                                  .contact.email
-                                              }
-                                            </a>
-                                          </span>
-                                        </div>
-                                      )}
                                   </div>
                                 )}
                             </motion.div>

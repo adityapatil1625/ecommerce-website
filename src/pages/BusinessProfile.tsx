@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, Info, CheckCircle, Star, Tag, Edit2 } from 'lucide-react';
+import { MapPin, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, CheckCircle, Star, Tag, Edit2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getBusiness, addOrUpdateBusinessRating, recordBusinessView } from '@services/firebase/business';
 import { getUnifiedMarketplaceItems, MarketplaceItem } from '@services/firebase/marketplace';
@@ -27,7 +27,6 @@ const BusinessProfile = () => {
   const [loading, setLoading] = useState(true);
   const [showContactDetails, setShowContactDetails] = useState(false);
   const [selectedTab, setSelectedTab] = useState<OfferingsTab>('products');
-  const [descriptionTooltipId, setDescriptionTooltipId] = useState<string | null>(null);
   const [userRating, setUserRating] = useState<number | null>(null);
   const [isSubmittingRating, setIsSubmittingRating] = useState(false);
   const [ratingSuccess, setRatingSuccess] = useState(false);
@@ -203,10 +202,6 @@ const BusinessProfile = () => {
       .substring(0, 2);
   };
 
-  const needsTooltip = (item: MarketplaceItem) => {
-    return item.description && item.description.length > 100;
-  };
-
   const getItemPrice = (item: MarketplaceItem) => {
     if (!item.price) {
       return t('marketplace.contactForPrice');
@@ -347,12 +342,12 @@ const BusinessProfile = () => {
 
               {/* Average Rating Display - Opposite to title */}
               {business.customerRating?.average > 0 && (
-                <div className={styles.averageRatingBadge}>
-                  <Star size={16} fill="#f59e0b" color="#f59e0b" />
-                  <span className={styles.ratingScore}>
+                <div className={styles.bannerRating}>
+                  <div className={styles.bannerRatingBadge}>
                     {business.customerRating.average.toFixed(1)}
-                  </span>
-                  <span className={styles.ratingCount}>
+                    <Star size={10} fill="white" strokeWidth={0} />
+                  </div>
+                  <span className={styles.bannerRatingCount}>
                     ({business.customerRating.ratings?.length || 0})
                   </span>
                 </div>
@@ -569,36 +564,24 @@ const BusinessProfile = () => {
                       className={marketplaceStyles.title}
                       onClick={() => handleItemClick(item)}
                       style={{ cursor: 'pointer' }}
+                      title={item.name}
                     >
                       {item.name}
                     </h3>
 
-                    <div className={marketplaceStyles.descriptionWrapper}>
-                      <p className={marketplaceStyles.description}>
-                        {item.description}
-                      </p>
-                      {needsTooltip(item) && (
-                        <div
-                          className={marketplaceStyles.infoIconWrapper}
-                          onMouseEnter={() => setDescriptionTooltipId(item.id)}
-                          onMouseLeave={() => setDescriptionTooltipId(null)}
-                        >
-                          <Info size={14} className={marketplaceStyles.infoIcon} />
-                          {descriptionTooltipId === item.id && (
-                            <div className={marketplaceStyles.descriptionTooltip}>
-                              <div className={marketplaceStyles.tooltipTitle}>{item.name}</div>
-                              <div className={marketplaceStyles.tooltipDescription}>{item.description}</div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
                     <div className={marketplaceStyles.footer}>
                       <div className={marketplaceStyles.price}>{getItemPrice(item)}</div>
+
+                      {/* Rating on right side opposite to price */}
                       {item.originalData?.customerRating?.average > 0 && (
-                        <div className={marketplaceStyles.ratingBadge}>
-                          ⭐ {item.originalData.customerRating.average.toFixed(1)} ({item.originalData.customerRating.ratings?.length || 0})
+                        <div className={marketplaceStyles.ratingRow}>
+                          <div className={marketplaceStyles.ratingBadge}>
+                            {item.originalData.customerRating.average.toFixed(1)}
+                            <Star size={10} fill="white" strokeWidth={0} />
+                          </div>
+                          <span className={marketplaceStyles.ratingCount}>
+                            ({item.originalData.customerRating.ratings?.length || 0})
+                          </span>
                         </div>
                       )}
                     </div>
@@ -659,36 +642,24 @@ const BusinessProfile = () => {
                       className={marketplaceStyles.title}
                       onClick={() => handleItemClick(item)}
                       style={{ cursor: 'pointer' }}
+                      title={item.name}
                     >
                       {item.name}
                     </h3>
 
-                    <div className={marketplaceStyles.descriptionWrapper}>
-                      <p className={marketplaceStyles.description}>
-                        {item.description}
-                      </p>
-                      {needsTooltip(item) && (
-                        <div
-                          className={marketplaceStyles.infoIconWrapper}
-                          onMouseEnter={() => setDescriptionTooltipId(item.id)}
-                          onMouseLeave={() => setDescriptionTooltipId(null)}
-                        >
-                          <Info size={14} className={marketplaceStyles.infoIcon} />
-                          {descriptionTooltipId === item.id && (
-                            <div className={marketplaceStyles.descriptionTooltip}>
-                              <div className={marketplaceStyles.tooltipTitle}>{item.name}</div>
-                              <div className={marketplaceStyles.tooltipDescription}>{item.description}</div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
                     <div className={marketplaceStyles.footer}>
                       <div className={marketplaceStyles.price}>{getItemPrice(item)}</div>
+
+                      {/* Rating on right side opposite to price */}
                       {item.originalData?.customerRating?.average > 0 && (
-                        <div className={marketplaceStyles.ratingBadge}>
-                          ⭐ {item.originalData.customerRating.average.toFixed(1)} ({item.originalData.customerRating.ratings?.length || 0})
+                        <div className={marketplaceStyles.ratingRow}>
+                          <div className={marketplaceStyles.ratingBadge}>
+                            {item.originalData.customerRating.average.toFixed(1)}
+                            <Star size={10} fill="white" strokeWidth={0} />
+                          </div>
+                          <span className={marketplaceStyles.ratingCount}>
+                            ({item.originalData.customerRating.ratings?.length || 0})
+                          </span>
                         </div>
                       )}
                     </div>
