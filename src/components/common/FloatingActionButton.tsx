@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import LoginModal from '@components/auth/LoginModal';
 import styles from './FloatingActionButton.module.scss';
-import { PostType } from '@/types/enums';
+import { PostType, postTypeToParam, getPostTypeTranslationKey } from '@/types/enums';
 
 
 const FloatingActionButton = () => {
@@ -61,7 +61,11 @@ const FloatingActionButton = () => {
         setPendingPostType(postType);
         setShowLoginModal(true);
       } else {
-        navigate(`/create-post?postType=${postType}`);
+        // Stay on current page and open composer with postType param
+        const currentPath = location.pathname;
+        const searchParams = new URLSearchParams(location.search);
+        searchParams.set('postType', postTypeToParam(postType));
+        navigate(`${currentPath}?${searchParams.toString()}`, { replace: currentPath === '/' });
       }
       setIsMenuOpen(false);
       setIsMerging(false);
@@ -71,7 +75,11 @@ const FloatingActionButton = () => {
   const handleLoginSuccess = () => {
     setShowLoginModal(false);
     if (pendingPostType) {
-      navigate(`/create-post?postType=${pendingPostType}`);
+      // Stay on current page and open composer
+      const currentPath = location.pathname;
+      const searchParams = new URLSearchParams(location.search);
+      searchParams.set('postType', postTypeToParam(pendingPostType));
+      navigate(`${currentPath}?${searchParams.toString()}`, { replace: currentPath === '/' });
       setPendingPostType(null);
     }
   };
@@ -88,20 +96,18 @@ const FloatingActionButton = () => {
     {
       type: PostType.ANNOUNCEMENT,
       icon: Megaphone,
-      label: t('nav.announcement'),
+      label: t(getPostTypeTranslationKey(PostType.ANNOUNCEMENT)),
     },
     {
       type: PostType.EVENT,
       icon: Calendar,
-      label: t('nav.event'),
+      label: t(getPostTypeTranslationKey(PostType.EVENT)),
     },
     {
       type: PostType.POST,
       icon: FileText,
-      label: t('nav.post'),
+      label: t(getPostTypeTranslationKey(PostType.POST)),
     },
-
-
   ];
 
   return (
