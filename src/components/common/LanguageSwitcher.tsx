@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { Language } from '@/types/enums';
+import { motion } from 'framer-motion';
 
 const LanguageSwitcher = () => {
   const { i18n } = useTranslation();
@@ -22,25 +23,47 @@ const LanguageSwitcher = () => {
   };
 
   return (
-    <button
+    <motion.button
       onClick={toggleLanguage}
-      className="relative w-14 h-7 flex items-center rounded-full bg-gray-200 shadow-inner transition-all"
+      whileTap={{ scale: 0.95 }}
+      className="group relative px-3 py-1.5 rounded-lg bg-gray-50 shadow-md hover:shadow-lg transition-shadow overflow-hidden"
+      aria-label={`Switch to ${isKannada ? 'English' : 'Kannada'}`}
     >
-      {/* Background text */}
-      <div className="absolute w-full flex justify-between text-[10px] font-bold px-2 z-0">
-        <span className={`${!isKannada ? 'text-gray-900' : 'text-gray-500'}`}>EN</span>
-        <span className={`${isKannada ? 'text-gray-900' : 'text-gray-500'}`}>KN</span>
-      </div>
 
-      {/* Sliding Knob showing ACTIVE language */}
-      <div
-        className={`absolute top-[2px] h-6 w-6 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center shadow-md transition-all duration-300 ${
-          isKannada ? 'translate-x-[30px]' : 'translate-x-[3px]'
-        }`}
-      >
-        {isKannada ? 'KN' : 'EN'}
+      {/* Active indicator - Sliding underline with rounded edges */}
+      <motion.div
+        className="absolute bottom-0 left-0 h-0.5 bg-blue-600 rounded-t-full"
+        initial={false}
+        animate={{ x: isKannada ? '100%' : '0%' }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+        style={{ width: '50%' }}
+      />
+
+      {/* Language Letters - Side by side */}
+      <div className="relative flex items-center gap-2">
+        <motion.div
+          animate={{
+            color: !isKannada ? '#1e40af' : '#9ca3af',
+            fontWeight: !isKannada ? 700 : 500
+          }}
+          className="text-sm transition-colors duration-200 group-hover:text-blue-700"
+        >
+          E
+        </motion.div>
+
+        <div className="w-px h-4 bg-gray-300" />
+
+        <motion.div
+          animate={{
+            color: isKannada ? '#1e40af' : '#9ca3af',
+            fontWeight: isKannada ? 700 : 500
+          }}
+          className="text-sm transition-colors duration-200 group-hover:text-blue-700"
+        >
+          ಕ
+        </motion.div>
       </div>
-    </button>
+    </motion.button>
   );
 };
 
