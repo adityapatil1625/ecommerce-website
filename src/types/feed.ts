@@ -46,14 +46,6 @@ export interface AnnouncementDetails {
   isRead?: boolean;
 }
 
-export interface ShareData {
-  totalCount: number;
-  whatsappCount: number;
-  instagramCount: number;
-  facebookCount: number;
-  copyCount: number;
-}
-
 export interface FeedPost {
   id: string;
   type: FeedType;
@@ -68,8 +60,7 @@ export interface FeedPost {
   updatedAt?: Timestamp;
   likes: number;
   comments: number;
-  shares: number;
-  share?: ShareData; // Share tracking with count and userIds
+  shares: number; // Total share count (like likes)
   isVerified?: boolean; // For official announcements
   isPinned?: boolean;
 

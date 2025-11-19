@@ -1258,41 +1258,29 @@ export const trackPostShare = async (
 ): Promise<boolean> => {
   try {
     const postRef = doc(db, 'posts', postId);
-    const sharesRef = collection(db, 'posts', postId, 'shares');
+    // Use compound key: {userId}_{platform} to allow tracking shares per platform
+    const shareDocId = `${userId}_${platform}`;
+    const shareRef = doc(db, 'posts', postId, 'shares', shareDocId);
+    const shareDoc = await getDoc(shareRef);
 
-    // Check if user already shared on this platform
-    const existingShareQuery = query(
-      sharesRef,
-      where('userId', '==', userId),
-      where('platform', '==', platform),
-      limit(1)
-    );
-    const existingShareSnapshot = await getDocs(existingShareQuery);
-
-    if (!existingShareSnapshot.empty) {
-      // User already shared on this platform - just update the timestamp and count
-      const existingShareDoc = existingShareSnapshot.docs[0];
-      await updateDoc(doc(db, 'posts', postId, 'shares', existingShareDoc.id), {
+    if (shareDoc.exists()) {
+      // User already shared on this platform - just update the timestamp
+      await updateDoc(shareRef, {
         createdAt: serverTimestamp(), // Update to latest share time
-        shareCount: increment(1), // Track how many times they shared
       });
     } else {
       // First time sharing on this platform - create new record
-      await addDoc(sharesRef, {
+      await setDoc(shareRef, {
         userId,
         userName,
         platform,
         createdAt: serverTimestamp(),
-        shareCount: 1,
       });
     }
 
-    // Always update the total share count in post document
-    const platformField = `share.${platform}Count`;
+    // Always increment the total share count (like likes)
     await updateDoc(postRef, {
-      'share.totalCount': increment(1),
-      [platformField]: increment(1),
-      shares: increment(1), // Keep backward compatibility
+      shares: increment(1),
     });
 
     return true;
@@ -1302,30 +1290,3 @@ export const trackPostShare = async (
   }
 };
 
-/**
- * Get share data for a post
- * @param postId - The post ID
- * @returns ShareData object with platform counts
- */
-export const getPostShareData = async (postId: string) => {
-  try {
-    const postRef = doc(db, 'posts', postId);
-    const postDoc = await getDoc(postRef);
-
-    if (!postDoc.exists()) {
-      return null;
-    }
-
-    const postData = postDoc.data();
-    return postData.share || {
-      totalCount: 0,
-      whatsappCount: 0,
-      instagramCount: 0,
-      facebookCount: 0,
-      linkCopyCount: 0,
-    };
-  } catch (error) {
-    console.error('Error getting share data:', error);
-    return null;
-  }
-};

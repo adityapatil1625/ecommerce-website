@@ -51,6 +51,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [showFullContent, setShowFullContent] = useState(false);
   const [showLikesModal, setShowLikesModal] = useState(false);
   const [showSharePopup, setShowSharePopup] = useState(false);
+  const [shareCount, setShareCount] = useState(feed.shares || 0);
   const shareButtonRef = useRef<HTMLDivElement>(null);
   const [avatarError, setAvatarError] = useState(false);
 
@@ -69,6 +70,11 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   useEffect(() => {
     setLikeCount(feed.likes);
   }, [feed.likes]);
+
+  // Sync shareCount with feed prop changes
+  useEffect(() => {
+    setShareCount(feed.shares || 0);
+  }, [feed.shares]);
 
   useEffect(() => {
     const loadLikeData = async () => {
@@ -227,7 +233,12 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const handleShare = async (platform: SharePlatform) => {
     if (!user) return openLoginModal();
 
-    await trackPostShare(feed.id, user.uid, user.name, platform);
+    const success = await trackPostShare(feed.id, user.uid, user.name, platform);
+
+    if (success) {
+      // Increment local share count for immediate UI update
+      setShareCount(prev => prev + 1);
+    }
 
     setShowSharePopup(false);
   };
@@ -534,7 +545,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
           <div className="flex items-center ml-3">
             <div className="relative" ref={shareButtonRef}>
               <ShareButton
-                shareCount={feed.shares || 0}
+                shareCount={shareCount}
                 onClick={handleShareButtonClick}
                 isOpen={showSharePopup}
               />

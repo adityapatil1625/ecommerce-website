@@ -6,14 +6,6 @@ export { PostType, PostStatus };
 
 export type Language = 'en' | 'kn';
 
-export interface ShareData {
-  totalCount: number;
-  whatsappCount: number;
-  instagramCount: number;
-  facebookCount: number;
-  copyCount: number;
-}
-
 export interface Post {
   id: string;
   type: PostType;
@@ -36,8 +28,7 @@ export interface Post {
   eventVenue?: string | null; // event venue
   location: string | null;
   likes: number;
-  shares: number;
-  share?: ShareData; // Share tracking with count and userIds
+  shares: number; // Total share count (like likes)
   reports: number;
   rsvpGoing: number; // count of users going to event
   rsvpInterested: number; // count of users interested in event
