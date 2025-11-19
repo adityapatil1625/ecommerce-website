@@ -1,5 +1,8 @@
 import { ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import SideNav from './SideNav';
+import { PostComposer } from '@components/feed/PostComposer';
+import { paramToPostType } from '@/types/enums';
 
 interface ContentLayoutProps {
   children: ReactNode;
@@ -7,6 +10,22 @@ interface ContentLayoutProps {
 }
 
 const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Get composer state from URL params
+  const postTypeParam = searchParams.get('postType');
+  const isComposerOpen = postTypeParam !== null;
+
+  // Convert URL param to PostType enum
+  const currentPostType = paramToPostType(postTypeParam);
+
+  // Handle composer close
+  const handleCloseComposer = () => {
+    const params = new URLSearchParams(searchParams);
+    params.delete('postType');
+    setSearchParams(params);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Container matching header width */}
@@ -22,6 +41,14 @@ const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => 
           </div>
         </div>
       </div>
+
+      {/* Post Composer Modal */}
+      <PostComposer
+        isOpen={isComposerOpen}
+        onClose={handleCloseComposer}
+        postType={currentPostType}
+        onPostCreated={handleCloseComposer}
+      />
     </div>
   );
 };

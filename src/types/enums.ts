@@ -86,6 +86,21 @@ export enum PostType {
 }
 
 /**
+ * PostType URL parameter mappings
+ */
+const POST_TYPE_TO_PARAM_MAP: Record<PostType, string> = {
+  [PostType.POST]: 'post',
+  [PostType.EVENT]: 'event',
+  [PostType.ANNOUNCEMENT]: 'announcement',
+} as const;
+
+const PARAM_TO_POST_TYPE_MAP: Record<string, PostType> = {
+  post: PostType.POST,
+  event: PostType.EVENT,
+  announcement: PostType.ANNOUNCEMENT,
+} as const;
+
+/**
  * Share Platform - Social sharing platforms
  */
 export enum SharePlatform {
@@ -436,4 +451,39 @@ export const getBusinessStatusColor = (status: BusinessStatus): string => {
     default:
       return 'bg-gray-100 text-gray-600';
   }
+};
+
+// ============= POST TYPE HELPERS =============
+
+/**
+ * Convert PostType enum to URL parameter string format
+ * @param postType - The PostType enum value
+ * @returns URL parameter string (e.g., 'post', 'event', 'announcement')
+ */
+export const postTypeToParam = (postType: PostType): string => {
+  return POST_TYPE_TO_PARAM_MAP[postType];
+};
+
+/**
+ * Convert URL parameter string to PostType enum
+ * @param param - The URL parameter string (null/undefined will default to POST)
+ * @returns PostType enum value
+ */
+export const paramToPostType = (param: string | null | undefined): PostType => {
+  if (!param) return PostType.POST;
+  return PARAM_TO_POST_TYPE_MAP[param] || PostType.POST;
+};
+
+/**
+ * Get translation key for PostType
+ * Used with i18n t() function: t(getPostTypeTranslationKey(postType))
+ * Maps to: 'nav.post', 'nav.event', 'nav.announcement'
+ */
+export const getPostTypeTranslationKey = (postType: PostType): string => {
+  const translationKeyMap: Record<PostType, string> = {
+    [PostType.POST]: 'nav.post',
+    [PostType.EVENT]: 'nav.event',
+    [PostType.ANNOUNCEMENT]: 'nav.announcement',
+  };
+  return translationKeyMap[postType];
 };

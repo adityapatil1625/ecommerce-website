@@ -402,7 +402,7 @@ const Header = () => {
       {/* ========================================
           MOBILE BOTTOM NAVIGATION
           ======================================== */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 flex justify-around py-2 shadow-lg">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white border-t border-gray-200 flex justify-around py-2 shadow-lg">
         <Link
           to="/"
           className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
