@@ -31,10 +31,10 @@ export const getPlatformIcon = (platform: SharePlatform, className?: string) => 
 
 export const getPlatformIconWithColor = (platform: SharePlatform) => {
   const icons: Record<SharePlatform, JSX.Element> = {
-    [SharePlatform.WHATSAPP]: <RiWhatsappLine className="w-3.5 h-3.5 text-green-600" />,
-    [SharePlatform.INSTAGRAM]: <FaInstagram className="w-3.5 h-3.5 text-pink-600" />,
-    [SharePlatform.FACEBOOK]: <FaFacebookF className="w-3.5 h-3.5 text-blue-600" />,
-    [SharePlatform.COPY]: <Link className="w-3.5 h-3.5 text-gray-600" />,
+    [SharePlatform.WHATSAPP]: <RiWhatsappLine className="w-6 h-6 text-[#25D366]" />,
+    [SharePlatform.INSTAGRAM]: <FaInstagram className="w-6 h-6 text-[#E4405F]" />,
+    [SharePlatform.FACEBOOK]: <FaFacebookF className="w-6 h-6 text-[#1877F2]" />,
+    [SharePlatform.COPY]: <Link className="w-6 h-6 text-gray-600" />,
   };
 
   return icons[platform];

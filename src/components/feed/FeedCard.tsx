@@ -22,7 +22,6 @@ import { VIDEO_AUTOPLAY_CONFIG } from '@/types/enums';
 import EventCard from './EventCard';
 import AnnouncementCard from './AnnouncementCard';
 import LikesModal from './LikesModal';
-import SharesModal from './SharesModal';
 import ShareButton from './ShareButton';
 import SharePopup from './SharePopup';
 import styles from './FeedCard.module.scss';
@@ -51,9 +50,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showFullContent, setShowFullContent] = useState(false);
   const [showLikesModal, setShowLikesModal] = useState(false);
-  const [showSharesModal, setShowSharesModal] = useState(false);
   const [showSharePopup, setShowSharePopup] = useState(false);
-  const [shareCount, setShareCount] = useState(feed.shares || 0);
   const shareButtonRef = useRef<HTMLDivElement>(null);
   const [avatarError, setAvatarError] = useState(false);
 
@@ -96,10 +93,6 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     loadLikeData();
   }, [feed.id, user, feed.category]);
 
-  // Sync shareCount with feed prop changes
-  useEffect(() => {
-    setShareCount(feed.shares || 0);
-  }, [feed.shares]);
 
   // Pause and reset video when carousel index changes away from a video
   useEffect(() => {
@@ -230,20 +223,11 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     setShowSharePopup(!showSharePopup);
   };
 
-  const handleShareCountClick = () => {
-    if (!user) return openLoginModal();
-    if (shareCount === 0) return;
-
-    setShowSharesModal(true);
-  };
 
   const handleShare = async (platform: SharePlatform) => {
     if (!user) return openLoginModal();
 
-    const success = await trackPostShare(feed.id, user.uid, user.name, platform);
-    if (success) {
-      setShareCount(prev => prev + 1);
-    }
+    await trackPostShare(feed.id, user.uid, user.name, platform);
 
     setShowSharePopup(false);
   };
@@ -550,9 +534,8 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
           <div className="flex items-center ml-3">
             <div className="relative" ref={shareButtonRef}>
               <ShareButton
-                shareCount={shareCount}
+                shareCount={feed.shares || 0}
                 onClick={handleShareButtonClick}
-                onCountClick={handleShareCountClick}
                 isOpen={showSharePopup}
               />
               <SharePopup
@@ -575,12 +558,6 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
         totalLikes={likeCount}
       />
 
-      {/* Shares Modal */}
-      <SharesModal
-        isOpen={showSharesModal}
-        onClose={() => setShowSharesModal(false)}
-        postId={feed.id}
-      />
     </motion.article>
   );
 };

@@ -3,18 +3,10 @@ import { Send } from 'lucide-react';
 interface ShareButtonProps {
   shareCount: number;
   onClick: () => void;
-  onCountClick?: () => void;
   isOpen?: boolean;
 }
 
-const ShareButton = ({ shareCount, onClick, onCountClick }: ShareButtonProps) => {
-  const handleCountClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onCountClick) {
-      onCountClick();
-    }
-  };
-
+const ShareButton = ({ shareCount, onClick }: ShareButtonProps) => {
   return (
     <div className="flex items-center gap-1 group">
       <button
@@ -24,10 +16,7 @@ const ShareButton = ({ shareCount, onClick, onCountClick }: ShareButtonProps) =>
         <Send size={20} className="text-gray-600 group-hover:text-gray-900 transition-colors duration-200" />
       </button>
       {shareCount > 0 && (
-        <span
-          className="text-sm font-medium text-gray-600 group-hover:text-gray-900 transition-colors duration-200 cursor-pointer"
-          onClick={handleCountClick}
-        >
+        <span className="text-sm font-medium text-gray-600 group-hover:text-gray-900 transition-colors duration-200">
           {shareCount}
         </span>
       )}
