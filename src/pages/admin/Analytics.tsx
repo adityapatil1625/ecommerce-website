@@ -18,6 +18,89 @@ import { getAnalyticsData } from '@services/firebase/analytics';
 import StackedBarChart from '@/components/analytics/StackedBarChart';
 import AreaChart from '@/components/analytics/AreaChart';
 
+// Custom CSS for trend animations
+const trendAnimationStyles = `
+  @keyframes drawTrendIcon {
+    0% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+    5% {
+      stroke-dashoffset: -90;
+      opacity: 0.4;
+    }
+    50% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    65% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    85% {
+      stroke-dashoffset: 0;
+      opacity: 0.4;
+    }
+    95% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  @keyframes shimmerEffect {
+    0% {
+      background-position: -100% 0;
+    }
+    50% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: 100% 0;
+    }
+  }
+
+  .animate-slide-up,
+  .animate-slide-down {
+    position: relative;
+    display: inline-block;
+  }
+
+  .animate-slide-up polyline,
+  .animate-slide-up path,
+  .animate-slide-down polyline,
+  .animate-slide-down path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: -100;
+    animation: drawTrendIcon 4s ease-in-out infinite;
+    stroke-width: 2.5;
+  }
+
+  .animate-slide-up::before,
+  .animate-slide-down::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.8) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmerEffect 4s ease-in-out infinite;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    opacity: 0.6;
+  }
+`;
+
 type DateRange = '7days' | '30days' | '90days' | 'custom';
 
 interface AnalyticsMetric {
@@ -155,7 +238,9 @@ const Analytics = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <>
+      <style>{trendAnimationStyles}</style>
+      <div className="space-y-6">
       {/* Header with Date Range Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -355,13 +440,32 @@ const Analytics = () => {
           {/* Posts Analytics */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-blue-200">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-blue-600 rounded-xl flex items-center justify-center shadow-md">
-              <FileText className="text-white w-6 h-6" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-blue-600 rounded-xl flex items-center justify-center shadow-md">
+                <FileText className="text-white w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">Posts Performance</h2>
+                <p className="text-sm text-gray-600">Content creation and engagement metrics</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">Posts Performance</h2>
-              <p className="text-sm text-gray-600">Content creation and engagement metrics</p>
+            <div className="flex items-center gap-1.5">
+              <span className={`text-xs font-semibold ${
+                analyticsData.posts.total.trend === 'up' ? 'text-green-600' :
+                analyticsData.posts.total.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+              }`}>
+                {analyticsData.posts.total.percentageChange > 0 ? '+' : ''}{analyticsData.posts.total.percentageChange.toFixed(1)}%
+              </span>
+              {analyticsData.posts.total.trend === 'up' && (
+                <TrendingUp className="w-4 h-4 text-green-600 animate-slide-up" />
+              )}
+              {analyticsData.posts.total.trend === 'down' && (
+                <TrendingDown className="w-4 h-4 text-red-600 animate-slide-down" />
+              )}
+              {analyticsData.posts.total.trend === 'neutral' && (
+                <Minus className="w-4 h-4 text-gray-600" />
+              )}
             </div>
           </div>
         </div>
@@ -402,13 +506,32 @@ const Analytics = () => {
       {/* Business Analytics */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <div className="px-6 py-4 bg-gradient-to-r from-indigo-50 to-indigo-100 border-b border-indigo-200">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-indigo-600 rounded-xl flex items-center justify-center shadow-md">
-              <Store className="text-white w-6 h-6" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-indigo-600 rounded-xl flex items-center justify-center shadow-md">
+                <Store className="text-white w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">Business Growth</h2>
+                <p className="text-sm text-gray-600">Merchant registration and verification trends</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">Business Growth</h2>
-              <p className="text-sm text-gray-600">Merchant registration and verification trends</p>
+            <div className="flex items-center gap-1.5">
+              <span className={`text-xs font-semibold ${
+                analyticsData.businesses.registered.trend === 'up' ? 'text-green-600' :
+                analyticsData.businesses.registered.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+              }`}>
+                {analyticsData.businesses.registered.percentageChange > 0 ? '+' : ''}{analyticsData.businesses.registered.percentageChange.toFixed(1)}%
+              </span>
+              {analyticsData.businesses.registered.trend === 'up' && (
+                <TrendingUp className="w-4 h-4 text-green-600 animate-slide-up" />
+              )}
+              {analyticsData.businesses.registered.trend === 'down' && (
+                <TrendingDown className="w-4 h-4 text-red-600 animate-slide-down" />
+              )}
+              {analyticsData.businesses.registered.trend === 'neutral' && (
+                <Minus className="w-4 h-4 text-gray-600" />
+              )}
             </div>
           </div>
         </div>
@@ -451,13 +574,32 @@ const Analytics = () => {
         {/* Products */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
           <div className="px-6 py-4 bg-gradient-to-r from-purple-50 to-purple-100 border-b border-purple-200">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-purple-600 rounded-xl flex items-center justify-center shadow-md">
-                <Package className="text-white w-6 h-6" />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 bg-purple-600 rounded-xl flex items-center justify-center shadow-md">
+                  <Package className="text-white w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">Product Listings</h2>
+                  <p className="text-sm text-gray-600">Marketplace inventory growth</p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">Product Listings</h2>
-                <p className="text-sm text-gray-600">Marketplace inventory growth</p>
+              <div className="flex items-center gap-1.5">
+                <span className={`text-xs font-semibold ${
+                  analyticsData.products.total.trend === 'up' ? 'text-green-600' :
+                  analyticsData.products.total.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+                }`}>
+                  {analyticsData.products.total.percentageChange > 0 ? '+' : ''}{analyticsData.products.total.percentageChange.toFixed(1)}%
+                </span>
+                {analyticsData.products.total.trend === 'up' && (
+                  <TrendingUp className="w-4 h-4 text-green-600 animate-slide-up" />
+                )}
+                {analyticsData.products.total.trend === 'down' && (
+                  <TrendingDown className="w-4 h-4 text-red-600 animate-slide-down" />
+                )}
+                {analyticsData.products.total.trend === 'neutral' && (
+                  <Minus className="w-4 h-4 text-gray-600" />
+                )}
               </div>
             </div>
           </div>
@@ -483,13 +625,32 @@ const Analytics = () => {
         {/* Services */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
           <div className="px-6 py-4 bg-gradient-to-r from-amber-50 to-amber-100 border-b border-amber-200">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-amber-600 rounded-xl flex items-center justify-center shadow-md">
-                <Wrench className="text-white w-6 h-6" />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 bg-amber-600 rounded-xl flex items-center justify-center shadow-md">
+                  <Wrench className="text-white w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">Service Listings</h2>
+                  <p className="text-sm text-gray-600">Marketplace services growth</p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">Service Listings</h2>
-                <p className="text-sm text-gray-600">Marketplace services growth</p>
+              <div className="flex items-center gap-1.5">
+                <span className={`text-xs font-semibold ${
+                  analyticsData.services.total.trend === 'up' ? 'text-green-600' :
+                  analyticsData.services.total.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+                }`}>
+                  {analyticsData.services.total.percentageChange > 0 ? '+' : ''}{analyticsData.services.total.percentageChange.toFixed(1)}%
+                </span>
+                {analyticsData.services.total.trend === 'up' && (
+                  <TrendingUp className="w-4 h-4 text-green-600 animate-slide-up" />
+                )}
+                {analyticsData.services.total.trend === 'down' && (
+                  <TrendingDown className="w-4 h-4 text-red-600 animate-slide-down" />
+                )}
+                {analyticsData.services.total.trend === 'neutral' && (
+                  <Minus className="w-4 h-4 text-gray-600" />
+                )}
               </div>
             </div>
           </div>
@@ -516,13 +677,32 @@ const Analytics = () => {
       {/* User Growth - Community expansion metrics */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <div className="px-6 py-4 bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-green-600 rounded-xl flex items-center justify-center shadow-md">
-              <Users className="text-white w-6 h-6" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-green-600 rounded-xl flex items-center justify-center shadow-md">
+                <Users className="text-white w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">User Growth</h2>
+                <p className="text-sm text-gray-600">Community expansion metrics</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">User Growth</h2>
-              <p className="text-sm text-gray-600">Community expansion metrics</p>
+            <div className="flex items-center gap-1.5">
+              <span className={`text-xs font-semibold ${
+                analyticsData.users.total.trend === 'up' ? 'text-green-600' :
+                analyticsData.users.total.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+              }`}>
+                {analyticsData.users.total.percentageChange > 0 ? '+' : ''}{analyticsData.users.total.percentageChange.toFixed(1)}%
+              </span>
+              {analyticsData.users.total.trend === 'up' && (
+                <TrendingUp className="w-4 h-4 text-green-600 animate-slide-up" />
+              )}
+              {analyticsData.users.total.trend === 'down' && (
+                <TrendingDown className="w-4 h-4 text-red-600 animate-slide-down" />
+              )}
+              {analyticsData.users.total.trend === 'neutral' && (
+                <Minus className="w-4 h-4 text-gray-600" />
+              )}
             </div>
           </div>
         </div>
@@ -635,7 +815,8 @@ const Analytics = () => {
       </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };
 
@@ -662,13 +843,13 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, icon, metric, color, lar
   };
 
   const colorClasses = {
-    blue: 'bg-blue-50 border-blue-100',
-    indigo: 'bg-indigo-50 border-indigo-100',
-    purple: 'bg-purple-50 border-purple-100',
-    orange: 'bg-orange-50 border-orange-100',
-    green: 'bg-green-50 border-green-100',
-    red: 'bg-red-50 border-red-100',
-    amber: 'bg-amber-50 border-amber-100',
+    blue: 'bg-blue-50/30 border-blue-100/50',
+    indigo: 'bg-indigo-50/30 border-indigo-100/50',
+    purple: 'bg-purple-50/30 border-purple-100/50',
+    orange: 'bg-orange-50/30 border-orange-100/50',
+    green: 'bg-green-50/30 border-green-100/50',
+    red: 'bg-red-50/30 border-red-100/50',
+    amber: 'bg-amber-50/30 border-amber-100/50',
   };
 
   return (
