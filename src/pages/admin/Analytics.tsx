@@ -162,6 +162,8 @@ interface AnalyticsData {
   users: {
     total: AnalyticsMetric;
     active: AnalyticsMetric;
+    businessOwners: AnalyticsMetric;
+    officials: AnalyticsMetric
   };
   dailyBreakdown: DailyBreakdown[];
   granularity: 'daily' | 'weekly';
