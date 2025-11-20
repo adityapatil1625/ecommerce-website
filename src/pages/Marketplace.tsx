@@ -273,6 +273,14 @@ const Marketplace = () => {
       .substring(0, 2);
   };
 
+  // Truncate business name to fit card width with checkmark
+  const getTruncatedBusinessName = (businessName: string, maxLength: number = 35) => {
+    if (businessName.length <= maxLength) {
+      return businessName;
+    }
+    return businessName.substring(0, maxLength - 3) + "...";
+  };
+
   const handleViewContact = async (
     item: MarketplaceItem,
     e: React.MouseEvent
@@ -733,7 +741,7 @@ const Marketplace = () => {
                                 onClick={handleBusinessCardClick}
                               >
                                 <h3 className={styles.title} title={item.name}>
-                                  {item.name}
+                                  {getTruncatedBusinessName(item.name)}{" "}
                                   <svg
                                     className={styles.verifiedCheckmark}
                                     viewBox="0 0 24 24"

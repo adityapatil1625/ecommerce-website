@@ -37,6 +37,21 @@ const ItemDetailDrawer = ({
   const [showRatingPopover, setShowRatingPopover] = useState(false);
   const ratingButtonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect mobile screen size
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+    };
+  }, []);
 
   // Fetch user's existing rating when item changes
   useEffect(() => {
@@ -147,18 +162,19 @@ const ItemDetailDrawer = ({
             onClick={onClose}
           />
 
-          {/* Drawer */}
-          <motion.div
-            className={styles.drawer}
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{
-              type: 'spring',
-              stiffness: 300,
-              damping: 30,
-            }}
-          >
+          {/* Desktop Side Drawer */}
+          {!isMobile && (
+            <motion.div
+              className={styles.drawer}
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{
+                type: 'spring',
+                stiffness: 300,
+                damping: 30,
+              }}
+            >
             {/* Header */}
             <div className={styles.header}>
               <h2 className={styles.headerTitle}>
@@ -392,19 +408,21 @@ const ItemDetailDrawer = ({
               </div>
             </div>
           </motion.div>
+          )}
 
           {/* Mobile Bottom Drawer */}
-          <motion.div
-            className={styles.mobileDrawer}
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{
-              type: 'spring',
-              stiffness: 300,
-              damping: 30,
-            }}
-          >
+          {isMobile && (
+            <motion.div
+              className={styles.mobileDrawer}
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{
+                type: 'spring',
+                stiffness: 300,
+                damping: 30,
+              }}
+            >
             {/* Drag Handle */}
             <div className={styles.dragHandle}>
               <div className={styles.handleBar} />
@@ -651,6 +669,7 @@ const ItemDetailDrawer = ({
               </div>
             </div>
           </motion.div>
+          )}
         </>
       )}
     </AnimatePresence>

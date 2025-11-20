@@ -333,14 +333,14 @@ const BusinessProfile = () => {
             <div className={styles.businessTitleRow}>
               <div className={styles.businessTitle}>
                 <h1>
-                  {business.businessName}
+                  <span className={styles.titleText}>{business.businessName}&nbsp;</span>
                   <svg className={styles.verifiedCheckmark} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </h1>
               </div>
 
-              {/* Average Rating Display - Opposite to title */}
+              {/* Average Rating Display - Opposite to title on desktop, below on mobile */}
               {business.customerRating?.average > 0 && (
                 <div className={styles.bannerRating}>
                   <div className={styles.bannerRatingBadge}>

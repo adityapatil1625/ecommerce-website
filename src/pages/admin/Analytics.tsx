@@ -163,7 +163,7 @@ interface AnalyticsData {
     total: AnalyticsMetric;
     active: AnalyticsMetric;
     businessOwners: AnalyticsMetric;
-    officials: AnalyticsMetric
+    officials: AnalyticsMetric;
   };
   dailyBreakdown: DailyBreakdown[];
   granularity: 'daily' | 'weekly';
