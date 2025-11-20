@@ -233,22 +233,12 @@ const BusinessManagement = () => {
                   {paginatedBusinesses.map((business) => (
                   <tr key={business.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <Store className="text-blue-600" size={20} />
-                        </div>
-                        <div>
-                          <RouterLink
-                            to={`/operations/businesses/${business.id}`}
-                            className="font-medium text-blue-600 hover:text-blue-700 hover:underline transition-colors"
-                          >
-                            {business.businessName}
-                          </RouterLink>
-                          <div className="text-xs text-gray-500">
-                            {business.address.city}, {business.address.state}
-                          </div>
-                        </div>
-                      </div>
+                      <RouterLink
+                        to={`/operations/businesses/${business.id}`}
+                        className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors leading-[1.4]"
+                      >
+                        {business.businessName}
+                      </RouterLink>
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-xs text-gray-900">{business.ownerName}</div>

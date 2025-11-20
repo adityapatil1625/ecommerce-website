@@ -52,6 +52,7 @@ const ProductsManagement = () => {
     inactiveProducts: 0,
     categoriesCount: 0,
     totalInquiries: 0,
+    totalViews: 0,
     allCategories: [] as string[],
   });
   const [productsData, setProductsData] = useState<PaginatedProductsResult>({
@@ -291,11 +292,11 @@ const ProductsManagement = () => {
 
             <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
               <div className="flex items-center gap-2 mb-1">
-                <EyeOff className="w-4 h-4 text-orange-600" />
-                <p className="text-xs text-gray-600">Inactive</p>
+                <Eye className="w-4 h-4 text-orange-600" />
+                <p className="text-xs text-gray-600">Total Views</p>
               </div>
               <p className="text-3xl font-bold text-orange-600">
-                {analytics.inactiveProducts}
+                {analytics.totalViews}
               </p>
             </div>
 
@@ -443,20 +444,17 @@ const ProductsManagement = () => {
                         </div>
                       </div>
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[18%]">
                       Category
                     </th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700 w-[16%]">
                       Price Range (₹)
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[13%]">
                       Status
                     </th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
-                      Inquiries
-                    </th>
                     <th
-                      className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
+                      className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 w-[15%]"
                       onClick={() => handleSort("createdAt")}
                     >
                       <div className="flex items-center gap-2">
@@ -479,10 +477,10 @@ const ProductsManagement = () => {
                         </div>
                       </div>
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-20">
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[12%]">
                       Actions
                     </th>
-                    <th className="px-4 py-3 w-16"></th>
+                    <th className="px-4 py-3 w-12"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -494,9 +492,15 @@ const ProductsManagement = () => {
                         className="hover:bg-gray-50 transition-colors"
                       >
                         <td className="px-4 py-3">
-                          <span className="font-medium text-sm text-gray-900">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleRow(product.id);
+                            }}
+                            className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
+                          >
                             {product.name}
-                          </span>
+                          </button>
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap gap-1">
@@ -529,9 +533,6 @@ const ProductsManagement = () => {
                               Disabled
                             </span>
                           )}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-gray-700 text-right font-semibold">
-                          {product.inquiryCount || 0}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-600">
                           {formatDate(product.createdAt)}
@@ -610,7 +611,7 @@ const ProductsManagement = () => {
                               e.stopPropagation();
                               toggleRow(product.id);
                             }}
-                            className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-all border border-blue-200"
+                            className="inline-flex items-center justify-center w-8 h-8 text-blue-600 hover:bg-blue-50 rounded-full transition-all border-2 border-blue-300"
                             title="Toggle details"
                             aria-label="Toggle details"
                           >
@@ -618,6 +619,7 @@ const ProductsManagement = () => {
                               className={`w-5 h-5 transition-transform duration-300 ${
                                 expandedRow === product.id ? "rotate-90" : ""
                               }`}
+                              strokeWidth={2.5}
                             />
                           </button>
                         </td>
@@ -626,7 +628,7 @@ const ProductsManagement = () => {
                       {/* Expanded Details Row - Elegant Modal-like Design */}
                       {expandedRow === product.id && (
                         <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
-                          <td colSpan={8} className="px-0 py-0">
+                          <td colSpan={7} className="px-0 py-0">
                             <div className="overflow-hidden">
                               <div className="p-4 animate-fade-in">
                                 <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
@@ -704,7 +706,7 @@ const ProductsManagement = () => {
                                               Inquiries
                                             </span>
                                             <span className="text-lg font-bold text-indigo-600">
-                                              {product.inquiryCount || 0}
+                                              {product.inquiries?.length || 0}
                                             </span>
                                           </div>
                                         </div>

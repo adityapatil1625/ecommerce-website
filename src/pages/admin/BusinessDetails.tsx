@@ -280,29 +280,13 @@ const BusinessDetails = () => {
       {/* Header Card */}
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
         <div className="relative bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-6 py-5 border-b border-gray-100">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-4 flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4 flex-1 min-w-0">
               <div className="w-12 h-12 bg-white rounded-lg shadow-sm border border-gray-200 flex items-center justify-center flex-shrink-0">
                 <Store className="w-6 h-6 text-blue-600" />
               </div>
               <div className="flex-1 min-w-0">
-                <h1 className="text-xl font-semibold text-gray-900 mb-1 truncate">{business.businessName}</h1>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
-                  <div className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-gray-400" />
-                    <span>{business.ownerName}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-gray-400" />
-                    <span>{business.ownerPhone}</span>
-                  </div>
-                  {business.ownerEmail && (
-                    <div className="flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-gray-400" />
-                      <span className="truncate max-w-[200px]">{business.ownerEmail}</span>
-                    </div>
-                  )}
-                </div>
+                <h1 className="text-xl font-semibold text-gray-900 truncate">{business.businessName}</h1>
               </div>
             </div>
             <div className={`px-3 py-1.5 rounded-md border text-xs font-medium flex-shrink-0 ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border}`}>
@@ -357,24 +341,24 @@ const BusinessDetails = () => {
             <div className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
               <div>
                 <p className="text-xs text-gray-500 mb-1">Business Name</p>
-                <p className="text-gray-900 font-medium">{business.businessName}</p>
+                <p className="text-gray-900">{business.businessName}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 mb-1">Owner</p>
-                <p className="text-gray-900 font-medium">{business.ownerName}</p>
+                <p className="text-gray-900">{business.ownerName}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 mb-1">Phone</p>
-                <p className="text-gray-900 font-medium">{business.contact.phone}</p>
+                <p className="text-gray-900">{business.contact.phone}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 mb-1">WhatsApp</p>
-                <p className="text-gray-900 font-medium">{business.contact.whatsapp}</p>
+                <p className="text-gray-900">{business.contact.whatsapp}</p>
               </div>
               {business.contact.email && (
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Email</p>
-                  <p className="text-gray-900 font-medium truncate">{business.contact.email}</p>
+                  <p className="text-gray-900 truncate">{business.contact.email}</p>
                 </div>
               )}
               {business.contact.website && (
@@ -384,7 +368,7 @@ const BusinessDetails = () => {
                     href={business.contact.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-700 font-medium inline-flex items-center gap-1 truncate"
+                    className="text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 truncate"
                   >
                     <span className="truncate">{business.contact.website}</span>
                     <ExternalLink className="w-3 h-3 flex-shrink-0" />
@@ -393,7 +377,7 @@ const BusinessDetails = () => {
               )}
               <div className="col-span-2">
                 <p className="text-xs text-gray-500 mb-1">Address</p>
-                <p className="text-gray-900 font-medium flex items-start gap-1.5">
+                <p className="text-gray-900 flex items-start gap-1.5">
                   <MapPin className="w-3.5 h-3.5 mt-0.5 text-gray-400 flex-shrink-0" />
                   <span>
                     {business.address.street}, {business.address.area}
@@ -404,84 +388,10 @@ const BusinessDetails = () => {
             </div>
           </div>
 
-          {/* Categories */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Hash className="w-4 h-4 text-gray-400" />
-              <h2 className="text-sm font-semibold text-gray-900">Categories</h2>
-            </div>
-
-            <div className="space-y-4">
-              {/* Pending Approval Categories (for pending_verification status) */}
-              {business.status === 'pending_verification' && business.pendingCategories.length > 0 && (
-                <div>
-                  <p className="text-xs text-gray-500 mb-2">Requested Categories (Select to Approve)</p>
-                  <div className="flex flex-wrap gap-2">
-                    {business.pendingCategories.map((catRequest) => (
-                      <button
-                        key={catRequest.id}
-                        onClick={() => handleCategoryToggle(catRequest.category)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-all ${
-                          selectedCategories.includes(catRequest.category)
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                            : 'bg-blue-50 text-blue-700 border-blue-200 hover:border-blue-400 hover:bg-blue-100'
-                        }`}
-                      >
-                        {getBusinessCategoryLabel(catRequest.category)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Approved Categories */}
-              {business.approvedCategories && business.approvedCategories.length > 0 && (
-                <div>
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <p className="text-xs text-gray-500">Approved Categories</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {business.approvedCategories.map((cat) => (
-                      <span
-                        key={cat}
-                        className="px-3 py-1.5 bg-emerald-50 text-emerald-700 border-2 border-emerald-200 rounded-full text-xs font-medium"
-                      >
-                        {getBusinessCategoryLabel(cat)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Pending Additional Categories (for verified businesses) */}
-              {business.pendingCategories && business.pendingCategories.length > 0 && business.status !== 'pending_verification' && (
-                <div>
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <Clock className="w-3.5 h-3.5 text-amber-600" />
-                    <p className="text-xs text-gray-500">Pending Additional Categories</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {business.pendingCategories.map((catRequest) => (
-                      <span
-                        key={catRequest.id}
-                        className="px-3 py-1.5 bg-amber-50 text-amber-700 border-2 border-amber-200 rounded-full text-xs font-medium"
-                      >
-                        {getBusinessCategoryLabel(catRequest.category)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {business.approvedCategories.length === 0 && business.pendingCategories.length === 0 && (
-                <p className="text-sm text-gray-400 italic">No categories</p>
-              )}
-            </div>
-          </div>
-
-          {/* Verification Documents */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
+          {/* Verification Documents & Timeline Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Verification Documents */}
+            <div className="bg-white border border-gray-200 rounded-lg p-5">
             <div className="flex items-center gap-2 mb-4">
               <Shield className="w-4 h-4 text-gray-400" />
               <h2 className="text-sm font-semibold text-gray-900">Verification Documents</h2>
@@ -622,6 +532,77 @@ const BusinessDetails = () => {
                 </div>
               )}
             </div>
+            </div>
+
+            {/* Timeline */}
+            <div className="bg-white border border-gray-200 rounded-lg p-5">
+              <div className="flex items-center gap-2 mb-4">
+                <Calendar className="w-4 h-4 text-gray-400" />
+                <h2 className="text-sm font-semibold text-gray-900">Timeline</h2>
+              </div>
+              <div className="space-y-3 text-sm">
+                <div>
+                  <p className="text-xs text-gray-500 mb-0.5">Created</p>
+                  <p className="text-gray-900 text-xs">
+                    {business.createdAt?.toDate().toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </p>
+                </div>
+
+                {business.verifiedAt && (
+                  <div className="pt-3 border-t border-gray-100">
+                    <p className="text-xs text-gray-500 mb-0.5">Verified</p>
+                    <p className="text-gray-900 text-xs">
+                      {business.verifiedAt.toDate().toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </p>
+                    {verifiedByName && (
+                      <p className="text-xs text-gray-500 mt-1">By: {verifiedByName}</p>
+                    )}
+                  </div>
+                )}
+
+                {business.bannedAt && (
+                  <div className="pt-3 border-t border-gray-100">
+                    <p className="text-xs text-gray-500 mb-0.5">Banned</p>
+                    <p className="text-gray-900 text-xs">
+                      {business.bannedAt.toDate().toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </p>
+                    {business.banReason && (
+                      <p className="text-xs text-red-600 mt-1 italic">Reason: {business.banReason}</p>
+                    )}
+                  </div>
+                )}
+
+                {business.rejectedReason && business.status === 'rejected' && (
+                  <div className="pt-3 border-t border-gray-100">
+                    <p className="text-xs text-gray-500 mb-0.5">Rejection Reason</p>
+                    <p className="text-xs text-red-600 italic">{business.rejectedReason}</p>
+                  </div>
+                )}
+
+                <div className="pt-3 border-t border-gray-100">
+                  <p className="text-xs text-gray-500 mb-0.5">Last Updated</p>
+                  <p className="text-gray-900 text-xs">
+                    {business.updatedAt?.toDate().toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -672,6 +653,82 @@ const BusinessDetails = () => {
             </div>
           )}
 
+          {/* Categories */}
+          <div className="bg-white border border-gray-200 rounded-lg p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Hash className="w-4 h-4 text-gray-400" />
+              <h2 className="text-sm font-semibold text-gray-900">Categories</h2>
+            </div>
+
+            <div className="space-y-4">
+              {/* Pending Approval Categories (for pending_verification status) */}
+              {business.status === 'pending_verification' && business.pendingCategories.length > 0 && (
+                <div>
+                  <p className="text-xs text-gray-500 mb-2">Requested Categories (Select to Approve)</p>
+                  <div className="flex flex-wrap gap-2">
+                    {business.pendingCategories.map((catRequest) => (
+                      <button
+                        key={catRequest.id}
+                        onClick={() => handleCategoryToggle(catRequest.category)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-all ${
+                          selectedCategories.includes(catRequest.category)
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                            : 'bg-blue-50 text-blue-700 border-blue-200 hover:border-blue-400 hover:bg-blue-100'
+                        }`}
+                      >
+                        {getBusinessCategoryLabel(catRequest.category)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Approved Categories */}
+              {business.approvedCategories && business.approvedCategories.length > 0 && (
+                <div>
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <p className="text-xs text-gray-500">Approved Categories</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {business.approvedCategories.map((cat) => (
+                      <span
+                        key={cat}
+                        className="px-3 py-1.5 bg-emerald-50 text-emerald-700 border-2 border-emerald-200 rounded-full text-xs font-medium"
+                      >
+                        {getBusinessCategoryLabel(cat)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Pending Additional Categories (for verified businesses) */}
+              {business.pendingCategories && business.pendingCategories.length > 0 && business.status !== 'pending_verification' && (
+                <div>
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <Clock className="w-3.5 h-3.5 text-amber-600" />
+                    <p className="text-xs text-gray-500">Pending Additional Categories</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {business.pendingCategories.map((catRequest) => (
+                      <span
+                        key={catRequest.id}
+                        className="px-3 py-1.5 bg-amber-50 text-amber-700 border-2 border-amber-200 rounded-full text-xs font-medium"
+                      >
+                        {getBusinessCategoryLabel(catRequest.category)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {business.approvedCategories.length === 0 && business.pendingCategories.length === 0 && (
+                <p className="text-sm text-gray-400 italic">No categories</p>
+              )}
+            </div>
+          </div>
+
           {/* Quick Actions */}
           <div className="bg-white border border-gray-200 rounded-lg p-5">
             <h2 className="text-sm font-semibold text-gray-900 mb-4">Marketplace</h2>
@@ -706,76 +763,6 @@ const BusinessDetails = () => {
                   <ExternalLink className="w-3 h-3 opacity-50 group-hover:opacity-100 transition-opacity" />
                 </div>
               </Link>
-            </div>
-          </div>
-
-          {/* Timeline */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Calendar className="w-4 h-4 text-gray-400" />
-              <h2 className="text-sm font-semibold text-gray-900">Timeline</h2>
-            </div>
-            <div className="space-y-3 text-sm">
-              <div>
-                <p className="text-xs text-gray-500 mb-0.5">Created</p>
-                <p className="text-gray-900 font-medium text-xs">
-                  {business.createdAt?.toDate().toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
-                  })}
-                </p>
-              </div>
-
-              {business.verifiedAt && (
-                <div className="pt-3 border-t border-gray-100">
-                  <p className="text-xs text-gray-500 mb-0.5">Verified</p>
-                  <p className="text-gray-900 font-medium text-xs">
-                    {business.verifiedAt.toDate().toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </p>
-                  {verifiedByName && (
-                    <p className="text-xs text-gray-500 mt-1">By: {verifiedByName}</p>
-                  )}
-                </div>
-              )}
-
-              {business.bannedAt && (
-                <div className="pt-3 border-t border-gray-100">
-                  <p className="text-xs text-gray-500 mb-0.5">Banned</p>
-                  <p className="text-gray-900 font-medium text-xs">
-                    {business.bannedAt.toDate().toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </p>
-                  {business.banReason && (
-                    <p className="text-xs text-red-600 mt-1 italic">Reason: {business.banReason}</p>
-                  )}
-                </div>
-              )}
-
-              {business.rejectedReason && business.status === 'rejected' && (
-                <div className="pt-3 border-t border-gray-100">
-                  <p className="text-xs text-gray-500 mb-0.5">Rejection Reason</p>
-                  <p className="text-xs text-red-600 italic">{business.rejectedReason}</p>
-                </div>
-              )}
-
-              <div className="pt-3 border-t border-gray-100">
-                <p className="text-xs text-gray-500 mb-0.5">Last Updated</p>
-                <p className="text-gray-900 font-medium text-xs">
-                  {business.updatedAt?.toDate().toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
-                  })}
-                </p>
-              </div>
             </div>
           </div>
 

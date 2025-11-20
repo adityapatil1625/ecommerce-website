@@ -683,6 +683,7 @@ export const getProductsAnalytics = async (): Promise<{
   inactiveProducts: number;
   categoriesCount: number;
   totalInquiries: number;
+  totalViews: number;
   allCategories: string[];
 }> => {
   try {
@@ -703,6 +704,11 @@ export const getProductsAnalytics = async (): Promise<{
       .filter((p) => p.active)
       .reduce((sum, p) => sum + (p.inquiries?.length || 0), 0);
 
+    // Calculate total views
+    const totalViews = products
+      .filter((p) => p.active)
+      .reduce((sum, p) => sum + (p.views?.length || 0), 0);
+
     // Get unique categories
     const categories = new Set<string>();
     products.forEach((p) => {
@@ -719,6 +725,7 @@ export const getProductsAnalytics = async (): Promise<{
       inactiveProducts,
       categoriesCount: categories.size,
       totalInquiries,
+      totalViews,
       allCategories,
     };
   } catch (error) {

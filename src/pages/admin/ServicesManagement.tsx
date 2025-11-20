@@ -10,6 +10,7 @@ import {
   ArrowDown,
   MoreVertical,
   ChevronRight,
+  ChevronLeft,
   Loader2,
 } from 'lucide-react';
 import {
@@ -51,6 +52,7 @@ const ServicesManagement = () => {
     inactiveServices: 0,
     categoriesCount: 0,
     totalInquiries: 0,
+    totalViews: 0,
     allCategories: [] as string[],
   });
   const [servicesData, setServicesData] = useState<PaginatedServicesResult>({
@@ -62,6 +64,7 @@ const ServicesManagement = () => {
   });
   const [loading, setLoading] = useState(true);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState<{ [key: string]: number }>({});
   const [businesses, setBusinesses] = useState<Business[]>([]);
 
   // Filters and search
@@ -261,10 +264,10 @@ const ServicesManagement = () => {
 
           <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
             <div className="flex items-center gap-2 mb-1">
-              <EyeOff className="w-4 h-4 text-orange-600" />
-              <p className="text-xs text-gray-600">Inactive</p>
+              <Eye className="w-4 h-4 text-orange-600" />
+              <p className="text-xs text-gray-600">Total Views</p>
             </div>
-            <p className="text-3xl font-bold text-orange-600">{analytics.inactiveServices}</p>
+            <p className="text-3xl font-bold text-orange-600">{analytics.totalViews}</p>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
@@ -387,12 +390,11 @@ const ServicesManagement = () => {
                       </div>
                     </div>
                   </th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[15%]">Category</th>
-                  <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700 w-[14%]">Price Range (₹)</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[11%]">Status</th>
-                  <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700 w-[10%]">Inquiries</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[18%]">Category</th>
+                  <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700 w-[16%]">Price Range (₹)</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[13%]">Status</th>
                   <th
-                    className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 w-[13%]"
+                    className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 w-[15%]"
                     onClick={() => handleSort('createdAt')}
                   >
                     <div className="flex items-center gap-2">
@@ -403,7 +405,7 @@ const ServicesManagement = () => {
                       </div>
                     </div>
                   </th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[10%]">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[12%]">Actions</th>
                   <th className="px-4 py-3 w-12"></th>
                 </tr>
               </thead>
@@ -415,7 +417,15 @@ const ServicesManagement = () => {
                       className="hover:bg-gray-50 transition-colors"
                     >
                       <td className="px-4 py-3">
-                        <span className="font-medium text-sm text-gray-900">{service.name}</span>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleRow(service.id);
+                          }}
+                          className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
+                        >
+                          {service.name}
+                        </button>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
@@ -447,9 +457,6 @@ const ServicesManagement = () => {
                             Disabled
                           </span>
                         )}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-700 text-right font-semibold">
-                        {service.inquiryCount || 0}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-600">
                         {formatDate(service.createdAt)}
@@ -515,7 +522,7 @@ const ServicesManagement = () => {
                             e.stopPropagation();
                             toggleRow(service.id);
                           }}
-                          className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-all border border-blue-200"
+                          className="inline-flex items-center justify-center w-8 h-8 text-blue-600 hover:bg-blue-50 rounded-full transition-all border-2 border-blue-300"
                           title="Toggle details"
                           aria-label="Toggle details"
                         >
@@ -523,6 +530,7 @@ const ServicesManagement = () => {
                             className={`w-5 h-5 transition-transform duration-300 ${
                               expandedRow === service.id ? "rotate-90" : ""
                             }`}
+                            strokeWidth={2.5}
                           />
                         </button>
                       </td>
@@ -531,38 +539,67 @@ const ServicesManagement = () => {
                     {/* Expanded Details Row - Elegant Modal-like Design */}
                     {expandedRow === service.id && (
                       <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
-                        <td colSpan={8} className="px-0 py-0">
+                        <td colSpan={7} className="px-0 py-0">
                           <div className="overflow-hidden">
                             <div className="p-4 animate-fade-in">
                               <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
                                 <div className="flex flex-col md:flex-row">
                                   {/* Left Sidebar - Images & Status */}
                                   <div className="md:w-64 bg-gradient-to-br from-gray-50 to-gray-100 p-5 border-r border-gray-200">
-                                    {/* Main Image */}
+                                    {/* Image Carousel */}
                                     {service.images && service.images.length > 0 ? (
-                                      <div className="space-y-3">
+                                      <div className="relative group">
                                         <img
-                                          src={service.images[0]}
+                                          src={service.images[currentImageIndex[service.id] || 0]}
                                           alt={service.name}
                                           className="w-full h-52 object-cover rounded-lg shadow-md"
                                         />
-                                        {/* Thumbnail Gallery */}
+
+                                        {/* Navigation Arrows - Only show if more than 1 image */}
                                         {service.images.length > 1 && (
-                                          <div className="grid grid-cols-3 gap-2">
-                                            {service.images.slice(1, 4).map((img, idx) => (
-                                              <img
-                                                key={idx}
-                                                src={img}
-                                                alt={`Thumb ${idx + 2}`}
-                                                className="w-full h-16 object-cover rounded shadow-sm"
-                                              />
-                                            ))}
-                                            {service.images.length > 4 && (
-                                              <div className="w-full h-16 rounded bg-gray-200 flex items-center justify-center text-xs font-semibold text-gray-600 shadow-sm">
-                                                +{service.images.length - 4}
-                                              </div>
-                                            )}
-                                          </div>
+                                          <>
+                                            {/* Previous Button */}
+                                            <button
+                                              onClick={() => {
+                                                const currentIndex = currentImageIndex[service.id] || 0;
+                                                const newIndex = currentIndex === 0 ? service.images.length - 1 : currentIndex - 1;
+                                                setCurrentImageIndex(prev => ({...prev, [service.id]: newIndex}));
+                                              }}
+                                              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                            >
+                                              <ChevronLeft className="w-5 h-5 text-gray-700" />
+                                            </button>
+
+                                            {/* Next Button */}
+                                            <button
+                                              onClick={() => {
+                                                const currentIndex = currentImageIndex[service.id] || 0;
+                                                const newIndex = currentIndex === service.images.length - 1 ? 0 : currentIndex + 1;
+                                                setCurrentImageIndex(prev => ({...prev, [service.id]: newIndex}));
+                                              }}
+                                              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                            >
+                                              <ChevronRight className="w-5 h-5 text-gray-700" />
+                                            </button>
+
+                                            {/* Dots Indicator */}
+                                            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                                              {service.images.map((_, idx) => (
+                                                <button
+                                                  key={idx}
+                                                  onClick={() => {
+                                                    setCurrentImageIndex(prev => ({...prev, [service.id]: idx}));
+                                                  }}
+                                                  className={`rounded-full transition-all ${
+                                                    (currentImageIndex[service.id] || 0) === idx
+                                                      ? 'w-6 h-2 bg-white'
+                                                      : 'w-2 h-2 bg-white/60 hover:bg-white/80'
+                                                  }`}
+                                                  aria-label={`Go to image ${idx + 1}`}
+                                                />
+                                              ))}
+                                            </div>
+                                          </>
                                         )}
                                       </div>
                                     ) : (
@@ -576,7 +613,7 @@ const ServicesManagement = () => {
                                       <div className="bg-white rounded-lg p-3 shadow-sm">
                                         <div className="flex items-center justify-between">
                                           <span className="text-xs text-gray-600">Inquiries</span>
-                                          <span className="text-lg font-bold text-indigo-600">{service.inquiryCount || 0}</span>
+                                          <span className="text-lg font-bold text-indigo-600">{service.inquiries?.length || 0}</span>
                                         </div>
                                       </div>
                                     </div>
