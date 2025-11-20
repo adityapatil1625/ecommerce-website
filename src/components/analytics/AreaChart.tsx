@@ -74,7 +74,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
     },
     plugins: {
       legend: {
-        position: 'top' as const,
+        position: 'bottom' as const,
         labels: {
           padding: 12,
           font: {
@@ -88,6 +88,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
       title: {
         display: true,
         text: title,
+        align: 'start' as const,
         font: {
           size: 16,
           weight: 'bold',

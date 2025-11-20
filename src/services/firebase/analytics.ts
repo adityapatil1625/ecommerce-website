@@ -67,6 +67,8 @@ export interface AnalyticsData {
   users: {
     total: AnalyticsMetric;
     active: AnalyticsMetric;
+    businessOwners: AnalyticsMetric;
+    officials: AnalyticsMetric;
   };
   dailyBreakdown: DailyBreakdown[];
   granularity: 'daily' | 'weekly';
@@ -278,15 +280,29 @@ export const getAnalyticsData = async (
   // Process users - current period
   const currentUsersTotal = currentUsers.size;
 
-  // Count active users in current period (were active within the period)
+  // Count active users, business owners, and officials in current period
   let currentUsersActive = 0;
+  let currentUsersBusinessOwners = 0;
+  let currentUsersOfficials = 0;
+
   currentUsers.forEach((doc) => {
     const data = doc.data();
-    // For newly registered users, also check if they were active during the period
+
+    // Count active users (were active within the period)
     if (data.lastActive &&
         data.lastActive >= currentPeriodStartTimestamp &&
         data.lastActive < currentPeriodEndTimestamp) {
       currentUsersActive++;
+    }
+
+    // Count business owners
+    if (data.role === 'business_owner') {
+      currentUsersBusinessOwners++;
+    }
+
+    // Count officials (admins)
+    if (data.role === 'admin') {
+      currentUsersOfficials++;
     }
   });
 
@@ -348,14 +364,29 @@ export const getAnalyticsData = async (
   // Process users - previous period
   const previousUsersTotal = previousUsers.size;
 
-  // Count active users in previous period
+  // Count active users, business owners, and officials in previous period
   let previousUsersActive = 0;
+  let previousUsersBusinessOwners = 0;
+  let previousUsersOfficials = 0;
+
   previousUsers.forEach((doc) => {
     const data = doc.data();
+
+    // Count active users
     if (data.lastActive &&
         data.lastActive >= previousPeriodStartTimestamp &&
         data.lastActive < previousPeriodEndTimestamp) {
       previousUsersActive++;
+    }
+
+    // Count business owners
+    if (data.role === 'business_owner') {
+      previousUsersBusinessOwners++;
+    }
+
+    // Count officials (admins)
+    if (data.role === 'admin') {
+      previousUsersOfficials++;
     }
   });
 
@@ -506,6 +537,8 @@ export const getAnalyticsData = async (
     users: {
       total: calculateMetric(currentUsersTotal, previousUsersTotal),
       active: calculateMetric(currentUsersActive, previousUsersActive),
+      businessOwners: calculateMetric(currentUsersBusinessOwners, previousUsersBusinessOwners),
+      officials: calculateMetric(currentUsersOfficials, previousUsersOfficials),
     },
     dailyBreakdown,
     granularity,

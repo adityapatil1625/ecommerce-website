@@ -15,7 +15,6 @@ import {
   Wrench,
 } from 'lucide-react';
 import { getAnalyticsData } from '@services/firebase/analytics';
-import DonutChart from '@/components/analytics/DonutChart';
 import StackedBarChart from '@/components/analytics/StackedBarChart';
 import AreaChart from '@/components/analytics/AreaChart';
 
@@ -258,6 +257,101 @@ const Analytics = () => {
             </div>
           )}
 
+          {/* Key Insights Summary - Moved to top */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Content Growth */}
+            <div className="bg-white rounded-lg shadow border-l-4 border-l-blue-500 px-6 py-4 hover:shadow-lg transition-shadow">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <FileText className="w-6 h-6 text-blue-500 flex-shrink-0" />
+                  <div className="text-sm font-medium text-gray-600 whitespace-nowrap">Content Growth</div>
+                </div>
+                <div className={`flex items-center gap-1 flex-shrink-0 ${
+                  analyticsData.posts.total.trend === 'up' ? 'text-green-600' :
+                  analyticsData.posts.total.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+                }`}>
+                  {analyticsData.posts.total.trend === 'up' && <TrendingUp className="w-4 h-4" />}
+                  {analyticsData.posts.total.trend === 'down' && <TrendingDown className="w-4 h-4" />}
+                  {analyticsData.posts.total.trend === 'neutral' && <Minus className="w-4 h-4" />}
+                  <span className="text-sm font-bold">{Math.abs(analyticsData.posts.total.percentageChange).toFixed(1)}%</span>
+                </div>
+              </div>
+              <div className="text-3xl font-bold text-gray-900">
+                {analyticsData.posts.total.current.toLocaleString()}
+              </div>
+              <div className="text-xs text-gray-500 mt-1">Total posts created</div>
+            </div>
+
+            {/* Business */}
+            <div className="bg-white rounded-lg shadow border-l-4 border-l-indigo-500 px-6 py-4 hover:shadow-lg transition-shadow">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <Store className="w-6 h-6 text-indigo-500 flex-shrink-0" />
+                  <div className="text-sm font-medium text-gray-600 whitespace-nowrap">Business</div>
+                </div>
+                <div className={`flex items-center gap-1 flex-shrink-0 ${
+                  analyticsData.businesses.registered.trend === 'up' ? 'text-green-600' :
+                  analyticsData.businesses.registered.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+                }`}>
+                  {analyticsData.businesses.registered.trend === 'up' && <TrendingUp className="w-4 h-4" />}
+                  {analyticsData.businesses.registered.trend === 'down' && <TrendingDown className="w-4 h-4" />}
+                  {analyticsData.businesses.registered.trend === 'neutral' && <Minus className="w-4 h-4" />}
+                  <span className="text-sm font-bold">{Math.abs(analyticsData.businesses.registered.percentageChange).toFixed(1)}%</span>
+                </div>
+              </div>
+              <div className="text-3xl font-bold text-gray-900">
+                {analyticsData.businesses.registered.current.toLocaleString()}
+              </div>
+              <div className="text-xs text-gray-500 mt-1">Business registered</div>
+            </div>
+
+            {/* Products */}
+            <div className="bg-white rounded-lg shadow border-l-4 border-l-purple-500 px-6 py-4 hover:shadow-lg transition-shadow">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <Package className="w-6 h-6 text-purple-500 flex-shrink-0" />
+                  <div className="text-sm font-medium text-gray-600 whitespace-nowrap">Products</div>
+                </div>
+                <div className={`flex items-center gap-1 flex-shrink-0 ${
+                  analyticsData.products.total.trend === 'up' ? 'text-green-600' :
+                  analyticsData.products.total.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+                }`}>
+                  {analyticsData.products.total.trend === 'up' && <TrendingUp className="w-4 h-4" />}
+                  {analyticsData.products.total.trend === 'down' && <TrendingDown className="w-4 h-4" />}
+                  {analyticsData.products.total.trend === 'neutral' && <Minus className="w-4 h-4" />}
+                  <span className="text-sm font-bold">{Math.abs(analyticsData.products.total.percentageChange).toFixed(1)}%</span>
+                </div>
+              </div>
+              <div className="text-3xl font-bold text-gray-900">
+                {analyticsData.products.total.current.toLocaleString()}
+              </div>
+              <div className="text-xs text-gray-500 mt-1">Products listed</div>
+            </div>
+
+            {/* Services */}
+            <div className="bg-white rounded-lg shadow border-l-4 border-l-amber-500 px-6 py-4 hover:shadow-lg transition-shadow">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <Wrench className="w-6 h-6 text-amber-500 flex-shrink-0" />
+                  <div className="text-sm font-medium text-gray-600 whitespace-nowrap">Services</div>
+                </div>
+                <div className={`flex items-center gap-1 flex-shrink-0 ${
+                  analyticsData.services.total.trend === 'up' ? 'text-green-600' :
+                  analyticsData.services.total.trend === 'down' ? 'text-red-600' : 'text-gray-600'
+                }`}>
+                  {analyticsData.services.total.trend === 'up' && <TrendingUp className="w-4 h-4" />}
+                  {analyticsData.services.total.trend === 'down' && <TrendingDown className="w-4 h-4" />}
+                  {analyticsData.services.total.trend === 'neutral' && <Minus className="w-4 h-4" />}
+                  <span className="text-sm font-bold">{Math.abs(analyticsData.services.total.percentageChange).toFixed(1)}%</span>
+                </div>
+              </div>
+              <div className="text-3xl font-bold text-gray-900">
+                {analyticsData.services.total.current.toLocaleString()}
+              </div>
+              <div className="text-xs text-gray-500 mt-1">Services listed</div>
+            </div>
+          </div>
+
           {/* Posts Analytics */}
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-blue-200">
@@ -419,74 +513,45 @@ const Analytics = () => {
         </div>
       </div>
 
-      {/* User Growth & Key Insights Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* User Growth */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-          <div className="px-6 py-4 bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-green-600 rounded-xl flex items-center justify-center shadow-md">
-                <Users className="text-white w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">User Growth</h2>
-                <p className="text-sm text-gray-600">Community expansion metrics</p>
-              </div>
+      {/* User Growth - Community expansion metrics */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+        <div className="px-6 py-4 bg-gradient-to-r from-green-50 to-green-100 border-b border-green-200">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 bg-green-600 rounded-xl flex items-center justify-center shadow-md">
+              <Users className="text-white w-6 h-6" />
             </div>
-          </div>
-
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <MetricCard
-                title="Total Users"
-                icon={<Users className="w-5 h-5 text-green-600" />}
-                metric={analyticsData.users.total}
-                color="green"
-              />
-              <MetricCard
-                title="Active Users"
-                icon={<Activity className="w-5 h-5 text-green-600" />}
-                metric={analyticsData.users.active}
-                color="green"
-              />
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">User Growth</h2>
+              <p className="text-sm text-gray-600">Community expansion metrics</p>
             </div>
           </div>
         </div>
 
-        {/* Insights Summary */}
-        <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl border border-blue-200 p-6 shadow-sm">
-          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <Activity className="w-5 h-5 text-blue-600" />
-            Key Insights Summary
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <InsightCard
-              title="Content Growth"
-              value={analyticsData.posts.total.current}
-              subtitle="posts created"
-              trend={analyticsData.posts.total.trend}
-              percentage={analyticsData.posts.total.percentageChange}
+        <div className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <MetricCard
+              title="Total Users"
+              icon={<Users className="w-5 h-5 text-green-600" />}
+              metric={analyticsData.users.total}
+              color="green"
             />
-            <InsightCard
-              title="Business Ecosystem"
-              value={analyticsData.businesses.registered.current}
-              subtitle="new businesses joined"
-              trend={analyticsData.businesses.registered.trend}
-              percentage={analyticsData.businesses.registered.percentageChange}
+            <MetricCard
+              title="Active Users"
+              icon={<Activity className="w-5 h-5 text-green-600" />}
+              metric={analyticsData.users.active}
+              color="green"
             />
-            <InsightCard
-              title="Products Listed"
-              value={analyticsData.products.total.current}
-              subtitle="marketplace products"
-              trend={analyticsData.products.total.trend}
-              percentage={analyticsData.products.total.percentageChange}
+            <MetricCard
+              title="Business Owners"
+              icon={<Store className="w-5 h-5 text-indigo-600" />}
+              metric={analyticsData.users.businessOwners}
+              color="indigo"
             />
-            <InsightCard
-              title="Services Listed"
-              value={analyticsData.services.total.current}
-              subtitle="marketplace services"
-              trend={analyticsData.services.total.trend}
-              percentage={analyticsData.services.total.percentageChange}
+            <MetricCard
+              title="Officials"
+              icon={<Users className="w-5 h-5 text-blue-600" />}
+              metric={analyticsData.users.officials}
+              color="blue"
             />
           </div>
         </div>
@@ -507,7 +572,7 @@ const Analytics = () => {
         {/* Daily Posts Breakdown - Stacked Bar Chart */}
         <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
           <StackedBarChart
-            title={`${analyticsData.granularity === 'daily' ? 'Daily' : 'Weekly'} Posts by Type`}
+            title="Content Performance"
             labels={analyticsData.dailyBreakdown.map(d => {
               const date = new Date(d.date);
               const month = date.toLocaleDateString('en-US', { month: 'short' });
@@ -537,102 +602,35 @@ const Analytics = () => {
           />
         </div>
 
-        {/* Daily Trends - Area Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Daily Business Growth */}
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <AreaChart
-              title={`${analyticsData.granularity === 'daily' ? 'Daily' : 'Weekly'} Business Growth`}
-              labels={analyticsData.dailyBreakdown.map(d => {
-                const date = new Date(d.date);
-                const month = date.toLocaleDateString('en-US', { month: 'short' });
-                const day = date.getDate();
-                return `${month} ${day}`;
-              })}
-              datasets={[
-                {
-                  label: 'Total Registered',
-                  data: analyticsData.dailyBreakdown.map(d => d.businesses.total),
-                  color: '#6366f1',
-                },
-                {
-                  label: 'Approved',
-                  data: analyticsData.dailyBreakdown.map(d => d.businesses.approved),
-                  color: '#10b981',
-                },
-              ]}
-              height={350}
-            />
-          </div>
-
-          {/* Daily User Growth */}
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <AreaChart
-              title={`${analyticsData.granularity === 'daily' ? 'Daily' : 'Weekly'} User Growth`}
-              labels={analyticsData.dailyBreakdown.map(d => {
-                const date = new Date(d.date);
-                const month = date.toLocaleDateString('en-US', { month: 'short' });
-                const day = date.getDate();
-                return `${month} ${day}`;
-              })}
-              datasets={[
-                {
-                  label: 'New Users',
-                  data: analyticsData.dailyBreakdown.map(d => d.users.total),
-                  color: '#10b981',
-                },
-                {
-                  label: 'Active Users',
-                  data: analyticsData.dailyBreakdown.map(d => d.users.active),
-                  color: '#3b82f6',
-                },
-              ]}
-              height={350}
-            />
-          </div>
-        </div>
-
-        {/* Products and Users Donut Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Products Distribution */}
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <DonutChart
-              title="Product Distribution"
-              data={[
-                {
-                  label: 'Active Products',
-                  value: analyticsData.products.active.current,
-                  color: '#8b5cf6',
-                },
-                {
-                  label: 'Inactive Products',
-                  value: Math.max(0, analyticsData.products.total.current - analyticsData.products.active.current),
-                  color: '#d1d5db',
-                },
-              ]}
-              height={280}
-            />
-          </div>
-
-          {/* Users Distribution */}
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-            <DonutChart
-              title="User Engagement"
-              data={[
-                {
-                  label: 'Active Users',
-                  value: analyticsData.users.active.current,
-                  color: '#10b981',
-                },
-                {
-                  label: 'Inactive Users',
-                  value: Math.max(0, analyticsData.users.total.current - analyticsData.users.active.current),
-                  color: '#d1d5db',
-                },
-              ]}
-              height={280}
-            />
-          </div>
+        {/* Marketplace Growth - Unified Area Chart */}
+        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+          <AreaChart
+            title="Marketplace Growth"
+            labels={analyticsData.dailyBreakdown.map(d => {
+              const date = new Date(d.date);
+              const month = date.toLocaleDateString('en-US', { month: 'short' });
+              const day = date.getDate();
+              return `${month} ${day}`;
+            })}
+            datasets={[
+              {
+                label: 'Business Registrations',
+                data: analyticsData.dailyBreakdown.map(d => d.businesses.total),
+                color: '#6366f1',
+              },
+              {
+                label: 'Products Listed',
+                data: analyticsData.dailyBreakdown.map(d => d.products.total),
+                color: '#8b5cf6',
+              },
+              {
+                label: 'Services Listed',
+                data: analyticsData.dailyBreakdown.map(d => d.services.total),
+                color: '#f59e0b',
+              },
+            ]}
+            height={350}
+          />
         </div>
       </div>
         </div>
@@ -696,45 +694,6 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, icon, metric, color, lar
 
       <div className="mt-2 text-xs text-gray-500">
         Previous: <span className="font-semibold">{metric.previous.toLocaleString()}</span>
-      </div>
-    </div>
-  );
-};
-
-// Insight Card Component
-interface InsightCardProps {
-  title: string;
-  value: number;
-  subtitle: string;
-  trend: 'up' | 'down' | 'neutral';
-  percentage: number;
-}
-
-const InsightCard: React.FC<InsightCardProps> = ({ title, value, subtitle, trend, percentage }) => {
-  const getTrendColor = (trend: 'up' | 'down' | 'neutral') => {
-    if (trend === 'up') return 'text-green-600';
-    if (trend === 'down') return 'text-red-600';
-    return 'text-gray-600';
-  };
-
-  const getTrendIcon = (trend: 'up' | 'down' | 'neutral') => {
-    if (trend === 'up') return <TrendingUp className="w-4 h-4" />;
-    if (trend === 'down') return <TrendingDown className="w-4 h-4" />;
-    return <Minus className="w-4 h-4" />;
-  };
-
-  return (
-    <div className="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
-      <div className="flex items-start justify-between mb-3">
-        <div>
-          <h4 className="text-sm font-semibold text-gray-700 mb-1">{title}</h4>
-          <p className="text-2xl font-bold text-gray-900">{value.toLocaleString()}</p>
-          <p className="text-xs text-gray-600 mt-1">{subtitle}</p>
-        </div>
-        <div className={`flex items-center gap-1 ${getTrendColor(trend)}`}>
-          {getTrendIcon(trend)}
-          <span className="text-sm font-bold">{Math.abs(percentage).toFixed(1)}%</span>
-        </div>
       </div>
     </div>
   );

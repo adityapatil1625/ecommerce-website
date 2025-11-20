@@ -67,7 +67,7 @@ const StackedBarChart: React.FC<StackedBarChartProps> = ({
     },
     plugins: {
       legend: {
-        position: 'top' as const,
+        position: 'bottom' as const,
         labels: {
           padding: 12,
           font: {
@@ -81,6 +81,7 @@ const StackedBarChart: React.FC<StackedBarChartProps> = ({
       title: {
         display: true,
         text: title,
+        align: 'start' as const,
         font: {
           size: 16,
           weight: 'bold',
