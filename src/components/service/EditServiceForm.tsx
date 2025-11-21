@@ -114,7 +114,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                   setLoadingService(false);
                   if (!serviceId) {
                         toast.error("No service ID provided.");
-                        navigate("/manage/services");
+                        navigate("/manage-business/services");
                   }
                   return;
             }
@@ -126,7 +126,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
                         if (!service) {
                               toast.error("Service not found.");
-                              navigate("/manage/services");
+                              navigate("/manage-business/services");
                               return;
                         }
 
@@ -134,7 +134,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                               toast.error(
                                     "You are not authorized to edit this service."
                               );
-                              navigate("/manage/services");
+                              navigate("/manage-business/services");
                               return;
                         }
 
@@ -158,7 +158,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                         setExistingImageUrls(service.images || []);
                   } catch (error: any) {
                         toast.error(`Failed to load service: ${error.message}`);
-                        navigate("/manage/services");
+                        navigate("/manage-business/services");
                   } finally {
                         setLoadingService(false);
                   }
@@ -337,7 +337,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                   );
 
                   toast.success("Service updated successfully!");
-                  onSuccess ? onSuccess() : navigate("/manage/services");
+                  onSuccess ? onSuccess() : navigate("/manage-business/services");
             } catch (error: any) {
                   console.error("Error updating service:", error);
                   toast.error(

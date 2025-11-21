@@ -4,10 +4,10 @@ import EditProductForm from '@components/products/EditProductForm'; // Adjust pa
 const EditProduct = () => {
   const navigate = useNavigate();
 
-  // Callback for successful product creation
+  // Callback for successful product update
   const handleSuccess = () => {
-    // ✅ FIXED: Navigate back to the main product management page
-    navigate('/manage/business-products');
+    // Navigate back to the main product management page
+    navigate('/manage-business/products');
   };
 
   return (

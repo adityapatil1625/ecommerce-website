@@ -7,7 +7,7 @@ const CreateProduct = () => {
   // Callback for successful product creation
   const handleSuccess = () => {
     // Navigate back to the product management page after success
-    navigate('/manage/business-products'); // Adjust this route if needed
+    navigate('/manage-business/products');
   };
 
   return (

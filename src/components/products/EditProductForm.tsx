@@ -110,7 +110,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                   if (!productId && !loadingBusinesses) {
                         // Show error only if not loading
                         toast.error("No product ID provided.");
-                        navigate("/manage/products");
+                        navigate("/manage-business/products");
                   }
                   return;
             }
@@ -122,7 +122,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
 
                         if (!product) {
                               toast.error("Product not found.");
-                              navigate("/manage/products");
+                              navigate("/manage-business/products");
                               return;
                         }
 
@@ -130,7 +130,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                               toast.error(
                                     "You are not authorized to edit this product."
                               );
-                              navigate("/manage/products");
+                              navigate("/manage-business/products");
                               return;
                         }
 
@@ -154,7 +154,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                         setExistingImageUrls(product.images || []);
                   } catch (error: any) {
                         toast.error(`Failed to load product: ${error.message}`);
-                        navigate("/manage/products");
+                        navigate("/manage-business/products");
                   } finally {
                         setLoadingProduct(false);
                   }
@@ -334,7 +334,7 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                   );
 
                   toast.success("Product updated successfully!");
-                  onSuccess ? onSuccess() : navigate("/manage/products");
+                  onSuccess ? onSuccess() : navigate("/manage-business/products");
             } catch (error: any) {
                   console.error("Error updating product:", error);
                   toast.error(

@@ -820,7 +820,7 @@ const ManageServices = () => {
                                     You haven't added any services yet.
                               </p>
                               <Link
-                                    to="/manage/create-service"
+                                    to="/manage-business/services/add"
                                     className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
                                     onClick={() => {}} // dummy onClick to prevent Link refresh behavior
                               >
@@ -876,7 +876,7 @@ const ManageServices = () => {
                         {openMenuId === service.id && (
                               <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden">
                                     <Link
-                                          to={`/manage/edit-service?serviceId=${service.id}`}
+                                          to={`/manage-business/services/edit?serviceId=${service.id}`}
                                           onClick={() => setOpenMenuId(null)}
                                           className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                                     >
@@ -1151,7 +1151,7 @@ const ManageServices = () => {
                                     ) : (
                                           // Option 2: Show the functional Link button
                                           <Link
-                                                to="/manage/create-service"
+                                                to="/manage-business/services/add"
                                                 className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
                                           >
                                                 <Plus size={18} />

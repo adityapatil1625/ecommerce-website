@@ -29,7 +29,7 @@ const AdminTopbar = () => {
 
   const settingsMenuItem = isAdminPanel
     ? { path: '/operations/preferences', label: 'Preferences' }
-    : { path: '/manage/business-overview', label: 'Business Dashboard' };
+    : { path: '/manage-business', label: 'Business Dashboard' };
 
   return (
     <header className={`bg-white border-b border-gray-200 ${isAdminPanel ? 'sticky top-0 z-20 px-8' : 'fixed md:sticky top-0 w-full z-20 px-5 md:px-8'}`}>

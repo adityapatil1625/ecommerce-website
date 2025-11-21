@@ -6,7 +6,7 @@ const CreateServicePage = () => {
 
 
   const handleSuccess = () => {
-    navigate("/manage/business-services");
+    navigate("/manage-business/services");
   };
 
   return (

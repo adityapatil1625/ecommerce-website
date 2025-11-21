@@ -8,7 +8,7 @@ const EditService = () => {
   // Callback for successful service update
   const handleSuccess = () => {
     // Navigate back to the main service management page
-    navigate('/manage/business-services');
+    navigate('/manage-business/services');
   };
 
   return (

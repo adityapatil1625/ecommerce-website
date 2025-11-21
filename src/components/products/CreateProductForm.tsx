@@ -243,7 +243,7 @@ const CreateProductForm: React.FC<CreateProductFormProps> = ({ onSuccess }) => {
                   await createProduct(data.businessId, user.uid, productData);
 
                   toast.success("Product created successfully!");
-                  onSuccess ? onSuccess() : navigate("/manage/products");
+                  onSuccess ? onSuccess() : navigate("/manage-business/products");
             } catch (error: any) {
                   console.error("Error creating product:", error);
                   toast.error(

@@ -517,8 +517,8 @@ const Profile = () => {
                         <ProfileBusinessCard
                           key={business.id}
                           business={business}
-                          // Navigate to a specific business dashboard if needed, else a general one
-                          onClick={() => navigate(`/manage/business-overview`)}// Example: route includes business ID
+                          // Navigate to business dashboard
+                          onClick={() => navigate('/manage-business')}
                           // onClick={() => navigate('/dashboard')} // Or just go to a general dashboard
                         />
                       ))}

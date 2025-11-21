@@ -239,7 +239,7 @@ const CreateServiceForm: React.FC<CreateServiceFormProps> = ({ onSuccess }) => {
                   );
 
                   toast.success("Service created successfully!");
-                  onSuccess ? onSuccess() : navigate("/manage/services");
+                  onSuccess ? onSuccess() : navigate("/manage-business/services");
             } catch (error: any) {
                   console.error("Error creating service:", error);
                   toast.error(
