@@ -607,10 +607,10 @@ const BusinessDetails = () => {
         </div>
 
         {/* Right - Sidebar */}
-        <div className="space-y-4">
-          {/* Actions */}
+        <div className="flex flex-col gap-4">
+          {/* Actions - order-first for pending, order-last for verified */}
           {business.status === 'pending_verification' && (
-            <div className="bg-white border border-gray-200 rounded-lg p-5">
+            <div className="bg-white border border-gray-200 rounded-lg p-5 order-first">
               <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions</h2>
               <div className="space-y-2">
                 <button
@@ -640,7 +640,7 @@ const BusinessDetails = () => {
           )}
 
           {business.status === 'verified' && (
-            <div className="bg-white border border-gray-200 rounded-lg p-5">
+            <div className="bg-white border border-gray-200 rounded-lg p-5 order-last">
               <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions</h2>
               <button
                 onClick={handleBan}
@@ -653,8 +653,8 @@ const BusinessDetails = () => {
             </div>
           )}
 
-          {/* Categories */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
+          {/* Categories - always order-2 (middle) */}
+          <div className="bg-white border border-gray-200 rounded-lg p-5 order-2">
             <div className="flex items-center gap-2 mb-4">
               <Hash className="w-4 h-4 text-gray-400" />
               <h2 className="text-sm font-semibold text-gray-900">Categories</h2>
@@ -703,7 +703,7 @@ const BusinessDetails = () => {
                 </div>
               )}
 
-              {/* Pending Additional Categories (for verified businesses) */}
+              {/* Pending Additional Categories (for non-pending_verification businesses) */}
               {business.pendingCategories && business.pendingCategories.length > 0 && business.status !== 'pending_verification' && (
                 <div>
                   <div className="flex items-center gap-1.5 mb-2">
@@ -729,8 +729,8 @@ const BusinessDetails = () => {
             </div>
           </div>
 
-          {/* Quick Actions */}
-          <div className="bg-white border border-gray-200 rounded-lg p-5">
+          {/* Marketplace - order-first for verified, order-last for pending */}
+          <div className={`bg-white border border-gray-200 rounded-lg p-5 ${business.status === 'verified' ? 'order-first' : 'order-last'}`}>
             <h2 className="text-sm font-semibold text-gray-900 mb-4">Marketplace</h2>
             <div className="space-y-2">
               <Link
@@ -765,7 +765,6 @@ const BusinessDetails = () => {
               </Link>
             </div>
           </div>
-
         </div>
       </div>
     </div>
