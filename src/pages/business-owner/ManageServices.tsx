@@ -11,9 +11,7 @@ import {
       ArrowDown,
       ChevronRight,
       Loader2,
-      ChevronLeft, // Added for carousel
-      Star,
-      StarHalf, // <-- ADDED
+      ChevronLeft, 
 } from "lucide-react";
 import {
       getServicesByUserId,
@@ -152,68 +150,6 @@ const ServiceImageCarousel: React.FC<ImageCarouselProps> = ({
 };
 // --- END IMAGE CAROUSEL COMPONENT ---
 
-// --- UPDATED STAR RATING COMPONENT (with Half-Stars) ---
-interface StarRatingDisplayProps {
-      rating: number; // This prop IS service.rating.averageRating
-      reviewCount: number;
-}
-
-const StarRatingDisplay: React.FC<StarRatingDisplayProps> = ({
-      rating, // This IS service.rating.averageRating
-      reviewCount,
-}) => {
-      const totalStars = 5;
-
-      // This rounding is ONLY for the VISUAL stars (e.g., 4.3 avg -> 4.5 stars)
-      const roundedRating = Math.round(rating * 2) / 2;
-
-      return (
-            <div className="flex flex-col items-center">
-                  <div className="flex items-center gap-0.5">
-                        {[...Array(totalStars)].map((_, index) => {
-                              // ... logic to show full/half/empty stars based on roundedRating
-                              const starValue = index + 1;
-
-                              if (roundedRating >= starValue) {
-                                    // Full star
-                                    return (
-                                          <Star
-                                                key={index}
-                                                className="w-5 h-5 text-yellow-400"
-                                                fill="currentColor"
-                                          />
-                                    );
-                              }
-                              if (roundedRating >= starValue - 0.5) {
-                                    // Half star
-                                    return (
-                                          <StarHalf
-                                                key={index}
-                                                className="w-5 h-5 text-yellow-400"
-                                                fill="currentColor"
-                                          />
-                                    );
-                              }
-                              // Empty star
-                              return (
-                                    <Star
-                                          key={index}
-                                          className="w-5 h-5 text-gray-300"
-                                          fill="none"
-                                    />
-                              );
-                        })}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                        {/* This text shows the PRECISE averageRating value */}
-                        {rating.toFixed(1)} avg. from {reviewCount}{" "}
-                        {reviewCount === 1 ? "rating" : "ratings"}
-                  </p>
-            </div>
-      );
-};
-// --- END STAR RATING COMPONENT ---
-
 // Define an "enriched" service type that includes the businessName
 type EnrichedService = Service & {
       businessName?: string;
@@ -241,6 +177,7 @@ const ManageServices = () => {
       const [sortBy, setSortBy] = useState<"name" | "createdAt">("createdAt");
       const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
       const menuRef = useRef<HTMLDivElement | null>(null);
+      const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
 
       const toDate = (val: any): Date | null => {
             if (!val && val !== 0) return null;
@@ -400,7 +337,7 @@ const ManageServices = () => {
             sortOrder,
       ]);
 
-      // Handle click outside for actions menu (Unchanged)
+      // Handle click outside for actions menu
       useEffect(() => {
             const handleClickOutside = (event: MouseEvent) => {
                   if (
@@ -408,6 +345,7 @@ const ManageServices = () => {
                         !menuRef.current.contains(event.target as Node)
                   ) {
                         setOpenMenuId(null);
+                        setMenuPosition(null);
                   }
             };
             if (openMenuId) {
@@ -492,26 +430,6 @@ const ManageServices = () => {
 
                                                             {/* Quick Stats */}
                                                             <div className="mt-4 space-y-3">
-                                                                  {/* --- RATING STAT (uses new component) --- */}
-                                                                  <div className="bg-white rounded-lg p-3 shadow-sm">
-                                                                        <StarRatingDisplay
-                                                                              rating={
-                                                                                    service
-                                                                                          .customerRating
-                                                                                          ?.average || // <-- FIX
-                                                                                    0
-                                                                              } // <-- Using your averageRating
-                                                                              reviewCount={
-                                                                                    service
-                                                                                          .customerRating
-                                                                                          .ratings
-                                                                                          ?.length ||
-                                                                                    0 // <-- Using your customerRatings array
-                                                                              }
-                                                                        />
-                                                                  </div>
-                                                                  {/* --- END RATING STAT --- */}
-
                                                                   <div className="bg-white rounded-lg p-3 shadow-sm">
                                                                         <div className="flex items-center justify-between">
                                                                               <span className="text-xs text-gray-600">
@@ -850,13 +768,15 @@ const ManageServices = () => {
 
             // Actions menu (Edit/Delete)
             const renderActionsMenu = (service: EnrichedService) => (
-                  <div
-                        className="relative"
-                        ref={openMenuId === service.id ? menuRef : null}
-                  >
+                  <div className="relative">
                         <button
                               onClick={(e) => {
                                     e.stopPropagation();
+                                    const rect = e.currentTarget.getBoundingClientRect();
+                                    setMenuPosition({
+                                          top: rect.bottom + window.scrollY + 4,
+                                          left: rect.right + window.scrollX - 160
+                                    });
                                     setOpenMenuId(
                                           openMenuId === service.id
                                                 ? null
@@ -873,33 +793,12 @@ const ManageServices = () => {
                                     <MoreVertical className="w-4 h-4" />
                               )}
                         </button>
-                        {openMenuId === service.id && (
-                              <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden">
-                                    <Link
-                                          to={`/manage-business/services/edit?serviceId=${service.id}`}
-                                          onClick={() => setOpenMenuId(null)}
-                                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                                    >
-                                          <Edit className="w-4 h-4" /> Edit
-                                    </Link>
-                                    <div className="border-t border-gray-200"></div>
-                                    <button
-                                          onClick={(e) => {
-                                                e.stopPropagation();
-                                                setOpenMenuId(null);
-                                                handleDelete(service.id);
-                                          }}
-                                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                                    >
-                                          <Trash2 className="w-4 h-4" /> Delete
-                                    </button>
-                              </div>
-                        )}
                   </div>
             );
 
             // This is the new data table, mirrored from ProductsManagement
             return (
+                  <>
                   <div className="overflow-x-auto">
                         <table className="w-full">
                               <thead className="bg-gray-50 border-b border-gray-200">
@@ -1105,6 +1004,42 @@ const ManageServices = () => {
                               </tbody>
                         </table>
                   </div>
+
+                  {/* Floating Actions Menu Portal */}
+                  {openMenuId && menuPosition && (
+                        <div
+                              ref={menuRef}
+                              className="fixed w-40 bg-white rounded-md shadow-lg border border-gray-200 z-50 overflow-hidden"
+                              style={{
+                                    top: `${menuPosition.top}px`,
+                                    left: `${menuPosition.left}px`,
+                              }}
+                        >
+                              <Link
+                                    to={`/manage-business/services/edit?serviceId=${openMenuId}`}
+                                    onClick={() => {
+                                          setOpenMenuId(null);
+                                          setMenuPosition(null);
+                                    }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                              >
+                                    <Edit className="w-4 h-4" /> Edit
+                              </Link>
+                              <div className="border-t border-gray-200"></div>
+                              <button
+                                    onClick={(e) => {
+                                          e.stopPropagation();
+                                          setOpenMenuId(null);
+                                          setMenuPosition(null);
+                                          handleDelete(openMenuId);
+                                    }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                              >
+                                    <Trash2 className="w-4 h-4" /> Delete
+                              </button>
+                        </div>
+                  )}
+                  </>
             );
       };
 
@@ -1114,7 +1049,7 @@ const ManageServices = () => {
                   <div className="space-y-6">
                         <div className="flex items-center justify-between">
                               <h1 className="text-2xl font-bold text-gray-900">
-                                    My Services
+                                    Services
                               </h1>
                         </div>
 

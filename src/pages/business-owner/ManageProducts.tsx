@@ -7,13 +7,11 @@ import {
       Edit,
       Trash2,
       MoreVertical,
-      ArrowUp, // Added
-      ArrowDown, // Added
-      ChevronRight, // Added
-      Loader2, // Added
-      ChevronLeft, // Added
-      Star, // Added
-      StarHalf, // Added
+      ArrowUp, 
+      ArrowDown, 
+      ChevronRight, 
+      Loader2, 
+      ChevronLeft, 
 } from "lucide-react";
 import {
       getProductsByUserId,
@@ -145,60 +143,6 @@ const ProductImageCarousel: React.FC<ImageCarouselProps> = ({
 };
 // --- END IMAGE CAROUSEL COMPONENT ---
 
-// --- UPDATED STAR RATING COMPONENT ---
-interface StarRatingDisplayProps {
-      rating: number;
-      reviewCount: number;
-}
-
-const StarRatingDisplay: React.FC<StarRatingDisplayProps> = ({
-      rating,
-      reviewCount,
-}) => {
-      const totalStars = 5;
-      const roundedRating = Math.round(rating * 2) / 2;
-
-      return (
-            <div className="flex flex-col items-center">
-                  <div className="flex items-center gap-0.5">
-                        {[...Array(totalStars)].map((_, index) => {
-                              const starValue = index + 1;
-                              if (roundedRating >= starValue) {
-                                    return (
-                                          <Star
-                                                key={index}
-                                                className="w-5 h-5 text-yellow-400"
-                                                fill="currentColor"
-                                          />
-                                    );
-                              }
-                              if (roundedRating >= starValue - 0.5) {
-                                    return (
-                                          <StarHalf
-                                                key={index}
-                                                className="w-5 h-5 text-yellow-400"
-                                                fill="currentColor"
-                                          />
-                                    );
-                              }
-                              return (
-                                    <Star
-                                          key={index}
-                                          className="w-5 h-5 text-gray-300"
-                                          fill="none"
-                                    />
-                              );
-                        })}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                        {rating.toFixed(1)} avg. from {reviewCount}{" "}
-                        {reviewCount === 1 ? "rating" : "ratings"}
-                  </p>
-            </div>
-      );
-};
-// --- END STAR RATING COMPONENT ---
-
 // Define an "enriched" product type that includes the businessName
 type EnrichedProduct = Product & {
       businessName?: string;
@@ -226,6 +170,7 @@ const ManageProducts = () => {
       const [sortBy, setSortBy] = useState<"name" | "createdAt">("createdAt"); // New state
       const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc"); // New state
       const menuRef = useRef<HTMLDivElement | null>(null);
+      const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
 
       // --- HELPER FUNCTIONS ---
       const toDate = (val: any): Date | null => {
@@ -383,7 +328,7 @@ const ManageProducts = () => {
             sortOrder,
       ]);
 
-      // Handle click outside for actions menu (Unchanged)
+      // Handle click outside for actions menu
       useEffect(() => {
             const handleClickOutside = (event: MouseEvent) => {
                   if (
@@ -391,6 +336,7 @@ const ManageProducts = () => {
                         !menuRef.current.contains(event.target as Node)
                   ) {
                         setOpenMenuId(null);
+                        setMenuPosition(null);
                   }
             };
             if (openMenuId) {
@@ -469,23 +415,6 @@ const ManageProducts = () => {
                                                                   }
                                                             />
                                                             <div className="mt-4 space-y-3">
-                                                                  <div className="bg-white rounded-lg p-3 shadow-sm">
-                                                                        <StarRatingDisplay
-                                                                              rating={
-                                                                                    product
-                                                                                          .customerRating
-                                                                                          ?.average ||
-                                                                                    0
-                                                                              }
-                                                                              reviewCount={
-                                                                                    product
-                                                                                          .customerRating
-                                                                                          .ratings
-                                                                                          ?.length ||
-                                                                                    0
-                                                                              }
-                                                                        />
-                                                                  </div>
                                                                   <div className="bg-white rounded-lg p-3 shadow-sm">
                                                                         <div className="flex items-center justify-between">
                                                                               <span className="text-xs text-gray-600">
@@ -817,13 +746,15 @@ const ManageProducts = () => {
 
             // Actions menu (Edit/Delete)
             const renderActionsMenu = (product: EnrichedProduct) => (
-                  <div
-                        className="relative"
-                        ref={openMenuId === product.id ? menuRef : null}
-                  >
+                  <div className="relative">
                         <button
                               onClick={(e) => {
                                     e.stopPropagation();
+                                    const rect = e.currentTarget.getBoundingClientRect();
+                                    setMenuPosition({
+                                          top: rect.bottom + window.scrollY + 4,
+                                          left: rect.right + window.scrollX - 160
+                                    });
                                     setOpenMenuId(
                                           openMenuId === product.id
                                                 ? null
@@ -840,33 +771,12 @@ const ManageProducts = () => {
                                     <MoreVertical className="w-4 h-4" />
                               )}
                         </button>
-                        {openMenuId === product.id && (
-                              <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden">
-                                    <Link
-                                          to={`/manage-business/products/edit?productId=${product.id}`}
-                                          onClick={() => setOpenMenuId(null)}
-                                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                                    >
-                                          <Edit className="w-4 h-4" /> Edit
-                                    </Link>
-                                    <div className="border-t border-gray-200"></div>
-                                    <button
-                                          onClick={(e) => {
-                                                e.stopPropagation();
-                                                setOpenMenuId(null);
-                                                handleDelete(product.id);
-                                          }}
-                                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                                    >
-                                          <Trash2 className="w-4 h-4" /> Delete
-                                    </button>
-                              </div>
-                        )}
                   </div>
             );
 
             // This is the new data table
             return (
+                  <>
                   <div className="overflow-x-auto">
                         <table className="w-full min-h-4">
                               <thead className="bg-gray-50 border-b border-gray-200">
@@ -1072,6 +982,42 @@ const ManageProducts = () => {
                               </tbody>
                         </table>
                   </div>
+
+                  {/* Floating Actions Menu Portal */}
+                  {openMenuId && menuPosition && (
+                        <div
+                              ref={menuRef}
+                              className="fixed w-40 bg-white rounded-md shadow-lg border border-gray-200 z-50 overflow-hidden"
+                              style={{
+                                    top: `${menuPosition.top}px`,
+                                    left: `${menuPosition.left}px`,
+                              }}
+                        >
+                              <Link
+                                    to={`/manage-business/products/edit?productId=${openMenuId}`}
+                                    onClick={() => {
+                                          setOpenMenuId(null);
+                                          setMenuPosition(null);
+                                    }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                              >
+                                    <Edit className="w-4 h-4" /> Edit
+                              </Link>
+                              <div className="border-t border-gray-200"></div>
+                              <button
+                                    onClick={(e) => {
+                                          e.stopPropagation();
+                                          setOpenMenuId(null);
+                                          setMenuPosition(null);
+                                          handleDelete(openMenuId);
+                                    }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                              >
+                                    <Trash2 className="w-4 h-4" /> Delete
+                              </button>
+                        </div>
+                  )}
+                  </>
             );
       };
 
@@ -1082,7 +1028,7 @@ const ManageProducts = () => {
                   <div className="space-y-6">
                         <div className="flex items-center justify-between">
                               <h1 className="text-2xl font-bold text-gray-900">
-                                    My Products
+                                    Products
                               </h1>
                         </div>
 
