@@ -15,24 +15,19 @@ import {
       Star, // Added
       StarHalf, // Added
 } from "lucide-react";
-import { getBusinessesByOwnerId } from "@services/firebase/business";
 import {
       getProductsByUserId,
       deleteProduct,
 } from "@services/firebase/products";
-import { Business } from "@/types/business";
 import { Product } from "@/types/product";
 import {
       BusinessCategory,
-      BusinessStatus,
       getBusinessCategoryLabel,
 } from "@/types/enums";
 import toast from "react-hot-toast";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Timestamp } from "firebase/firestore";
-
-// --- Import CustomSelectDropdown Component (assuming path) ---
-import CustomSelectDropdown from "@/components/common/CustomSelectDropdown";
+import { useBusiness } from "@/contexts/BusinessContext";
 
 // Add keyframe animation styles
 const accordionStyles = `
@@ -211,7 +206,7 @@ type EnrichedProduct = Product & {
 
 const ManageProducts = () => {
       const { user } = useAuth();
-      const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
+      const { businesses, selectedBusinessId, loading: loadingBusinesses } = useBusiness();
       const [allProducts, setAllProducts] = useState<Product[]>([]);
       const [enrichedProducts, setEnrichedProducts] = useState<
             EnrichedProduct[]
@@ -220,11 +215,7 @@ const ManageProducts = () => {
             EnrichedProduct[]
       >([]);
 
-      const [selectedBusinessId, setSelectedBusinessId] =
-            useState<string>("all");
       const [searchQuery, setSearchQuery] = useState("");
-
-      const [loadingBusinesses, setLoadingBusinesses] = useState(true);
       const [loadingProducts, setLoadingProducts] = useState(true);
       const [deletingProductId, setDeletingProductId] = useState<string | null>(
             null
@@ -294,44 +285,7 @@ const ManageProducts = () => {
       };
       // --- END HELPER FUNCTIONS ---
 
-      // --- Data Preparation for CustomSelectDropdown ---
-      const businessOptions = userBusinesses.map((b) => ({
-            id: b.id,
-            name: b.businessName,
-      }));
-
-      // Find the currently selected business name for display (handles "all" option too)
-      const selectedBusinessName =
-            selectedBusinessId === "all"
-                  ? "All My Businesses"
-                  : userBusinesses.find((b) => b.id === selectedBusinessId)
-                          ?.businessName || "All My Businesses";
-
-      // --- Data Fetching (Unchanged) ---
-      useEffect(() => {
-            if (!user?.uid) {
-                  setLoadingBusinesses(false);
-                  return;
-            }
-            const fetchBusinesses = async () => {
-                  setLoadingBusinesses(true);
-                  try {
-                        const businesses = await getBusinessesByOwnerId(
-                              user.uid
-                        );
-                        const verifiedBusinesses = businesses.filter(
-                              (b) => b.status === BusinessStatus.VERIFIED
-                        );
-                        setUserBusinesses(verifiedBusinesses);
-                  } catch (error) {
-                        console.error("Error fetching user businesses:", error);
-                        toast.error("Failed to load your businesses.");
-                  } finally {
-                        setLoadingBusinesses(false);
-                  }
-            };
-            fetchBusinesses();
-      }, [user]);
+      // --- Data Fetching ---
 
       useEffect(() => {
             if (!user?.uid) {
@@ -358,7 +312,7 @@ const ManageProducts = () => {
                   return;
             }
             const businessMap = new Map<string, string>(
-                  userBusinesses.map((b) => [b.id, b.businessName])
+                  businesses.map((b) => [b.id, b.businessName])
             );
             const enriched = allProducts.map((product) => ({
                   ...product,
@@ -367,14 +321,15 @@ const ManageProducts = () => {
                         "Unknown Business",
             }));
             setEnrichedProducts(enriched);
-      }, [allProducts, userBusinesses, loadingBusinesses, loadingProducts]);
+      }, [allProducts, businesses, loadingBusinesses, loadingProducts]);
 
       // --- Filtering & Sorting Logic ---
       useEffect(() => {
             let productsToFilter = [...enrichedProducts];
             const query = searchQuery.toLowerCase();
 
-            if (selectedBusinessId !== "all") {
+            // Filter by selected business if one is selected
+            if (selectedBusinessId) {
                   productsToFilter = productsToFilter.filter(
                         (p) => p.businessId === selectedBusinessId
                   );
@@ -845,7 +800,7 @@ const ManageProducts = () => {
 
             if (
                   filteredProducts.length === 0 &&
-                  (selectedBusinessId !== "all" || searchQuery)
+                  (selectedBusinessId || searchQuery)
             ) {
                   return (
                         <div className="py-20 text-center">
@@ -1133,81 +1088,8 @@ const ManageProducts = () => {
 
                         {/* Filters */}
                         <div className="bg-white rounded-lg border border-gray-200 p-4 space-y-4 md:space-y-0 md:flex md:items-center md:justify-between gap-4">
-                              <div className="flex-1 flex flex-col md:flex-row gap-4">
-                                    <div className="relative flex-shrink-0 w-full md:w-60">
-                                          {/* Custom Select Filter Wrapper */}
-                                          <div
-                                                className={`
-                                                relative 
-                                                ${
-                                                      loadingBusinesses ||
-                                                      userBusinesses.length ===
-                                                            0
-                                                            ? "bg-gray-100 rounded-lg border border-gray-300 pointer-events-none text-gray-500"
-                                                            : ""
-                                                }
-                                            `}
-                                          >
-                                                <CustomSelectDropdown
-                                                      // The value needs to represent the ID ('all' or actual ID) for filtering
-                                                      // but the component needs the NAME for display. We use a helper function to bridge this.
-                                                      options={[
-                                                            {
-                                                                  id: "all",
-                                                                  name: "All My Businesses",
-                                                            },
-                                                            ...businessOptions,
-                                                      ]}
-                                                      // Pass the ID ('all' or business.id) as the value
-                                                      value={
-                                                            selectedBusinessName
-                                                      }
-                                                      // On select, update the filter state with the ID
-                                                      onSelect={(option) => {
-                                                            setSelectedBusinessId(
-                                                                  option.id
-                                                            );
-                                                      }}
-                                                      // On change (only triggered by internal logic when using onSelect)
-                                                      onChange={(name) => {
-                                                            // We must derive the ID from the name to update the state if the name changes
-                                                            const selectedOption =
-                                                                  businessOptions.find(
-                                                                        (opt) =>
-                                                                              opt.name ===
-                                                                              name
-                                                                  );
-                                                            if (
-                                                                  name ===
-                                                                  "All My Businesses"
-                                                            ) {
-                                                                  setSelectedBusinessId(
-                                                                        "all"
-                                                                  );
-                                                            } else if (
-                                                                  selectedOption
-                                                            ) {
-                                                                  setSelectedBusinessId(
-                                                                        selectedOption.id
-                                                                  );
-                                                            }
-                                                      }}
-                                                      placeholder="All My Businesses"
-                                                      className={`
-                                                            ${
-                                                                  loadingBusinesses ||
-                                                                  userBusinesses.length ===
-                                                                        0
-                                                                        ? "opacity-50"
-                                                                        : ""
-                                                            }
-                                                            w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg text-sm
-                                                      `}
-                                                />
-                                          </div>
-                                          {/* End Custom Select Filter Wrapper */}
-                                    </div>
-                                    <div className="relative flex-1">
+                              <div className="flex-1">
+                                    <div className="relative">
                                           <Search
                                                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                                                 size={20}
@@ -1228,7 +1110,7 @@ const ManageProducts = () => {
 
                               <div className="flex-shrink-0 flex flex-col items-center md:items-end justify-center h-full">
                                     {/* Check if we are done loading AND there are no verified businesses */}
-                                    {userBusinesses.length === 0 &&
+                                    {businesses.length === 0 &&
                                     !loadingBusinesses ? (
                                           // Option 1: Show only the warning text block, styled clearly
                                           <div className="px-3 py-2 text-xs text-yellow-800 bg-yellow-100 border border-yellow-400 rounded-lg text-center md:text-right w-full md:w-auto font-medium shadow-sm">

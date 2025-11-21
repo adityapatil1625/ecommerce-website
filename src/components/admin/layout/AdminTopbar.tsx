@@ -3,6 +3,7 @@ import { useAuth } from '@hooks/useAuth';
 import { LogOut, UserCircle2, Settings, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { UserRole } from '@/types/enums';
+import BusinessSelector from '@components/layout/BusinessSelector';
 
 const AdminTopbar = () => {
   const { user, signOut } = useAuth();
@@ -38,9 +39,13 @@ const AdminTopbar = () => {
           {isAdminPanel ? 'Dashboard' : 'Overview'}
         </h2>
 
-        {/* Right: User dropdown - hidden on mobile for business dashboard */}
-        <div className={`flex items-center gap-2 ${isAdminPanel ? '' : 'hidden md:flex'}`}>
-          <div className="relative">
+        {/* Right: Business Selector + User dropdown */}
+        <div className="flex items-center gap-2">
+          {/* Business Selector - Show only for business owners */}
+          {!isAdminPanel && <BusinessSelector />}
+
+          {/* User dropdown - hidden on mobile for business dashboard */}
+          <div className={`relative ${isAdminPanel ? '' : 'hidden md:block'}`}>
             <button
               onClick={() => setShowUserDropdown(!showUserDropdown)}
               className="flex items-center gap-2 pl-2 pr-1.5 py-1 hover:bg-gray-50 rounded-lg transition-colors"

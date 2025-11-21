@@ -8,6 +8,7 @@ import AuthLoader from '@components/common/AuthLoader';
 import FloatingActionButton from '@components/common/FloatingActionButton';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LoginModalProvider } from '@/contexts/LoginModalContext';
+import { BusinessProvider } from '@/contexts/BusinessContext';
 import { useAuth } from '@/hooks/useAuth';
 import { usePWA } from '@/hooks/usePWA';
 import InstallPrompt from '@/components/pwa/InstallPrompt';
@@ -26,7 +27,6 @@ const Marketplace = lazy(() => import('@pages/Marketplace'));
 const BusinessProfile = lazy(() => import('@pages/BusinessProfile'));
 const CreateListing = lazy(() => import('@pages/CreateListing'));
 const RegisterBusiness = lazy(() => import('@/pages/business-owner/RegisterBusiness'));
-const BusinessDashboard = lazy(() => import('@pages/BusinessDashboard'));
 const Profile = lazy(() => import('@pages/Profile'));
 const CreatePost = lazy(() => import('@pages/CreatePost'));
 const Search = lazy(() => import('@pages/Search'));
@@ -154,7 +154,9 @@ function App() {
   return (
     <AuthProvider>
       <LoginModalProvider>
-        <AppContent />
+        <BusinessProvider>
+          <AppContent />
+        </BusinessProvider>
       </LoginModalProvider>
     </AuthProvider>
   );

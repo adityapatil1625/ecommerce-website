@@ -4,7 +4,6 @@ import {
       SubmitHandler,
       useForm,
       useFieldArray,
-      Controller,
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -13,25 +12,21 @@ import {
       editServiceSchema,
       EditServiceFormData,
 } from "@/components/validation/service/editServiceSchema";
-import { getBusinessesByOwnerId } from "@services/firebase/business";
 import { getService, updateService } from "@/services/firebase/services";
-import { Business } from "@/types/business";
 import { UpdateServiceData } from "@/types/service";
 import {
       BusinessCategory,
-      BusinessStatus,
       getBusinessCategoryLabel,
 } from "@/types/enums";
+import { useBusiness } from "@/contexts/BusinessContext";
 import {
       Package,
       UploadCloud,
       X,
       Loader2,
-      Tag,
       Plus,
       Trash2,
       ChevronDown,
-      Info,
       ToggleLeft,
       ToggleRight,
       Eye,
@@ -41,11 +36,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-// --- Import the CustomSelectDropdown Component ---
-// ASSUMPTION: The file is located at "../common/CustomSelectDropdown"
-import CustomSelectDropdown from "../common/CustomSelectDropdown";
-
-interface EditServiceFormProps {
+interface EditServiceFormProps{
       onSuccess?: () => void;
 }
 
@@ -56,9 +47,8 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
       const { user } = useAuth();
       const navigate = useNavigate();
+      const { businesses, loading: loadingBusinesses } = useBusiness();
 
-      const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
-      const [loadingBusinesses, setLoadingBusinesses] = useState(true);
       const [loadingService, setLoadingService] = useState(true);
 
       // --- Image State ---
@@ -67,7 +57,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       const [newImagePreviews, setNewImagePreviews] = useState<string[]>([]);
 
       const [isSubmitting, setIsSubmitting] = useState(false);
-      const [tagInput, setTagInput] = useState("");
       const [availableCategories, setAvailableCategories] = useState<
             BusinessCategory[]
       >([]);
@@ -110,7 +99,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
       // Watch all required values
       const newSelectedImages = watch("images");
-      const currentTags = watch("tags");
       const selectedCategories = watch("categories") || [];
       const selectedBusinessId = watch("businessId");
       const priceRange = watch("priceRange");
@@ -118,49 +106,13 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       const isAvailable = watch("isAvailable");
       const isEnabled = watch("isEnabled");
 
-      // Convert business list for CustomSelectDropdown format
-      const businessOptions = userBusinesses.map((b) => ({
-            id: b.id,
-            name: b.businessName,
-      }));
-
-      // Find the currently selected business name for display purposes
-      const selectedBusinessName =
-            userBusinesses.find((b) => b.id === selectedBusinessId)
-                  ?.businessName || "";
-
       // --- Data Fetching ---
-
-      // 1. Fetch User's VERIFIED Businesses (for the dropdown)
-      useEffect(() => {
-            if (!user?.uid) {
-                  setLoadingBusinesses(false);
-                  return;
-            }
-            const fetchBusinesses = async () => {
-                  try {
-                        const businesses = await getBusinessesByOwnerId(
-                              user.uid
-                        );
-                        const verifiedBusinesses = businesses.filter(
-                              (b) => b.status === BusinessStatus.VERIFIED
-                        );
-                        setUserBusinesses(verifiedBusinesses);
-                  } catch (error) {
-                        toast.error("Failed to load your businesses.");
-                  } finally {
-                        setLoadingBusinesses(false);
-                  }
-            };
-            fetchBusinesses();
-      }, [user]);
 
       // 2. Fetch the Service to Edit (using serviceId from searchParams)
       useEffect(() => {
             if (!serviceId || !user?.uid) {
                   setLoadingService(false);
-                  if (!serviceId && !loadingBusinesses) {
-                        // Show error only if not loading
+                  if (!serviceId) {
                         toast.error("No service ID provided.");
                         navigate("/manage/services");
                   }
@@ -250,8 +202,8 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
       // Handles business change and category validation
       useEffect(() => {
-            if (selectedBusinessId && userBusinesses.length > 0) {
-                  const newBusiness = userBusinesses.find(
+            if (selectedBusinessId && businesses.length > 0) {
+                  const newBusiness = businesses.find(
                         (b) => b.id === selectedBusinessId
                   );
                   const newAllowedCategories =
@@ -274,7 +226,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                         );
                   }
             }
-      }, [selectedBusinessId, userBusinesses, setValue, selectedCategories]);
+      }, [selectedBusinessId, businesses, setValue, selectedCategories]);
 
       // Real-time price range validation
       useEffect(() => {
@@ -295,58 +247,20 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
             }
       }, [priceRange, setError, clearErrors, errors.priceRange]);
 
-      // Add a tag
-      const addTag = () => {
-            const trimmedTag = tagInput.trim();
-            const tagsArray = currentTags || [];
-
-            if (trimmedTag && !tagsArray.includes(trimmedTag)) {
-                  if (tagsArray.length >= 10) {
-                        toast.error("Maximum 10 tags allowed.");
-                        return;
-                  }
-                  setValue("tags", [...tagsArray, trimmedTag], {
-                        shouldValidate: true,
-                  });
-                  setTagInput("");
-            } else if (tagsArray.includes(trimmedTag)) {
-                  toast.error("Tag already added.");
-                  setTagInput("");
-            } else {
-                  setTagInput("");
-            }
+      // Handle single category selection (radio)
+      const handleCategorySelect = (category: BusinessCategory) => {
+            setValue("categories", [category], { shouldValidate: true });
       };
 
-      // Remove a tag
-      const removeTag = (tagToRemove: string) => {
-            setValue(
-                  "tags",
-                  (currentTags || []).filter((tag) => tag !== tagToRemove),
-                  { shouldValidate: true }
-            );
-      };
+      // Extract tags from description (words with # prefix)
+      const extractTagsFromDescription = (description: string): string[] => {
+            const hashtagRegex = /#(\w+)/g;
+            const matches = description.match(hashtagRegex);
+            if (!matches) return [];
 
-      // Toggle a category
-      const handleCategoryToggle = (category: BusinessCategory) => {
-            const currentCategories = watch("categories") || [];
-            const isSelected = currentCategories.includes(category);
-
-            let newCategories: BusinessCategory[];
-
-            if (isSelected) {
-                  newCategories = currentCategories.filter(
-                        (c) => c !== category
-                  );
-            } else {
-                  if (currentCategories.length >= 5) {
-                        toast.error(
-                              "You can select a maximum of 5 categories."
-                        );
-                        return;
-                  }
-                  newCategories = [...currentCategories, category];
-            }
-            setValue("categories", newCategories, { shouldValidate: true });
+            // Remove # and get unique tags, limit to 10
+            const tags = matches.map(tag => tag.slice(1)).filter((tag, index, self) => self.indexOf(tag) === index);
+            return tags.slice(0, 10);
       };
 
       // Add a specification
@@ -392,6 +306,9 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                   ? Array.from(newImageFileList)
                   : [];
 
+            // Extract tags from description
+            const extractedTags = extractTagsFromDescription(formData.description);
+
             // Create the final update object based on UpdateServiceData type
             const updateData: UpdateServiceData = {
                   businessId: formData.businessId,
@@ -399,7 +316,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                   description: formData.description,
                   specification: formData.specification,
                   categories: formData.categories,
-                  tags: formData.tags || [],
+                  tags: extractedTags,
                   priceRange: {
                         min: formData.priceRange.min,
                         ...(typeof formData.priceRange.max === "number" && {
@@ -456,98 +373,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                               onSubmit={handleSubmit(onSubmit)}
                               className="space-y-6"
                         >
-                              {/* Business Selection (USING CUSTOM SELECT DROPDOWN) */}
-                              <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                          Business{" "}
-                                          <span className="text-red-600">
-                                                *
-                                          </span>
-                                    </label>
-
-                                    <div
-                                          className={`flex items-center gap-3 px-3 py-2 border rounded-lg bg-white ${
-                                                errors.businessId
-                                                      ? "border-red-500"
-                                                      : "border-gray-300"
-                                          } focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 ${
-                                                userBusinesses.length === 0
-                                                      ? "bg-gray-100 cursor-not-allowed"
-                                                      : ""
-                                          }`}
-                                    >
-                                          <Package className="text-gray-400 w-5 h-5 flex-shrink-0" />
-                                          {loadingBusinesses ? (
-                                                <p className="text-sm text-gray-500">
-                                                      Loading businesses...
-                                                </p>
-                                          ) : userBusinesses.length === 0 ? (
-                                                <p className="text-sm text-red-500">
-                                                      No verified businesses
-                                                      available.
-                                                </p>
-                                          ) : (
-                                                <Controller
-                                                      name="businessId"
-                                                      control={control}
-                                                      render={({ field }) => (
-                                                            <CustomSelectDropdown
-                                                                  className="w-full"
-                                                                  options={
-                                                                        businessOptions
-                                                                  }
-                                                                  placeholder="Select Business..."
-                                                                  // Display value is the selected Business Name
-                                                                  value={
-                                                                        selectedBusinessName
-                                                                  }
-                                                                  onChange={(
-                                                                        text
-                                                                  ) => {
-                                                                        // Find the business ID corresponding to the selected name
-                                                                        const selectedOption =
-                                                                              businessOptions.find(
-                                                                                    (
-                                                                                          opt
-                                                                                    ) =>
-                                                                                          opt.name ===
-                                                                                          text
-                                                                              );
-                                                                        // Set the form value to the ID if matched, or clear the ID if the input is cleared
-                                                                        field.onChange(
-                                                                              selectedOption
-                                                                                    ? selectedOption.id
-                                                                                    : ""
-                                                                        );
-                                                                  }}
-                                                                  onSelect={(
-                                                                        option
-                                                                  ) => {
-                                                                        // CRITICAL: Set the form value to the business ID (option.id)
-                                                                        field.onChange(
-                                                                              option.id
-                                                                        );
-                                                                  }}
-                                                            />
-                                                      )}
-                                                />
-                                          )}
-                                    </div>
-
-                                    {userBusinesses.length === 0 &&
-                                          !loadingBusinesses && (
-                                                <p className="text-xs text-red-600 mt-1">
-                                                      You have no verified
-                                                      businesses to select.
-                                                </p>
-                                          )}
-                                    {errors.businessId && (
-                                          <p className="text-xs text-red-600 mt-1">
-                                                {errors.businessId.message}
-                                          </p>
-                                    )}
-                              </div>
-
                               {/* Status Toggles */}
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
@@ -675,6 +500,138 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     )}
                               </div>
 
+                              {/* --- Modified Image Upload Section --- */}
+                              <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                          Service Images (Up to 5 total)
+                                    </label>
+
+                                    {/* 1. Existing Images */}
+                                    {existingImageUrls.length > 0 && (
+                                          <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                                                {existingImageUrls.map(
+                                                      (url) => (
+                                                            <div
+                                                                  key={url}
+                                                                  className="relative group"
+                                                            >
+                                                                  <img
+                                                                        src={
+                                                                              url
+                                                                        }
+                                                                        alt="Existing service"
+                                                                        className="h-24 w-full object-cover rounded-md border border-gray-200"
+                                                                  />
+                                                                  <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                              removeExistingImage(
+                                                                                    url
+                                                                              )
+                                                                        }
+                                                                        className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                                        title="Remove image"
+                                                                  >
+                                                                        <X
+                                                                              size={
+                                                                                    14
+                                                                              }
+                                                                        />
+                                                                  </button>
+                                                            </div>
+                                                      )
+                                                )}
+                                          </div>
+                                    )}
+
+                                    {/* 2. New Image Upload Box */}
+                                    <div
+                                          className={`mt-4 flex justify-center px-6 py-4 border-2 rounded-lg border-dashed ${
+                                                errors.images
+                                                      ? "border-red-500"
+                                                      : "border-gray-300"
+                                          }`}
+                                    >
+                                          <div className="space-y-1 text-center">
+                                                <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
+                                                <div className="flex text-sm text-gray-600 justify-center">
+                                                      <label
+                                                            htmlFor="images"
+                                                            className="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500"
+                                                      >
+                                                            <span>
+                                                                  Upload new
+                                                                  images
+                                                            </span>
+                                                            <input
+                                                                  id="images"
+                                                                  type="file"
+                                                                  multiple
+                                                                  {...register(
+                                                                        "images"
+                                                                  )}
+                                                                  className="sr-only"
+                                                                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                                                            />
+                                                      </label>
+                                                </div>
+                                                <p className="text-xs text-gray-500">
+                                                      (Optional) PNG, JPG, WEBP
+                                                      up to 5MB each
+                                                </p>
+                                          </div>
+                                    </div>
+                                    {errors.images && (
+                                          <p className="text-xs text-red-600 mt-1">
+                                                {
+                                                      errors.images
+                                                            .message as string
+                                                }
+                                          </p>
+                                    )}
+
+                                    {/* 3. New Image Previews */}
+                                    {newImagePreviews.length > 0 && (
+                                          <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                                                {newImagePreviews.map(
+                                                      (previewUrl, index) => (
+                                                            <div
+                                                                  key={index}
+                                                                  className="relative group"
+                                                            >
+                                                                  <img
+                                                                        src={
+                                                                              previewUrl
+                                                                        }
+                                                                        alt={`New preview ${
+                                                                              index +
+                                                                              1
+                                                                        }`}
+                                                                        className="h-24 w-full object-cover rounded-md border border-gray-200"
+                                                                  />
+                                                                  <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                              removeNewImage(
+                                                                                    index
+                                                                              )
+                                                                        }
+                                                                        className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                                        title="Remove new image"
+                                                                  >
+                                                                        <X
+                                                                              size={
+                                                                                    14
+                                                                              }
+                                                                        />
+                                                                  </button>
+                                                            </div>
+                                                      )
+                                                )}
+                                          </div>
+                                    )}
+                              </div>
+
                               {/* Description */}
                               <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -686,13 +643,16 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     <textarea
                                           rows={4}
                                           {...register("description")}
-                                          placeholder="Describe your service..."
+                                          placeholder="Describe your service... Use #hashtags for tags (e.g., #design #consulting #premium)"
                                           className={`w-full px-3 py-2 border rounded-lg resize-none ${
                                                 errors.description
                                                       ? "border-red-500"
                                                       : "border-gray-300"
                                           }`}
                                     />
+                                    <p className="text-xs text-gray-500 mt-1">
+                                          Tip: Add #hashtags in your description to automatically create tags (e.g., #design #consulting)
+                                    </p>
                                     {errors.description && (
                                           <p className="text-xs text-red-600 mt-1">
                                                 {errors.description.message}
@@ -726,36 +686,27 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                 />
                                           </button>
                                     </div>
-                                    {/* --- MODIFIED SPEC EXAMPLES --- */}
                                     {showSpecExamples && (
-                                          <blockquote className="mb-3 p-3 bg-gray-50 border-l-4 border-gray-300 text-sm text-gray-600">
-                                                <p className="font-medium mb-2">
-                                                      E.g., for a Design
-                                                      Service:
+                                          <div className="mb-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                                                <p className="text-sm font-semibold text-blue-900 mb-3">
+                                                      Example for a Design Service:
                                                 </p>
-                                                <ul className="list-disc list-inside space-y-1">
-                                                      <li>
-                                                            <span className="font-semibold">
-                                                                  Deliverables:
-                                                            </span>{" "}
-                                                            Logo, Brand Guide
-                                                      </li>
-                                                      <li>
-                                                            <span className="font-semibold">
-                                                                  Revisions:
-                                                            </span>{" "}
-                                                            3 Rounds
-                                                      </li>
-                                                      <li>
-                                                            <span className="font-semibold">
-                                                                  Timeline:
-                                                            </span>{" "}
-                                                            5-7 Business Days
-                                                      </li>
-                                                </ul>
-                                          </blockquote>
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                                                      <div className="flex items-start gap-2">
+                                                            <span className="font-medium text-gray-700 min-w-[100px]">Deliverables:</span>
+                                                            <span className="text-gray-600">Logo, Brand Guide</span>
+                                                      </div>
+                                                      <div className="flex items-start gap-2">
+                                                            <span className="font-medium text-gray-700 min-w-[100px]">Revisions:</span>
+                                                            <span className="text-gray-600">3 Rounds</span>
+                                                      </div>
+                                                      <div className="flex items-start gap-2">
+                                                            <span className="font-medium text-gray-700 min-w-[100px]">Timeline:</span>
+                                                            <span className="text-gray-600">5-7 Business Days</span>
+                                                      </div>
+                                                </div>
+                                          </div>
                                     )}
-                                    {/* --- END MODIFIED SPEC --- */}
                                     <div className="space-y-3">
                                           {fields.map((field, index) => (
                                                 <div
@@ -889,19 +840,29 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                                                               category
                                                                         }
                                                                         onClick={() =>
-                                                                              handleCategoryToggle(
+                                                                              handleCategorySelect(
                                                                                     category
                                                                               )
                                                                         }
-                                                                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                                                                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border-2 ${
                                                                               isSelected
-                                                                                    ? "bg-blue-600 text-white"
-                                                                                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                                                                    ? "bg-blue-600 text-white border-blue-600"
+                                                                                    : "bg-white text-gray-700 border-gray-300 hover:border-blue-400 hover:bg-blue-50"
                                                                         }`}
                                                                   >
-                                                                        {getBusinessCategoryLabel(
-                                                                              category
-                                                                        )}
+                                                                        <span className="flex items-center gap-2">
+                                                                              {isSelected && (
+                                                                                    <span className="w-4 h-4 rounded-full bg-white flex items-center justify-center">
+                                                                                          <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+                                                                                    </span>
+                                                                              )}
+                                                                              {!isSelected && (
+                                                                                    <span className="w-4 h-4 rounded-full border-2 border-gray-400"></span>
+                                                                              )}
+                                                                              {getBusinessCategoryLabel(
+                                                                                    category
+                                                                              )}
+                                                                        </span>
                                                                   </button>
                                                             );
                                                       }
@@ -916,86 +877,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     {errors.categories && (
                                           <p className="text-xs text-red-600 mt-1">
                                                 {errors.categories.message}
-                                          </p>
-                                    )}
-                              </div>
-
-                              {/* Tags section */}
-                              <div>
-                                    <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
-                                          Tags (Up to 10)
-                                          <span
-                                                className="text-gray-400 cursor-help"
-                                                title="Tags help customers find your service."
-                                          >
-                                                <Info size={14} />
-                                          </span>
-                                    </label>
-                                    <div className="flex gap-2 items-center py-2.5 md:py-3 px-3 md:px-4 bg-white border border-gray-300 rounded-lg focus-within:border-blue-500">
-                                          <Tag className="text-gray-600 text-base md:text-lg flex-shrink-0" />
-                                          <input
-                                                type="text"
-                                                placeholder="e.g., design"
-                                                value={tagInput}
-                                                onChange={(e) =>
-                                                      setTagInput(
-                                                            e.target.value
-                                                      )
-                                                }
-                                                onKeyPress={(e) => {
-                                                      if (e.key === "Enter") {
-                                                            e.preventDefault();
-                                                            addTag();
-                                                      }
-                                                }}
-                                                className="flex-1 border-0 outline-none text-sm md:text-base placeholder:text-gray-400"
-                                          />
-                                          <button
-                                                type="button"
-                                                onClick={addTag}
-                                                className="py-1.5 px-3 md:px-4 border-0 rounded-md font-medium text-xs md:text-sm cursor-pointer transition-colors flex-shrink-0 bg-blue-600 text-white hover:bg-blue-700"
-                                          >
-                                                Add
-                                          </button>
-                                    </div>
-                                    {currentTags && currentTags.length > 0 && (
-                                          <div className="flex flex-wrap gap-2 mt-2">
-                                                {(currentTags || []).map(
-                                                      (tag) => (
-                                                            <span
-                                                                  key={
-                                                                        tag ||
-                                                                        Math.random().toString()
-                                                                  }
-                                                                  className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-full text-[13px] font-medium bg-blue-100 text-blue-800"
-                                                            >
-                                                                  {tag}
-                                                                  <button
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                              removeTag(
-                                                                                    tag
-                                                                              )
-                                                                        }
-                                                                        className="bg-transparent border-0 text-current cursor-pointer p-0 flex items-center justify-center transition-opacity hover:opacity-70"
-                                                                  >
-                                                                        <X
-                                                                              size={
-                                                                                    14
-                                                                              }
-                                                                        />
-                                                                  </button>
-                                                            </span>
-                                                      )
-                                                )}
-                                          </div>
-                                    )}
-                                    {errors.tags && (
-                                          <p className="text-xs text-red-600 mt-1">
-                                                {typeof errors.tags.message ===
-                                                "string"
-                                                      ? errors.tags.message
-                                                      : ""}
                                           </p>
                                     )}
                               </div>
@@ -1065,139 +946,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                           )}
                                     </div>
                               </div>
-
-                              {/* --- Modified Image Upload Section --- */}
-                              <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                          Service Images (Up to 5 total)
-                                    </label>
-
-                                    {/* 1. Existing Images */}
-                                    {existingImageUrls.length > 0 && (
-                                          <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
-                                                {existingImageUrls.map(
-                                                      (url) => (
-                                                            <div
-                                                                  key={url}
-                                                                  className="relative group"
-                                                            >
-                                                                  <img
-                                                                        src={
-                                                                              url
-                                                                        }
-                                                                        alt="Existing service"
-                                                                        className="h-24 w-full object-cover rounded-md border border-gray-200"
-                                                                  />
-                                                                  <button
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                              removeExistingImage(
-                                                                                    url
-                                                                              )
-                                                                        }
-                                                                        className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                                                                        title="Remove image"
-                                                                  >
-                                                                        <X
-                                                                              size={
-                                                                                    14
-                                                                              }
-                                                                        />
-                                                                  </button>
-                                                            </div>
-                                                      )
-                                                )}
-                                          </div>
-                                    )}
-
-                                    {/* 2. New Image Upload Box */}
-                                    <div
-                                          className={`mt-4 flex justify-center px-6 pt-5 pb-6 border-2 rounded-lg border-dashed ${
-                                                errors.images
-                                                      ? "border-red-500"
-                                                      : "border-gray-300"
-                                          }`}
-                                    >
-                                          <div className="space-y-1 text-center">
-                                                <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
-                                                <div className="flex text-sm text-gray-600 justify-center">
-                                                      <label
-                                                            htmlFor="images"
-                                                            className="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500"
-                                                      >
-                                                            <span>
-                                                                  Upload new
-                                                                  images
-                                                            </span>
-                                                            <input
-                                                                  id="images"
-                                                                  type="file"
-                                                                  multiple
-                                                                  {...register(
-                                                                        "images"
-                                                                  )}
-                                                                  className="sr-only"
-                                                                  accept="image/png, image/jpeg, image/jpg, image/webp"
-                                                            />
-                                                      </label>
-                                                </div>
-                                                <p className="text-xs text-gray-500">
-                                                      (Optional) PNG, JPG, WEBP
-                                                      up to 5MB each
-                                                </p>
-                                          </div>
-                                    </div>
-                                    {errors.images && (
-                                          <p className="text-xs text-red-600 mt-1">
-                                                {
-                                                      errors.images
-                                                            .message as string
-                                                }
-                                          </p>
-                                    )}
-
-                                    {/* 3. New Image Previews */}
-                                    {newImagePreviews.length > 0 && (
-                                          <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
-                                                {newImagePreviews.map(
-                                                      (previewUrl, index) => (
-                                                            <div
-                                                                  key={index}
-                                                                  className="relative group"
-                                                            >
-                                                                  <img
-                                                                        src={
-                                                                              previewUrl
-                                                                        }
-                                                                        alt={`New preview ${
-                                                                              index +
-                                                                              1
-                                                                        }`}
-                                                                        className="h-24 w-full object-cover rounded-md border border-gray-200"
-                                                                  />
-                                                                  <button
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                              removeNewImage(
-                                                                                    index
-                                                                              )
-                                                                        }
-                                                                        className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                                                                        title="Remove new image"
-                                                                  >
-                                                                        <X
-                                                                              size={
-                                                                                    14
-                                                                              }
-                                                                        />
-                                                                  </button>
-                                                            </div>
-                                                      )
-                                                )}
-                                          </div>
-                                    )}
-                              </div>
-                              {/* --- End of Image Section --- */}
 
                               {/* Submit */}
                               <div className="pt-4">
