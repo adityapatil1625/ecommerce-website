@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Search, ShieldCheck, ShieldAlert, X, MoreVertical, Eye, Lock, Users, Briefcase, UserCheck } from 'lucide-react';
+import { Search, ShieldCheck, ShieldAlert, X, MoreVertical, Eye, Lock, Users, Briefcase, UserCheck, Trash2 } from 'lucide-react';
 import { User } from '@/types/user';
 import { UserRole, VerificationType, getRoleBadgeColor } from '@/types/enums';
-import { getUsers, updateUserRole, verifyUser, toggleUserVerified } from '@services/firebase/firestore';
+import { getUsers, updateUserRole, verifyUser, toggleUserVerified, deleteUser } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
 import toast from 'react-hot-toast';
 
@@ -15,6 +15,7 @@ const UserCard = ({
   onViewDetails,
   onRoleChange,
   onVerifyToggle,
+  onDelete,
 }: {
   user: User;
   currentUserId?: string;
@@ -23,6 +24,7 @@ const UserCard = ({
   onViewDetails: () => void;
   onRoleChange: (newRole: UserRole) => void;
   onVerifyToggle: () => void;
+  onDelete: () => void;
 }) => {
   const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
 
@@ -102,6 +104,19 @@ const UserCard = ({
                       Verify User
                     </>
                   )}
+                </button>
+                <div className="border-t border-gray-100 my-1" />
+                <button
+                  onClick={onDelete}
+                  disabled={user.uid === currentUserId}
+                  className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
+                    user.uid === currentUserId
+                      ? 'text-gray-400 cursor-not-allowed'
+                      : 'text-red-600 hover:bg-red-50'
+                  }`}
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete User
                 </button>
               </div>
             </div>
@@ -209,6 +224,21 @@ const UsersManagement = () => {
     } catch (error) {
       console.error('Error toggling verified status:', error);
       toast.error(error instanceof Error ? error.message : 'Failed to update verified status');
+    }
+  };
+
+  const handleDeleteUser = async (userId: string, userName: string) => {
+    if (!currentUser) return;
+
+    if (!confirm(`Are you sure you want to delete "${userName}"? This action cannot be undone.`)) return;
+
+    try {
+      await deleteUser(userId, currentUser.uid);
+      toast.success(`Successfully deleted ${userName}`);
+      fetchUsers();
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to delete user');
     }
   };
 
@@ -376,6 +406,10 @@ const UsersManagement = () => {
                     handleVerifyUser(user.uid, user.isVerified, user.name);
                     setOpenMenuUserId(null);
                   }}
+                  onDelete={() => {
+                    handleDeleteUser(user.uid, user.name);
+                    setOpenMenuUserId(null);
+                  }}
                 />
               ))}
             </div>
@@ -511,6 +545,22 @@ const UsersManagement = () => {
                                         Verify User
                                       </>
                                     )}
+                                  </button>
+                                  <div className="border-t border-gray-100 my-1" />
+                                  <button
+                                    onClick={() => {
+                                      handleDeleteUser(user.uid, user.name);
+                                      setOpenMenuUserId(null);
+                                    }}
+                                    disabled={user.uid === currentUser?.uid}
+                                    className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
+                                      user.uid === currentUser?.uid
+                                        ? 'text-gray-400 cursor-not-allowed'
+                                        : 'text-red-600 hover:bg-red-50'
+                                    }`}
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                    Delete User
                                   </button>
                                 </div>
                               </div>

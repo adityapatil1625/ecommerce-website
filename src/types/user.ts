@@ -30,6 +30,10 @@ export interface User {
   emailNotifications: boolean;
   pushNotifications: boolean;
 
+  // Activity Stats (optional)
+  totalPosts?: number;
+  totalListings?: number;
+
   // Metadata
   createdAt: Timestamp;
   lastActive: Timestamp;

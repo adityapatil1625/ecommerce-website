@@ -103,6 +103,20 @@ export const updateLastActive = async (uid: string): Promise<void> => {
   });
 };
 
+export const deleteUser = async (uid: string, adminUid: string): Promise<void> => {
+  if (!adminUid) {
+    throw new Error("Admin user ID is required to delete a user");
+  }
+
+  // Prevent admin from deleting themselves
+  if (uid === adminUid) {
+    throw new Error("You cannot delete your own account");
+  }
+
+  const userRef = doc(db, "users", uid);
+  await deleteDoc(userRef);
+};
+
 // ========== POST OPERATIONS ==========
 
 export const createPost = async (
