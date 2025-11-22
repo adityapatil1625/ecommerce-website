@@ -439,8 +439,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       {/* Media Carousel */}
       {feed.media && feed.media.length > 0 && (
         <div className="my-4">
-          <div className="relative w-full h-[320px] md:h-[450px] bg-black flex items-center justify-center overflow-hidden">
-
+          <div className="relative w-full h-[260px] md:h-[450px] bg-black flex items-center justify-center overflow-hidden">
             {feed.media[currentImageIndex].type === 'image' ? (
               <img
                 src={feed.media[currentImageIndex].url}

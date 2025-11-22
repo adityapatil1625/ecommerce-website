@@ -619,11 +619,6 @@
   z-index: 10;
   transform: translate(0, 0);
 
-  @include respond-to('mobile') {
-    top: -1px;
-    right: -1px;
-  }
-
   .feedCard.event & {
     display: flex;
     align-items: center;
@@ -1141,17 +1136,6 @@
         width: 12px;
         height: 12px;
       }
-    }
-  }
-
-  .categoryBadge {
-    top: $spacing-sm;
-    right: $spacing-sm;
-    padding: $spacing-xs;
-
-    .categoryIcon {
-      width: 16px;
-      height: 16px;
     }
   }
 }
