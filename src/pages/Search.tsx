@@ -49,7 +49,6 @@ const Search = () => {
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
       likes: post.likes,
-      comments: 0,
       shares: post.shares,
       isVerified: post.isOfficial,
       isPinned: post.isPinned,

@@ -6,32 +6,6 @@ A comprehensive social media platform with integrated marketplace for the Humnab
 
 ---
 
-## 📊 Core Features
-
-### 1. **User Features**
-- ✅ Google Sign-In + Phone Authentication
-- ✅ User profiles (public/private toggle for contact info)
-- ✅ Post creation (text + up to 4 images)
-- ✅ Marketplace listings (products, services, local goods)
-- ✅ Follow villages/users
-- ✅ Like, share, report posts
-- ✅ Feed with algorithm-based + latest sorting
-- ✅ Email notifications (with subscribe/unsubscribe)
-
-### 2. **Admin Features**
-- ✅ Content moderation (approve/reject posts)
-- ✅ Create official Events & Announcements
-- ✅ Pin/unpin posts
-- ✅ User analytics dashboard
-- ✅ Delete inappropriate content
-- ✅ Manage admin roles
-
-### 3. **Content Categories**
-- **Feed (Social)**: User posts, Events, Announcements
-- **Marketplace (Separate)**: Product listings, Services, Local goods
-
----
-
 ## 🗄️ Firestore Database Schema
 
 ### Collections Structure
@@ -455,236 +429,51 @@ src/
 
 ---
 
-## 🧮 Feed Algorithm (Scoring System)
-
-```typescript
-// feedAlgorithm.ts
-interface PostScore {
-  postId: string;
-  score: number;
-  createdAt: Date;
-}
-
-function calculatePostScore(post: Post): number {
-  const now = Date.now();
-  const ageInHours = (now - post.createdAt.getTime()) / (1000 * 60 * 60);
-
-  // Recency decay (exponential)
-  const recencyScore = Math.exp(-ageInHours / 24); // Decays over 24 hours
-
-  // Engagement score
-  const engagementScore = (
-    post.likes * 1.0 +
-    post.shares * 2.0 +  // Shares worth more
-    post.comments * 1.5
-  );
-
-  // Official content boost
-  const officialBoost = post.isOfficial ? 1.5 : 1.0;
-
-  // Pinned posts always on top
-  const pinnedBoost = post.isPinned ? 1000 : 0;
-
-  // Village relevance (if user follows this village)
-  const villageBoost = userFollowsVillage(post.village) ? 1.2 : 1.0;
-
-  return (
-    pinnedBoost +
-    (recencyScore * 100 + engagementScore) * officialBoost * villageBoost
-  );
-}
-```
-
----
-
-## 📧 Email Notification System
-
-### Cloud Function: `sendEmailNotification`
-
-```typescript
-// functions/src/notifications.ts
-import * as functions from 'firebase-functions';
-import * as nodemailer from 'nodemailer';
-import * as admin from 'firebase-admin';
-
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: functions.config().email.user,
-    pass: functions.config().email.password,
-  },
-});
-
-export const onPostApproved = functions.firestore
-  .document('posts/{postId}')
-  .onUpdate(async (change, context) => {
-    const before = change.before.data();
-    const after = change.after.data();
-
-    // Only send email if status changed from pending to approved
-    if (before.status === 'pending' && after.status === 'approved') {
-      const user = await admin.firestore().collection('users').doc(after.authorId).get();
-      const userData = user.data();
-
-      if (userData && userData.emailNotifications && userData.email) {
-        await transporter.sendMail({
-          from: '"Humnabad Community" <noreply@humnabad.com>',
-          to: userData.email,
-          subject: 'Your post has been approved! 🎉',
-          html: `
-            <h2>Great news!</h2>
-            <p>Your post "${after.content.substring(0, 50)}..." has been approved and is now live.</p>
-            <a href="https://humnabad.com/post/${context.params.postId}">View your post</a>
-            <br><br>
-            <small><a href="https://humnabad.com/settings/notifications">Unsubscribe</a></small>
-          `,
-        });
-      }
-    }
-  });
-```
-
----
-
-## 🖼️ Image Compression (Client-Side)
-
-```typescript
-// services/imageCompression.ts
-import imageCompression from 'browser-image-compression';
-
-export async function compressImage(file: File): Promise<File> {
-  const options = {
-    maxSizeMB: 1,              // Max file size 1MB
-    maxWidthOrHeight: 1920,    // Max dimension
-    useWebWorker: true,
-    fileType: 'image/jpeg',    // Convert to JPEG
-    initialQuality: 0.8,       // 80% quality (lossless)
-  };
-
-  try {
-    const compressedFile = await imageCompression(file, options);
-    return compressedFile;
-  } catch (error) {
-    console.error('Compression failed:', error);
-    return file; // Return original if compression fails
-  }
-}
-
-export async function compressMultipleImages(files: File[]): Promise<File[]> {
-  return Promise.all(files.map(file => compressImage(file)));
-}
-```
-
----
-
 ## 📱 Marketplace Categories
 
 ```typescript
 // data/marketplaceCategories.ts
 export const marketplaceCategories = {
   products: {
-    label: { en: 'Products', kn: 'ಉತ್ಪನ್ನಗಳು' },
+    label: { en: "Products", kn: "ಉತ್ಪನ್ನಗಳು" },
     subcategories: [
-      'Electronics',
-      'Clothing & Fashion',
-      'Home & Furniture',
-      'Books & Stationery',
-      'Sports & Fitness',
-      'Toys & Games',
-      'Other',
+      "Electronics",
+      "Clothing & Fashion",
+      "Home & Furniture",
+      "Books & Stationery",
+      "Sports & Fitness",
+      "Toys & Games",
+      "Other",
     ],
   },
   services: {
-    label: { en: 'Services', kn: 'ಸೇವೆಗಳು' },
+    label: { en: "Services", kn: "ಸೇವೆಗಳು" },
     subcategories: [
-      'Home Repair',
-      'Education & Tutoring',
-      'Beauty & Wellness',
-      'Transportation',
-      'Event Services',
-      'Professional Services',
-      'Other',
+      "Home Repair",
+      "Education & Tutoring",
+      "Beauty & Wellness",
+      "Transportation",
+      "Event Services",
+      "Professional Services",
+      "Other",
     ],
   },
-  'local-goods': {
-    label: { en: 'Local Goods', kn: 'ಸ್ಥಳೀಯ ವಸ್ತುಗಳು' },
+  "local-goods": {
+    label: { en: "Local Goods", kn: "ಸ್ಥಳೀಯ ವಸ್ತುಗಳು" },
     subcategories: [
-      'Fresh Produce',
-      'Dairy & Eggs',
-      'Handmade Crafts',
-      'Plants & Seeds',
-      'Traditional Items',
-      'Other',
+      "Fresh Produce",
+      "Dairy & Eggs",
+      "Handmade Crafts",
+      "Plants & Seeds",
+      "Traditional Items",
+      "Other",
     ],
   },
   other: {
-    label: { en: 'Other', kn: 'ಇತರೆ' },
-    subcategories: ['Miscellaneous'],
+    label: { en: "Other", kn: "ಇತರೆ" },
+    subcategories: ["Miscellaneous"],
   },
 };
-```
-
----
-
-## 🎯 Implementation Phases
-
-### **Phase 1: Foundation (Week 1-2)**
-- ✅ Firebase setup (Auth, Firestore, Storage)
-- ✅ Google + Phone authentication
-- ✅ User registration & profile
-- ✅ Basic feed display
-- ✅ Post creation with image upload
-
-### **Phase 2: Core Features (Week 3-4)**
-- ✅ Content moderation system
-- ✅ Feed algorithm implementation
-- ✅ Like, share, follow functionality
-- ✅ Infinite scroll
-- ✅ Report post feature
-
-### **Phase 3: Marketplace (Week 5-6)**
-- ✅ Marketplace UI (separate tab)
-- ✅ Listing creation with categories
-- ✅ Contact seller (phone reveal)
-- ✅ Marketplace moderation
-- ✅ Search & filter listings
-
-### **Phase 4: Admin Panel (Week 7)**
-- ✅ Admin dashboard layout
-- ✅ Analytics charts
-- ✅ Moderation queue
-- ✅ User management
-- ✅ Create events/announcements
-
-### **Phase 5: Notifications & Polish (Week 8)**
-- ✅ Email notifications setup
-- ✅ In-app notifications
-- ✅ Image compression
-- ✅ Performance optimization
-- ✅ Testing & bug fixes
-
-### **Phase 6: Launch (Week 9)**
-- ✅ Production Firebase project
-- ✅ Security rules deployment
-- ✅ Domain setup
-- ✅ Go live! 🚀
-
----
-
-## 📦 Additional Dependencies Needed
-
-```json
-{
-  "dependencies": {
-    "@tanstack/react-query": "^5.0.0",      // Data fetching
-    "browser-image-compression": "^2.0.2",   // Image compression
-    "chart.js": "^4.4.0",                    // Analytics charts
-    "react-chartjs-2": "^5.2.0",            // React wrapper for Chart.js
-    "react-hot-toast": "^2.4.1",            // Toast notifications
-    "date-fns": "^3.0.0",                   // Date formatting
-    "react-infinite-scroll-component": "^6.1.0"  // Infinite scroll
-  }
-}
 ```
 
 ---
@@ -709,7 +498,3 @@ VITE_APP_URL=https://humnabad.com
 VITE_MAX_IMAGE_SIZE=5242880  # 5MB
 VITE_MAX_IMAGES_PER_POST=4
 ```
-
----
-
-This architecture is production-ready and scalable. Ready to start implementation?

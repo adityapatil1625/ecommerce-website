@@ -26,24 +26,14 @@ export interface EventDetails {
   startDate: Timestamp;
   endDate: Timestamp;
   organizer?: FeedAuthor; // Optional, defaults to post author
-  venue?: string;
+  venue?: string | null;
   rsvpGoing: number;
   rsvpInterested: number;
-  // Future scalability
-  capacity?: number;
-  isRecurring?: boolean;
-  recurringPattern?: string;
-  ticketUrl?: string;
-  registrationRequired?: boolean;
 }
 
 // Announcement-specific fields
 export interface AnnouncementDetails {
   expiryDate?: Timestamp;
-  // Future scalability
-  priority?: 'normal' | 'important' | 'urgent';
-  targetAudience?: string[];
-  isRead?: boolean;
 }
 
 export interface FeedPost {
@@ -59,7 +49,6 @@ export interface FeedPost {
   createdAt: Timestamp;
   updatedAt?: Timestamp;
   likes: number;
-  comments: number;
   shares: number; // Total share count (like likes)
   isVerified?: boolean; // For official announcements
   isPinned?: boolean;
@@ -67,15 +56,6 @@ export interface FeedPost {
   // Category-specific details
   eventDetails?: EventDetails;
   announcementDetails?: AnnouncementDetails;
-}
-
-export interface FeedComment {
-  id: string;
-  feedId: string;
-  author: FeedAuthor;
-  content: string;
-  createdAt: Timestamp;
-  likes: number;
 }
 
 export interface FeedLike {
