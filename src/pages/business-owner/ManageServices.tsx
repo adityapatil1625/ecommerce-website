@@ -891,13 +891,15 @@ const ManageServices = () => {
                                                 {/* Main Row */}
                                                 <tr className="hover:bg-gray-50 transition-colors">
                                                       <td className="px-4 py-3">
-                                                            <div className="flex items-center gap-3">
-                                                                  <span className="font-medium text-sm text-gray-900">
-                                                                        {
-                                                                              service.name
-                                                                        }
-                                                                  </span>
-                                                            </div>
+                                                            <button
+                                                                  onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        toggleRow(service.id);
+                                                                  }}
+                                                                  className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
+                                                            >
+                                                                  {service.name}
+                                                            </button>
                                                       </td>
                                                       <td className="px-4 py-3 text-sm text-gray-600">
                                                             {
