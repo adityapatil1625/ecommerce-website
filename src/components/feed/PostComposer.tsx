@@ -57,7 +57,7 @@ const MediaSwitchConfirmDialog: React.FC<MediaSwitchConfirmProps> = ({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onCancel} />
+      <div className="absolute inset-0 bg-black/25" onClick={onCancel} />
       <div
         className="relative bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full animate-in zoom-in-95 duration-200"
         role="alertdialog"
@@ -153,7 +153,7 @@ const DiscardConfirmDialog: React.FC<DiscardConfirmProps> = ({ isOpen, onDiscard
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onKeepEditing} />
+      <div className="absolute inset-0 bg-black/25" onClick={onKeepEditing} />
       <div
         className="relative bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full animate-in zoom-in-95 duration-200"
         role="alertdialog"
@@ -222,11 +222,18 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
   const objectUrlsRef = useRef<string[]>([]);
+  const previousOverflowRef = useRef<string>('');
 
   // Helper: clean up created object URLs
   const revokeObjectURLs = useCallback(() => {
     objectUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
     objectUrlsRef.current = [];
+  }, []);
+
+  // Helper: reset body overflow to allow scrolling
+  const resetBodyOverflow = useCallback(() => {
+    document.body.style.overflow = '';
+    document.body.style.removeProperty('overflow');
   }, []);
 
   // Check if form has unsaved changes
@@ -253,6 +260,14 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     const firstName = user.name.split(' ')[0];
     return firstName;
   };
+
+  // Cleanup overflow on component unmount (handles navigation away)
+  useEffect(() => {
+    return () => {
+      // Always reset overflow when component unmounts
+      resetBodyOverflow();
+    };
+  }, [resetBodyOverflow]);
 
   // Focus trap & keyboard handling
   useEffect(() => {
@@ -299,12 +314,18 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       textareaRef.current?.focus();
     }, 50);
 
-    const previousOverflow = document.body.style.overflow;
+    // Store and set overflow
+    previousOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      // Reset overflow when closing modal
+      if (previousOverflowRef.current) {
+        document.body.style.overflow = previousOverflowRef.current;
+      } else {
+        resetBodyOverflow();
+      }
       previousActiveElementRef.current?.focus();
     };
   }, [isOpen, showDiscardConfirm, showEmojiPicker, showLocationPicker]); // eslint-disable-line
@@ -320,6 +341,9 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   // Reset form when modal closes
   useEffect(() => {
     if (!isOpen) {
+      // Ensure overflow is reset when modal closes
+      resetBodyOverflow();
+
       revokeObjectURLs();
       setContent('');
       setTitle('');
@@ -336,7 +360,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       setLocationIconAnimate(false);
       closeAllPickers();
     }
-  }, [isOpen, revokeObjectURLs]);
+  }, [isOpen, revokeObjectURLs, resetBodyOverflow]);
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -365,6 +389,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   const handleDiscard = () => {
     setShowDiscardConfirm(false);
     revokeObjectURLs();
+    // Ensure overflow is reset before closing
+    resetBodyOverflow();
     onClose();
   };
 
@@ -690,6 +716,9 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
       revokeObjectURLs();
 
+      // Ensure overflow is reset before closing
+      resetBodyOverflow();
+
       onClose();
       onPostCreated?.();
     } catch (error: unknown) {
@@ -724,7 +753,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 z-50 transition-opacity duration-200"
+        className="fixed inset-0 bg-black/25 z-50 transition-opacity duration-200"
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) handleCloseAttempt();
         }}
