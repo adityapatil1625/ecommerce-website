@@ -614,7 +614,6 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     } else {
       setContent(content + emoji);
     }
-    setShowEmojiPicker(false);
   };
 
 
@@ -1011,8 +1010,15 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                     </button>
                     {showEmojiPicker && (
                       <div className="absolute bottom-full right-0 mb-2 w-64 h-40 bg-white border border-gray-200 rounded-lg shadow-xl z-30 transition-all duration-200 flex flex-col">
-                        <div className="p-2 border-b bg-white rounded-t-lg flex-shrink-0">
+                        <div className="p-2 border-b bg-white rounded-t-lg flex-shrink-0 flex items-center justify-between">
                           <p className="text-sm font-medium text-gray-900">{t('composer.insertEmoji')}</p>
+                          <button
+                            onClick={() => setShowEmojiPicker(false)}
+                            className="p-1 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                            aria-label={t('common.close') || 'Close'}
+                          >
+                            <X className="h-4 w-4 text-gray-600" />
+                          </button>
                         </div>
                         <div className="overflow-y-auto flex-1 p-2">
                           <div className="grid grid-cols-8 gap-1">
