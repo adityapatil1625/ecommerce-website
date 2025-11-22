@@ -472,22 +472,21 @@ const UsersManagement = () => {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 relative">
                         <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                          <div className="relative">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setOpenMenuUserId(openMenuUserId === user.uid ? null : user.uid);
-                              }}
-                              className="p-1.5 rounded-md hover:bg-gray-100 transition-colors"
-                              title="More actions"
-                            >
-                              <MoreVertical className="w-4 h-4 text-gray-600" />
-                            </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenMenuUserId(openMenuUserId === user.uid ? null : user.uid);
+                            }}
+                            className="p-1.5 rounded-md hover:bg-gray-100 transition-colors"
+                            title="More actions"
+                          >
+                            <MoreVertical className="w-4 h-4 text-gray-600" />
+                          </button>
 
-                            {openMenuUserId === user.uid && (
-                              <div className="absolute right-0 mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+                          {openMenuUserId === user.uid && (
+                            <div className="absolute right-4 top-full mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
                                 <div className="py-1">
                                   <button
                                     onClick={() => {
@@ -565,7 +564,6 @@ const UsersManagement = () => {
                                 </div>
                               </div>
                             )}
-                          </div>
                         </div>
                       </td>
                     </tr>
