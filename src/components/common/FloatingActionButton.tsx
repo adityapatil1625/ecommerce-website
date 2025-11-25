@@ -4,9 +4,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import LoginModal from '@components/auth/LoginModal';
+import RegistrationModal from '@components/auth/RegistrationModal';
 import styles from './FloatingActionButton.module.scss';
 import { PostType, postTypeToParam, getPostTypeTranslationKey } from '@/types/enums';
-
 
 const FloatingActionButton = () => {
   const { t } = useTranslation();
@@ -15,11 +15,12 @@ const FloatingActionButton = () => {
   const { isAuthenticated, loading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMerging, setIsMerging] = useState(false);
-  const [showLoginModal, setShowLoginModal] = useState(false);
   const [pendingPostType, setPendingPostType] = useState<PostType | null>(null);
   const fabRef = useRef<HTMLDivElement>(null);
 
-  // Show FAB only on specific routes: '/', '/marketplace', '/about' (why page), '/create-post', '/profile', and '/post/:id'
+  const [modalView, setModalView] = useState<"none" | "login" | "register">("none");
+
+  // Show FAB only on specific routes: '/', '/marketplace', '/about', '/create-post', '/profile', and '/post/:id'
   const allowedRoutes = ['/', '/marketplace', '/about', '/create-post', '/profile'];
   const isAllowedRoute = allowedRoutes.some(route => {
     if (route === '/marketplace') {
@@ -45,7 +46,7 @@ const FloatingActionButton = () => {
     };
   }, [isMenuOpen]);
 
-  if(loading) return null;
+  if (loading) return null;
 
   if (!isAllowedRoute) return null;
 
@@ -59,7 +60,7 @@ const FloatingActionButton = () => {
       if (!isAuthenticated) {
         // Show login modal instead of navigating away
         setPendingPostType(postType);
-        setShowLoginModal(true);
+        setModalView('login');
       } else {
         // Stay on current page and open composer with postType param
         const currentPath = location.pathname;
@@ -73,7 +74,7 @@ const FloatingActionButton = () => {
   };
 
   const handleLoginSuccess = () => {
-    setShowLoginModal(false);
+    setModalView('none');
     if (pendingPostType) {
       // Stay on current page and open composer
       const currentPath = location.pathname;
@@ -85,7 +86,7 @@ const FloatingActionButton = () => {
   };
 
   const handleLoginClose = () => {
-    setShowLoginModal(false);
+    setModalView('none');
     setPendingPostType(null);
   };
 
@@ -145,9 +146,8 @@ const FloatingActionButton = () => {
 
         {/* Main FAB */}
         <button
-          className={`fixed bottom-6 right-6 w-[60px] h-[60px] rounded-full bg-gradient-to-br from-blue-900 to-blue-800 text-white border-0 cursor-pointer flex items-center justify-center shadow-lg z-[999] transition-all duration-300 hover:scale-110 active:scale-95 max-md:w-[52px] max-md:h-[52px] max-md:bottom-[76px] max-md:right-4 ${
-            isMenuOpen ? 'rotate-180' : ''
-          }`}
+          className={`fixed bottom-6 right-6 w-[60px] h-[60px] rounded-full bg-gradient-to-br from-blue-900 to-blue-800 text-white border-0 cursor-pointer flex items-center justify-center shadow-lg z-[999] transition-all duration-300 hover:scale-110 active:scale-95 max-md:w-[52px] max-md:h-[52px] max-md:bottom-[76px] max-md:right-4 ${isMenuOpen ? 'rotate-180' : ''
+            }`}
           onClick={handleMainClick}
           aria-label={t('nav.createPost')}
           title={t('nav.createPost')}
@@ -160,11 +160,23 @@ const FloatingActionButton = () => {
         </button>
       </div>
 
-      {/* Login Modal */}
+      {/* Modals */}
       <LoginModal
-        isOpen={showLoginModal}
+        isOpen={modalView === "login"}
         onClose={handleLoginClose}
         onSuccess={handleLoginSuccess}
+        openRegistrationModal={() => {
+          setModalView("register");
+        }}
+      />
+
+      <RegistrationModal
+        isOpen={modalView === "register"}
+        onClose={() => setModalView("none")}
+        onSuccess={() => setModalView("none")}
+        openLoginModal={() => {
+          setModalView("login");
+        }}
       />
     </>
   );

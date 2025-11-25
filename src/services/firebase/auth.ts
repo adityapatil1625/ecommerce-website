@@ -7,8 +7,9 @@ import {
   signOut as firebaseSignOut,
   User as FirebaseUser,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { auth, db } from '@config/firebase';
+import { UserRole, UserStatus, VerificationType } from '@/types/enums';
 
 // Google Sign-In
 export const signInWithGoogle = async (): Promise<FirebaseUser> => {
@@ -25,17 +26,69 @@ export const signInWithGoogle = async (): Promise<FirebaseUser> => {
     const userDoc = await getDoc(doc(db, 'users', user.uid));
 
     if (!userDoc.exists()) {
-      // Create new user profile
+      // Create new user profile with all required fields
       const newUser = {
         uid: user.uid,
         name: user.displayName || 'User',
-        phoneNumber: user.phoneNumber || '',
-        photoURL: user.photoURL || '',
+        email: user.email || null,
+        phoneNumber: user.phoneNumber || null,
+        photoURL: user.photoURL || null,
         location: '',
+        bio: null,
+        gender: null,
+        dateOfBirth: null,
+        isPrivate: false,
         isAdmin: false,
-        createdAt: new Date(),
+        role: UserRole.USER, // Default role
+        status: UserStatus.ACTIVE,
+        isVerified: true, // Google accounts are considered verified
+        verificationType: VerificationType.EMAIL, // Verified via Google/Email
+        verifiedAt: Timestamp.now(),
+        verifiedBy: null,
+        emailNotifications: true,
+        pushNotifications: true,
+        createdAt: serverTimestamp(),
+        lastActive: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       };
       await setDoc(doc(db, 'users', user.uid), newUser);
+    } else {
+      // Update existing user document if email is missing
+      const userData = userDoc.data();
+      const updates: any = {};
+      
+      // Update email if missing
+      if (!userData.email && user.email) {
+        updates.email = user.email;
+      }
+      
+      // Update role if missing (migration)
+      if (!userData.role) {
+        updates.role = userData.isAdmin ? UserRole.ADMIN : UserRole.USER;
+      }
+      
+      // Update status if missing
+      if (!userData.status) {
+        updates.status = UserStatus.ACTIVE;
+      }
+      
+      // Update verification if missing
+      if (userData.isVerified === undefined) {
+        updates.isVerified = true;
+        updates.verificationType = VerificationType.EMAIL;
+        if (!userData.verifiedAt) {
+          updates.verifiedAt = Timestamp.now();
+        }
+      }
+      
+      // Update lastActive timestamp
+      updates.lastActive = serverTimestamp();
+      updates.updatedAt = serverTimestamp();
+      
+      // Only update if there are changes
+      if (Object.keys(updates).length > 0) {
+        await setDoc(doc(db, 'users', user.uid), updates, { merge: true });
+      }
     }
 
     return user;
@@ -100,26 +153,7 @@ export const verifyOTP = async (
 ): Promise<FirebaseUser> => {
   try {
     const result = await confirmationResult.confirm(otp);
-    const user = result.user;
-
-    // Check if user profile exists in Firestore
-    const userDoc = await getDoc(doc(db, 'users', user.uid));
-
-    if (!userDoc.exists()) {
-      // Create new user profile
-      const newUser = {
-        uid: user.uid,
-        name: '',
-        phoneNumber: user.phoneNumber || '',
-        photoURL: user.photoURL || '',
-        location: '',
-        isAdmin: false,
-        createdAt: new Date(),
-      };
-      await setDoc(doc(db, 'users', user.uid), newUser);
-    }
-
-    return user;
+    return result.user;
   } catch (error) {
     console.error('Verify OTP error:', error);
     throw error;

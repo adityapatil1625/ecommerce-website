@@ -1,4 +1,4 @@
-import { collection, getDocs, query, limit, orderBy, doc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, limit, orderBy, doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
 import { UserRole, UserStatus } from '@/types/enums';
@@ -132,4 +132,87 @@ export const searchUsersByName = async (searchTerm: string, maxResults: number =
     console.error('Error searching users:', error);
     return [];
   }
+};
+
+export const userExistsPhoneOnly = async (phoneNumber: string): Promise<boolean> => {
+  if (!phoneNumber) return false;
+
+  const phoneNumbersToCheck: string[] = [];
+
+  if (phoneNumber.startsWith('+91')) {
+    phoneNumbersToCheck.push(phoneNumber);
+    phoneNumbersToCheck.push(phoneNumber.substring(3));
+  } else if (phoneNumber.startsWith('+')) {
+    phoneNumbersToCheck.push(phoneNumber);
+  } else {
+    phoneNumbersToCheck.push(phoneNumber);
+    phoneNumbersToCheck.push(`+91${phoneNumber}`);
+  }
+
+  const uniquePhoneNumbers = [...new Set(phoneNumbersToCheck)];
+
+  try {
+    const q = query(
+      collection(db, 'users'),
+      where('phoneNumber', 'in', uniquePhoneNumbers)
+    );
+
+    const snapshot = await getDocs(q);
+    return !snapshot.empty;
+  } catch (err) {
+    console.error('Error checking phone:', err);
+    return false;
+  }
+};
+
+// src/services/customCreateUser.ts
+
+
+
+export interface RegistrationUserData {
+  uid: string;
+  fullName: string;
+  phoneNumber: string;
+  gender: string;
+  dateOfBirth: Date;
+  village: string;
+}
+
+export const customCreateOrUpdateUser = async (data: RegistrationUserData) => {
+  if (!data.uid) throw new Error("Missing UID");
+
+  const userRef = doc(db, "users", data.uid);
+  const userSnap = await getDoc(userRef);
+
+  const baseData = {
+    name: data.fullName,
+    phoneNumber: data.phoneNumber,
+    gender: data.gender,
+    dateOfBirth: data.dateOfBirth,
+    location: data.village,
+    isVerified: false,
+    role: "USER",
+    status: "ACTIVE",
+    updatedAt: new Date(),
+  };
+
+  if (userSnap.exists()) {
+    // Update existing user
+    await updateDoc(userRef, baseData);
+  } else {
+    // Create new user
+    const userData = {
+      ...baseData,
+      createdAt: new Date(),
+      uid: data.uid,
+    };
+    await setDoc(userRef, userData);
+  }
+
+  return true;
+};
+
+
+export const updateUserProfile = async (uid: string, data: any) => {
+  await setDoc(doc(db, "users", uid), data, { merge: true });
 };

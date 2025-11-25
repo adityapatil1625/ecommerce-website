@@ -18,10 +18,11 @@ import { useLoginModal } from "@/contexts/LoginModalContext";
 import { UserRole, hasRole } from "@/types/enums";
 import { useSearchSuggestions } from "@/hooks/useSearchSuggestions";
 import LoginModal from "@components/auth/LoginModal";
-import RegistrationForm from "@components/auth/RegistrationForm";
+import UpdateProfileForm from "@components/auth/UpdateProfileForm";
 import BusinessRegistrationForm from "@components/business/BusinessRegistrationForm";
 import SearchSuggestions from "@components/search/SearchSuggestions";
 import LanguageSwitcher from "@components/common/LanguageSwitcher";
+import RegistrationModal from "../auth/RegistrationModal";
 
 const Header = () => {
   const { t } = useTranslation();
@@ -40,6 +41,8 @@ const Header = () => {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+
 
   // Get search suggestions
   const { suggestions, loading } = useSearchSuggestions(searchQuery);
@@ -471,12 +474,30 @@ const Header = () => {
       {/* ========================================
           MODALS
           ======================================== */}
-      <LoginModal
-        isOpen={showLogin}
-        onClose={closeLoginModal}
-        onSuccess={handleLoginSuccess}
-      />
-      <RegistrationForm
+{/* LOGIN MODAL */}
+<LoginModal
+  isOpen={showLogin}
+  onClose={closeLoginModal}
+  onSuccess={handleLoginSuccess}
+  openRegistrationModal={() => {
+    closeLoginModal();
+    setShowRegistrationModal(true);
+  }}
+/>
+
+{/* REGISTRATION MODAL */}
+<RegistrationModal
+  isOpen={showRegistrationModal}
+  onClose={() => setShowRegistrationModal(false)}
+  onSuccess={handleRegistrationSuccess}
+  openLoginModal={() => {
+    setShowRegistrationModal(false);
+    openLoginModal();
+  }}
+/>
+
+
+      <UpdateProfileForm
         isOpen={showRegistration}
         onClose={() => setShowRegistration(false)}
         onSuccess={handleRegistrationSuccess}
