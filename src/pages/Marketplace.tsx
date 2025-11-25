@@ -56,7 +56,7 @@ const Marketplace = () => {
   const [selectedType, setSelectedType] = useState<TypeFilter>(
     tabFromUrl && ["service", "product", "business"].includes(tabFromUrl)
       ? tabFromUrl
-      : "service"
+      : "business"
   );
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>("latest");
@@ -481,16 +481,16 @@ const Marketplace = () => {
           <div className={styles.typeTabs}>
             <button
               onClick={() => {
-                setSelectedType("service");
-                navigate("/marketplace?tab=service", { replace: true });
+                setSelectedType("business");
+                navigate("/marketplace?tab=business", { replace: true });
               }}
-              className={`${styles.typeTab} ${selectedType === "service" ? styles.active : ""
+              className={`${styles.typeTab} ${selectedType === "business" ? styles.active : ""
                 }`}
-              title={t("marketplace.services")}
+              title={t("marketplace.businesses")}
             >
-              <Tag size={16} />
+              <Briefcase size={16} />
               <span className={styles.tabLabel}>
-                {t("marketplace.type.service")}
+                {t("marketplace.type.business")}
               </span>
             </button>
             <button
@@ -509,16 +509,16 @@ const Marketplace = () => {
             </button>
             <button
               onClick={() => {
-                setSelectedType("business");
-                navigate("/marketplace?tab=business", { replace: true });
+                setSelectedType("service");
+                navigate("/marketplace?tab=service", { replace: true });
               }}
-              className={`${styles.typeTab} ${selectedType === "business" ? styles.active : ""
+              className={`${styles.typeTab} ${selectedType === "service" ? styles.active : ""
                 }`}
-              title={t("marketplace.businesses")}
+              title={t("marketplace.services")}
             >
-              <Briefcase size={16} />
+              <Tag size={16} />
               <span className={styles.tabLabel}>
-                {t("marketplace.type.business")}
+                {t("marketplace.type.service")}
               </span>
             </button>
           </div>
