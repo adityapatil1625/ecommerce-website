@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { Business } from '@/types/business';
 import { getBusinessesByOwnerId } from '@services/firebase/business';
 import { useAuth } from '@hooks/useAuth';
-import { UserRole } from '@/types/enums';
+import { UserRole, hasRole } from '@/types/enums';
 
 interface BusinessContextType {
   businesses: Business[];
@@ -23,7 +23,7 @@ export const BusinessProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   // Fetch businesses when user is authenticated and is a business owner
   useEffect(() => {
-    if (user && user.role === UserRole.BUSINESS_OWNER) {
+    if (user && hasRole(user.roles, UserRole.BUSINESS_OWNER)) {
       fetchBusinesses();
     } else {
       setBusinesses([]);

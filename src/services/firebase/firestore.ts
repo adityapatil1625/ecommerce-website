@@ -59,7 +59,8 @@ export const createUser = async (userData: CreateUserData): Promise<void> => {
     isVerified: true,
     emailNotifications: true,
     pushNotifications: true,
-    role: UserRole.USER,
+    roles: [UserRole.USER], // New: Default role for all new users
+    role: UserRole.USER, // Legacy: Keep for backward compatibility
     status: UserStatus.ACTIVE,
     verificationType: VerificationType.PHONE,
     verifiedAt: null,
@@ -741,7 +742,146 @@ export const toggleUserAdmin = async (
   });
 };
 
-// Update user role (NEW - role-based access control)
+// Add role to user (NEW - roles array support)
+export const addUserRole = async (
+  userId: string,
+  roleToAdd: UserRole,
+  adminUid: string
+): Promise<void> => {
+  // Security: Prevent users from modifying their own role
+  if (userId === adminUid) {
+    throw new Error("You cannot modify your own role");
+  }
+
+  // Get target user
+  const userRef = doc(db, "users", userId);
+  const userSnap = await getDoc(userRef);
+
+  if (!userSnap.exists()) {
+    throw new Error("User not found");
+  }
+
+  const targetUserData = userSnap.data();
+  const currentRoles = targetUserData.roles || [];
+
+  // Check if user already has this role
+  if (currentRoles.includes(roleToAdd)) {
+    throw new Error(`User already has the ${roleToAdd} role`);
+  }
+
+  // Get admin user to verify permissions
+  const adminRef = doc(db, "users", adminUid);
+  const adminSnap = await getDoc(adminRef);
+
+  if (!adminSnap.exists()) {
+    throw new Error("Admin user not found");
+  }
+
+  const adminData = adminSnap.data();
+  const adminRoles = adminData.roles || [];
+
+  // Security: Only admins can add admin role
+  if (roleToAdd === UserRole.ADMIN && !adminRoles.includes(UserRole.ADMIN)) {
+    throw new Error("Only admins can grant admin role to other users");
+  }
+
+  // Security: Business owner role should only be added via business verification
+  if (roleToAdd === UserRole.BUSINESS_OWNER) {
+    throw new Error("Business owner role can only be added through business verification process");
+  }
+
+  // Add the new role to the array
+  const updatedRoles = [...currentRoles, roleToAdd];
+
+  await updateDoc(userRef, {
+    roles: updatedRoles,
+    // Keep legacy fields in sync for backward compatibility
+    role: updatedRoles.includes(UserRole.ADMIN)
+      ? UserRole.ADMIN
+      : updatedRoles.includes(UserRole.BUSINESS_OWNER)
+      ? UserRole.BUSINESS_OWNER
+      : UserRole.USER,
+    isAdmin: updatedRoles.includes(UserRole.ADMIN),
+    updatedAt: serverTimestamp(),
+  });
+};
+
+// Remove role from user (NEW - roles array support)
+export const removeUserRole = async (
+  userId: string,
+  roleToRemove: UserRole,
+  adminUid: string
+): Promise<void> => {
+  // Security: Prevent users from modifying their own role
+  if (userId === adminUid) {
+    throw new Error("You cannot modify your own role");
+  }
+
+  // Security: Cannot remove base USER role
+  if (roleToRemove === UserRole.USER) {
+    throw new Error("Cannot remove base user role");
+  }
+
+  // Get target user
+  const userRef = doc(db, "users", userId);
+  const userSnap = await getDoc(userRef);
+
+  if (!userSnap.exists()) {
+    throw new Error("User not found");
+  }
+
+  const targetUserData = userSnap.data();
+  const currentRoles = targetUserData.roles || [];
+
+  // Check if user has this role
+  if (!currentRoles.includes(roleToRemove)) {
+    throw new Error(`User does not have the ${roleToRemove} role`);
+  }
+
+  // Get admin user to verify permissions
+  const adminRef = doc(db, "users", adminUid);
+  const adminSnap = await getDoc(adminRef);
+
+  if (!adminSnap.exists()) {
+    throw new Error("Admin user not found");
+  }
+
+  const adminData = adminSnap.data();
+  const adminRoles = adminData.roles || [];
+
+  // Security: Only admins can remove admin role
+  if (roleToRemove === UserRole.ADMIN && !adminRoles.includes(UserRole.ADMIN)) {
+    throw new Error("Only admins can revoke admin role from other users");
+  }
+
+  // Security: Business owner role should only be removed via business deletion
+  if (roleToRemove === UserRole.BUSINESS_OWNER) {
+    throw new Error("Business owner role can only be removed through business deletion process");
+  }
+
+  // Remove the role from the array
+  const updatedRoles = currentRoles.filter(r => r !== roleToRemove);
+
+  // Ensure at least USER role remains
+  if (updatedRoles.length === 0) {
+    updatedRoles.push(UserRole.USER);
+  }
+
+  await updateDoc(userRef, {
+    roles: updatedRoles,
+    // Keep legacy fields in sync for backward compatibility
+    role: updatedRoles.includes(UserRole.ADMIN)
+      ? UserRole.ADMIN
+      : updatedRoles.includes(UserRole.BUSINESS_OWNER)
+      ? UserRole.BUSINESS_OWNER
+      : UserRole.USER,
+    isAdmin: updatedRoles.includes(UserRole.ADMIN),
+    updatedAt: serverTimestamp(),
+  });
+};
+
+// LEGACY: Update user role (kept for backward compatibility)
+// @deprecated Use addUserRole/removeUserRole instead
 export const updateUserRole = async (
   userId: string,
   role: string, // UserRole enum value

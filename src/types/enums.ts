@@ -38,9 +38,11 @@ export enum Language {
  * - No admin or business dashboard access
  */
 export enum UserRole {
-  ADMIN = 'admin',
-  BUSINESS_OWNER = 'business_owner',
   USER = 'user',
+  OFFICIAL = 'official', // Can post announcements
+  BUSINESS_OWNER = 'business_owner',
+  BUSINESS_MANAGER = 'business_manager',
+  ADMIN = 'admin'
 }
 
 /**
@@ -298,30 +300,54 @@ export const VIDEO_AUTOPLAY_CONFIG = {
 // ============= HELPER FUNCTIONS =============
 
 /**
+ * Check if user has a specific role
+ */
+export const hasRole = (roles: UserRole[] | undefined, role: UserRole): boolean => {
+  if (!roles || roles.length === 0) return false;
+  return roles.includes(role);
+};
+
+/**
+ * Check if user has any of the specified roles
+ */
+export const hasAnyRole = (roles: UserRole[] | undefined, targetRoles: UserRole[]): boolean => {
+  if (!roles || roles.length === 0) return false;
+  return targetRoles.some(role => roles.includes(role));
+};
+
+/**
+ * Check if user has all of the specified roles
+ */
+export const hasAllRoles = (roles: UserRole[] | undefined, targetRoles: UserRole[]): boolean => {
+  if (!roles || roles.length === 0) return false;
+  return targetRoles.every(role => roles.includes(role));
+};
+
+/**
  * Check if user has admin portal access
  */
-export const hasAdminAccess = (role: UserRole): boolean => {
-  return role === UserRole.ADMIN;
+export const hasAdminAccess = (roles: UserRole[] | undefined): boolean => {
+  return hasRole(roles, UserRole.ADMIN);
 };
 
 /**
  * Check if user is business owner
  */
-export const isBusinessOwner = (role: UserRole): boolean => {
-  return role === UserRole.BUSINESS_OWNER;
+export const isBusinessOwner = (roles: UserRole[] | undefined): boolean => {
+  return hasRole(roles, UserRole.BUSINESS_OWNER);
 };
 
 /**
  * Check if user has full admin privileges
  */
-export const isFullAdmin = (role: UserRole): boolean => {
-  return role === UserRole.ADMIN;
+export const isFullAdmin = (roles: UserRole[] | undefined): boolean => {
+  return hasRole(roles, UserRole.ADMIN);
 };
 
 /**
- * Get permissions for a role
+ * Get permissions for a single role
  */
-export const getRolePermissions = (role: UserRole): Permission[] => {
+const getSingleRolePermissions = (role: UserRole): Permission[] => {
   switch (role) {
     case UserRole.ADMIN:
       // Admins have all permissions
@@ -344,10 +370,21 @@ export const getRolePermissions = (role: UserRole): Permission[] => {
 };
 
 /**
- * Check if role has specific permission
+ * Get aggregated permissions from all user roles
  */
-export const hasPermission = (role: UserRole, permission: Permission): boolean => {
-  const permissions = getRolePermissions(role);
+export const getRolePermissions = (roles: UserRole[] | undefined): Permission[] => {
+  if (!roles || roles.length === 0) return [];
+
+  // Aggregate permissions from all roles (remove duplicates)
+  const allPermissions = roles.flatMap(role => getSingleRolePermissions(role));
+  return [...new Set(allPermissions)];
+};
+
+/**
+ * Check if user has specific permission based on their roles
+ */
+export const hasPermission = (roles: UserRole[] | undefined, permission: Permission): boolean => {
+  const permissions = getRolePermissions(roles);
   return permissions.includes(permission);
 };
 
@@ -365,6 +402,22 @@ export const getRoleLabel = (role: UserRole): string => {
     default:
       return 'Unknown';
   }
+};
+
+/**
+ * Get formatted labels for multiple roles
+ */
+export const getRoleLabels = (roles: UserRole[] | undefined): string[] => {
+  if (!roles || roles.length === 0) return ['User'];
+  return roles.map(role => getRoleLabel(role));
+};
+
+/**
+ * Get comma-separated string of role labels
+ */
+export const getRoleLabelsString = (roles: UserRole[] | undefined): string => {
+  const labels = getRoleLabels(roles);
+  return labels.join(', ');
 };
 
 /**

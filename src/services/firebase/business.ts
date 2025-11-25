@@ -211,7 +211,8 @@ export const getBusinessByOwnerId = async (
 };
 
 /**
- * Get ALL businesses owned by a user ID
+ * Get ALL active businesses owned by a user ID
+ * Filters out banned and deleted businesses
  */
 export const getBusinessesByOwnerId = async (
   userId: string
@@ -219,8 +220,8 @@ export const getBusinessesByOwnerId = async (
   try {
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
-      where("ownerId", "==", userId)
-      // Optional: Add orderBy if needed, e.g., orderBy('createdAt', 'desc')
+      where("ownerId", "==", userId),
+      where("isActive", "==", true) // Only return active businesses
     );
     const snapshot = await getDocs(q);
 
@@ -229,9 +230,10 @@ export const getBusinessesByOwnerId = async (
     }
 
     // Map all found documents to Business objects
-    return snapshot.docs.map(
-      (doc) => ({ id: doc.id, ...doc.data() } as Business)
-    );
+    // Also filter out banned businesses (double-check at client level)
+    return snapshot.docs
+      .map((doc) => ({ id: doc.id, ...doc.data() } as Business))
+      .filter((business) => business.status !== BusinessStatus.BANNED);
   } catch (error) {
     console.error("Error getting businesses by owner:", error);
     throw error;
@@ -402,13 +404,26 @@ export const verifyBusiness = async (
       updatedAt: Timestamp.now(),
     });
 
-    // Update user role to BUSINESS_OWNER
+    // Add BUSINESS_OWNER role to user's roles array
     const userRef = doc(db, USERS_COLLECTION, business.ownerId);
-    await updateDoc(userRef, {
-      role: UserRole.BUSINESS_OWNER,
-      hasPendingBusinessRegistration: false,
-      updatedAt: serverTimestamp(),
-    });
+    const userDoc = await getDoc(userRef);
+    const userData = userDoc.data();
+    const currentRoles = userData?.roles || [UserRole.USER];
+
+    // Only add if not already present
+    if (!currentRoles.includes(UserRole.BUSINESS_OWNER)) {
+      await updateDoc(userRef, {
+        roles: arrayUnion(UserRole.BUSINESS_OWNER),
+        role: UserRole.BUSINESS_OWNER, // Legacy: Keep for backward compatibility
+        hasPendingBusinessRegistration: false,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(userRef, {
+        hasPendingBusinessRegistration: false,
+        updatedAt: serverTimestamp(),
+      });
+    }
   } catch (error) {
     console.error("Error verifying business:", error);
     throw error;
@@ -620,10 +635,11 @@ export const banBusiness = async (
       updatedAt: serverTimestamp(),
     });
 
-    // Update user role back to USER
+    // Remove BUSINESS_OWNER role from user's roles array
     const userRef = doc(db, USERS_COLLECTION, business.ownerId);
     await updateDoc(userRef, {
-      role: UserRole.USER,
+      roles: arrayRemove(UserRole.BUSINESS_OWNER),
+      role: UserRole.USER, // Legacy: Revert to base role for backward compatibility
       businessId: null,
       updatedAt: serverTimestamp(),
     });
@@ -659,13 +675,26 @@ export const unbanBusiness = async (
       updatedAt: serverTimestamp(),
     });
 
-    // Restore user role to BUSINESS_OWNER
+    // Restore BUSINESS_OWNER role to user's roles array
     const userRef = doc(db, USERS_COLLECTION, business.ownerId);
-    await updateDoc(userRef, {
-      role: UserRole.BUSINESS_OWNER,
-      businessId: businessId,
-      updatedAt: serverTimestamp(),
-    });
+    const userDoc = await getDoc(userRef);
+    const userData = userDoc.data();
+    const currentRoles = userData?.roles || [UserRole.USER];
+
+    // Only add if not already present
+    if (!currentRoles.includes(UserRole.BUSINESS_OWNER)) {
+      await updateDoc(userRef, {
+        roles: arrayUnion(UserRole.BUSINESS_OWNER),
+        role: UserRole.BUSINESS_OWNER, // Legacy: Keep for backward compatibility
+        businessId: businessId,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(userRef, {
+        businessId: businessId,
+        updatedAt: serverTimestamp(),
+      });
+    }
   } catch (error) {
     console.error("Error unbanning business:", error);
     throw error;

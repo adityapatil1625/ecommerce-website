@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '@hooks/useAuth';
 import { LogOut, UserCircle2, Settings, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { UserRole } from '@/types/enums';
+import { UserRole, hasRole, getRoleLabelsString } from '@/types/enums';
 import BusinessSelector from '@components/layout/BusinessSelector';
 
 const AdminTopbar = () => {
@@ -20,7 +20,7 @@ const AdminTopbar = () => {
     navigate(path);
   };
 
-  const isAdminPanel = user?.role === UserRole.ADMIN;
+  const isAdminPanel = hasRole(user?.roles, UserRole.ADMIN);
 
   // Menu configuration based on role
   const profileMenuItem = isAdminPanel
@@ -77,8 +77,8 @@ const AdminTopbar = () => {
                   {/* User Info */}
                   <div className="px-4 py-3 border-b border-gray-100">
                     <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                    {user?.role && (
-                      <p className="text-xs text-gray-500 mt-0.5 capitalize">{user.role}</p>
+                    {user?.roles && user.roles.length > 0 && (
+                      <p className="text-xs text-gray-500 mt-0.5">{getRoleLabelsString(user.roles)}</p>
                     )}
                   </div>
 

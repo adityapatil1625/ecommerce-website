@@ -15,7 +15,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@hooks/useAuth";
 import { useLoginModal } from "@/contexts/LoginModalContext";
-import { UserRole } from "@/types/enums";
+import { UserRole, hasRole } from "@/types/enums";
 import { useSearchSuggestions } from "@/hooks/useSearchSuggestions";
 import LoginModal from "@components/auth/LoginModal";
 import RegistrationForm from "@components/auth/RegistrationForm";
@@ -267,7 +267,7 @@ const Header = () => {
                       <span>{t("nav.myProfile")}</span>
                     </button>
 
-                    {user.role === UserRole.BUSINESS_OWNER && (
+                    {hasRole(user?.roles, UserRole.BUSINESS_OWNER) && (
                       <button
                         onClick={() => {
                           setShowProfileDropdown(false);

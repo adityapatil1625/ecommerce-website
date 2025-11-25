@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@hooks/useAuth';
-import { UserRole } from '@/types/enums';
+import { UserRole, hasRole, getRoleLabelsString } from '@/types/enums';
 import LoginModal from './LoginModal'; // Assuming LoginModal is in the same directory
 import Loading from '@components/common/Loading';
 
@@ -41,8 +41,8 @@ const ProtectedRouteBusiness = ({
     );
   }
 
-  // 3. Handle Role-Based Access Check
-  const isBusinessOwner = user?.role === UserRole.BUSINESS_OWNER;
+  // 3. Handle Role-Based Access Check - using roles array
+  const isBusinessOwner = hasRole(user?.roles, UserRole.BUSINESS_OWNER);
 
   if (!isBusinessOwner) {
     // User is authenticated but lacks the required role
@@ -62,7 +62,7 @@ const ProtectedRouteBusiness = ({
           <p className="text-xs sm:text-sm text-gray-500 mb-6">
             User: {user?.name || 'Unknown'}
             <br />
-            Your current role: {user?.role || 'Not specified'}
+            Your current roles: {getRoleLabelsString(user?.roles)}
           </p>
           <button
             onClick={() => (window.location.href = '/')}

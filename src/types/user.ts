@@ -14,8 +14,11 @@ export interface User {
   isPrivate: boolean; // hide contact info
 
   // Role-based access control
-  role: UserRole; // admin, manager, or user
+  roles: UserRole[]; // Array of roles: ['user'], ['user', 'admin'], ['user', 'business_owner'], etc.
   status: UserStatus; // active, inactive, suspended, pending_verification
+
+  /** @deprecated Use roles array instead. Kept for backward compatibility during migration. */
+  role?: UserRole;
 
   // Verification
   isVerified: boolean; // Quick check for verified status
@@ -73,7 +76,10 @@ export interface UpdateUserData {
 }
 
 export interface UpdateUserRoleData {
-  role: UserRole;
+  /** @deprecated Use rolesToAdd/rolesToRemove instead */
+  role?: UserRole;
+  rolesToAdd?: UserRole[]; // Roles to add to user
+  rolesToRemove?: UserRole[]; // Roles to remove from user
   updatedBy: string; // Admin UID who made the change
 }
 

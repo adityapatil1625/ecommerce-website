@@ -3,7 +3,7 @@ import AdminSidebar from './AdminSidebar';
 import AdminTopbar from './AdminTopbar';
 import BusinessMobileSidebar from './BusinessMobileSidebar';
 import { useAuth } from '@/hooks/useAuth';
-import { UserRole } from '@/types/enums';
+import { UserRole, hasRole } from '@/types/enums';
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -12,7 +12,7 @@ interface AdminLayoutProps {
 const AdminLayout = ({ children }: AdminLayoutProps) => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const { user } = useAuth();
-  const isAdminPanel = user?.role === UserRole.ADMIN;
+  const isAdminPanel = hasRole(user?.roles, UserRole.ADMIN);
 
   return (
     <div className="flex min-h-screen bg-gray-50">

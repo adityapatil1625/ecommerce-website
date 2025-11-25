@@ -1,14 +1,16 @@
 import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@hooks/useAuth';
-import { UserRole } from '@/types/enums';
+import { UserRole, hasRole, hasAnyRole, hasAllRoles, getRoleLabelsString } from '@/types/enums';
 import LoginModal from './LoginModal';
 import Loading from '@components/common/Loading';
 
 interface ProtectedRouteProps {
   children: ReactNode;
   requireAdmin?: boolean; // Legacy - kept for backward compatibility
-  requireRole?: UserRole; // New role-based access
+  requireRole?: UserRole; // User must have this specific role
+  requireAnyRole?: UserRole[]; // User must have at least one of these roles
+  requireAllRoles?: UserRole[]; // User must have all of these roles
   redirectTo?: string;
 }
 
@@ -16,6 +18,8 @@ const ProtectedRoute = ({
   children,
   requireAdmin = false,
   requireRole,
+  requireAnyRole,
+  requireAllRoles,
   redirectTo = '/',
 }: ProtectedRouteProps) => {
   const { isAuthenticated, hasAdminAccess, loading, user } = useAuth();
@@ -37,16 +41,24 @@ const ProtectedRoute = ({
     );
   }
 
-  // Check role-based access
+  // Check role-based access using roles array
   let hasAccess = true;
   let accessDeniedMessage = '';
 
-  if (requireRole && user?.role !== requireRole) {
+  if (requireRole && !hasRole(user?.roles, requireRole)) {
     // Specific role required
     hasAccess = false;
-    accessDeniedMessage = `This page requires ${requireRole} role. Your current role: ${user?.role}`;
+    accessDeniedMessage = `This page requires ${requireRole} role. Your current roles: ${getRoleLabelsString(user?.roles)}`;
+  } else if (requireAnyRole && !hasAnyRole(user?.roles, requireAnyRole)) {
+    // At least one of the specified roles required
+    hasAccess = false;
+    accessDeniedMessage = `This page requires one of the following roles: ${requireAnyRole.join(', ')}. Your current roles: ${getRoleLabelsString(user?.roles)}`;
+  } else if (requireAllRoles && !hasAllRoles(user?.roles, requireAllRoles)) {
+    // All specified roles required
+    hasAccess = false;
+    accessDeniedMessage = `This page requires all of the following roles: ${requireAllRoles.join(', ')}. Your current roles: ${getRoleLabelsString(user?.roles)}`;
   } else if (requireAdmin && !hasAdminAccess) {
-    // Legacy admin check (admin or manager roles)
+    // Legacy admin check
     hasAccess = false;
     accessDeniedMessage = 'You don\'t have admin privileges to access this page.';
   }
@@ -61,7 +73,7 @@ const ProtectedRoute = ({
           </p>
           <p className="text-sm text-gray-500 mb-6">
             User: {user?.name || 'Unknown'}<br />
-            Role: {user?.role}<br />
+            Roles: {getRoleLabelsString(user?.roles)}<br />
             isAuthenticated: {String(isAuthenticated)}
           </p>
           <button

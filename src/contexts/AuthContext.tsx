@@ -21,11 +21,13 @@ export interface UserProfile {
   dateOfBirth?: Date;
   emailNotifications?: boolean;
 
-  // Legacy fields
-
   // Role-based access control
-  role: UserRole;
+  roles: UserRole[]; // New: Array of roles
   status: UserStatus;
+
+  // Legacy fields - keep for backward compatibility during migration
+  role?: UserRole; // @deprecated - use roles array instead
+  isAdmin?: boolean; // @deprecated - use roles array instead
 
   // Verification
   isVerified: boolean;
@@ -33,11 +35,22 @@ export interface UserProfile {
   verifiedAt: Date | null;
   verifiedBy: string | null;
 
-  // Legacy field - keep for backward compatibility during migration
-  isAdmin?: boolean;
-
   createdAt: Date;
 }
+
+// Helper function to convert legacy single role to roles array
+const convertLegacyRoleToRoles = (role: UserRole): UserRole[] => {
+  switch (role) {
+    case UserRole.ADMIN:
+      return [UserRole.USER, UserRole.ADMIN];
+    case UserRole.BUSINESS_OWNER:
+      return [UserRole.USER, UserRole.BUSINESS_OWNER];
+    case UserRole.USER:
+      return [UserRole.USER];
+    default:
+      return [UserRole.USER];
+  }
+};
 
 // Helper function to check if profile is complete
 export const isProfileComplete = (user: UserProfile | null): boolean => {
@@ -101,11 +114,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (userDoc.exists()) {
           const userData = userDoc.data() as UserProfile;
 
-          // Migration logic: If user has isAdmin but no role, set role based on isAdmin
-          if (userData.isAdmin && !userData.role) {
-            userData.role = UserRole.ADMIN;
-          } else if (!userData.role) {
-            userData.role = UserRole.USER;
+          // Migration logic: Convert legacy single role to roles array
+          if (!userData.roles || userData.roles.length === 0) {
+            // If user has isAdmin but no role field, infer role
+            if (userData.isAdmin && !userData.role) {
+              userData.role = UserRole.ADMIN;
+            } else if (!userData.role) {
+              userData.role = UserRole.USER;
+            }
+
+            // Convert the single role to roles array
+            userData.roles = convertLegacyRoleToRoles(userData.role);
           }
 
           // Set default values for new fields if missing
@@ -149,13 +168,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           name: 'Dev User',
           phoneNumber: confirmationResult.phoneNumber || '+919999999999',
           location: 'Humnabad',
-          role: UserRole.ADMIN, // Dev users are admins
+          roles: [UserRole.USER, UserRole.ADMIN], // Dev users are admins
           status: UserStatus.ACTIVE,
           isVerified: true,
           verificationType: VerificationType.PHONE,
           verifiedAt: new Date(),
           verifiedBy: null,
-          isAdmin: true, // Legacy field for backward compatibility
+          // Legacy fields for backward compatibility
+          role: UserRole.ADMIN,
+          isAdmin: true,
           createdAt: new Date(),
         };
         setUser(mockUser);
@@ -177,13 +198,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         name: '',
         phoneNumber: firebaseUser.phoneNumber || '',
         location: '',
-        role: UserRole.USER, // Default to regular user
+        roles: [UserRole.USER], // Default to regular user
         status: UserStatus.PENDING_VERIFICATION,
         isVerified: false,
         verificationType: VerificationType.NONE,
         verifiedAt: null,
         verifiedBy: null,
-        isAdmin: false, // Legacy field
+        // Legacy fields for backward compatibility
+        role: UserRole.USER,
+        isAdmin: false,
         createdAt: new Date(),
       };
       await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
@@ -191,11 +214,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } else {
       const userData = userDoc.data() as UserProfile;
 
-      // Migration logic: If user has isAdmin but no role, set role based on isAdmin
-      if (userData.isAdmin && !userData.role) {
-        userData.role = UserRole.ADMIN;
-      } else if (!userData.role) {
-        userData.role = UserRole.USER;
+      // Migration logic: Convert legacy single role to roles array
+      if (!userData.roles || userData.roles.length === 0) {
+        // If user has isAdmin but no role field, infer role
+        if (userData.isAdmin && !userData.role) {
+          userData.role = UserRole.ADMIN;
+        } else if (!userData.role) {
+          userData.role = UserRole.USER;
+        }
+
+        // Convert the single role to roles array
+        userData.roles = convertLegacyRoleToRoles(userData.role);
       }
 
       // Set default values for new fields if missing
@@ -244,7 +273,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         loading,
         isAuthenticated: !!user,
         isAdmin: IS_DEV_MODE ? true : (user?.isAdmin || false), // Legacy, kept for backward compatibility
-        hasAdminAccess: IS_DEV_MODE ? true : (user ? hasAdminAccess(user.role) : false), // Role-based check
+        hasAdminAccess: IS_DEV_MODE ? true : (user ? hasAdminAccess(user.roles) : false), // Role-based check using roles array
         sendOTP,
         verifyOTP,
         updateProfile,

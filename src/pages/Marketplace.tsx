@@ -30,7 +30,7 @@ import {
   getBusiness,
   getBusinessesByOwnerId,
 } from "@services/firebase/business";
-import { UserRole } from "@/types/enums";
+import { UserRole, hasRole } from "@/types/enums";
 import { useAuth } from "@hooks/useAuth";
 import { useLoginModal } from "@contexts/LoginModalContext";
 import ContentLayout from "@components/common/ContentLayout";
@@ -119,7 +119,7 @@ const Marketplace = () => {
     };
 
     checkUserBusiness();
-  }, [user?.uid]);
+  }, [user?.uid, user?.roles]);
 
   useEffect(() => {
     fetchItems(true);
@@ -424,8 +424,8 @@ const Marketplace = () => {
   return (
     <ContentLayout>
       <div className={styles.container}>
-        {/* Business Registration CTA - Show for non-business users */}
-        {user && user?.role !== UserRole.ADMIN && !userHasBusiness && (
+        {/* Business Registration CTA - Show for users without business_owner role and no registered business */}
+        {user && !hasRole(user?.roles || [], UserRole.BUSINESS_OWNER) && !userHasBusiness && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}

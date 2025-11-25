@@ -1,10 +1,125 @@
 import { useState, useEffect } from 'react';
-import { Search, ShieldCheck, ShieldAlert, X, MoreVertical, Eye, Lock, Users, Briefcase, UserCheck, Trash2 } from 'lucide-react';
+import { Search, X, MoreVertical, Eye, Users, Briefcase, UserCheck, Trash2, Shield, Info } from 'lucide-react';
 import { User } from '@/types/user';
-import { UserRole, VerificationType, getRoleBadgeColor } from '@/types/enums';
-import { getUsers, updateUserRole, verifyUser, toggleUserVerified, deleteUser } from '@services/firebase/firestore';
+import { UserRole, getRoleBadgeColor, hasRole } from '@/types/enums';
+import { getUsers, addUserRole, removeUserRole, deleteUser } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
 import toast from 'react-hot-toast';
+
+// Confirmation Modal Component
+const ConfirmationModal = ({
+  isOpen,
+  onClose,
+  onConfirm,
+  title,
+  message,
+  type = 'warning',
+  confirmText = 'Confirm',
+  cancelText = 'Cancel',
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  message: string | React.ReactNode;
+  type?: 'warning' | 'danger';
+  confirmText?: string;
+  cancelText?: string;
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">{title}</h3>
+        <div className="text-sm text-gray-600 mb-6">{message}</div>
+        <div className="flex gap-3 justify-end">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            {cancelText}
+          </button>
+          <button
+            onClick={() => {
+              onConfirm();
+              onClose();
+            }}
+            className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${
+              type === 'danger'
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-orange-600 hover:bg-orange-700'
+            }`}
+          >
+            {confirmText}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Role Badge Component
+const RoleBadge = ({
+  role,
+  isRemovable,
+  onRemove,
+  showInfo,
+  infoMessage,
+}: {
+  role: UserRole;
+  isRemovable?: boolean;
+  onRemove?: () => void;
+  showInfo?: boolean;
+  infoMessage?: string;
+}) => {
+  const roleLabels: Record<UserRole, string> = {
+    [UserRole.ADMIN]: 'Administrator',
+    [UserRole.BUSINESS_OWNER]: 'Business Owner',
+    [UserRole.USER]: 'User',
+  };
+
+  return (
+    <div className="group relative inline-flex items-center">
+      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${getRoleBadgeColor(role)}`}>
+        {roleLabels[role]}
+        {isRemovable && onRemove && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove();
+            }}
+            className="hover:bg-white/20 rounded-full p-0.5 transition-colors"
+            title="Revoke admin access"
+          >
+            <X className="w-3 h-3" />
+          </button>
+        )}
+        {showInfo && (
+          <Info className="w-3 h-3" />
+        )}
+      </span>
+      {showInfo && infoMessage && (
+        <div className="absolute bottom-full left-0 mb-2 hidden group-hover:block z-10">
+          <div className="bg-gray-900 text-white text-xs rounded px-3 py-2 whitespace-nowrap">
+            {infoMessage}
+            <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Helper function to get roles for display
+// Hide "User" role if user has other roles, since it's a base role
+const getDisplayRoles = (roles: UserRole[]): UserRole[] => {
+  if (!roles || roles.length === 0) return [UserRole.USER];
+  // If user has only USER role, show it
+  if (roles.length === 1 && roles[0] === UserRole.USER) return roles;
+  // If user has multiple roles, filter out USER role
+  return roles.filter(role => role !== UserRole.USER);
+};
 
 // UserCard Component - Reusable mobile card view
 const UserCard = ({
@@ -13,8 +128,8 @@ const UserCard = ({
   isMenuOpen,
   onToggleMenu,
   onViewDetails,
-  onRoleChange,
-  onVerifyToggle,
+  onGrantAdmin,
+  onRevokeAdmin,
   onDelete,
 }: {
   user: User;
@@ -22,11 +137,14 @@ const UserCard = ({
   isMenuOpen: boolean;
   onToggleMenu: () => void;
   onViewDetails: () => void;
-  onRoleChange: (newRole: UserRole) => void;
-  onVerifyToggle: () => void;
+  onGrantAdmin: () => void;
+  onRevokeAdmin: () => void;
   onDelete: () => void;
 }) => {
-  const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
+  const userRoles = user.roles || [UserRole.USER];
+  const displayRoles = getDisplayRoles(userRoles);
+  const isAdmin = hasRole(userRoles, UserRole.ADMIN);
+  const isSelf = user.uid === currentUserId;
 
   return (
     <div className="p-4">
@@ -55,7 +173,7 @@ const UserCard = ({
             <MoreVertical className="w-5 h-5 text-gray-600" />
           </button>
           {isMenuOpen && (
-            <div className="absolute right-0 mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+            <div className="absolute right-0 bottom-full mb-1 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
               <div className="py-1">
                 <button
                   onClick={onViewDetails}
@@ -64,53 +182,41 @@ const UserCard = ({
                   <Eye className="w-4 h-4" />
                   View Details
                 </button>
+
                 <div className="border-t border-gray-100 my-1" />
-                <div className="px-4 py-2">
-                  <label className="text-xs text-gray-500 block mb-1">Change Role</label>
-                  <select
-                    value={userRole}
-                    onChange={(e) => onRoleChange(e.target.value as UserRole)}
-                    disabled={user.uid === currentUserId}
-                    className={`w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary ${
-                      user.uid === currentUserId ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'
-                    }`}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <option value={UserRole.ADMIN}>Admin</option>
-                    <option value={UserRole.BUSINESS_OWNER}>Business Owner</option>
-                    <option value={UserRole.USER}>User</option>
-                  </select>
-                </div>
-                <div className="border-t border-gray-100 my-1" />
-                <button
-                  onClick={onVerifyToggle}
-                  disabled={user.uid === currentUserId}
-                  className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
-                    user.uid === currentUserId
-                      ? 'text-gray-400 cursor-not-allowed'
-                      : user.isVerified
-                      ? 'text-orange-600 hover:bg-orange-50'
-                      : 'text-green-600 hover:bg-green-50'
-                  }`}
-                >
-                  {user.isVerified ? (
-                    <>
-                      <ShieldAlert className="w-4 h-4" />
-                      Unverify User
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="w-4 h-4" />
-                      Verify User
-                    </>
+
+                {/* Role Management Section */}
+                <div className="px-4 py-2 bg-gray-50">
+                  <p className="text-xs font-medium text-gray-700 mb-2 text-left">Manage Roles</p>
+                  {!isAdmin && !isSelf && (
+                    <button
+                      onClick={onGrantAdmin}
+                      className="mt-2 w-full px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded hover:bg-orange-100 transition-colors flex items-center gap-1.5"
+                    >
+                      <Shield className="w-3 h-3" />
+                      Grant Admin Access
+                    </button>
                   )}
-                </button>
+                  {isAdmin && !isSelf && (
+                    <button
+                      onClick={onRevokeAdmin}
+                      className="mt-2 w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
+                    >
+                      <X className="w-3 h-3" />
+                      Revoke Admin Access
+                    </button>
+                  )}
+                  {isSelf && (
+                    <p className="text-xs text-gray-500 italic text-left">You cannot modify your own roles</p>
+                  )}
+                </div>
+
                 <div className="border-t border-gray-100 my-1" />
                 <button
                   onClick={onDelete}
-                  disabled={user.uid === currentUserId}
+                  disabled={isSelf}
                   className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
-                    user.uid === currentUserId
+                    isSelf
                       ? 'text-gray-400 cursor-not-allowed'
                       : 'text-red-600 hover:bg-red-50'
                   }`}
@@ -123,59 +229,48 @@ const UserCard = ({
           )}
         </div>
       </div>
-      <div className="space-y-2 text-sm">
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600">Location:</span>
-          <span className="text-gray-900 font-medium">{user.location || 'N/A'}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600">Role:</span>
-          <span className={`px-2 py-1 rounded text-xs font-medium ${getRoleBadgeColor(userRole)}`}>
-            {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
-          </span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-gray-600">Status:</span>
-          <div className="flex items-center gap-2">
-            {user.isVerified && (
-              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-green-50 rounded-full">
-                <ShieldCheck className="w-3 h-3 text-green-600" />
-                <span className="text-xs font-medium text-green-700">Verified</span>
-              </div>
-            )}
-            {user.isPrivate && <Lock className="w-4 h-4 text-gray-400" />}
-            {!user.isVerified && !user.isPrivate && <span className="text-xs text-gray-400">—</span>}
-          </div>
-        </div>
+
+      {/* Roles Display */}
+      <div className="flex flex-wrap gap-1.5 mb-2">
+        {displayRoles.map((role) => (
+          <RoleBadge key={role} role={role} />
+        ))}
+      </div>
+
+      {/* Location */}
+      <div className="text-xs text-gray-600">
+        <span>{user.location || 'No location'}</span>
       </div>
     </div>
   );
 };
 
 const UsersManagement = () => {
-  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'business_owner' | 'verified' | 'regular'>('all');
+  const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'business_owner' | 'regular'>('all');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [openMenuUserId, setOpenMenuUserId] = useState<string | null>(null);
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string | React.ReactNode;
+    onConfirm: () => void;
+    type?: 'warning' | 'danger';
+    confirmText?: string;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
+  const { user: currentUser } = useAuth();
 
   useEffect(() => {
     fetchUsers();
   }, []);
-
-  // Close menu on outside click
-  useEffect(() => {
-    const handleClickOutside = () => {
-      if (openMenuUserId) {
-        setOpenMenuUserId(null);
-      }
-    };
-
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, [openMenuUserId]);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -190,41 +285,72 @@ const UsersManagement = () => {
     }
   };
 
-  const handleRoleChange = async (userId: string, newRole: UserRole, userName: string) => {
+  const handleGrantAdmin = async (userId: string, userName: string) => {
     if (!currentUser) return;
 
-    if (!confirm(`Are you sure you want to change "${userName}"'s role to ${newRole}?`)) return;
-
-    try {
-      await updateUserRole(userId, newRole, currentUser.uid);
-      toast.success(`Successfully changed ${userName}'s role to ${newRole}`);
-      fetchUsers();
-    } catch (error) {
-      console.error('Error updating role:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to update role');
-    }
+    setConfirmModal({
+      isOpen: true,
+      title: '⚠️ Grant Admin Access',
+      message: (
+        <div>
+          <p className="mb-3">You are about to grant admin privileges to <strong>{userName}</strong>.</p>
+          <p className="mb-2">Admins can:</p>
+          <ul className="list-disc list-inside space-y-1 text-xs">
+            <li>Access the admin portal</li>
+            <li>View all users and analytics</li>
+            <li>Manage posts, listings, and content</li>
+            <li>Promote/demote other admins</li>
+          </ul>
+          <p className="mt-3 text-orange-600 font-medium">Are you sure you want to proceed?</p>
+        </div>
+      ),
+      onConfirm: async () => {
+        try {
+          await addUserRole(userId, UserRole.ADMIN, currentUser.uid);
+          toast.success(`Successfully granted admin access to ${userName}`);
+          fetchUsers();
+        } catch (error) {
+          console.error('Error granting admin:', error);
+          toast.error(error instanceof Error ? error.message : 'Failed to grant admin access');
+        }
+      },
+      type: 'warning',
+      confirmText: 'Grant Admin Access',
+    });
   };
 
-  const handleVerifyUser = async (userId: string, currentStatus: boolean, userName: string) => {
+  const handleRevokeAdmin = async (userId: string, userName: string) => {
     if (!currentUser) return;
 
-    const action = currentStatus ? 'unverify' : 'verify';
-    if (!confirm(`Are you sure you want to ${action} "${userName}"?`)) return;
-
-    try {
-      if (!currentStatus) {
-        // Verifying user
-        await verifyUser(userId, VerificationType.MANUAL, currentUser.uid);
-      } else {
-        // Unverifying user (using legacy function for now)
-        await toggleUserVerified(userId, false, currentUser.uid);
-      }
-      toast.success(`Successfully ${currentStatus ? 'unverified' : 'verified'} ${userName}`);
-      fetchUsers();
-    } catch (error) {
-      console.error('Error toggling verified status:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to update verified status');
-    }
+    setConfirmModal({
+      isOpen: true,
+      title: '⚠️ Revoke Admin Access',
+      message: (
+        <div>
+          <p className="mb-3">You are about to remove admin privileges from <strong>{userName}</strong>.</p>
+          <p className="mb-2">They will lose access to:</p>
+          <ul className="list-disc list-inside space-y-1 text-xs">
+            <li>Admin portal</li>
+            <li>User management</li>
+            <li>Content moderation</li>
+            <li>System analytics</li>
+          </ul>
+          <p className="mt-3 text-orange-600 font-medium">Are you sure you want to proceed?</p>
+        </div>
+      ),
+      onConfirm: async () => {
+        try {
+          await removeUserRole(userId, UserRole.ADMIN, currentUser.uid);
+          toast.success(`Successfully revoked admin access from ${userName}`);
+          fetchUsers();
+        } catch (error) {
+          console.error('Error revoking admin:', error);
+          toast.error(error instanceof Error ? error.message : 'Failed to revoke admin access');
+        }
+      },
+      type: 'danger',
+      confirmText: 'Revoke Admin Access',
+    });
   };
 
   const handleDeleteUser = async (userId: string, userName: string) => {
@@ -254,26 +380,22 @@ const UsersManagement = () => {
 
   const filteredUsers = users
     .filter((user) => {
-      // Search filter
       const matchesSearch = searchQuery === '' ||
         user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.phoneNumber?.includes(searchQuery) ||
         user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.location?.toLowerCase().includes(searchQuery.toLowerCase());
 
-      // Role filter (support both new role field and legacy isAdmin)
-      const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
+      const userRoles = user.roles || [UserRole.USER];
       const matchesRole =
         filterRole === 'all' ||
-        (filterRole === 'admin' && userRole === UserRole.ADMIN) ||
-        (filterRole === 'business_owner' && userRole === UserRole.BUSINESS_OWNER) ||
-        (filterRole === 'verified' && user.isVerified === true) ||
-        (filterRole === 'regular' && userRole === UserRole.USER);
+        (filterRole === 'admin' && hasRole(userRoles, UserRole.ADMIN)) ||
+        (filterRole === 'business_owner' && hasRole(userRoles, UserRole.BUSINESS_OWNER)) ||
+        (filterRole === 'regular' && userRoles.length === 1 && hasRole(userRoles, UserRole.USER));
 
       return matchesSearch && matchesRole;
     })
     .sort((a, b) => {
-      // Sort by creation date (newest first)
       const aDate = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
       const bDate = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
       return bDate - aDate;
@@ -281,6 +403,17 @@ const UsersManagement = () => {
 
   return (
     <div className="space-y-6">
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ ...confirmModal, isOpen: false })}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        type={confirmModal.type}
+        confirmText={confirmModal.confirmText}
+      />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -289,8 +422,23 @@ const UsersManagement = () => {
         </div>
       </div>
 
+      {/* Info Banner */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="flex gap-3">
+          <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-blue-800">
+            <p className="font-medium mb-1">Role Management Policy:</p>
+            <ul className="space-y-1 text-xs">
+              <li><strong>User role:</strong> Base role assigned to all users (cannot be removed)</li>
+              <li><strong>Business Owner role:</strong> Automatically added via business verification process</li>
+              <li><strong>Admin role:</strong> Only role you can manually grant or revoke</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
           <div className="flex items-center gap-2 mb-1">
             <Users className="w-4 h-4 text-gray-600" />
@@ -300,11 +448,11 @@ const UsersManagement = () => {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
           <div className="flex items-center gap-2 mb-1">
-            <ShieldCheck className="w-4 h-4 text-red-600" />
+            <Shield className="w-4 h-4 text-red-600" />
             <p className="text-xs text-gray-600">Admins</p>
           </div>
           <p className="text-3xl font-bold text-red-600">
-            {users.filter(u => (u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER)) === UserRole.ADMIN).length}
+            {users.filter(u => hasRole(u.roles || [UserRole.USER], UserRole.ADMIN)).length}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
@@ -313,7 +461,7 @@ const UsersManagement = () => {
             <p className="text-xs text-gray-600">Business Owners</p>
           </div>
           <p className="text-3xl font-bold text-blue-600">
-            {users.filter(u => u.role === UserRole.BUSINESS_OWNER).length}
+            {users.filter(u => hasRole(u.roles || [UserRole.USER], UserRole.BUSINESS_OWNER)).length}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
@@ -323,24 +471,11 @@ const UsersManagement = () => {
           </div>
           <p className="text-3xl font-bold text-green-600">{users.filter(u => u.isVerified).length}</p>
         </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Users className="w-4 h-4 text-gray-600" />
-            <p className="text-xs text-gray-600">Regular Users</p>
-          </div>
-          <p className="text-3xl font-bold text-gray-600">
-            {users.filter(u => {
-              const role = u.role || (u.isAdmin ? UserRole.ADMIN : UserRole.USER);
-              return role === UserRole.USER && !u.isVerified;
-            }).length}
-          </p>
-        </div>
       </div>
 
       {/* Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-4">
         <div className="flex flex-col md:flex-row gap-4">
-          {/* Search */}
           <div className="flex-1">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -354,16 +489,15 @@ const UsersManagement = () => {
             </div>
           </div>
 
-          {/* Role Filter */}
-          <div className="flex gap-2">
-            {['all', 'admin', 'business_owner', 'verified', 'regular'].map((role) => (
+          <div className="flex gap-2 flex-wrap">
+            {['all', 'admin', 'business_owner', 'regular'].map((role) => (
               <button
                 key={role}
                 onClick={() => setFilterRole(role as typeof filterRole)}
                 className={
                   filterRole === role
-                    ? 'px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize bg-blue-900 text-white hover:bg-blue-800 hover:text-white'
-                    : 'px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900'
+                    ? 'px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize bg-blue-900 text-white hover:bg-blue-800'
+                    : 'px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }
               >
                 {role === 'business_owner' ? 'Business' : role}
@@ -398,12 +532,12 @@ const UsersManagement = () => {
                     setSelectedUser(user);
                     setOpenMenuUserId(null);
                   }}
-                  onRoleChange={(newRole) => {
-                    handleRoleChange(user.uid, newRole, user.name);
+                  onGrantAdmin={() => {
+                    handleGrantAdmin(user.uid, user.name);
                     setOpenMenuUserId(null);
                   }}
-                  onVerifyToggle={() => {
-                    handleVerifyUser(user.uid, user.isVerified, user.name);
+                  onRevokeAdmin={() => {
+                    handleRevokeAdmin(user.uid, user.name);
                     setOpenMenuUserId(null);
                   }}
                   onDelete={() => {
@@ -417,160 +551,154 @@ const UsersManagement = () => {
             {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {filteredUsers.map((user) => {
-                  const userRole = user.role || (user.isAdmin ? UserRole.ADMIN : UserRole.USER);
-                  return (
-                    <tr key={user.uid} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 cursor-pointer" onClick={() => setSelectedUser(user)}>
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm flex-shrink-0">
-                            {user.photoURL ? (
-                              <img src={user.photoURL} alt={user.name} className="w-8 h-8 rounded-full object-cover" />
-                            ) : (
-                              user.name?.charAt(0)?.toUpperCase() || 'U'
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-medium text-gray-900 truncate">{user.name}</p>
-                            <p className="text-xs text-gray-500 truncate">{user.email || user.phoneNumber || 'No contact'}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="text-sm text-gray-700 truncate block max-w-[150px]">{user.location || 'N/A'}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${getRoleBadgeColor(userRole)}`}>
-                          {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          {user.isVerified && (
-                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-green-50 rounded-full" title="Verified User">
-                              <ShieldCheck className="w-4 h-4 text-green-600" />
-                              <span className="text-xs font-medium text-green-700">Verified</span>
-                            </div>
-                          )}
-                          {user.isPrivate && (
-                            <div title="Private Account">
-                              <Lock className="w-4 h-4 text-gray-400" />
-                            </div>
-                          )}
-                          {!user.isVerified && !user.isPrivate && (
-                            <span className="text-xs text-gray-400">—</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 relative">
-                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenMenuUserId(openMenuUserId === user.uid ? null : user.uid);
-                            }}
-                            className="p-1.5 rounded-md hover:bg-gray-100 transition-colors"
-                            title="More actions"
-                          >
-                            <MoreVertical className="w-4 h-4 text-gray-600" />
-                          </button>
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Roles</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {filteredUsers.map((user) => {
+                    const userRoles = user.roles || [UserRole.USER];
+                    const displayRoles = getDisplayRoles(userRoles);
+                    const isAdmin = hasRole(userRoles, UserRole.ADMIN);
+                    const isSelf = user.uid === currentUser?.uid;
 
-                          {openMenuUserId === user.uid && (
-                            <div className="absolute right-4 top-full mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
-                                <div className="py-1">
-                                  <button
-                                    onClick={() => {
-                                      setSelectedUser(user);
-                                      setOpenMenuUserId(null);
-                                    }}
-                                    className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
-                                  >
-                                    <Eye className="w-4 h-4" />
-                                    View Details
-                                  </button>
-                                  <div className="border-t border-gray-100 my-1" />
-                                  <div className="px-4 py-2">
-                                    <label className="text-xs text-gray-500 block mb-1">Change Role</label>
-                                    <select
-                                      value={userRole}
-                                      onChange={(e) => {
-                                        handleRoleChange(user.uid, e.target.value as UserRole, user.name);
+                    return (
+                      <tr key={user.uid} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm flex-shrink-0">
+                              {user.photoURL ? (
+                                <img src={user.photoURL} alt={user.name} className="w-10 h-10 rounded-full object-cover" />
+                              ) : (
+                                user.name?.charAt(0)?.toUpperCase() || 'U'
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-medium text-gray-900">{user.name}</p>
+                              <p className="text-xs text-gray-500">{user.email || user.phoneNumber || 'No contact'}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="text-sm text-gray-700">{user.location || 'N/A'}</p>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1.5">
+                            {displayRoles.map((role) => (
+                              <RoleBadge
+                                key={role}
+                                role={role}
+                                showInfo={role !== UserRole.ADMIN}
+                                infoMessage={
+                                  role === UserRole.USER
+                                    ? 'Base role - assigned to all users'
+                                    : 'Managed via business verification'
+                                }
+                              />
+                            ))}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="relative inline-block">
+                            <button
+                              onClick={() => setOpenMenuUserId(openMenuUserId === user.uid ? null : user.uid)}
+                              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                              title="More actions"
+                            >
+                              <MoreVertical className="w-4 h-4" />
+                            </button>
+
+                            {openMenuUserId === user.uid && (
+                              <>
+                                {/* Backdrop to close menu */}
+                                <div
+                                  className="fixed inset-0 z-10"
+                                  onClick={() => setOpenMenuUserId(null)}
+                                />
+
+                                {/* Menu - positioned to appear above button to avoid scroll issues */}
+                                <div className="absolute right-0 bottom-full mb-1 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+                                  <div className="py-1">
+                                    <button
+                                      onClick={() => {
+                                        setSelectedUser(user);
                                         setOpenMenuUserId(null);
                                       }}
-                                      disabled={user.uid === currentUser?.uid}
-                                      className={`w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary ${
-                                        user.uid === currentUser?.uid ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'
-                                      }`}
-                                      onClick={(e) => e.stopPropagation()}
+                                      className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
                                     >
-                                      <option value={UserRole.ADMIN}>Admin</option>
-                                      <option value={UserRole.BUSINESS_OWNER}>Business Owner</option>
-                                      <option value={UserRole.USER}>User</option>
-                                    </select>
+                                      <Eye className="w-4 h-4" />
+                                      View Details
+                                    </button>
+
+                                    <div className="border-t border-gray-100 my-1" />
+
+                                    {/* Role Management */}
+                                    <div className="px-4 py-2 bg-gray-50">
+                                      <p className="text-xs font-medium text-gray-700 mb-2 text-left">Manage Roles</p>
+
+                                      {!isAdmin && !isSelf && (
+                                        <button
+                                          onClick={() => {
+                                            handleGrantAdmin(user.uid, user.name);
+                                            setOpenMenuUserId(null);
+                                          }}
+                                          className="w-full px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded hover:bg-orange-100 transition-colors flex items-center gap-1.5"
+                                        >
+                                          <Shield className="w-3 h-3" />
+                                          Grant Admin Access
+                                        </button>
+                                      )}
+
+                                      {isAdmin && !isSelf && (
+                                        <button
+                                          onClick={() => {
+                                            handleRevokeAdmin(user.uid, user.name);
+                                            setOpenMenuUserId(null);
+                                          }}
+                                          className="w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
+                                        >
+                                          <X className="w-3 h-3" />
+                                          Revoke Admin Access
+                                        </button>
+                                      )}
+
+                                      {isSelf && (
+                                        <p className="text-xs text-gray-500 italic text-left">You cannot modify your own roles</p>
+                                      )}
+                                    </div>
+
+                                    <div className="border-t border-gray-100 my-1" />
+
+                                    <button
+                                      onClick={() => {
+                                        handleDeleteUser(user.uid, user.name);
+                                        setOpenMenuUserId(null);
+                                      }}
+                                      disabled={isSelf}
+                                      className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
+                                        isSelf
+                                          ? 'text-gray-400 cursor-not-allowed'
+                                          : 'text-red-600 hover:bg-red-50'
+                                      }`}
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                      Delete User
+                                    </button>
                                   </div>
-                                  <div className="border-t border-gray-100 my-1" />
-                                  <button
-                                    onClick={() => {
-                                      handleVerifyUser(user.uid, user.isVerified, user.name);
-                                      setOpenMenuUserId(null);
-                                    }}
-                                    disabled={user.uid === currentUser?.uid}
-                                    className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
-                                      user.uid === currentUser?.uid
-                                        ? 'text-gray-400 cursor-not-allowed'
-                                        : user.isVerified
-                                        ? 'text-orange-600 hover:bg-orange-50'
-                                        : 'text-green-600 hover:bg-green-50'
-                                    }`}
-                                  >
-                                    {user.isVerified ? (
-                                      <>
-                                        <ShieldAlert className="w-4 h-4" />
-                                        Unverify User
-                                      </>
-                                    ) : (
-                                      <>
-                                        <ShieldCheck className="w-4 h-4" />
-                                        Verify User
-                                      </>
-                                    )}
-                                  </button>
-                                  <div className="border-t border-gray-100 my-1" />
-                                  <button
-                                    onClick={() => {
-                                      handleDeleteUser(user.uid, user.name);
-                                      setOpenMenuUserId(null);
-                                    }}
-                                    disabled={user.uid === currentUser?.uid}
-                                    className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
-                                      user.uid === currentUser?.uid
-                                        ? 'text-gray-400 cursor-not-allowed'
-                                        : 'text-red-600 hover:bg-red-50'
-                                    }`}
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                    Delete User
-                                  </button>
                                 </div>
-                              </div>
+                              </>
                             )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </>
         )}
@@ -578,150 +706,69 @@ const UsersManagement = () => {
 
       {/* User Details Modal */}
       {selectedUser && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={() => setSelectedUser(null)}>
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
               <h2 className="text-xl font-bold text-gray-900">User Details</h2>
               <button
                 onClick={() => setSelectedUser(null)}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                <X className="w-5 h-5 text-gray-500" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-
-            <div className="p-6 space-y-6">
-              {/* User Profile */}
+            <div className="p-6 space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-2xl flex-shrink-0">
+                <div className="w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-xl">
                   {selectedUser.photoURL ? (
-                    <img src={selectedUser.photoURL} alt={selectedUser.name} className="w-20 h-20 rounded-full object-cover" />
+                    <img src={selectedUser.photoURL} alt={selectedUser.name} className="w-16 h-16 rounded-full object-cover" />
                   ) : (
                     selectedUser.name?.charAt(0)?.toUpperCase() || 'U'
                   )}
                 </div>
-                <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-gray-900">{selectedUser.name}</h3>
-                  <div className="flex items-center gap-2 mt-2">
-                    <span className={`px-2.5 py-1 rounded text-xs font-medium ${getRoleBadgeColor(selectedUser.role || (selectedUser.isAdmin ? UserRole.ADMIN : UserRole.USER))}`}>
-                      {(selectedUser.role || (selectedUser.isAdmin ? UserRole.ADMIN : UserRole.USER)).charAt(0).toUpperCase() + (selectedUser.role || (selectedUser.isAdmin ? UserRole.ADMIN : UserRole.USER)).slice(1)}
-                    </span>
-                    {selectedUser.isVerified && (
-                      <span className="flex items-center gap-1 px-2.5 py-1 rounded bg-green-100 text-green-800 text-xs font-medium">
-                        <ShieldCheck className="w-3 h-3" />
-                        Verified
-                      </span>
-                    )}
-                    {selectedUser.isPrivate && (
-                      <span className="flex items-center gap-1 px-2.5 py-1 rounded bg-gray-100 text-gray-700 text-xs font-medium">
-                        <Lock className="w-3 h-3" />
-                        Private
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Contact Information */}
-              <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">Contact Information</h4>
-                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                  {selectedUser.email && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Email</span>
-                      <span className="text-sm font-medium text-gray-900">{selectedUser.email}</span>
-                    </div>
-                  )}
-                  {selectedUser.phoneNumber && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Phone</span>
-                      <span className="text-sm font-medium text-gray-900">{selectedUser.phoneNumber}</span>
-                    </div>
-                  )}
-                  {selectedUser.location && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Location</span>
-                      <span className="text-sm font-medium text-gray-900">{selectedUser.location}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Bio */}
-              {selectedUser.bio && (
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-700 mb-2">Bio</h4>
-                  <p className="text-sm text-gray-600 bg-gray-50 rounded-lg p-4">{selectedUser.bio}</p>
-                </div>
-              )}
-
-              {/* Activity Stats */}
-              <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">Activity</h4>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-blue-50 rounded-lg p-4">
-                    <p className="text-sm text-blue-600 mb-1">Posts</p>
-                    <p className="text-2xl font-bold text-blue-900">{selectedUser.totalPosts || 0}</p>
-                  </div>
-                  <div className="bg-green-50 rounded-lg p-4">
-                    <p className="text-sm text-green-600 mb-1">Listings</p>
-                    <p className="text-2xl font-bold text-green-900">{selectedUser.totalListings || 0}</p>
-                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900">{selectedUser.name}</h3>
+                  <p className="text-sm text-gray-600">{selectedUser.email || selectedUser.phoneNumber}</p>
                 </div>
               </div>
 
-              {/* Account Details */}
-              <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">Account Details</h4>
-                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Joined</span>
-                    <span className="text-sm font-medium text-gray-900">{formatDate(selectedUser.createdAt)}</span>
-                  </div>
-                  {selectedUser.lastActive && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Last Active</span>
-                      <span className="text-sm font-medium text-gray-900">{formatDate(selectedUser.lastActive)}</span>
-                    </div>
-                  )}
-                  {selectedUser.verifiedAt && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Verified On</span>
-                      <span className="text-sm font-medium text-gray-900">{formatDate(selectedUser.verifiedAt)}</span>
-                    </div>
-                  )}
-                  {selectedUser.dateOfBirth && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Date of Birth</span>
-                      <span className="text-sm font-medium text-gray-900">{formatDate(selectedUser.dateOfBirth)}</span>
-                    </div>
-                  )}
-                  {selectedUser.gender && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Gender</span>
-                      <span className="text-sm font-medium text-gray-900 capitalize">{selectedUser.gender}</span>
-                    </div>
-                  )}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Location</p>
+                  <p className="text-sm text-gray-900">{selectedUser.location || 'N/A'}</p>
                 </div>
-              </div>
-
-              {/* Preferences */}
-              <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-3">Preferences</h4>
-                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Email Notifications</span>
-                    <span className={`text-sm font-medium ${selectedUser.emailNotifications ? 'text-green-600' : 'text-gray-400'}`}>
-                      {selectedUser.emailNotifications ? 'Enabled' : 'Disabled'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Push Notifications</span>
-                    <span className={`text-sm font-medium ${selectedUser.pushNotifications ? 'text-green-600' : 'text-gray-400'}`}>
-                      {selectedUser.pushNotifications ? 'Enabled' : 'Disabled'}
-                    </span>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Gender</p>
+                  <p className="text-sm text-gray-900 capitalize">{selectedUser.gender || 'N/A'}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Roles</p>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {(selectedUser.roles || [UserRole.USER]).map((role) => (
+                      <RoleBadge key={role} role={role} />
+                    ))}
                   </div>
                 </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Verified</p>
+                  <p className="text-sm text-gray-900">
+                    {selectedUser.isVerified ? (
+                      <span className="text-green-600 font-medium">Yes</span>
+                    ) : (
+                      <span className="text-orange-600 font-medium">No</span>
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Joined</p>
+                  <p className="text-sm text-gray-900">{formatDate(selectedUser.createdAt)}</p>
+                </div>
+                {selectedUser.verifiedAt && (
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">Verified At</p>
+                    <p className="text-sm text-gray-900">{formatDate(selectedUser.verifiedAt)}</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>

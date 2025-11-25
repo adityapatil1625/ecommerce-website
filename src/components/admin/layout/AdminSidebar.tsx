@@ -13,13 +13,13 @@ import {
   Wrench
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { UserRole } from '@/types/enums';
+import { UserRole, hasRole } from '@/types/enums';
 
 const AdminSidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { user } = useAuth();
 
-  const navItems = user?.role === UserRole.ADMIN ? [
+  const navItems = hasRole(user?.roles, UserRole.ADMIN) ? [
     { to: '/operations', icon: Home, label: 'Dashboard', end: true },
     { to: '/operations/analytics', icon: BarChart3, label: 'Analytics' },
     { to: '/operations/posts', icon: FileText, label: 'Posts' },

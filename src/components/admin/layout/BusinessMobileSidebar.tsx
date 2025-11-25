@@ -9,6 +9,7 @@ import {
   X
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { getRoleLabelsString } from '@/types/enums';
 
 interface BusinessMobileSidebarProps {
   isOpen: boolean;
@@ -84,7 +85,7 @@ const BusinessMobileSidebar = ({ isOpen, onToggle }: BusinessMobileSidebarProps)
                 {user?.name || 'Business User'}
               </p>
               <p className="text-xs text-gray-500 truncate">
-                {user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Business Owner'}
+                {getRoleLabelsString(user?.roles)}
               </p>
             </div>
           </div>
