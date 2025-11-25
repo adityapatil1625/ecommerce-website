@@ -24,6 +24,7 @@ import {
       ChevronDown,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { compressMultipleImages } from "@services/imageCompression";
 
 interface CreateServiceFormProps {
       onSuccess?: () => void;
@@ -220,6 +221,9 @@ const CreateServiceForm: React.FC<CreateServiceFormProps> = ({ onSuccess }) => {
             setIsSubmitting(true);
 
             try {
+                  // Compress images before uploading
+                  const compressedImages = await compressMultipleImages(imageFiles);
+
                   // This is now type-safe thanks to our 'service.ts' fix
                   const serviceDataForUpload: CreateServiceData = {
                         businessId: data.businessId,
@@ -229,7 +233,7 @@ const CreateServiceForm: React.FC<CreateServiceFormProps> = ({ onSuccess }) => {
                         categories: data.categories as BusinessCategory[],
                         tags: extractedTags,
                         priceRange: priceRangeToSend,
-                        images: imageFiles, // This is File[] and matches the type
+                        images: compressedImages, // This is File[] and matches the type
                   };
 
                   await createService(

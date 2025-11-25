@@ -30,6 +30,7 @@ import {
       XCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { compressMultipleImages } from "@services/imageCompression";
 
 interface EditProductFormProps {
       onSuccess?: () => void;
@@ -325,11 +326,16 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
             };
 
             try {
+                  // Compress new images before uploading
+                  const compressedImages = newImages.length > 0
+                        ? await compressMultipleImages(newImages)
+                        : [];
+
                   await updateProduct(
                         productId,
                         user.uid,
                         updateData,
-                        newImages,
+                        compressedImages,
                         imagesToDelete
                   );
 
