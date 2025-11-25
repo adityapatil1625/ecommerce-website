@@ -40,7 +40,6 @@ const BusinessDetails = lazy(() => import('@pages/admin/BusinessDetails'));
 const ProductsManagement = lazy(() => import('@pages/admin/ProductsManagement'));
 const ServicesManagement = lazy(() => import('@pages/admin/ServicesManagement'));
 const UsersManagement = lazy(() => import('@pages/admin/UsersManagement'));
-const RoleMigration = lazy(() => import('@pages/admin/RoleMigration'));
 const Analytics = lazy(() => import('@pages/admin/Analytics'));
 
 //business management pages
@@ -95,7 +94,6 @@ function AppContent() {
                       <Route path="/products" element={<ProductsManagement />} />
                       <Route path="/services" element={<ServicesManagement />} />
                       <Route path="/users" element={<UsersManagement />} />
-                      <Route path="/migration" element={<RoleMigration />} />
                       <Route path="/analytics" element={<Analytics />} />
                     </Routes>
                   </AdminLayout>

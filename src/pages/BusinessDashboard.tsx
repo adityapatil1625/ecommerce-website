@@ -6,12 +6,10 @@ import {
   Package,
   Eye,
   Phone,
-  Edit,
   Trash2,
   CheckCircle,
   Clock,
   XCircle,
-  MoreVertical,
   TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
@@ -27,12 +25,11 @@ const BusinessDashboard = () => {
   const { i18n } = useTranslation();
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeMenu, setActiveMenu] = useState<string | null>(null);
 
   const currentLanguage = i18n.language as 'en' | 'kn';
 
   useEffect(() => {
-    if (user && user?.role === UserRole.BUSINESS_OWNER) {
+    if (user && user?.roles?.includes(UserRole.BUSINESS_OWNER)) {
       fetchListings();
     }
   }, [user, userProfile]);
@@ -91,7 +88,7 @@ const BusinessDashboard = () => {
     return <RequireAuth type="login" />;
   }
 
-  if (user?.role !== UserRole.BUSINESS_OWNER) {
+  if (!user?.roles?.includes(UserRole.BUSINESS_OWNER)) {
     return <RequireAuth type="business_owner" />;
   }
 

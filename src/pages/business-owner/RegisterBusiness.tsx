@@ -21,7 +21,7 @@ const RegisterBusiness = () => {
       return;
     }
 
-    if (userProfile?.role === UserRole.BUSINESS_OWNER) {
+    if (userProfile?.roles?.includes(UserRole.BUSINESS_OWNER)) {
       navigate('/business/dashboard', { replace: true });
       return;
     }
@@ -51,7 +51,7 @@ const RegisterBusiness = () => {
   }
 
   if (
-    userProfile?.role === UserRole.BUSINESS_OWNER ||
+    userProfile?.roles?.includes(UserRole.BUSINESS_OWNER) ||
     !isProfileComplete(user)
   ) {
     return <Loading />;

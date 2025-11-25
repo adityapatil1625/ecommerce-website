@@ -296,12 +296,12 @@ export const getAnalyticsData = async (
     }
 
     // Count business owners
-    if (data.role === 'business_owner') {
+    if (data.roles?.includes('business_owner')) {
       currentUsersBusinessOwners++;
     }
 
     // Count officials (admins)
-    if (data.role === 'admin') {
+    if (data.roles?.includes('admin')) {
       currentUsersOfficials++;
     }
   });
@@ -380,12 +380,12 @@ export const getAnalyticsData = async (
     }
 
     // Count business owners
-    if (data.role === 'business_owner') {
+    if (data.roles?.includes('business_owner')) {
       previousUsersBusinessOwners++;
     }
 
     // Count officials (admins)
-    if (data.role === 'admin') {
+    if (data.roles?.includes('admin')) {
       previousUsersOfficials++;
     }
   });

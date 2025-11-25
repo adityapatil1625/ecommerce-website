@@ -414,7 +414,6 @@ export const verifyBusiness = async (
     if (!currentRoles.includes(UserRole.BUSINESS_OWNER)) {
       await updateDoc(userRef, {
         roles: arrayUnion(UserRole.BUSINESS_OWNER),
-        role: UserRole.BUSINESS_OWNER, // Legacy: Keep for backward compatibility
         hasPendingBusinessRegistration: false,
         updatedAt: serverTimestamp(),
       });
@@ -639,7 +638,6 @@ export const banBusiness = async (
     const userRef = doc(db, USERS_COLLECTION, business.ownerId);
     await updateDoc(userRef, {
       roles: arrayRemove(UserRole.BUSINESS_OWNER),
-      role: UserRole.USER, // Legacy: Revert to base role for backward compatibility
       businessId: null,
       updatedAt: serverTimestamp(),
     });
@@ -685,7 +683,6 @@ export const unbanBusiness = async (
     if (!currentRoles.includes(UserRole.BUSINESS_OWNER)) {
       await updateDoc(userRef, {
         roles: arrayUnion(UserRole.BUSINESS_OWNER),
-        role: UserRole.BUSINESS_OWNER, // Legacy: Keep for backward compatibility
         businessId: businessId,
         updatedAt: serverTimestamp(),
       });

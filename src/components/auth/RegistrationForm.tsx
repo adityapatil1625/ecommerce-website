@@ -9,7 +9,6 @@ import {
   Calendar,
   Camera,
   X,
-  Bell,
   Phone,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -87,7 +86,6 @@ const RegistrationForm = ({
   const {
     register,
     handleSubmit,
-    watch,
     control,
     formState: { errors },
   } = useForm<RegistrationFormData>({
@@ -99,7 +97,6 @@ const RegistrationForm = ({
       location: user?.location || '',
       gender: user?.gender || '',
       dateOfBirth: formatTimestampForDateInput(user?.dateOfBirth) || '',
-      emailNotifications: user?.emailNotifications ?? true,
     },
   });
 
@@ -107,8 +104,6 @@ const RegistrationForm = ({
   const [profileImagePreview, setProfileImagePreview] = useState<string | null>(
     user?.photoURL || null
   );
-
-  const emailNotifications = watch('emailNotifications');
   
   // --- Gender Options for CustomSelectDropdown ---
   const genderOptions = [
@@ -149,7 +144,6 @@ const RegistrationForm = ({
         email: data.email || null,
         location: data.location,
         gender: data.gender,
-        emailNotifications: data.emailNotifications,
       };
 
       if (photoURL) {
@@ -451,36 +445,6 @@ const RegistrationForm = ({
                   max={new Date().toISOString().split('T')[0]}
                 />
               </div>
-            </div>
-
-            {/* Email Notifications */}
-            <div
-              className="flex items-start gap-3 p-4 bg-gray-50 border rounded-xl cursor-pointer transition-all hover:bg-white"
-              style={{
-                borderColor: emailNotifications ? '#1E3A8A' : '#E2E8F0',
-              }}
-            >
-              <input
-                type="checkbox"
-                id="emailNotifications"
-                {...register('emailNotifications')}
-                className="w-5 h-5 mt-0.5 cursor-pointer flex-shrink-0"
-                style={{ accentColor: '#1E3A8A' }}
-              />
-              <label
-                htmlFor="emailNotifications"
-                className="flex items-start gap-3 cursor-pointer flex-1"
-              >
-                <Bell className="text-xl text-gray-600 flex-shrink-0 mt-0.5" />
-                <div className="flex-1">
-                  <strong className="block text-gray-900 text-sm font-semibold mb-1 leading-normal">
-                    {t('auth.registration.emailNotificationsTitle')}
-                  </strong>
-                  <p className="text-[13px] text-gray-600 m-0 leading-relaxed">
-                    {t('auth.registration.emailNotificationsDescription')}
-                  </p> 
-                </div>
-              </label>
             </div>
 
             {/* Submit Button */}

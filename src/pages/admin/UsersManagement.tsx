@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, X, MoreVertical, Eye, Users, Briefcase, UserCheck, Trash2, Shield, Info } from 'lucide-react';
+import { Search, X, MoreVertical, Eye, Users, Briefcase, Trash2, Shield, Info } from 'lucide-react';
 import { User } from '@/types/user';
 import { UserRole, getRoleBadgeColor, hasRole } from '@/types/enums';
 import { getUsers, addUserRole, removeUserRole, deleteUser } from '@services/firebase/firestore';
@@ -76,7 +76,9 @@ const RoleBadge = ({
   const roleLabels: Record<UserRole, string> = {
     [UserRole.ADMIN]: 'Administrator',
     [UserRole.BUSINESS_OWNER]: 'Business Owner',
+    [UserRole.BUSINESS_MANAGER]: 'Business Manager',
     [UserRole.USER]: 'User',
+    [UserRole.OFFICIAL]: 'Official',
   };
 
   return (
@@ -252,6 +254,7 @@ const UsersManagement = () => {
   const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'business_owner' | 'regular'>('all');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [openMenuUserId, setOpenMenuUserId] = useState<string | null>(null);
+  const [showPolicyInfo, setShowPolicyInfo] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
     title: string;
@@ -415,30 +418,57 @@ const UsersManagement = () => {
       />
 
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Users Management</h1>
-          <p className="text-gray-600 mt-1">Manage user permissions and verification</p>
-        </div>
-      </div>
+      <div className="flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-gray-900">Users Management</h1>
 
-      {/* Info Banner */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex gap-3">
-          <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-blue-800">
-            <p className="font-medium mb-1">Role Management Policy:</p>
-            <ul className="space-y-1 text-xs">
-              <li><strong>User role:</strong> Base role assigned to all users (cannot be removed)</li>
-              <li><strong>Business Owner role:</strong> Automatically added via business verification process</li>
-              <li><strong>Admin role:</strong> Only role you can manually grant or revoke</li>
-            </ul>
-          </div>
+        {/* Policy Info Popover */}
+        <div className="relative">
+          <button
+            onClick={() => setShowPolicyInfo(!showPolicyInfo)}
+            className="p-1.5 rounded-full hover:bg-gray-100 transition-colors"
+            title="Role Management Policy"
+          >
+            <Info className="w-5 h-5 text-gray-600" />
+          </button>
+
+          {showPolicyInfo && (
+            <>
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 z-10"
+                onClick={() => setShowPolicyInfo(false)}
+              />
+
+              {/* Popover */}
+              <div className="absolute left-0 top-full mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
+                <div className="p-4">
+                  <div className="flex items-start gap-2 mb-3">
+                    <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <h3 className="font-semibold text-gray-900">Role Management Policy</h3>
+                  </div>
+                  <ul className="space-y-2 text-sm text-gray-700">
+                    <li className="flex gap-2">
+                      <span className="text-gray-400">•</span>
+                      <span><strong>User role:</strong> Base role assigned to all users (cannot be removed)</span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="text-gray-400">•</span>
+                      <span><strong>Business Owner role:</strong> Automatically added via business verification process</span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="text-gray-400">•</span>
+                      <span><strong>Admin role:</strong> Only role you can manually grant or revoke</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
           <div className="flex items-center gap-2 mb-1">
             <Users className="w-4 h-4 text-gray-600" />
@@ -452,7 +482,7 @@ const UsersManagement = () => {
             <p className="text-xs text-gray-600">Admins</p>
           </div>
           <p className="text-3xl font-bold text-red-600">
-            {users.filter(u => hasRole(u.roles || [UserRole.USER], UserRole.ADMIN)).length}
+            {users.filter(u => hasRole(u.roles, UserRole.ADMIN)).length}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
@@ -461,15 +491,8 @@ const UsersManagement = () => {
             <p className="text-xs text-gray-600">Business Owners</p>
           </div>
           <p className="text-3xl font-bold text-blue-600">
-            {users.filter(u => hasRole(u.roles || [UserRole.USER], UserRole.BUSINESS_OWNER)).length}
+            {users.filter(u => hasRole(u.roles, UserRole.BUSINESS_OWNER)).length}
           </p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <UserCheck className="w-4 h-4 text-green-600" />
-            <p className="text-xs text-gray-600">Verified</p>
-          </div>
-          <p className="text-3xl font-bold text-green-600">{users.filter(u => u.isVerified).length}</p>
         </div>
       </div>
 
@@ -750,25 +773,9 @@ const UsersManagement = () => {
                   </div>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-500">Verified</p>
-                  <p className="text-sm text-gray-900">
-                    {selectedUser.isVerified ? (
-                      <span className="text-green-600 font-medium">Yes</span>
-                    ) : (
-                      <span className="text-orange-600 font-medium">No</span>
-                    )}
-                  </p>
-                </div>
-                <div>
                   <p className="text-sm font-medium text-gray-500">Joined</p>
                   <p className="text-sm text-gray-900">{formatDate(selectedUser.createdAt)}</p>
                 </div>
-                {selectedUser.verifiedAt && (
-                  <div>
-                    <p className="text-sm font-medium text-gray-500">Verified At</p>
-                    <p className="text-sm text-gray-900">{formatDate(selectedUser.verifiedAt)}</p>
-                  </div>
-                )}
               </div>
             </div>
           </div>

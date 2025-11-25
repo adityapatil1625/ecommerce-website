@@ -15,6 +15,7 @@ import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { Business} from '@/types/business';
 import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
+import { UserRole } from '@/types/enums';
 import toast from 'react-hot-toast';
 import { ProfileBusinessCard } from '@/components/business/ProfileBusinessCard';
 import ContentLayout from '@components/common/ContentLayout';
@@ -277,21 +278,13 @@ const Profile = () => {
                         {user.name || 'No name set'}
                       </h1>
                       {(() => {
-                        const userRole = user.role || (user.isAdmin ? 'admin' : 'user');
-                        if (userRole === 'admin') {
+                        if (user.roles?.includes(UserRole.ADMIN)) {
                           return (
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white">
                               {t('profile.admin')}
                             </span>
                           );
                         }
-                        //  else if (userRole === 'manager') {
-                        //   return (
-                        //     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
-                        //       {t('profile.manager')}
-                        //     </span>
-                        //   );
-                        // }
                         return null;
                       })()}
                     </div>

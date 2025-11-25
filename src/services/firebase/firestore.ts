@@ -25,7 +25,7 @@ import {
   CreateListingData,
   UpdateListingData,
 } from "@/types/marketplace";
-import { BusinessStatus, PostStatus, UserRole, UserStatus, VerificationType } from "@/types/enums";
+import { BusinessStatus, PostStatus, UserRole, UserStatus } from "@/types/enums";
 import { SharePlatform } from "@/types/feed";
 
 // ========== HELPER FUNCTIONS ==========
@@ -52,19 +52,9 @@ export const createUser = async (userData: CreateUserData): Promise<void> => {
   const newUser: Omit<User, "createdAt" | "lastActive" | "updatedAt"> = {
     ...userData,
     gender: userData.gender ?? null,
-    bio: null,
     dateOfBirth: null,
-    isPrivate: false,
-    isAdmin: false,
-    isVerified: true,
-    emailNotifications: true,
-    pushNotifications: true,
-    roles: [UserRole.USER], // New: Default role for all new users
-    role: UserRole.USER, // Legacy: Keep for backward compatibility
+    roles: [UserRole.USER],
     status: UserStatus.ACTIVE,
-    verificationType: VerificationType.PHONE,
-    verifiedAt: null,
-    verifiedBy: null,
   };
 
   await setDoc(userRef, {
@@ -638,7 +628,7 @@ export const getListingsByStatus = async (
   status: "pending" | "approved" | "rejected" | "sold",
   limitCount: number = 50
 ): Promise<Listing[]> => {
-  const listingsRef = collection(db, "listings");
+  const listingsRef = collection(db, "marketplace");
 
   try {
     const q = query(
@@ -723,7 +713,7 @@ export const getUsers = async (
 
 // Reject listing (similar to approve)
 export const rejectListing = async (listingId: string): Promise<void> => {
-  const listingRef = doc(db, "listings", listingId);
+  const listingRef = doc(db, "marketplace", listingId);
   await updateDoc(listingRef, {
     status: "rejected",
     updatedAt: serverTimestamp(),
@@ -795,12 +785,6 @@ export const addUserRole = async (
 
   await updateDoc(userRef, {
     roles: updatedRoles,
-    // Keep legacy fields in sync for backward compatibility
-    role: updatedRoles.includes(UserRole.ADMIN)
-      ? UserRole.ADMIN
-      : updatedRoles.includes(UserRole.BUSINESS_OWNER)
-      ? UserRole.BUSINESS_OWNER
-      : UserRole.USER,
     isAdmin: updatedRoles.includes(UserRole.ADMIN),
     updatedAt: serverTimestamp(),
   });
@@ -860,7 +844,7 @@ export const removeUserRole = async (
   }
 
   // Remove the role from the array
-  const updatedRoles = currentRoles.filter(r => r !== roleToRemove);
+  const updatedRoles = currentRoles.filter((role: UserRole) => role !== roleToRemove);
 
   // Ensure at least USER role remains
   if (updatedRoles.length === 0) {
@@ -869,12 +853,6 @@ export const removeUserRole = async (
 
   await updateDoc(userRef, {
     roles: updatedRoles,
-    // Keep legacy fields in sync for backward compatibility
-    role: updatedRoles.includes(UserRole.ADMIN)
-      ? UserRole.ADMIN
-      : updatedRoles.includes(UserRole.BUSINESS_OWNER)
-      ? UserRole.BUSINESS_OWNER
-      : UserRole.USER,
     isAdmin: updatedRoles.includes(UserRole.ADMIN),
     updatedAt: serverTimestamp(),
   });
@@ -901,8 +879,7 @@ export const updateUserRole = async (
   }
 
   const targetUserData = userSnap.data();
-  const targetUserRole =
-    targetUserData.role || (targetUserData.isAdmin ? "admin" : "user");
+  const targetUserRoles = targetUserData.roles || [];
 
   // Get admin user to verify permissions
   const adminRef = doc(db, "users", adminUid);
@@ -913,25 +890,23 @@ export const updateUserRole = async (
   }
 
   const adminData = adminSnap.data();
-  const adminRole = adminData.role || (adminData.isAdmin ? "admin" : "user");
+  const adminRoles = adminData.roles || [];
 
   // Security: Only admins can modify other admins
-  if (targetUserRole === "admin" && adminRole !== "admin") {
+  if (targetUserRoles.includes(UserRole.ADMIN) && !adminRoles.includes(UserRole.ADMIN)) {
     throw new Error("Only admins can modify another admin's role");
   }
 
-  // Security: Prevent managers from modifying admins or other managers
-  if (
-    adminRole === "manager" &&
-    (targetUserRole === "admin" || targetUserRole === "manager")
-  ) {
-    throw new Error("Managers can only modify regular users");
-  }
+  // Convert legacy single role to roles array
+  const roles: UserRole[] = role === UserRole.ADMIN
+    ? [UserRole.USER, UserRole.ADMIN]
+    : role === UserRole.BUSINESS_OWNER
+    ? [UserRole.USER, UserRole.BUSINESS_OWNER]
+    : [UserRole.USER];
 
   await updateDoc(userRef, {
-    role,
-    // Keep isAdmin in sync for backward compatibility
-    isAdmin: role === "admin",
+    roles,
+    isAdmin: roles.includes(UserRole.ADMIN),
     updatedAt: serverTimestamp(),
   });
 };

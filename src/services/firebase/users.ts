@@ -1,7 +1,7 @@
 import { collection, getDocs, query, limit, orderBy, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
-import { UserRole, UserStatus, VerificationType } from '@/types/enums';
+import { UserRole, UserStatus } from '@/types/enums';
 
 /**
  * Get all users from Firestore
@@ -23,28 +23,13 @@ export const getUsers = async (maxResults: number = 100): Promise<User[]> => {
         email: data.email || null,
         phoneNumber: data.phoneNumber || null,
         photoURL: data.photoURL || null,
-        bio: data.bio || null,
         location: data.location || '',
         dateOfBirth: data.dateOfBirth || null,
         gender: data.gender || null,
-        isPrivate: data.isPrivate || false,
 
         // Role-based access control
-        role: data.role || UserRole.USER,
+        roles: data.roles || [UserRole.USER],
         status: data.status || UserStatus.ACTIVE,
-
-        // Verification
-        isVerified: data.isVerified || false,
-        verificationType: data.verificationType || VerificationType.NONE,
-        verifiedAt: data.verifiedAt || null,
-        verifiedBy: data.verifiedBy || null,
-
-        // Legacy field
-        isAdmin: data.isAdmin || false,
-
-        // Preferences
-        emailNotifications: data.emailNotifications !== undefined ? data.emailNotifications : true,
-        pushNotifications: data.pushNotifications !== undefined ? data.pushNotifications : true,
 
         // Metadata
         createdAt: data.createdAt || null,
@@ -81,20 +66,11 @@ export const getUserById = async (uid: string): Promise<User | null> => {
       email: data.email || null,
       phoneNumber: data.phoneNumber || null,
       photoURL: data.photoURL || null,
-      bio: data.bio || null,
       location: data.location || '',
       dateOfBirth: data.dateOfBirth || null,
       gender: data.gender || null,
-      isPrivate: data.isPrivate || false,
-      role: data.role || UserRole.USER,
+      roles: data.roles || [UserRole.USER],
       status: data.status || UserStatus.ACTIVE,
-      isVerified: data.isVerified || false,
-      verificationType: data.verificationType || VerificationType.NONE,
-      verifiedAt: data.verifiedAt || null,
-      verifiedBy: data.verifiedBy || null,
-      isAdmin: data.isAdmin || false,
-      emailNotifications: data.emailNotifications !== undefined ? data.emailNotifications : true,
-      pushNotifications: data.pushNotifications !== undefined ? data.pushNotifications : true,
       createdAt: data.createdAt || null,
       lastActive: data.lastActive || null,
       updatedAt: data.updatedAt || null,
@@ -138,20 +114,11 @@ export const searchUsersByName = async (searchTerm: string, maxResults: number =
           email: data.email || null,
           phoneNumber: data.phoneNumber || null,
           photoURL: data.photoURL || null,
-          bio: data.bio || null,
           location: data.location || '',
           dateOfBirth: data.dateOfBirth || null,
           gender: data.gender || null,
-          isPrivate: data.isPrivate || false,
-          role: data.role || UserRole.USER,
+          roles: data.roles || [UserRole.USER],
           status: data.status || UserStatus.ACTIVE,
-          isVerified: data.isVerified || false,
-          verificationType: data.verificationType || VerificationType.NONE,
-          verifiedAt: data.verifiedAt || null,
-          verifiedBy: data.verifiedBy || null,
-          isAdmin: data.isAdmin || false,
-          emailNotifications: data.emailNotifications !== undefined ? data.emailNotifications : true,
-          pushNotifications: data.pushNotifications !== undefined ? data.pushNotifications : true,
           createdAt: data.createdAt || null,
           lastActive: data.lastActive || null,
           updatedAt: data.updatedAt || null,

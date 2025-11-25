@@ -12,7 +12,6 @@ export const registrationFormSchema = z.object({
   location: z.string().min(1, 'Please select your village'),
   gender: z.string().min(1, 'Please select your gender'),
   dateOfBirth: z.string().optional(),
-  emailNotifications: z.boolean(),
 });
 
 export type RegistrationFormData = z.infer<typeof registrationFormSchema>;

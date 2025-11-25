@@ -4,7 +4,7 @@ import { ArrowLeft, MapPin } from 'lucide-react';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
-import { UserRole, UserStatus, VerificationType } from '@/types/enums';
+import { UserRole, UserStatus } from '@/types/enums';
 import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
 import FeedCard from '@components/feed/FeedCard';
@@ -102,20 +102,11 @@ const UserProfile = () => {
             email: data.email || null,
             phoneNumber: data.phoneNumber || null,
             photoURL: data.photoURL || null,
-            bio: data.bio || null,
             location: data.location || '',
             dateOfBirth: data.dateOfBirth || null,
             gender: data.gender || null,
-            isPrivate: data.isPrivate || false,
-            role: data.role || UserRole.USER,
+            roles: data.roles || [UserRole.USER],
             status: data.status || UserStatus.ACTIVE,
-            isVerified: data.isVerified || false,
-            verificationType: data.verificationType || VerificationType.NONE,
-            verifiedAt: data.verifiedAt || null,
-            verifiedBy: data.verifiedBy || null,
-            isAdmin: data.isAdmin || false,
-            emailNotifications: data.emailNotifications !== undefined ? data.emailNotifications : true,
-            pushNotifications: data.pushNotifications !== undefined ? data.pushNotifications : true,
             createdAt: data.createdAt || null,
             lastActive: data.lastActive || null,
             updatedAt: data.updatedAt || null,
