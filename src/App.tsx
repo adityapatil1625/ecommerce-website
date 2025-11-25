@@ -31,6 +31,7 @@ const Profile = lazy(() => import('@pages/Profile'));
 const CreatePost = lazy(() => import('@pages/CreatePost'));
 const Search = lazy(() => import('@pages/Search'));
 const UserProfile = lazy(() => import('@pages/UserProfile'));
+const AuthAction = lazy(() => import('@pages/AuthAction'));
 
 // Admin pages
 const AdminDashboard = lazy(() => import('@pages/admin/AdminDashboard'));
@@ -122,6 +123,7 @@ function AppContent() {
                   <Route path="/business/register" element={<RegisterBusiness />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/create-post" element={<CreatePost />} />
+                  <Route path="/auth/action" element={<AuthAction />} />
                 </Routes>
               </MainLayout>
             }

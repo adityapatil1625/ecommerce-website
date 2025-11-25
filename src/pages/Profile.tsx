@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
-import RegistrationForm from '@components/auth/RegistrationForm';
 import LoginModal from '@components/auth/LoginModal';
 import BusinessRegistrationForm from '@components/business/BusinessRegistrationForm';
 import FeedCard from '@components/feed/FeedCard';
@@ -19,6 +18,7 @@ import { UserRole } from '@/types/enums';
 import toast from 'react-hot-toast';
 import { ProfileBusinessCard } from '@/components/business/ProfileBusinessCard';
 import ContentLayout from '@components/common/ContentLayout';
+import UpdateProfileForm from '@components/auth/UpdateProfileForm';
 
 
 const Profile = () => {
@@ -257,16 +257,6 @@ const Profile = () => {
                       <div className="w-20 h-20 md:w-24 md:h-24 rounded-full border-3 md:border-4 border-white shadow-lg bg-gradient-to-br from-blue-900 to-blue-700 text-white flex items-center justify-center text-2xl md:text-3xl font-bold">
                         {user.name?.charAt(0)?.toUpperCase() || 'U'}
                       </div>
-                    )}
-                    {user.isVerified && (
-                     <div
-                     className="absolute bottom-0 right-0 md:bottom-0 md:right-0" 
-                     title="Verified" 
-                   >
-                     <Check
-                       className="w-6 h-6 md:w-7 md:h-7 text-white bg-blue-800 rounded-full p-px" 
-                     />
-                   </div>
                     )}
                   </div>
 
@@ -541,7 +531,7 @@ const Profile = () => {
       </ContentLayout>
 
       {showEditForm && (
-        <RegistrationForm
+        <UpdateProfileForm
           isOpen={showEditForm}
           onClose={() => setShowEditForm(false)}
           onSuccess={() => {
