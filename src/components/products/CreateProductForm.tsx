@@ -24,6 +24,7 @@ import {
       ChevronDown,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { compressMultipleImages } from "@services/imageCompression";
 
 interface CreateProductFormProps {
       onSuccess?: () => void;
@@ -230,6 +231,9 @@ const CreateProductForm: React.FC<CreateProductFormProps> = ({ onSuccess }) => {
             setIsSubmitting(true);
 
             try {
+                  // Compress images before uploading
+                  const compressedImages = await compressMultipleImages(imageFiles);
+
                   const productData: ProductCreateData = {
                         name: data.name,
                         description: data.description,
@@ -237,7 +241,7 @@ const CreateProductForm: React.FC<CreateProductFormProps> = ({ onSuccess }) => {
                         categories: data.categories as BusinessCategory[],
                         tags: extractedTags,
                         priceRange: priceRangeToSend,
-                        images: imageFiles,
+                        images: compressedImages,
                   };
 
                   await createProduct(data.businessId, user.uid, productData);
