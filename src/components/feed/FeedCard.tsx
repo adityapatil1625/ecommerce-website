@@ -9,8 +9,6 @@ import {
   BadgeCheck,
   Calendar,
   Megaphone,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
 import type { FeedPost, SharePlatform } from '@/types/feed';
 import { togglePostLike, isPostLiked, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus, trackPostShare } from '@services/firebase/firestore';
@@ -24,6 +22,7 @@ import AnnouncementCard from './AnnouncementCard';
 import LikesModal from './LikesModal';
 import ShareButton from './ShareButton';
 import SharePopup from './SharePopup';
+import ImageCarousel from './ImageCarousel';
 import styles from './FeedCard.module.scss';
 
 interface FeedCardProps {
@@ -439,64 +438,17 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       {/* Media Carousel */}
       {feed.media && feed.media.length > 0 && (
         <div className="my-4">
-          <div className="relative w-full h-[260px] md:h-[450px] bg-black flex items-center justify-center overflow-hidden">
-            {feed.media[currentImageIndex].type === 'image' ? (
-              <img
-                src={feed.media[currentImageIndex].url}
-                alt={feed.media[currentImageIndex].alt || ''}
-                className="h-full max-w-full object-contain"
-                loading="eager"
-              />
-            ) : (
-              <video
-                ref={videoRef}
-                src={feed.media[currentImageIndex].url}
-                controls
-                muted={VIDEO_AUTOPLAY_CONFIG.MUTED}
-                loop={VIDEO_AUTOPLAY_CONFIG.LOOP}
-                playsInline={VIDEO_AUTOPLAY_CONFIG.PLAYS_INLINE}
-                className="w-full h-full object-contain block"
-                poster={feed.media[currentImageIndex].thumbnail}
-              />
-            )}
-
-            {/* Navigation Arrows */}
-            {feed.media.length > 1 && (
-              <>
-                <button
-                  className="absolute top-1/2 -translate-y-1/2 left-4 bg-black/50 text-white border-0 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-black/70 z-[2]"
-                  onClick={() => setCurrentImageIndex((prev) => (prev === 0 ? feed.media!.length - 1 : prev - 1))}
-                  aria-label="Previous media"
-                >
-                  <ChevronLeft size={24} />
-                </button>
-                <button
-                  className="absolute top-1/2 -translate-y-1/2 right-4 bg-black/50 text-white border-0 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-black/70 z-[2]"
-                  onClick={() => setCurrentImageIndex((prev) => (prev === feed.media!.length - 1 ? 0 : prev + 1))}
-                  aria-label="Next media"
-                >
-                  <ChevronRight size={24} />
-                </button>
-              </>
-            )}
-
-            {/* Dots Indicator */}
-            {feed.media.length > 1 && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-[2]">
-                {feed.media.map((_, index) => (
-                  <button
-                    key={index}
-                    className={`w-2 h-2 rounded-full border-0 cursor-pointer transition-all p-0 ${index === currentImageIndex
-                      ? 'bg-white w-6 rounded'
-                      : 'bg-white/50 hover:bg-white/80'
-                      }`}
-                    onClick={() => setCurrentImageIndex(index)}
-                    aria-label={`Go to media ${index + 1}`}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+          <ImageCarousel
+            media={feed.media}
+            currentIndex={currentImageIndex}
+            onIndexChange={setCurrentImageIndex}
+            videoRef={isCurrentMediaVideo ? videoRef : undefined}
+            videoControls={true}
+            videoMuted={VIDEO_AUTOPLAY_CONFIG.MUTED}
+            videoLoop={VIDEO_AUTOPLAY_CONFIG.LOOP}
+            videoPlaysInline={VIDEO_AUTOPLAY_CONFIG.PLAYS_INLINE}
+            videoPoster={feed.media[currentImageIndex].thumbnail}
+          />
         </div>
       )}
 

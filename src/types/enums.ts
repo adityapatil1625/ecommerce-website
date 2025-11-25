@@ -297,6 +297,42 @@ export const VIDEO_AUTOPLAY_CONFIG = {
   PLAYS_INLINE: true,
 } as const;
 
+// ============= CAROUSEL ENUMS =============
+
+/**
+ * Carousel Timing Configuration - Instagram-style timing values
+ */
+export enum CarouselTiming {
+  /** Time in ms before auto-hiding the count indicator */
+  COUNT_HIDE_DELAY = 3000,
+  /** Duration in ms for the count fade-out animation */
+  COUNT_FADE_DURATION = 200,
+  /** Duration in ms for the image transition animation */
+  IMAGE_TRANSITION_DURATION = 300,
+  /** Duration in ms for the dot indicator animation */
+  DOT_ANIMATION_DURATION = 300,
+}
+
+/**
+ * Carousel Swipe Configuration
+ */
+export const CAROUSEL_SWIPE_CONFIG = {
+  /** Minimum swipe distance in pixels to trigger navigation */
+  SWIPE_THRESHOLD: 50,
+  /** Swipe confidence threshold (0-1) */
+  SWIPE_CONFIDENCE: 0.2,
+  /** Drag elastic boundary (0 = no drag beyond bounds) */
+  DRAG_ELASTIC: 0.2,
+} as const;
+
+/**
+ * Carousel Breakpoints - Screen size detection
+ */
+export enum CarouselBreakpoint {
+  /** Mobile breakpoint in pixels (matches Tailwind's md) */
+  MOBILE_MAX = 768,
+}
+
 // ============= HELPER FUNCTIONS =============
 
 /**
