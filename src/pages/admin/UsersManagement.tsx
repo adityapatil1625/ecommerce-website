@@ -128,6 +128,7 @@ const UserCard = ({
   user,
   currentUserId,
   isMenuOpen,
+  menuPosition,
   onToggleMenu,
   onViewDetails,
   onGrantAdmin,
@@ -137,7 +138,8 @@ const UserCard = ({
   user: User;
   currentUserId?: string;
   isMenuOpen: boolean;
-  onToggleMenu: () => void;
+  menuPosition: 'top' | 'bottom';
+  onToggleMenu: (event: React.MouseEvent<HTMLButtonElement>) => void;
   onViewDetails: () => void;
   onGrantAdmin: () => void;
   onRevokeAdmin: () => void;
@@ -168,14 +170,16 @@ const UserCard = ({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              onToggleMenu();
+              onToggleMenu(e);
             }}
             className="p-1.5 rounded-md hover:bg-gray-100 transition-colors"
           >
             <MoreVertical className="w-5 h-5 text-gray-600" />
           </button>
           {isMenuOpen && (
-            <div className="absolute right-0 bottom-full mb-1 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+            <div className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 ${
+              menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
+            }`}>
               <div className="py-1">
                 <button
                   onClick={onViewDetails}
@@ -254,6 +258,7 @@ const UsersManagement = () => {
   const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'business_owner' | 'regular'>('all');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [openMenuUserId, setOpenMenuUserId] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<'top' | 'bottom'>('bottom');
   const [showPolicyInfo, setShowPolicyInfo] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
@@ -270,6 +275,44 @@ const UsersManagement = () => {
   });
 
   const { user: currentUser } = useAuth();
+
+  const handleMenuToggle = (userId: string, event: React.MouseEvent<HTMLButtonElement>) => {
+    if (openMenuUserId === userId) {
+      setOpenMenuUserId(null);
+      return;
+    }
+
+    // Calculate available space above and below
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    // Estimated menu height (adjust based on your menu content)
+    const menuHeight = 300;
+
+    // Account for some padding from viewport edges
+    const viewportPadding = 20;
+
+    // Prefer opening downward if there's enough space
+    // But ensure the menu won't overflow the viewport in either direction
+    if (spaceBelow >= menuHeight + viewportPadding) {
+      setMenuPosition('bottom');
+    } else if (spaceAbove >= menuHeight + viewportPadding) {
+      setMenuPosition('top');
+    } else {
+      // If neither direction has ideal space, choose based on which has more room
+      // But prefer downward if space above would cause overflow at top of viewport
+      if (spaceAbove < viewportPadding + 100) {
+        // Too close to top, force downward
+        setMenuPosition('bottom');
+      } else {
+        setMenuPosition(spaceAbove > spaceBelow ? 'top' : 'bottom');
+      }
+    }
+
+    setOpenMenuUserId(userId);
+  };
 
   useEffect(() => {
     fetchUsers();
@@ -550,7 +593,8 @@ const UsersManagement = () => {
                   user={user}
                   currentUserId={currentUser?.uid}
                   isMenuOpen={openMenuUserId === user.uid}
-                  onToggleMenu={() => setOpenMenuUserId(openMenuUserId === user.uid ? null : user.uid)}
+                  menuPosition={menuPosition}
+                  onToggleMenu={(e) => handleMenuToggle(user.uid, e)}
                   onViewDetails={() => {
                     setSelectedUser(user);
                     setOpenMenuUserId(null);
@@ -628,7 +672,7 @@ const UsersManagement = () => {
                         <td className="px-4 py-3 text-right">
                           <div className="relative inline-block">
                             <button
-                              onClick={() => setOpenMenuUserId(openMenuUserId === user.uid ? null : user.uid)}
+                              onClick={(e) => handleMenuToggle(user.uid, e)}
                               className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                               title="More actions"
                             >
@@ -643,8 +687,10 @@ const UsersManagement = () => {
                                   onClick={() => setOpenMenuUserId(null)}
                                 />
 
-                                {/* Menu - positioned to appear above button to avoid scroll issues */}
-                                <div className="absolute right-0 bottom-full mb-1 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+                                {/* Menu - dynamically positioned based on available space */}
+                                <div className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 ${
+                                  menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
+                                }`}>
                                   <div className="py-1">
                                     <button
                                       onClick={() => {

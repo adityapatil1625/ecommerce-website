@@ -81,6 +81,7 @@ const ProductsManagement = () => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<'top' | 'bottom'>('bottom');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -233,6 +234,34 @@ const ProductsManagement = () => {
       setSortBy(column);
       setSortOrder("desc");
     }
+  };
+
+  const handleMenuToggle = (productId: string, event: React.MouseEvent<HTMLButtonElement>) => {
+    if (openMenu === productId) {
+      setOpenMenu(null);
+      return;
+    }
+
+    // Calculate available space above and below
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    // Estimated menu height
+    const menuHeight = 150;
+
+    // Prefer opening downward if there's enough space, otherwise open upward if there's more space above
+    if (spaceBelow >= menuHeight) {
+      setMenuPosition('bottom');
+    } else if (spaceAbove >= menuHeight) {
+      setMenuPosition('top');
+    } else {
+      // If neither direction has enough space, choose the one with more room
+      setMenuPosition(spaceAbove > spaceBelow ? 'top' : 'bottom');
+    }
+
+    setOpenMenu(productId);
   };
 
   const formatPrice = (
@@ -545,9 +574,7 @@ const ProductsManagement = () => {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setOpenMenu(
-                                  openMenu === product.id ? null : product.id
-                                );
+                                handleMenuToggle(product.id, e);
                               }}
                               disabled={deletingId === product.id}
                               className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
@@ -560,7 +587,9 @@ const ProductsManagement = () => {
                               )}
                             </button>
                             {openMenu === product.id && (
-                              <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden">
+                              <div className={`absolute right-0 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden ${
+                                menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
+                              }`}>
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();

@@ -77,6 +77,7 @@ const ServicesManagement = () => {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [currentPage, setCurrentPage] = useState(1);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [menuPosition, setMenuPosition] = useState<'top' | 'bottom'>('bottom');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -213,6 +214,34 @@ const ServicesManagement = () => {
       setSortBy(column);
       setSortOrder('desc');
     }
+  };
+
+  const handleMenuToggle = (serviceId: string, event: React.MouseEvent<HTMLButtonElement>) => {
+    if (openMenu === serviceId) {
+      setOpenMenu(null);
+      return;
+    }
+
+    // Calculate available space above and below
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    // Estimated menu height
+    const menuHeight = 150;
+
+    // Prefer opening downward if there's enough space, otherwise open upward if there's more space above
+    if (spaceBelow >= menuHeight) {
+      setMenuPosition('bottom');
+    } else if (spaceAbove >= menuHeight) {
+      setMenuPosition('top');
+    } else {
+      // If neither direction has enough space, choose the one with more room
+      setMenuPosition(spaceAbove > spaceBelow ? 'top' : 'bottom');
+    }
+
+    setOpenMenu(serviceId);
   };
 
   const formatPrice = (priceRange: { min: number; max?: number } | undefined) => {
@@ -466,7 +495,7 @@ const ServicesManagement = () => {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              setOpenMenu(openMenu === service.id ? null : service.id);
+                              handleMenuToggle(service.id, e);
                             }}
                             disabled={deletingId === service.id}
                             className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
@@ -479,7 +508,9 @@ const ServicesManagement = () => {
                             )}
                           </button>
                           {openMenu === service.id && (
-                            <div className="absolute right-0 mt-1 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden">
+                            <div className={`absolute right-0 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden ${
+                              menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
+                            }`}>
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
