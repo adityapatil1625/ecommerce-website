@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Package,
@@ -83,7 +83,6 @@ const ProductsManagement = () => {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [menuPosition, setMenuPosition] = useState<'top' | 'bottom'>('bottom');
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     fetchAnalytics();
@@ -114,10 +113,8 @@ const ProductsManagement = () => {
 
   // Close menu on outside click
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setOpenMenu(null);
-      }
+    const handleClickOutside = () => {
+      setOpenMenu(null);
     };
 
     if (openMenu) {
@@ -247,18 +244,13 @@ const ProductsManagement = () => {
     const rect = button.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
-
-    // Estimated menu height
     const menuHeight = 150;
 
-    // Prefer opening downward if there's enough space, otherwise open upward if there's more space above
-    if (spaceBelow >= menuHeight) {
-      setMenuPosition('bottom');
-    } else if (spaceAbove >= menuHeight) {
+    // Open upward if more space above, otherwise open downward
+    if (spaceAbove > spaceBelow && spaceAbove >= menuHeight) {
       setMenuPosition('top');
     } else {
-      // If neither direction has enough space, choose the one with more room
-      setMenuPosition(spaceAbove > spaceBelow ? 'top' : 'bottom');
+      setMenuPosition('bottom');
     }
 
     setOpenMenu(productId);
@@ -567,10 +559,7 @@ const ProductsManagement = () => {
                           {formatDate(product.createdAt)}
                         </td>
                         <td className="px-4 py-3">
-                          <div
-                            className="relative"
-                            ref={openMenu === product.id ? menuRef : null}
-                          >
+                          <div className="relative">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -587,7 +576,7 @@ const ProductsManagement = () => {
                               )}
                             </button>
                             {openMenu === product.id && (
-                              <div className={`absolute right-0 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-10 overflow-hidden ${
+                              <div className={`absolute right-0 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
                                 menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
                               }`}>
                                 <button

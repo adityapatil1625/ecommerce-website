@@ -177,7 +177,7 @@ const UserCard = ({
             <MoreVertical className="w-5 h-5 text-gray-600" />
           </button>
           {isMenuOpen && (
-            <div className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 ${
+            <div className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
               menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
             }`}>
               <div className="py-1">
@@ -287,28 +287,13 @@ const UsersManagement = () => {
     const rect = button.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
-
-    // Estimated menu height (adjust based on your menu content)
     const menuHeight = 300;
 
-    // Account for some padding from viewport edges
-    const viewportPadding = 20;
-
-    // Prefer opening downward if there's enough space
-    // But ensure the menu won't overflow the viewport in either direction
-    if (spaceBelow >= menuHeight + viewportPadding) {
-      setMenuPosition('bottom');
-    } else if (spaceAbove >= menuHeight + viewportPadding) {
+    // Open upward if more space above, otherwise open downward
+    if (spaceAbove > spaceBelow && spaceAbove >= menuHeight) {
       setMenuPosition('top');
     } else {
-      // If neither direction has ideal space, choose based on which has more room
-      // But prefer downward if space above would cause overflow at top of viewport
-      if (spaceAbove < viewportPadding + 100) {
-        // Too close to top, force downward
-        setMenuPosition('bottom');
-      } else {
-        setMenuPosition(spaceAbove > spaceBelow ? 'top' : 'bottom');
-      }
+      setMenuPosition('bottom');
     }
 
     setOpenMenuUserId(userId);
@@ -670,7 +655,7 @@ const UsersManagement = () => {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <div className="relative inline-block">
+                          <div className="relative">
                             <button
                               onClick={(e) => handleMenuToggle(user.uid, e)}
                               className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
@@ -684,11 +669,13 @@ const UsersManagement = () => {
                                 {/* Backdrop to close menu */}
                                 <div
                                   className="fixed inset-0 z-10"
-                                  onClick={() => setOpenMenuUserId(null)}
+                                  onClick={() => {
+                                    setOpenMenuUserId(null);
+                                  }}
                                 />
 
-                                {/* Menu - dynamically positioned based on available space */}
-                                <div className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 ${
+                                {/* Menu - absolute positioned relative to button */}
+                                <div className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
                                   menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
                                 }`}>
                                   <div className="py-1">
