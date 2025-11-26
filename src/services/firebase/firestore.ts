@@ -16,6 +16,7 @@ import {
   Timestamp,
   serverTimestamp,
   increment,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "@config/firebase";
 import { User, CreateUserData, UpdateUserData } from "@/types/user";
@@ -81,10 +82,65 @@ export const updateUser = async (
   updates: UpdateUserData
 ): Promise<void> => {
   const userRef = doc(db, "users", uid);
+
+  // 1. Get the current user data BEFORE updating (to compare old vs new values)
+  const user = await getUser(uid);
+
+  // 2. Update the user document
   await updateDoc(userRef, {
     ...updates,
     lastActive: serverTimestamp(),
   });
+
+  // 3. If name is updated, propagate changes to all posts by this user
+  if (updates.name && updates.name !== user?.name) {
+    try {
+      const postsRef = collection(db, "posts");
+      const q = query(postsRef, where("authorId", "==", uid));
+      const querySnapshot = await getDocs(q);
+
+      if (!querySnapshot.empty) {
+        const batch = writeBatch(db);
+        let operationCount = 0;
+
+        querySnapshot.forEach((doc) => {
+          batch.update(doc.ref, { authorName: updates.name });
+          operationCount++;
+        });
+
+        if (operationCount > 0) {
+          await batch.commit();
+        }
+      }
+    } catch (error) {
+      console.error("Error updating user posts with new name:", error);
+    }
+  }
+
+  // 4. If photoURL is updated, propagate changes to all posts by this user
+  if (updates.photoURL && updates.photoURL !== user?.photoURL) {
+    try {
+      const postsRef = collection(db, "posts");
+      const q = query(postsRef, where("authorId", "==", uid));
+      const querySnapshot = await getDocs(q);
+
+      if (!querySnapshot.empty) {
+        const batch = writeBatch(db);
+        let operationCount = 0;
+
+        querySnapshot.forEach((doc) => {
+          batch.update(doc.ref, { authorPhoto: updates.photoURL });
+          operationCount++;
+        });
+
+        if (operationCount > 0) {
+          await batch.commit();
+        }
+      }
+    } catch (error) {
+      console.error("Error updating user posts with new photo:", error);
+    }
+  }
 };
 
 export const updateLastActive = async (uid: string): Promise<void> => {

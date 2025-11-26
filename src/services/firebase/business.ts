@@ -833,13 +833,20 @@ export const terminateBusiness = async (
       updatedAt: serverTimestamp(),
     });
 
-    // Remove BUSINESS_OWNER role from user's roles array
-    const userRef = doc(db, USERS_COLLECTION, userId);
-    await updateDoc(userRef, {
-      roles: arrayRemove(UserRole.BUSINESS_OWNER),
-      businessId: null,
-      updatedAt: serverTimestamp(),
-    });
+    const businessesRef = collection(db, BUSINESSES_COLLECTION);
+    const querySnapshot = await getDocs(
+      query(businessesRef, where("ownerId", "==", userId), where("isActive", "==", true), where("status", "==", BusinessStatus.APPROVED))
+    );
+
+    if (querySnapshot.empty) {
+      // Remove BUSINESS_OWNER role from user's roles array
+      const userRef = doc(db, USERS_COLLECTION, userId);
+      await updateDoc(userRef, {
+        roles: arrayRemove(UserRole.BUSINESS_OWNER),
+        businessId: null,
+        updatedAt: serverTimestamp(),
+      });
+    }
 
     // TODO: Disable all associated products and services
     // This will be handled by the caller with proper UI feedback
@@ -1112,3 +1119,19 @@ export const recordBusinessView = async (
     // Non-critical, so we don't throw
   }
 };
+
+/**
+ * Assigns the 'businessOwner' role to a specific user.
+ */
+export const makeUserBusinessOwner = async (userId: string): Promise<void> => {
+  try {
+    const userRef = doc(db, "users", userId);
+    await updateDoc(userRef, {
+      roles: arrayUnion(UserRole.BUSINESS_OWNER),
+    });
+  } catch (error) {
+    console.error("Error making user business owner:", error);
+    throw error;
+  }
+};
+
