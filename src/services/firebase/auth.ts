@@ -39,7 +39,7 @@ export const signInWithGoogle = async (): Promise<FirebaseUser> => {
         dateOfBirth: null,
         isPrivate: false,
         isAdmin: false,
-        role: UserRole.USER, // Default role
+        roles: [UserRole.USER], // Default roles array
         status: UserStatus.ACTIVE,
         isVerified: true, // Google accounts are considered verified
         verificationType: VerificationType.EMAIL, // Verified via Google/Email
@@ -62,9 +62,9 @@ export const signInWithGoogle = async (): Promise<FirebaseUser> => {
         updates.email = user.email;
       }
       
-      // Update role if missing (migration)
-      if (!userData.role) {
-        updates.role = userData.isAdmin ? UserRole.ADMIN : UserRole.USER;
+      // Update roles if missing (migration)
+      if (!userData.roles || userData.roles.length === 0) {
+        updates.roles = userData.isAdmin ? [UserRole.ADMIN, UserRole.USER] : [UserRole.USER];
       }
       
       // Update status if missing

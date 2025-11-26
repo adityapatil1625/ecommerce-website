@@ -399,7 +399,7 @@ const ManageBusiness = () => {
                   await terminateBusiness(currentBusiness.id, user.uid, reason);
                   toast.success("Business terminated successfully");
                   await refreshBusinesses();
-                  navigate("/dashboard");
+                  navigate("/manage-business");
             } catch (error) {
                   console.error("Error terminating business:", error);
                   toast.error(error instanceof Error ? error.message : "Failed to terminate business");

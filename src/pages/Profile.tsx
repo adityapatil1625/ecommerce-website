@@ -5,20 +5,20 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import LoginModal from '@components/auth/LoginModal';
-import BusinessRegistrationForm from '@components/business/BusinessRegistrationForm';
 import FeedCard from '@components/feed/FeedCard';
 import EditPostModal from '@components/feed/EditPostModal';
-import { getBusinessesByOwnerId } from '@services/firebase/business';
-import { Pencil, FileText, ShoppingBag, Trash2, MoreVertical, Check } from 'lucide-react';
+import { Pencil, FileText, Trash2, MoreVertical, Check } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
-import { Business} from '@/types/business';
+import { getBusinessesByOwnerId } from '@services/firebase/business';
+import { Business } from '@/types/business';
 import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
 import { UserRole } from '@/types/enums';
 import toast from 'react-hot-toast';
-import { ProfileBusinessCard } from '@/components/business/ProfileBusinessCard';
+
 import ContentLayout from '@components/common/ContentLayout';
 import UpdateProfileForm from '@components/auth/UpdateProfileForm';
+
 
 
 const Profile = () => {
@@ -28,31 +28,38 @@ const Profile = () => {
   const navigate = useNavigate();
   const [showEditForm, setShowEditForm] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
-  const [showBusinessRegistration, setShowBusinessRegistration] = useState(false);
-  const [activeTab, setActiveTab] = useState<'posts' | 'listings'>('posts');
   const [userPosts, setUserPosts] = useState<FeedPost[]>([]);
+  const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
-  const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
 
   useEffect(() => {
     if (user) {
       fetchUserPosts();
-      fetchUserBusinesses();
+      if (user.roles.includes(UserRole.BUSINESS_OWNER)) {
+        fetchUserBusinesses();
+      }
     }
   }, [user]);
 
+  const fetchUserBusinesses = async () => {
+    if (!user) return;
+    try {
+      const businesses = await getBusinessesByOwnerId(user.uid);
+      setUserBusinesses(businesses);
+    } catch (error) {
+      console.error('Error fetching user businesses:', error);
+    }
+  };
+
   // Auto-open login/business registration modal if coming from RequireAuth
   useEffect(() => {
-    const state = location.state as { from?: string; openAuth?: 'login' | 'business_owner' } | null;
+    const state = location.state as { from?: string; openAuth?: 'login' } | null;
     if (state?.openAuth) {
       if (state.openAuth === 'login' && !user) {
         setShowLogin(true);
-        setRedirectAfterAuth(state.from || null);
-      } else if (state.openAuth === 'business_owner' && user) {
-        setShowBusinessRegistration(true);
         setRedirectAfterAuth(state.from || null);
       }
       // Clear the state to prevent re-opening on navigation
@@ -93,23 +100,7 @@ const Profile = () => {
     }
   };
 
-  const fetchUserBusinesses = async () => {
-    if (!user) return;
 
-    setLoading(true); // Reuse loading state
-    try {
-      // Use the function to get ALL businesses by owner ID
-      const businesses = await getBusinessesByOwnerId(user.uid);
-      setUserBusinesses(businesses); // Store the array of businesses
-    } catch (error) {
-      console.error('Error fetching user business:', error);
-      toast.error('Failed to load your business information');
-    } finally {
-      // Only set loading false if both posts and businesses are done (or handle separately)
-      // For simplicity, we let the last one finish set it
-      setLoading(false);
-    }
-  };
 
   const convertPostToFeed = (post: Post): FeedPost => {
     let feedType: FeedType = 'text';
@@ -204,13 +195,7 @@ const Profile = () => {
     }
   };
 
-  const handleBusinessRegistrationSuccess = () => {
-    setShowBusinessRegistration(false);
-    if (redirectAfterAuth) {
-      navigate(redirectAfterAuth);
-      setRedirectAfterAuth(null);
-    }
-  };
+
 
   if (!user) {
     return (
@@ -285,11 +270,6 @@ const Profile = () => {
                         <span className="font-bold text-gray-900">{userPosts.length || 0}</span>
                         <span className="text-gray-600">{t('profile.posts')}</span>
                       </div>
-                      <span className="text-gray-300">•</span>
-                      <div className="flex items-baseline gap-1">
-                        <span className="font-bold text-gray-900">{userBusinesses.length || 0}</span>
-                        <span className="text-gray-600">{t('profile.businesses')}</span>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -304,14 +284,25 @@ const Profile = () => {
                   </div>
                 )}
 
-                {/* Action Button - Bottom Right Absolute */}
-                <button
-                  onClick={() => setShowEditForm(true)}
-                  className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg absolute right-3 md:right-4 bottom-3 md:bottom-4"
-                  title="Edit Profile"
-                >
-                  <Pencil size={14} className="md:w-4 md:h-4" />
-                </button>
+                {/* Action Buttons - Bottom Right Absolute */}
+                <div className="flex items-center gap-2 absolute right-3 md:right-4 bottom-3 md:bottom-4">
+                  {(user.roles.includes(UserRole.BUSINESS_OWNER)) && userBusinesses.length > 0 && (
+                    <button
+                      onClick={() => navigate('/manage-business')}
+                      className="inline-flex items-center justify-center h-8 md:h-9 px-3 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg"
+                      title="Manage Business"
+                    >
+                      <span className="text-xs font-semibold">Manage Business</span>
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowEditForm(true)}
+                    className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg"
+                    title="Edit Profile"
+                  >
+                    <Pencil size={14} className="md:w-4 md:h-4" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -342,190 +333,101 @@ const Profile = () => {
           </div>
         )}
 
-        {/* Tabs */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-            <nav className="flex">
-              <button
-                onClick={() => setActiveTab('posts')}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 font-semibold text-sm transition-all relative ${
-                  activeTab === 'posts'
-                    ? 'text-blue-600 bg-blue-50/50'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                }`}
-              >
-                <FileText className="text-lg" />
-                <span>{t('profile.posts')}</span>
-                {activeTab === 'posts' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
-                )}
-              </button>
-              <div className="w-px bg-gray-200"></div>
-              <button
-                onClick={() => setActiveTab('listings')}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 font-semibold text-sm transition-all relative ${
-                  activeTab === 'listings'
-                    ? 'text-blue-600 bg-blue-50/50'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                }`}
-              >
-                <ShoppingBag className="text-lg" />
-                <span>{t('nav.business')}</span>
-                {activeTab === 'listings' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-blue-600 rounded-t-full"></div>
-                )}
-              </button>
-            </nav>
-          </div>
-        </div>
-
         {/* Content */}
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-6 py-8">
           <AnimatePresence mode="wait">
-            {activeTab === 'posts' && (
-              <motion.div
-                key="posts"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="space-y-4"
-              >
-              {loading ? (
-                <div className="flex flex-col items-center justify-center py-20">
-                  <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
-                  <p className="text-gray-600 font-medium">{t('profile.loadingPosts')}</p>
-                </div>
-              ) : userPosts.length === 0 ? (
-                <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm">
-                  <div className="max-w-sm mx-auto px-6">
-                    <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-                      <FileText className="w-10 h-10 text-gray-400" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('profile.noPostsTitle')}</h3>
-                    <p className="text-gray-500 mb-6">{t('profile.noPostsMessage')}</p>
-                    <button
-                      onClick={() => window.location.href = '/'}
-                      className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all shadow-md hover:shadow-lg"
-                    >
-                      {t('profile.createFirstPost')}
-                    </button>
+            <motion.div
+              key="posts"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="space-y-4"
+            >
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-20">
+                <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+                <p className="text-gray-600 font-medium">{t('profile.loadingPosts')}</p>
+              </div>
+            ) : userPosts.length === 0 ? (
+              <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm">
+                <div className="max-w-sm mx-auto px-6">
+                  <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
+                    <FileText className="w-10 h-10 text-gray-400" />
                   </div>
-                </div>
-              ) : (
-                userPosts.map((post, index) => (
-                  <div
-                    key={post.id}
-                    className="relative bg-white rounded-2xl border border-gray-200 shadow-sm overflow-visible group hover:shadow-md transition-shadow"
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('profile.noPostsTitle')}</h3>
+                  <p className="text-gray-500 mb-6">{t('profile.noPostsMessage')}</p>
+                  <button
+                    onClick={() => window.location.href = '/'}
+                    className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all shadow-md hover:shadow-lg"
                   >
-                    <FeedCard feed={post} index={index} disableAnimation={true} />
-
-                    {/* 3-Dot Menu - Shows on hover */}
-                    <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpenMenuId(openMenuId === post.id ? null : post.id);
-                        }}
-                        className="p-2 bg-white/95 backdrop-blur-sm rounded-full shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all border border-gray-200"
-                        title="Post options"
-                      >
-                        <MoreVertical className="w-4 h-4 text-gray-700" />
-                      </button>
-
-                      {/* Dropdown Menu */}
-                      {openMenuId === post.id && (
-                        <>
-                          {/* Backdrop to close menu */}
-                          <div
-                            className="fixed inset-0 z-30"
-                            onClick={() => setOpenMenuId(null)}
-                          />
-                          {/* Menu dropdown */}
-                          <div
-                            className="absolute top-10 right-0 z-40 bg-white rounded-lg shadow-2xl border border-gray-200 py-1.5 min-w-[160px] overflow-hidden"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleEditPost(post.id);
-                              }}
-                              className="flex items-center gap-2.5 px-3 py-2 text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
-                            >
-                              <Pencil className="w-4 h-4 flex-shrink-0" />
-                              <span className="font-medium">{t('profile.editPost')}</span>
-                            </button>
-                            <div className="h-px bg-gray-200 my-0.5"></div>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDeletePost(post.id);
-                              }}
-                              className="flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
-                            >
-                              <Trash2 className="w-4 h-4 flex-shrink-0" />
-                              <span className="font-medium">{t('profile.deletePost')}</span>
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))
-              )}
-              </motion.div>
-            )}
-
-          {activeTab === 'listings' && (
-              <motion.div
-                key="listings"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-              >
-                {/* --- Display Loading, Business Cards, or Register Prompt --- */}
-                <div className="space-y-4 md:space-y-6">
-                  {loading ? (
-                    <div className="flex flex-col items-center justify-center py-20">
-                      <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
-                      <p className="text-gray-600 font-medium">{t('profile.loadingBusinesses')}</p> {/* UPDATE Translation key */}
-                    </div>
-                  ) : userBusinesses.length > 0 ? (
-                    // Grid layout for business cards - responsive
-                    <div className="grid grid-cols-1  gap-4 md:gap-6">
-                      {userBusinesses.map((business) => (
-                        <ProfileBusinessCard
-                          key={business.id}
-                          business={business}
-                          // Navigate to business dashboard
-                          onClick={() => navigate('/manage-business')}
-                          // onClick={() => navigate('/dashboard')} // Or just go to a general dashboard
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    // Display prompt to register if no businesses found
-                    <div className="text-center py-20 bg-white rounded-2xl border border-gray-200 shadow-sm">
-                      <div className="max-w-sm mx-auto px-6">
-                        <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">
-                          <ShoppingBag className="w-10 h-10 text-gray-400" />
-                        </div>
-                        <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('profile.noBusinessTitle')}</h3> {/* UPDATE Translation key */}
-                        <p className="text-gray-500 mb-6">{t('profile.noBusinessMessageMultiple')}</p> {/* UPDATE Translation key */}
-                        <button
-                          onClick={() => setShowBusinessRegistration(true)}
-                          className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all shadow-md hover:shadow-lg"
-                        >
-                          {t('profile.registerFirstBusiness')} {/* UPDATE Translation key */}
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                    {t('profile.createFirstPost')}
+                  </button>
                 </div>
-              </motion.div>
+              </div>
+            ) : (
+              userPosts.map((post, index) => (
+                <div
+                  key={post.id}
+                  className="relative bg-white rounded-2xl border border-gray-200 shadow-sm overflow-visible group hover:shadow-md transition-shadow"
+                >
+                  <FeedCard feed={post} index={index} disableAnimation={true} />
+
+                  {/* 3-Dot Menu - Shows on hover */}
+                  <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setOpenMenuId(openMenuId === post.id ? null : post.id);
+                      }}
+                      className="p-2 bg-white/95 backdrop-blur-sm rounded-full shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all border border-gray-200"
+                      title="Post options"
+                    >
+                      <MoreVertical className="w-4 h-4 text-gray-700" />
+                    </button>
+
+                    {/* Dropdown Menu */}
+                    {openMenuId === post.id && (
+                      <>
+                        {/* Backdrop to close menu */}
+                        <div
+                          className="fixed inset-0 z-30"
+                          onClick={() => setOpenMenuId(null)}
+                        />
+                        {/* Menu dropdown */}
+                        <div
+                          className="absolute top-10 right-0 z-40 bg-white rounded-lg shadow-2xl border border-gray-200 py-1.5 min-w-[160px] overflow-hidden"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEditPost(post.id);
+                            }}
+                            className="flex items-center gap-2.5 px-3 py-2 text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
+                          >
+                            <Pencil className="w-4 h-4 flex-shrink-0" />
+                            <span className="font-medium">{t('profile.editPost')}</span>
+                          </button>
+                          <div className="h-px bg-gray-200 my-0.5"></div>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeletePost(post.id);
+                            }}
+                            className="flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
+                          >
+                            <Trash2 className="w-4 h-4 flex-shrink-0" />
+                            <span className="font-medium">{t('profile.deletePost')}</span>
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))
             )}
+            </motion.div>
           </AnimatePresence>
         </div>
       </ContentLayout>
@@ -557,12 +459,6 @@ const Profile = () => {
         isOpen={showLogin}
         onClose={() => setShowLogin(false)}
         onSuccess={handleLoginSuccess}
-      />
-
-      <BusinessRegistrationForm
-        isOpen={showBusinessRegistration}
-        onClose={() => setShowBusinessRegistration(false)}
-        onSuccess={handleBusinessRegistrationSuccess}
       />
     </>
   );

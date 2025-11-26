@@ -49,6 +49,7 @@ export interface UpdateUserData {
   photoURL?: string;
   dateOfBirth?: Date;
   gender?: string;
+  emailNotifications?: boolean;
 }
 
 export interface UpdateUserRoleData {

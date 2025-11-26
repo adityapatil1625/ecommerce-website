@@ -191,8 +191,8 @@ export const customCreateOrUpdateUser = async (data: RegistrationUserData) => {
     dateOfBirth: data.dateOfBirth,
     location: data.village,
     isVerified: false,
-    role: "USER",
-    status: "ACTIVE",
+    roles: [UserRole.USER],
+    status: UserStatus.ACTIVE,
     updatedAt: new Date(),
   };
 

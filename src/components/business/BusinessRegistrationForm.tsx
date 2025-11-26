@@ -32,6 +32,14 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   const registrationFileRef = useRef<HTMLInputElement>(null);
   const aadharFileRef = useRef<HTMLInputElement>(null);
 
+
+  const formatPhoneNumber = (phone: string | undefined | null) => {
+    if (!phone) return '';
+    // Remove any non-digit characters first, then take last 10
+    const digits = phone.replace(/\D/g, '');
+    return digits.slice(-10);
+  };
+
   // --- React Hook Form Setup --- 
   const methods = useForm<BusinessFormData>({
     resolver: zodResolver(businessRegistrationSchema),
@@ -46,7 +54,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         state: 'Karnataka',
         pincode: '',
       },
-      contactPhone: user?.phoneNumber || '',
+      contactPhone: formatPhoneNumber(user?.phoneNumber) || '',
       contactWhatsApp: '',
       categories: [],
       gstNumber: '',

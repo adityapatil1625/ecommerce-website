@@ -9,7 +9,7 @@ import {
   setupRecaptcha,
 } from '@services/firebase/auth';
 import { auth } from "@/config/firebase";
-import { signInWithPhoneNumber, verifyBeforeUpdateEmail, updatePhoneNumber, PhoneAuthProvider } from "firebase/auth";
+import { signInWithPhoneNumber, verifyBeforeUpdateEmail, updatePhoneNumber, PhoneAuthProvider, updateProfile as updateAuthProfile } from "firebase/auth";
 import { updateUser } from '@services/firebase/firestore';
 import { userExistsPhoneOnly } from '@services/firebase/users';
 import { collection, query, where, getDocs } from 'firebase/firestore';
@@ -204,19 +204,33 @@ interface CheckUserParams {
       }
 
       // Handle phone number update with OTP verification
-      if (data.phoneNumber && data.phoneNumber !== currentPhone) {
-        // Check if phone is already in use
-        const phoneExists = await userExistsPhoneOnly(data.phoneNumber);
-        if (phoneExists) {
-          throw new Error("This phone number is already registered to another account");
-        }
+      if (data.phoneNumber !== undefined) {
+        // Normalize phone numbers for comparison (remove +91, keep only 10 digits)
+        const normalizePhone = (phone: string | null | undefined): string => {
+          if (!phone) return "";
+          const digits = phone.replace(/\D/g, "");
+          return digits.slice(-10);
+        };
+        
+        const normalizedCurrentPhone = normalizePhone(currentPhone);
+        const normalizedNewPhone = normalizePhone(data.phoneNumber);
+        
+        if (normalizedNewPhone && normalizedNewPhone !== normalizedCurrentPhone) {
+          // Phone number is actually changing
+          // Check if phone is already in use
+          const phoneExists = await userExistsPhoneOnly(data.phoneNumber);
+          if (phoneExists) {
+            throw new Error("This phone number is already registered to another account");
+          }
 
-        // Phone will be updated via OTP verification flow
-        // For now, we'll throw an error to indicate OTP verification is needed
-        // The RegistrationForm should handle this by showing OTP input
-        throw new Error("PHONE_VERIFICATION_REQUIRED");
-      } else if (data.phoneNumber !== undefined) {
-        firestoreUpdates.phoneNumber = data.phoneNumber;
+          // Phone will be updated via OTP verification flow
+          // For now, we'll throw an error to indicate OTP verification is needed
+          // The RegistrationForm should handle this by showing OTP input
+          throw new Error("PHONE_VERIFICATION_REQUIRED");
+        } else {
+          // Phone number hasn't changed (same 10 digits), just update in Firestore
+          firestoreUpdates.phoneNumber = data.phoneNumber;
+        }
       }
 
       // Handle other fields
@@ -225,7 +239,17 @@ interface CheckUserParams {
       if (data.gender !== undefined) firestoreUpdates.gender = data.gender;
       if (data.photoURL !== undefined) firestoreUpdates.photoURL = data.photoURL;
       if (data.dateOfBirth !== undefined) firestoreUpdates.dateOfBirth = data.dateOfBirth;
-      if (data.emailNotifications !== undefined) firestoreUpdates.emailNotifications = data.emailNotifications;
+
+      // Update Firebase Auth profile (for Google users) if name or photoURL changed
+      if (data.name !== undefined || data.photoURL !== undefined) {
+        const authProfileUpdates: { displayName?: string; photoURL?: string } = {};
+        if (data.name !== undefined) authProfileUpdates.displayName = data.name;
+        if (data.photoURL !== undefined) authProfileUpdates.photoURL = data.photoURL;
+        
+        if (Object.keys(authProfileUpdates).length > 0) {
+          await updateAuthProfile(currentUser, authProfileUpdates);
+        }
+      }
 
       // Update Firestore for non-email/phone fields
       if (Object.keys(firestoreUpdates).length > 0) {
@@ -237,7 +261,6 @@ interface CheckUserParams {
         if (firestoreUpdates.gender !== undefined) profileUpdates.gender = firestoreUpdates.gender;
         if (firestoreUpdates.photoURL !== undefined) profileUpdates.photoURL = firestoreUpdates.photoURL;
         if (firestoreUpdates.dateOfBirth !== undefined) profileUpdates.dateOfBirth = firestoreUpdates.dateOfBirth;
-        if (firestoreUpdates.emailNotifications !== undefined) profileUpdates.emailNotifications = firestoreUpdates.emailNotifications;
         if (firestoreUpdates.email !== undefined && firestoreUpdates.email !== null) {
           profileUpdates.email = firestoreUpdates.email;
         }
