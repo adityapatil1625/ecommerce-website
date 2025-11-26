@@ -882,37 +882,71 @@ const BusinessDetails = () => {
           <div className={`bg-white border border-gray-200 rounded-lg p-5 ${business.status === BusinessStatus.APPROVED ? 'order-first' : 'order-last'}`}>
             <h2 className="text-sm font-semibold text-gray-900 mb-4">Marketplace</h2>
             <div className="space-y-2">
-              <Link
-                to={`/operations/products?business=${business.id}`}
-                className="group w-full flex items-center justify-between gap-3 px-3.5 py-2.5 bg-blue-50 border border-blue-100 text-blue-700 text-sm font-medium rounded-lg hover:bg-blue-100 hover:border-blue-200 transition-all"
-              >
-                <div className="flex items-center gap-2">
-                  <Package className="w-4 h-4" />
-                  <span>Products</span>
+              {business.status === BusinessStatus.APPROVED ? (
+                <Link
+                  to={`/operations/products?business=${business.id}`}
+                  className="group w-full flex items-center justify-between gap-3 px-3.5 py-2.5 bg-blue-50 border border-blue-100 text-blue-700 text-sm font-medium rounded-lg hover:bg-blue-100 hover:border-blue-200 transition-all"
+                >
+                  <div className="flex items-center gap-2">
+                    <Package className="w-4 h-4" />
+                    <span>Products</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs bg-blue-200/50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
+                      {business.analytics.activeProducts || 0}
+                    </span>
+                    <ExternalLink className="w-3 h-3 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                </Link>
+              ) : (
+                <div className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 bg-gray-50 border border-gray-200 text-gray-400 text-sm font-medium rounded-lg cursor-not-allowed opacity-60">
+                  <div className="flex items-center gap-2">
+                    <Package className="w-4 h-4" />
+                    <span>Products</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs bg-gray-200/50 text-gray-500 px-2 py-0.5 rounded-md font-medium">
+                      {business.analytics.activeProducts || 0}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs bg-blue-200/50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                    {business.analytics.activeProducts || 0}
-                  </span>
-                  <ExternalLink className="w-3 h-3 opacity-50 group-hover:opacity-100 transition-opacity" />
+              )}
+              {business.status === BusinessStatus.APPROVED ? (
+                <Link
+                  to={`/operations/services?business=${business.id}`}
+                  className="group w-full flex items-center justify-between gap-3 px-3.5 py-2.5 bg-indigo-50 border border-indigo-100 text-indigo-700 text-sm font-medium rounded-lg hover:bg-indigo-100 hover:border-indigo-200 transition-all"
+                >
+                  <div className="flex items-center gap-2">
+                    <Wrench className="w-4 h-4" />
+                    <span>Services</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs bg-indigo-200/50 text-indigo-800 px-2 py-0.5 rounded-md font-medium">
+                      {business.analytics.activeServices || 0}
+                    </span>
+                    <ExternalLink className="w-3 h-3 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                </Link>
+              ) : (
+                <div className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 bg-gray-50 border border-gray-200 text-gray-400 text-sm font-medium rounded-lg cursor-not-allowed opacity-60">
+                  <div className="flex items-center gap-2">
+                    <Wrench className="w-4 h-4" />
+                    <span>Services</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs bg-gray-200/50 text-gray-500 px-2 py-0.5 rounded-md font-medium">
+                      {business.analytics.activeServices || 0}
+                    </span>
+                  </div>
                 </div>
-              </Link>
-              <Link
-                to={`/operations/services?business=${business.id}`}
-                className="group w-full flex items-center justify-between gap-3 px-3.5 py-2.5 bg-indigo-50 border border-indigo-100 text-indigo-700 text-sm font-medium rounded-lg hover:bg-indigo-100 hover:border-indigo-200 transition-all"
-              >
-                <div className="flex items-center gap-2">
-                  <Wrench className="w-4 h-4" />
-                  <span>Services</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs bg-indigo-200/50 text-indigo-800 px-2 py-0.5 rounded-md font-medium">
-                    {business.analytics.activeServices || 0}
-                  </span>
-                  <ExternalLink className="w-3 h-3 opacity-50 group-hover:opacity-100 transition-opacity" />
-                </div>
-              </Link>
+              )}
             </div>
+            {business.status !== BusinessStatus.APPROVED && (
+              <p className="mt-3 px-2 py-1.5 text-xs text-gray-500 bg-gray-50 rounded flex items-start gap-1.5">
+                <AlertCircle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                <span>Marketplace access available only for approved businesses</span>
+              </p>
+            )}
           </div>
         </div>
       </div>

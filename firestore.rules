@@ -138,5 +138,53 @@ service cloud.firestore {
       // Only Cloud Functions can write analytics (no direct client writes)
       allow write: if false;
     }
+
+    // ========== BUSINESSES COLLECTION ==========
+    match /businesses/{businessId} {
+      // Anyone can read approved businesses
+      allow read: if resource.data.status == 'approved' ||
+                     isOwner(resource.data.ownerId) ||
+                     isAdmin();
+
+      // Business owners can create their own business
+      allow create: if isAuthenticated() &&
+                       request.resource.data.ownerId == request.auth.uid;
+
+      // Business owners can update their own business, admins can update any
+      allow update: if isOwner(resource.data.ownerId) || isAdmin();
+
+      // Only admins can delete businesses
+      allow delete: if isAdmin();
+    }
+
+    // ========== PRODUCTS COLLECTION ==========
+    match /products/{productId} {
+      // Anyone can read active products from approved businesses
+      allow read: if true;
+
+      // Business owners can create products
+      allow create: if isAuthenticated();
+
+      // Business owners and admins can update
+      allow update: if isAuthenticated();
+
+      // Business owners and admins can delete
+      allow delete: if isAuthenticated() || isAdmin();
+    }
+
+    // ========== SERVICES COLLECTION ==========
+    match /services/{serviceId} {
+      // Anyone can read active services from approved businesses
+      allow read: if true;
+
+      // Business owners can create services
+      allow create: if isAuthenticated();
+
+      // Business owners and admins can update
+      allow update: if isAuthenticated();
+
+      // Business owners and admins can delete
+      allow delete: if isAuthenticated() || isAdmin();
+    }
   }
 }

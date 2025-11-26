@@ -10,8 +10,7 @@ import {
   ChevronRight,
   Package,
   BarChart3,
-  Wrench,
-  Database
+  Wrench
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { UserRole, hasRole } from '@/types/enums';
@@ -28,7 +27,6 @@ const AdminSidebar = () => {
     { to: '/operations/products', icon: Package, label: 'Products' },
     { to: '/operations/services', icon: Wrench, label: 'Services' },
     { to: '/operations/users', icon: Users, label: 'Users' },
-    { to: '/operations/migration', icon: Database, label: 'Migration' },
   ] : [
     { to: '/manage-business', icon: Home, label: 'Overview', end: true },
     { to: '/manage-business/products', icon: Package, label: 'Products' },
