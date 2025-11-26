@@ -978,7 +978,7 @@ export const getAdminAnalytics = async (): Promise<{
     getDocs(
       query(
         collection(db, "businesses"),
-        where("status", "==", BusinessStatus.PENDING_VERIFICATION)
+        where("status", "==", BusinessStatus.REQUESTED)
       )
     ),
     getDocs(query(collection(db, "products"), where("active", "==", true))),

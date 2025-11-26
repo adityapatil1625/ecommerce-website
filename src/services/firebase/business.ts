@@ -116,9 +116,11 @@ export const createBusinessRegistration = async (
         documentUrl: aadharUrl,
       },
 
-      status: BusinessStatus.PENDING_VERIFICATION,
+      status: BusinessStatus.REQUESTED,
       verifiedAt: null,
       verifiedBy: null,
+      verificationStartedAt: null,
+      verificationStartedBy: null,
 
       analytics: {
         totalViews: 0,
@@ -230,10 +232,8 @@ export const getBusinessesByOwnerId = async (
     }
 
     // Map all found documents to Business objects
-    // Also filter out banned businesses (double-check at client level)
     return snapshot.docs
-      .map((doc) => ({ id: doc.id, ...doc.data() } as Business))
-      .filter((business) => business.status !== BusinessStatus.BANNED);
+      .map((doc) => ({ id: doc.id, ...doc.data() } as Business));
   } catch (error) {
     console.error("Error getting businesses by owner:", error);
     throw error;
@@ -241,19 +241,37 @@ export const getBusinessesByOwnerId = async (
 };
 
 /**
- * Get all pending businesses for admin review
+ * Get all pending businesses for admin review (REQUESTED and VERIFICATION statuses)
  */
 export const getPendingBusinesses = async (): Promise<Business[]> => {
   try {
-    const q = query(
-      collection(db, BUSINESSES_COLLECTION),
-      where("status", "==", BusinessStatus.PENDING_VERIFICATION),
-      orderBy("createdAt", "desc")
+    // Fetch all pending statuses in parallel
+    const queries = [
+      query(
+        collection(db, BUSINESSES_COLLECTION),
+        where("status", "==", BusinessStatus.REQUESTED),
+        orderBy("createdAt", "desc")
+      ),
+      query(
+        collection(db, BUSINESSES_COLLECTION),
+        where("status", "==", BusinessStatus.VERIFICATION),
+        orderBy("createdAt", "desc")
+      ),
+    ];
+
+    const snapshots = await Promise.all(queries.map((q) => getDocs(q)));
+    const businesses = snapshots.flatMap((snapshot) =>
+      snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Business))
     );
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map(
-      (doc) => ({ id: doc.id, ...doc.data() } as Business)
-    );
+
+    // Sort by createdAt descending
+    businesses.sort((a, b) => {
+      const aTime = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+      const bTime = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+      return bTime - aTime;
+    });
+
+    return businesses;
   } catch (error: any) {
     // Fallback for dev mode without indexes
     if (
@@ -270,8 +288,10 @@ export const getPendingBusinesses = async (): Promise<Business[]> => {
       allDocs.forEach((doc) => {
         const data = doc.data();
 
-        if (data.status === BusinessStatus.PENDING_VERIFICATION) {
-          // 2. Add 'as Business' to the final, combined object
+        if (
+          data.status === BusinessStatus.REQUESTED ||
+          data.status === BusinessStatus.VERIFICATION
+        ) {
           businesses.push({
             id: doc.id,
             ...data,
@@ -295,20 +315,23 @@ export const getPendingBusinesses = async (): Promise<Business[]> => {
 };
 
 /**
- * Get all verified businesses
+ * Get all approved businesses
  */
 export const getVerifiedBusinesses = async (): Promise<Business[]> => {
   try {
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
-      where("status", "==", BusinessStatus.VERIFIED),
+      where("status", "==", BusinessStatus.APPROVED),
       where("isActive", "==", true),
       orderBy("businessName")
     );
+
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(
-      (doc) => ({ id: doc.id, ...doc.data() } as Business)
-    );
+    const businesses = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Business));
+
+    businesses.sort((a, b) => a.businessName.localeCompare(b.businessName));
+
+    return businesses;
   } catch (error: any) {
     // Fallback for dev mode without indexes
     if (
@@ -316,7 +339,7 @@ export const getVerifiedBusinesses = async (): Promise<Business[]> => {
       error?.message?.includes("index")
     ) {
       console.warn(
-        "⚠️ Firestore index missing for verified businesses, using fallback query (dev mode)"
+        "⚠️ Firestore index missing for approved businesses, using fallback query (dev mode)"
       );
 
       const allDocs = await getDocs(collection(db, BUSINESSES_COLLECTION));
@@ -325,8 +348,10 @@ export const getVerifiedBusinesses = async (): Promise<Business[]> => {
       allDocs.forEach((doc) => {
         const data = doc.data();
 
-        if (data.status === BusinessStatus.VERIFIED && data.isActive === true) {
-          // 2. Add the 'as Business' cast to the final object
+        if (
+          data.status === BusinessStatus.APPROVED &&
+          data.isActive === true
+        ) {
           businesses.push({
             id: doc.id,
             ...data,
@@ -340,13 +365,13 @@ export const getVerifiedBusinesses = async (): Promise<Business[]> => {
       return businesses;
     }
 
-    console.error("Error getting verified businesses:", error);
+    console.error("Error getting approved businesses:", error);
     throw error;
   }
 };
 
 /**
- * Get verified businesses by category
+ * Get approved businesses by category
  */
 export const getBusinessesByCategory = async (
   category: BusinessCategory
@@ -354,15 +379,18 @@ export const getBusinessesByCategory = async (
   try {
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
-      where("status", "==", BusinessStatus.VERIFIED),
+      where("status", "==", BusinessStatus.APPROVED),
       where("approvedCategories", "array-contains", category),
       where("isActive", "==", true),
       orderBy("businessName")
     );
+
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(
-      (doc) => ({ id: doc.id, ...doc.data() } as Business)
-    );
+    const businesses = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Business));
+
+    businesses.sort((a, b) => a.businessName.localeCompare(b.businessName));
+
+    return businesses;
   } catch (error) {
     console.error("Error getting businesses by category:", error);
     throw error;
@@ -370,7 +398,40 @@ export const getBusinessesByCategory = async (
 };
 
 /**
- * Verify business (Admin only)
+ * Start verification process (Admin only)
+ * Moves business from REQUESTED to VERIFICATION status
+ */
+export const startVerification = async (
+  businessId: string,
+  adminId: string
+): Promise<void> => {
+  try {
+    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
+    const business = await getBusiness(businessId);
+
+    if (!business) {
+      throw new Error("Business not found");
+    }
+
+    if (business.status !== BusinessStatus.REQUESTED) {
+      throw new Error("Business is not in REQUESTED status");
+    }
+
+    await updateDoc(businessRef, {
+      status: BusinessStatus.VERIFICATION,
+      verificationStartedAt: Timestamp.now(),
+      verificationStartedBy: adminId,
+      updatedAt: Timestamp.now(),
+    });
+  } catch (error) {
+    console.error("Error starting verification:", error);
+    throw error;
+  }
+};
+
+/**
+ * Approve business (Admin only)
+ * Final step that activates the business
  */
 export const verifyBusiness = async (
   businessId: string,
@@ -396,11 +457,12 @@ export const verifyBusiness = async (
     );
 
     await updateDoc(businessRef, {
-      status: BusinessStatus.VERIFIED,
+      status: BusinessStatus.APPROVED,
       approvedCategories: allApprovedCategories,
       pendingCategories: updatedPendingCategories,
       verifiedAt: Timestamp.now(),
       verifiedBy: adminId,
+      isActive: true,
       updatedAt: Timestamp.now(),
     });
 
@@ -424,13 +486,14 @@ export const verifyBusiness = async (
       });
     }
   } catch (error) {
-    console.error("Error verifying business:", error);
+    console.error("Error approving business:", error);
     throw error;
   }
 };
 
 /**
  * Reject business (Admin only)
+ * Sets isActive to false and prevents restoration
  */
 export const rejectBusiness = async (
   businessId: string,
@@ -449,15 +512,29 @@ export const rejectBusiness = async (
       status: BusinessStatus.REJECTED,
       rejectedReason: reason,
       verifiedBy: adminId,
+      isActive: false,
       updatedAt: Timestamp.now(),
     });
 
-    // Update user
+    // Update user - remove business owner role if they have it
     const userRef = doc(db, USERS_COLLECTION, business.ownerId);
-    await updateDoc(userRef, {
-      hasPendingBusinessRegistration: false,
-      updatedAt: serverTimestamp(),
-    });
+    const userDoc = await getDoc(userRef);
+    const userData = userDoc.data();
+    const currentRoles = userData?.roles || [];
+
+    if (currentRoles.includes(UserRole.BUSINESS_OWNER)) {
+      await updateDoc(userRef, {
+        roles: arrayRemove(UserRole.BUSINESS_OWNER),
+        hasPendingBusinessRegistration: false,
+        businessId: null,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(userRef, {
+        hasPendingBusinessRegistration: false,
+        updatedAt: serverTimestamp(),
+      });
+    }
   } catch (error) {
     console.error("Error rejecting business:", error);
     throw error;
@@ -532,6 +609,7 @@ export const incrementProductContacts = async (
 
 /**
  * Get all businesses (for admin)
+ * Excludes TERMINATED businesses
  */
 export const getAllBusinesses = async (): Promise<Business[]> => {
   try {
@@ -542,10 +620,13 @@ export const getAllBusinesses = async (): Promise<Business[]> => {
 
     const querySnapshot = await getDocs(q);
 
-    return querySnapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    })) as Business[];
+    // Filter out TERMINATED businesses
+    return querySnapshot.docs
+      .map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }) as Business)
+      .filter((business) => business.status !== BusinessStatus.TERMINATED);
   } catch (error) {
     console.error("Error fetching all businesses:", error);
     throw error;
@@ -553,22 +634,26 @@ export const getAllBusinesses = async (): Promise<Business[]> => {
 };
 
 /**
- * Get banned businesses
+ * Get rejected businesses
  */
 export const getBannedBusinesses = async (): Promise<Business[]> => {
   try {
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
-      where("status", "==", BusinessStatus.BANNED),
+      where("status", "==", BusinessStatus.REJECTED),
       orderBy("updatedAt", "desc")
     );
 
-    const querySnapshot = await getDocs(q);
+    const snapshot = await getDocs(q);
+    const businesses = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Business));
 
-    return querySnapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    })) as Business[];
+    businesses.sort((a, b) => {
+      const aTime = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0;
+      const bTime = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : 0;
+      return bTime - aTime;
+    });
+
+    return businesses;
   } catch (error: any) {
     // Fallback for dev mode without indexes
     if (
@@ -576,7 +661,7 @@ export const getBannedBusinesses = async (): Promise<Business[]> => {
       error?.message?.includes("index")
     ) {
       console.warn(
-        "⚠️ Firestore index missing for banned businesses, using fallback query (dev mode)"
+        "⚠️ Firestore index missing for rejected businesses, using fallback query (dev mode)"
       );
 
       const allDocs = await getDocs(collection(db, BUSINESSES_COLLECTION));
@@ -585,8 +670,7 @@ export const getBannedBusinesses = async (): Promise<Business[]> => {
       allDocs.forEach((doc) => {
         const data = doc.data();
 
-        if (data.status === BusinessStatus.BANNED) {
-          // 2. Cast the *final* object to Business, just like in the try block
+        if (data.status === BusinessStatus.REJECTED) {
           businesses.push({
             id: doc.id,
             ...data,
@@ -604,13 +688,14 @@ export const getBannedBusinesses = async (): Promise<Business[]> => {
       return businesses;
     }
 
-    console.error("Error fetching banned businesses:", error);
+    console.error("Error fetching rejected businesses:", error);
     throw error;
   }
 };
 
 /**
- * Ban a business
+ * Ban/Reject a business (Admin action)
+ * Legacy function - now uses REJECTED status instead of BANNED
  */
 export const banBusiness = async (
   businessId: string,
@@ -626,11 +711,13 @@ export const banBusiness = async (
     }
 
     await updateDoc(businessRef, {
-      status: BusinessStatus.BANNED,
+      status: BusinessStatus.REJECTED,
       isActive: false,
-      bannedAt: Timestamp.now(),
-      bannedBy: adminId,
-      banReason: reason,
+      rejectedReason: reason,
+      verifiedBy: adminId,
+      bannedAt: Timestamp.now(), // Keep for legacy tracking
+      bannedBy: adminId, // Keep for legacy tracking
+      banReason: reason, // Keep for legacy tracking
       updatedAt: serverTimestamp(),
     });
 
@@ -642,13 +729,14 @@ export const banBusiness = async (
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
-    console.error("Error banning business:", error);
+    console.error("Error rejecting business:", error);
     throw error;
   }
 };
 
 /**
- * Unban a business
+ * Restore a business from REJECTED/BANNED back to APPROVED
+ * Note: This should rarely be used - rejected businesses typically should not be restored
  */
 export const unbanBusiness = async (
   businessId: string,
@@ -662,12 +750,18 @@ export const unbanBusiness = async (
       throw new Error("Business not found");
     }
 
+    // Only allow restoring if not TERMINATED
+    if (business.status === BusinessStatus.TERMINATED) {
+      throw new Error("Cannot restore terminated businesses");
+    }
+
     await updateDoc(businessRef, {
-      status: BusinessStatus.VERIFIED,
+      status: BusinessStatus.APPROVED,
       isActive: true,
       bannedAt: null,
       bannedBy: null,
       banReason: null,
+      rejectedReason: null,
       unbannedAt: Timestamp.now(),
       unbannedBy: adminId,
       updatedAt: serverTimestamp(),
@@ -693,7 +787,107 @@ export const unbanBusiness = async (
       });
     }
   } catch (error) {
-    console.error("Error unbanning business:", error);
+    console.error("Error restoring business:", error);
+    throw error;
+  }
+};
+
+/**
+ * Terminate a business (Business Owner action)
+ * Soft deletes the business and all associated products/services
+ * This action is PERMANENT and cannot be undone
+ */
+export const terminateBusiness = async (
+  businessId: string,
+  userId: string,
+  reason: string
+): Promise<void> => {
+  try {
+    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
+    const business = await getBusiness(businessId);
+
+    if (!business) {
+      throw new Error("Business not found");
+    }
+
+    // Verify the user is the owner
+    if (business.ownerId !== userId) {
+      throw new Error("Only the business owner can terminate the business");
+    }
+
+    // Only allow termination if business is APPROVED
+    if (business.status !== BusinessStatus.APPROVED) {
+      throw new Error("Only approved businesses can be terminated");
+    }
+
+    const now = Timestamp.now();
+
+    // Update business status to TERMINATED
+    await updateDoc(businessRef, {
+      status: BusinessStatus.TERMINATED,
+      isActive: false,
+      terminatedAt: now,
+      terminatedBy: userId,
+      terminationReason: reason,
+      deletedAt: now,
+      updatedAt: serverTimestamp(),
+    });
+
+    // Remove BUSINESS_OWNER role from user's roles array
+    const userRef = doc(db, USERS_COLLECTION, userId);
+    await updateDoc(userRef, {
+      roles: arrayRemove(UserRole.BUSINESS_OWNER),
+      businessId: null,
+      updatedAt: serverTimestamp(),
+    });
+
+    // TODO: Disable all associated products and services
+    // This will be handled by the caller with proper UI feedback
+  } catch (error) {
+    console.error("Error terminating business:", error);
+    throw error;
+  }
+};
+
+/**
+ * Delete a rejected business (Admin action)
+ * Moves REJECTED/BANNED businesses to TERMINATED status (soft delete)
+ * This hides the business from admin views while preserving the data
+ */
+export const deleteRejectedBusiness = async (
+  businessId: string,
+  adminId: string
+): Promise<void> => {
+  try {
+    const business = await getBusiness(businessId);
+
+    if (!business) {
+      throw new Error("Business not found");
+    }
+
+    // Only allow deletion of rejected businesses
+    if (business.status !== BusinessStatus.REJECTED) {
+      throw new Error("Only rejected businesses can be deleted");
+    }
+
+    const now = Timestamp.now();
+
+    // Update business status to TERMINATED
+    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
+    await updateDoc(businessRef, {
+      status: BusinessStatus.TERMINATED,
+      isActive: false,
+      terminatedAt: now,
+      terminatedBy: adminId,
+      terminationReason: 'Deleted by admin (rejected business)',
+      deletedAt: now,
+      updatedAt: serverTimestamp(),
+    });
+
+    // Note: User roles are already removed when business was rejected
+    // No need to update user document here
+  } catch (error) {
+    console.error("Error deleting rejected business:", error);
     throw error;
   }
 };

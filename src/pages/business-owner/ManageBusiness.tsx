@@ -17,17 +17,20 @@ import {
       Pause,
       Star,
       Users,
+      Trash2,
 } from "lucide-react";
-import { getBusiness } from "@services/firebase/business";
+import { getBusiness, terminateBusiness } from "@services/firebase/business";
 import { Business } from "@/types/business";
 import {
       BusinessStatus,
       getBusinessStatusColor,
       getBusinessCategoryLabel,
+      getBusinessStatusLabel,
 } from "@/types/enums";
 import toast from "react-hot-toast";
 import { Timestamp } from "firebase/firestore";
 import { useBusiness } from "@/contexts/BusinessContext";
+import { TerminateBusinessModal } from "@/components/business/TerminateBusinessModal";
 
 // --- CONSTANT FOR BUSINESS LIMIT ---
 const MAX_BUSINESS_LIMIT = 2; // User cannot have more than 2 businesses
@@ -128,7 +131,7 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
                                     <div className={`px-3 py-1.5 rounded-md border text-xs font-medium flex-shrink-0 ${getBusinessStatusColor(
                                           business.status
                                     )}`}>
-                                          {business.status.replace("_", " ")}
+                                          {getBusinessStatusLabel(business.status)}
                                     </div>
                               </div>
                         </div>
@@ -345,10 +348,11 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
 const ManageBusiness = () => {
       const { user } = useAuth();
       const navigate = useNavigate();
-      const { businesses, selectedBusinessId, loading: loadingBusinesses } = useBusiness();
+      const { businesses, selectedBusinessId, loading: loadingBusinesses, refreshBusinesses } = useBusiness();
       const [currentBusiness, setCurrentBusiness] = useState<Business | null>(null);
       const [loading, setLoading] = useState(true);
       const [limitReached, setLimitReached] = useState(false);
+      const [showTerminateModal, setShowTerminateModal] = useState(false);
 
       // Fetch the selected business
       useEffect(() => {
@@ -363,8 +367,9 @@ const ManageBusiness = () => {
                         // Check limit
                         const verifiableBusinesses = businesses.filter(
                               (b) =>
-                                    b.status === BusinessStatus.VERIFIED ||
-                                    b.status === BusinessStatus.PENDING_VERIFICATION
+                                    b.status === BusinessStatus.APPROVED ||
+                                    b.status === BusinessStatus.REQUESTED ||
+                                    b.status === BusinessStatus.VERIFICATION
                         );
                         setLimitReached(verifiableBusinesses.length >= MAX_BUSINESS_LIMIT);
 
@@ -385,6 +390,22 @@ const ManageBusiness = () => {
 
             fetchSelectedBusiness();
       }, [user, selectedBusinessId, businesses, loadingBusinesses]);
+
+      // Handle business termination
+      const handleTerminateBusiness = async (reason: string) => {
+            if (!user || !currentBusiness) return;
+
+            try {
+                  await terminateBusiness(currentBusiness.id, user.uid, reason);
+                  toast.success("Business terminated successfully");
+                  await refreshBusinesses();
+                  navigate("/dashboard");
+            } catch (error) {
+                  console.error("Error terminating business:", error);
+                  toast.error(error instanceof Error ? error.message : "Failed to terminate business");
+                  throw error; // Re-throw to keep modal open
+            }
+      };
 
       if (loading || loadingBusinesses) {
             return (
@@ -459,6 +480,40 @@ const ManageBusiness = () => {
 
                   {/* Business Details */}
                   <BusinessDetails business={currentBusiness} />
+
+                  {/* Danger Zone - Only show for approved businesses */}
+                  {currentBusiness.status === BusinessStatus.APPROVED && (
+                        <div className="bg-white border-2 border-red-200 rounded-lg p-5">
+                              <div className="flex items-start justify-between gap-4">
+                                    <div className="flex-1">
+                                          <h2 className="text-sm font-semibold text-red-900 mb-2">
+                                                Danger Zone
+                                          </h2>
+                                          <p className="text-sm text-gray-600 mb-3">
+                                                Permanently delete your business and all associated products and services.
+                                                This action cannot be undone.
+                                          </p>
+                                    </div>
+                                    <button
+                                          onClick={() => setShowTerminateModal(true)}
+                                          className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                                    >
+                                          <Trash2 className="w-4 h-4" />
+                                          Terminate Business
+                                    </button>
+                              </div>
+                        </div>
+                  )}
+
+                  {/* Terminate Business Modal */}
+                  <TerminateBusinessModal
+                        isOpen={showTerminateModal}
+                        onClose={() => setShowTerminateModal(false)}
+                        onConfirm={handleTerminateBusiness}
+                        businessName={currentBusiness.businessName}
+                        productsCount={currentBusiness.analytics.totalProducts || 0}
+                        servicesCount={currentBusiness.analytics.totalServices || 0}
+                  />
             </div>
       );
 };

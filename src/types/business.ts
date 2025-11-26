@@ -111,7 +111,17 @@ export interface Business {
   verifiedBy: string | null; // Admin user ID
   rejectedReason?: string;
 
-  // Ban information
+  // Verification tracking
+  verificationStartedAt?: Timestamp | null;
+  verificationStartedBy?: string | null; // Admin user ID
+
+  // Termination tracking (soft delete)
+  terminatedAt?: Timestamp | null;
+  terminatedBy?: string | null; // Business owner user ID
+  terminationReason?: string | null;
+  deletedAt?: Timestamp | null; // Soft delete timestamp
+
+  // Ban information (Legacy - will be migrated to rejected)
   bannedAt?: Timestamp | null;
   bannedBy?: string | null; // Admin user ID
   banReason?: string | null;

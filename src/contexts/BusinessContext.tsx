@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { Business } from '@/types/business';
 import { getBusinessesByOwnerId } from '@services/firebase/business';
 import { useAuth } from '@hooks/useAuth';
-import { UserRole, hasRole } from '@/types/enums';
+import { UserRole, hasRole, BusinessStatus } from '@/types/enums';
 
 interface BusinessContextType {
   businesses: Business[];
@@ -46,9 +46,9 @@ export const BusinessProvider: React.FC<{ children: ReactNode }> = ({ children }
       setLoading(true);
       const userBusinesses = await getBusinessesByOwnerId(user.uid);
 
-      // Filter to only show verified businesses
+      // Filter to only show approved businesses
       const verifiedBusinesses = userBusinesses.filter(
-        (b) => b.status === 'verified'
+        (b) => b.status === BusinessStatus.APPROVED
       );
 
       setBusinesses(verifiedBusinesses);

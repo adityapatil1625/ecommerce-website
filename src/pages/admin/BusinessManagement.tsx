@@ -20,10 +20,10 @@ import {
   getBannedBusinesses,
 } from '@services/firebase/business';
 import { Business } from '@/types/business';
-import { BusinessStatus, BusinessCategory, getBusinessStatusColor, getBusinessCategoryLabel } from '@/types/enums';
+import { BusinessStatus, BusinessCategory, getBusinessStatusColor, getBusinessCategoryLabel, getBusinessStatusLabel } from '@/types/enums';
 import { formatDistanceToNow } from 'date-fns';
 
-type StatusFilter = 'all' | 'pending' | 'approved' | 'banned';
+type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
 
 const BusinessManagement = () => {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -59,14 +59,19 @@ const BusinessManagement = () => {
 
   const filteredBusinesses = allBusinesses.filter((business) => {
     // Filter by status
-    if (statusFilter === 'pending' && business.status !== BusinessStatus.PENDING_VERIFICATION) {
-      return false;
+    if (statusFilter === 'pending') {
+      const isPending =
+        business.status === BusinessStatus.REQUESTED ||
+        business.status === BusinessStatus.VERIFICATION;
+      if (!isPending) return false;
     }
-    if (statusFilter === 'approved' && business.status !== BusinessStatus.VERIFIED) {
-      return false;
+    if (statusFilter === 'approved') {
+      const isApproved = business.status === BusinessStatus.APPROVED;
+      if (!isApproved) return false;
     }
-    if (statusFilter === 'banned' && business.status !== BusinessStatus.BANNED) {
-      return false;
+    if (statusFilter === 'rejected') {
+      const isRejected = business.status === BusinessStatus.REJECTED;
+      if (!isRejected) return false;
     }
 
     // Filter by category
@@ -107,9 +112,16 @@ const BusinessManagement = () => {
   // Calculate stats
   const stats = {
     all: allBusinesses.length,
-    pending: allBusinesses.filter((b) => b.status === BusinessStatus.PENDING_VERIFICATION).length,
-    approved: allBusinesses.filter((b) => b.status === BusinessStatus.VERIFIED).length,
-    banned: allBusinesses.filter((b) => b.status === BusinessStatus.BANNED).length,
+    pending: allBusinesses.filter((b) =>
+      b.status === BusinessStatus.REQUESTED ||
+      b.status === BusinessStatus.VERIFICATION
+    ).length,
+    approved: allBusinesses.filter((b) =>
+      b.status === BusinessStatus.APPROVED
+    ).length,
+    rejected: allBusinesses.filter((b) =>
+      b.status === BusinessStatus.REJECTED
+    ).length,
   };
 
   return (
@@ -154,7 +166,7 @@ const BusinessManagement = () => {
               <option value="all">All Businesses ({stats.all})</option>
               <option value="pending">Pending ({stats.pending})</option>
               <option value="approved">Approved ({stats.approved})</option>
-              <option value="banned">Banned ({stats.banned})</option>
+              <option value="rejected">Rejected ({stats.rejected})</option>
             </select>
           </div>
           <div className="relative min-w-[200px]">
@@ -284,26 +296,9 @@ const BusinessManagement = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      {business.status === BusinessStatus.PENDING_VERIFICATION && (
-                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700 border border-orange-200">
-                          Pending
-                        </span>
-                      )}
-                      {business.status === BusinessStatus.VERIFIED && (
-                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-200">
-                          Approved
-                        </span>
-                      )}
-                      {business.status === BusinessStatus.BANNED && (
-                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-200">
-                          Banned
-                        </span>
-                      )}
-                      {business.status === BusinessStatus.REJECTED && (
-                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-rose-100 text-rose-700 border border-rose-200">
-                          Rejected
-                        </span>
-                      )}
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium border ${getBusinessStatusColor(business.status)}`}>
+                        {getBusinessStatusLabel(business.status)}
+                      </span>
                     </td>
                   </tr>
                   ))}

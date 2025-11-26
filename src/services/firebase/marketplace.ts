@@ -29,6 +29,7 @@ import {
 } from '@/types/marketplace';
 import { Product } from '@/types/product';
 import { Business } from '@/types/business';
+import { BusinessStatus } from '@/types/enums';
 
 const LISTINGS_COLLECTION = 'marketplace_listings';
 const PRODUCTS_COLLECTION = 'products';
@@ -562,8 +563,8 @@ export const getUnifiedMarketplaceItems = async (options?: {
         businessesSnapshot.docs.forEach((docSnap) => {
           const business = { id: docSnap.id, ...docSnap.data() } as Business;
 
-          // Filter in memory - only show verified and active businesses
-          if (business.status !== 'verified' || !business.isActive) return;
+          // Filter in memory - only show approved and active businesses
+          if (business.status !== BusinessStatus.APPROVED || !business.isActive) return;
 
           // Use approvedCategories if available
           const businessCategories = business.approvedCategories || [];
@@ -768,7 +769,7 @@ export const getAllAvailableCategories = async (): Promise<string[]> => {
     // Extract categories from businesses (filter in memory)
     businessesSnapshot.docs.forEach((doc) => {
       const data = doc.data();
-      if (data.status === 'verified' && data.isActive) {
+      if (data.status === BusinessStatus.APPROVED && data.isActive) {
         const categories = data.approvedCategories || [];
         categories.forEach((cat: string) => categoriesSet.add(cat));
       }

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import { paramToPostType, postTypeToParam } from '@/types/enums';
-import RegistrationForm from '@components/auth/RegistrationForm';
+import RegistrationModal from '@components/auth/RegistrationModal';
 import Loading from '@components/common/Loading';
 import MainLayout from '@components/layout/MainLayout';
 
@@ -63,7 +63,7 @@ const CreatePost = () => {
           </div>
         </div>
         {showRegistration && (
-          <RegistrationForm
+          <RegistrationModal
             isOpen={showRegistration}
             onClose={() => setShowRegistration(false)}
             onSuccess={() => setShowRegistration(false)}

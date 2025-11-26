@@ -139,14 +139,20 @@ export enum ListingCategory {
 
 /**
  * Business Status - Verification and operational status
+ *
+ * Lifecycle:
+ * 1. REQUESTED - Initial state when user submits business registration
+ * 2. VERIFICATION - Admin acknowledged and started verification process
+ * 3. APPROVED - Verification successful, business is active
+ * 4. REJECTED - Verification failed, shown in admin but cannot be restored
+ * 5. TERMINATED - Business owner closed/deleted, hidden from admin, soft deleted
  */
 export enum BusinessStatus {
-  PENDING_VERIFICATION = 'pending_verification',
-  VERIFIED = 'verified',
+  REQUESTED = 'requested',
+  VERIFICATION = 'verification',
+  APPROVED = 'approved',
   REJECTED = 'rejected',
-  SUSPENDED = 'suspended',
-  BANNED = 'banned',
-  INACTIVE = 'inactive',
+  TERMINATED = 'terminated',
 }
 
 /**
@@ -525,20 +531,38 @@ export const getPricingTypeLabel = (type: PricingType): string => {
  */
 export const getBusinessStatusColor = (status: BusinessStatus): string => {
   switch (status) {
-    case BusinessStatus.VERIFIED:
+    case BusinessStatus.APPROVED:
       return 'bg-green-100 text-green-700';
-    case BusinessStatus.PENDING_VERIFICATION:
+    case BusinessStatus.REQUESTED:
       return 'bg-yellow-100 text-yellow-700';
+    case BusinessStatus.VERIFICATION:
+      return 'bg-blue-100 text-blue-700';
     case BusinessStatus.REJECTED:
       return 'bg-red-100 text-red-700';
-    case BusinessStatus.SUSPENDED:
-      return 'bg-orange-100 text-orange-700';
-    case BusinessStatus.BANNED:
-      return 'bg-red-900 text-white';
-    case BusinessStatus.INACTIVE:
-      return 'bg-gray-100 text-gray-700';
+    case BusinessStatus.TERMINATED:
+      return 'bg-gray-900 text-white';
     default:
       return 'bg-gray-100 text-gray-600';
+  }
+};
+
+/**
+ * Get business status label
+ */
+export const getBusinessStatusLabel = (status: BusinessStatus): string => {
+  switch (status) {
+    case BusinessStatus.REQUESTED:
+      return 'Requested';
+    case BusinessStatus.VERIFICATION:
+      return 'Verification';
+    case BusinessStatus.APPROVED:
+      return 'Approved';
+    case BusinessStatus.REJECTED:
+      return 'Rejected';
+    case BusinessStatus.TERMINATED:
+      return 'Terminated';
+    default:
+      return 'Unknown';
   }
 };
 

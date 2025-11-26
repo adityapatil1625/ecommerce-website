@@ -13,14 +13,14 @@ const PostsReview = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<PostStatus>(
-    (searchParams.get('status') as PostStatus) || 'approved'
+    (searchParams.get('status') as PostStatus) || PostStatus.APPROVED
   );
   const [openMenuPostId, setOpenMenuPostId] = useState<string | null>(null);
 
   const filters: { label: string; value: PostStatus }[] = [
-    { label: 'Pending', value: 'pending' },
-    { label: 'Approved', value: 'approved' },
-    { label: 'Rejected', value: 'rejected' },
+    { label: 'Pending', value: PostStatus.PENDING },
+    { label: 'Approved', value: PostStatus.APPROVED },
+    { label: 'Rejected', value: PostStatus.REJECTED },
   ];
 
   useEffect(() => {
@@ -231,7 +231,7 @@ const PostsReview = () => {
                                   <Eye className="w-4 h-4" />
                                   View Details
                                 </button>
-                                {post.status === 'pending' && (
+                                {post.status === PostStatus.PENDING && (
                                   <>
                                     <div className="border-t border-gray-100 my-1" />
                                     <button

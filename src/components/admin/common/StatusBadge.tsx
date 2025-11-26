@@ -6,7 +6,7 @@ interface StatusBadgeProps {
 }
 
 const StatusBadge = ({ status }: StatusBadgeProps) => {
-  const config = {
+  const config: Record<string, { label: string; className: string }> = {
     pending: {
       label: 'Pending',
       className: 'bg-status-pending/10 text-status-pending border-status-pending/20',
@@ -21,6 +21,10 @@ const StatusBadge = ({ status }: StatusBadgeProps) => {
     },
     sold: {
       label: 'Sold',
+      className: 'bg-gray-100 text-gray-600 border-gray-200',
+    },
+    draft: {
+      label: 'Draft',
       className: 'bg-gray-100 text-gray-600 border-gray-200',
     },
   };

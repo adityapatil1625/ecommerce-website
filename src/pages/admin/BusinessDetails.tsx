@@ -31,13 +31,14 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Trash2,
 } from 'lucide-react';
 import { Business } from '@/types/business';
-import { getBusiness, verifyBusiness, rejectBusiness, banBusiness } from '@/services/firebase/business';
+import { getBusiness, verifyBusiness, rejectBusiness, banBusiness, startVerification, deleteRejectedBusiness } from '@/services/firebase/business';
 import { getUserById } from '@/services/firebase/users';
 import { useAuth } from '@hooks/useAuth';
-import { BusinessCategory } from '@/types/enums';
-import { getBusinessCategoryLabel } from '@/types/enums';
+import { BusinessCategory, BusinessStatus } from '@/types/enums';
+import { getBusinessCategoryLabel, getBusinessStatusLabel, getBusinessStatusColor } from '@/types/enums';
 
 const BusinessDetails = () => {
   const { businessId } = useParams<{ businessId: string }>();
@@ -126,6 +127,24 @@ const BusinessDetails = () => {
     }
   };
 
+  const handleStartVerification = async () => {
+    if (!user || !business) return;
+
+    if (!window.confirm('Start verification process for this business?')) return;
+
+    setActionLoading(true);
+    try {
+      await startVerification(business.id, user.uid);
+      toast.success('Verification started');
+      fetchBusiness();
+    } catch (error) {
+      console.error('Error starting verification:', error);
+      toast.error('Failed to start verification');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleApprove = async () => {
     if (!user || !business) return;
 
@@ -161,6 +180,26 @@ const BusinessDetails = () => {
     } catch (error) {
       console.error('Error rejecting business:', error);
       toast.error('Failed to reject business');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!user || !business) return;
+
+    if (!window.confirm('Are you sure you want to delete this rejected business? This will move it to TERMINATED status and hide it from admin views.')) {
+      return;
+    }
+
+    setActionLoading(true);
+    try {
+      await deleteRejectedBusiness(business.id, user.uid);
+      toast.success('Business deleted successfully');
+      navigate('/operations/businesses');
+    } catch (error) {
+      console.error('Error deleting business:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to delete business');
     } finally {
       setActionLoading(false);
     }
@@ -228,14 +267,16 @@ const BusinessDetails = () => {
 
   const getStatusConfig = (status: string) => {
     switch (status) {
-      case 'verified':
-        return { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', label: 'Verified' };
-      case 'pending_verification':
-        return { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', label: 'Pending' };
-      case 'rejected':
-        return { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200', label: 'Rejected' };
-      case 'banned':
-        return { bg: 'bg-red-900', text: 'text-white', border: 'border-red-900', label: 'Banned' };
+      case BusinessStatus.APPROVED:
+        return { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', label: 'Approved' };
+      case BusinessStatus.REQUESTED:
+        return { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', label: 'Requested' };
+      case BusinessStatus.VERIFICATION:
+        return { bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200', label: 'Verification' };
+      case BusinessStatus.REJECTED:
+        return { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200', label: 'Rejected' };
+      case BusinessStatus.TERMINATED:
+        return { bg: 'bg-gray-900', text: 'text-white', border: 'border-gray-900', label: 'Terminated' };
       default:
         return { bg: 'bg-gray-50', text: 'text-gray-700', border: 'border-gray-200', label: 'Unknown' };
     }
@@ -552,9 +593,22 @@ const BusinessDetails = () => {
                   </p>
                 </div>
 
+                {business.verificationStartedAt && (
+                  <div className="pt-3 border-t border-gray-100">
+                    <p className="text-xs text-gray-500 mb-0.5">Verification Started</p>
+                    <p className="text-gray-900 text-xs">
+                      {business.verificationStartedAt.toDate().toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </p>
+                  </div>
+                )}
+
                 {business.verifiedAt && (
                   <div className="pt-3 border-t border-gray-100">
-                    <p className="text-xs text-gray-500 mb-0.5">Verified</p>
+                    <p className="text-xs text-gray-500 mb-0.5">Approved</p>
                     <p className="text-gray-900 text-xs">
                       {business.verifiedAt.toDate().toLocaleDateString('en-US', {
                         year: 'numeric',
@@ -568,26 +622,37 @@ const BusinessDetails = () => {
                   </div>
                 )}
 
-                {business.bannedAt && (
+                {(business.bannedAt || (business.rejectedReason && business.status === BusinessStatus.REJECTED)) && (
                   <div className="pt-3 border-t border-gray-100">
-                    <p className="text-xs text-gray-500 mb-0.5">Banned</p>
+                    <p className="text-xs text-gray-500 mb-0.5">Rejected</p>
+                    {business.bannedAt && (
+                      <p className="text-gray-900 text-xs">
+                        {business.bannedAt.toDate().toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </p>
+                    )}
+                    {(business.rejectedReason || business.banReason) && (
+                      <p className="text-xs text-red-600 mt-1 italic">Reason: {business.rejectedReason || business.banReason}</p>
+                    )}
+                  </div>
+                )}
+
+                {business.terminatedAt && (
+                  <div className="pt-3 border-t border-gray-100">
+                    <p className="text-xs text-gray-500 mb-0.5">Terminated</p>
                     <p className="text-gray-900 text-xs">
-                      {business.bannedAt.toDate().toLocaleDateString('en-US', {
+                      {business.terminatedAt.toDate().toLocaleDateString('en-US', {
                         year: 'numeric',
                         month: 'short',
                         day: 'numeric',
                       })}
                     </p>
-                    {business.banReason && (
-                      <p className="text-xs text-red-600 mt-1 italic">Reason: {business.banReason}</p>
+                    {business.terminationReason && (
+                      <p className="text-xs text-gray-600 mt-1 italic">Reason: {business.terminationReason}</p>
                     )}
-                  </div>
-                )}
-
-                {business.rejectedReason && business.status === 'rejected' && (
-                  <div className="pt-3 border-t border-gray-100">
-                    <p className="text-xs text-gray-500 mb-0.5">Rejection Reason</p>
-                    <p className="text-xs text-red-600 italic">{business.rejectedReason}</p>
                   </div>
                 )}
 
@@ -608,8 +673,37 @@ const BusinessDetails = () => {
 
         {/* Right - Sidebar */}
         <div className="flex flex-col gap-4">
-          {/* Actions - order-first for pending, order-last for verified */}
-          {business.status === 'pending_verification' && (
+          {/* Actions for REQUESTED status */}
+          {business.status === BusinessStatus.REQUESTED && (
+            <div className="bg-white border border-gray-200 rounded-lg p-5 order-first">
+              <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions</h2>
+              <div className="space-y-2">
+                <button
+                  onClick={handleStartVerification}
+                  disabled={actionLoading}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Clock className="w-4 h-4" />
+                  Start Verification
+                </button>
+                <button
+                  onClick={handleReject}
+                  disabled={actionLoading}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-50 border-2 border-rose-300 text-rose-700 text-sm font-medium rounded-lg hover:bg-rose-100 hover:border-rose-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <XCircle className="w-4 h-4" />
+                  Reject
+                </button>
+              </div>
+              <p className="mt-3 px-2 py-1.5 text-xs text-blue-700 bg-blue-50 rounded flex items-start gap-1.5">
+                <AlertCircle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                <span>Click "Start Verification" to begin reviewing this business application.</span>
+              </p>
+            </div>
+          )}
+
+          {/* Actions for VERIFICATION status */}
+          {business.status === BusinessStatus.VERIFICATION && (
             <div className="bg-white border border-gray-200 rounded-lg p-5 order-first">
               <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions</h2>
               <div className="space-y-2">
@@ -639,7 +733,8 @@ const BusinessDetails = () => {
             </div>
           )}
 
-          {business.status === 'verified' && (
+          {/* Actions for APPROVED status */}
+          {business.status === BusinessStatus.APPROVED && (
             <div className="bg-white border border-gray-200 rounded-lg p-5 order-last">
               <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions</h2>
               <button
@@ -648,8 +743,45 @@ const BusinessDetails = () => {
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-900 text-white text-sm font-medium rounded-lg hover:bg-red-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Ban className="w-4 h-4" />
-                Ban Business
+                Reject Business
               </button>
+              <p className="mt-2 px-2 py-1.5 text-xs text-gray-600 flex items-start gap-1.5">
+                <AlertCircle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+                <span>This will set the business as rejected and remove owner's business role.</span>
+              </p>
+            </div>
+          )}
+
+          {/* Actions for REJECTED status */}
+          {business.status === BusinessStatus.REJECTED && (
+            <div className="bg-white border border-gray-200 rounded-lg p-5 order-last">
+              <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions</h2>
+              <div className="space-y-3">
+                <p className="text-xs text-gray-600">
+                  This business has been rejected and cannot be restored.
+                </p>
+                <button
+                  onClick={handleDelete}
+                  disabled={actionLoading}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 border-2 border-red-300 text-red-700 text-sm font-medium rounded-lg hover:bg-red-100 hover:border-red-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete Business
+                </button>
+                <p className="text-xs text-gray-500 italic">
+                  Deleting will move this business to TERMINATED status and hide it from admin views.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Read-only for TERMINATED status */}
+          {business.status === BusinessStatus.TERMINATED && (
+            <div className="bg-white border border-gray-200 rounded-lg p-5 order-last">
+              <h2 className="text-sm font-semibold text-gray-900 mb-4">Status</h2>
+              <p className="text-xs text-gray-600">
+                This business has been terminated and cannot be restored.
+              </p>
             </div>
           )}
 
@@ -661,8 +793,8 @@ const BusinessDetails = () => {
             </div>
 
             <div className="space-y-4">
-              {/* Pending Approval Categories (for pending_verification status) */}
-              {business.status === 'pending_verification' && business.pendingCategories.length > 0 && (
+              {/* Pending Approval Categories (for VERIFICATION status) */}
+              {business.status === BusinessStatus.VERIFICATION && business.pendingCategories.length > 0 && (
                 <div>
                   <p className="text-xs text-gray-500 mb-2">Requested Categories (Select to Approve)</p>
                   <div className="flex flex-wrap gap-2">
@@ -678,6 +810,23 @@ const BusinessDetails = () => {
                       >
                         {getBusinessCategoryLabel(catRequest.category)}
                       </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Show pending categories as read-only for REQUESTED status */}
+              {business.status === BusinessStatus.REQUESTED && business.pendingCategories.length > 0 && (
+                <div>
+                  <p className="text-xs text-gray-500 mb-2">Requested Categories</p>
+                  <div className="flex flex-wrap gap-2">
+                    {business.pendingCategories.map((catRequest) => (
+                      <span
+                        key={catRequest.id}
+                        className="px-3 py-1.5 bg-gray-50 text-gray-700 border-2 border-gray-200 rounded-full text-xs font-medium"
+                      >
+                        {getBusinessCategoryLabel(catRequest.category)}
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -703,8 +852,8 @@ const BusinessDetails = () => {
                 </div>
               )}
 
-              {/* Pending Additional Categories (for non-pending_verification businesses) */}
-              {business.pendingCategories && business.pendingCategories.length > 0 && business.status !== 'pending_verification' && (
+              {/* Pending Additional Categories (for non-requested businesses) */}
+              {business.pendingCategories && business.pendingCategories.length > 0 && business.status !== BusinessStatus.REQUESTED && (
                 <div>
                   <div className="flex items-center gap-1.5 mb-2">
                     <Clock className="w-3.5 h-3.5 text-amber-600" />
@@ -729,8 +878,8 @@ const BusinessDetails = () => {
             </div>
           </div>
 
-          {/* Marketplace - order-first for verified, order-last for pending */}
-          <div className={`bg-white border border-gray-200 rounded-lg p-5 ${business.status === 'verified' ? 'order-first' : 'order-last'}`}>
+          {/* Marketplace - order-first for approved, order-last for pending */}
+          <div className={`bg-white border border-gray-200 rounded-lg p-5 ${business.status === BusinessStatus.APPROVED ? 'order-first' : 'order-last'}`}>
             <h2 className="text-sm font-semibold text-gray-900 mb-4">Marketplace</h2>
             <div className="space-y-2">
               <Link
