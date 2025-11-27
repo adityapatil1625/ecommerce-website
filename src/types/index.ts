@@ -1,4 +1,5 @@
 // Core types for Humnabad website
+import { PlaceCategory } from './enums';
 
 export interface CityStatistics {
   population: number;
@@ -46,11 +47,48 @@ export interface Village {
   location?: Location;
 }
 
+// GeoJSON types for Humnabad villages
+export interface VillageProperties {
+  NAME: string;
+  LOC_CODE: string;
+  TALUK: string;
+  DISTRICT: string;
+  AREA: number;
+}
+
+export interface VillageGeometry {
+  type: 'Polygon' | 'MultiPolygon';
+  coordinates: number[][][] | number[][][][];
+}
+
+export interface VillageFeature {
+  type: 'Feature';
+  geometry: VillageGeometry;
+  properties: VillageProperties;
+}
+
+export interface VillageGeoJSON {
+  type: 'FeatureCollection';
+  features: VillageFeature[];
+}
+
+export interface VillageLocation {
+  name: string;
+  locCode: string;
+  taluk: string;
+  district: string;
+  area: number;
+  center?: {
+    lat: number;
+    lng: number;
+  };
+}
+
 export interface PopularPlace {
   id: string;
   name: string;
   nameKey?: string;
-  category: 'temple' | 'shopping' | 'hotel' | 'mall' | 'street' | 'park' | 'monument' | 'other';
+  category: PlaceCategory;
   description: string;
   descriptionKey?: string;
   location?: Location;

@@ -1,10 +1,32 @@
 import { z } from 'zod';
 import type { PostType } from '@/types/post';
+import { findVillageByName } from '@/utils/villageData';
+
+// Custom location validator - checks if location exists in GeoJSON data
+const validateLocation = async (location: string): Promise<boolean> => {
+  if (!location || location.trim() === '') {
+    return true; // Empty location is allowed
+  }
+
+  try {
+    const village = await findVillageByName(location);
+    return village !== undefined;
+  } catch (error) {
+    console.error('Error validating location:', error);
+    return true; // Allow location if validation fails
+  }
+};
 
 // Base schema for all post types
 const basePostSchema = z.object({
   content: z.string().min(1, 'Content is required').max(2000, 'Content must be 2000 characters or less'),
-  location: z.string().min(1, 'Location is required'),
+  location: z.string().optional().refine(
+    async (val) => {
+      if (!val) return true;
+      return await validateLocation(val);
+    },
+    { message: 'Please select a valid village from the list' }
+  ),
   tags: z.array(z.string()).optional(),
 });
 
