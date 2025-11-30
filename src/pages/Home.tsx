@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
 import { DocumentSnapshot } from 'firebase/firestore';
 import FeedCard from '@components/feed/FeedCard';
 import FeedCardSkeleton from '@components/feed/FeedCardSkeleton';
@@ -11,7 +10,6 @@ import { FeedPost, FeedCategory } from '@/types/feed';
 import { processFeeds, convertPostToFeed } from '@utils/feedUtils';
 
 const Home = () => {
-  const { t } = useTranslation();
   const [feeds, setFeeds] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -139,15 +137,6 @@ const Home = () => {
 
             {/* Infinite Scroll Trigger */}
             {hasMore && <div ref={observerTarget} style={{ height: '20px' }} />}
-
-            {/* End of Posts Message */}
-            {!hasMore && feeds.length > 0 && (
-              <div className="flex items-center justify-center p-8">
-                <p className="text-sm text-gray-500">
-                  {t('feeds.endMessage')}
-                </p>
-              </div>
-            )}
           </>
         )}
       </div>

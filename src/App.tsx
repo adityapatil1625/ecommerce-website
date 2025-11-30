@@ -6,6 +6,7 @@ import ProtectedRoute from '@components/auth/ProtectedRoute';
 import Loading from '@components/common/Loading';
 import AuthLoader from '@components/common/AuthLoader';
 import FloatingActionButton from '@components/common/FloatingActionButton';
+import Footer from '@components/layout/Footer';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LoginModalProvider } from '@/contexts/LoginModalContext';
 import { BusinessProvider } from '@/contexts/BusinessContext';
@@ -146,6 +147,9 @@ function AppContent() {
           />
         </Routes>
       </Suspense>
+
+      {/* Global Footer */}
+      <Footer />
     </>
   );
 }

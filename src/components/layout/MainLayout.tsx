@@ -1,7 +1,6 @@
 import { ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import Header from './Header';
-import Footer from './Footer';
 import { PostComposer } from '@components/feed/PostComposer';
 import { paramToPostType } from '@/types/enums';
 
@@ -45,12 +44,10 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       {/* Main content with proper spacing for top nav and mobile bottom nav */}
       <main
         id="main-content"
-        className="flex-1 w-full pb-24 md:pb-0 pt-14 md:pt-16"
+        className="flex-1 w-full pb-0 pt-14 md:pt-16"
       >
         {children}
       </main>
-
-      <Footer />
 
       {/* Post Composer Modal - Only on allowed routes */}
       {allowedPaths.includes(location.pathname) && (

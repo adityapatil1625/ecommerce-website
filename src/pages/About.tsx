@@ -315,7 +315,7 @@ const About = () => {
         </section>
 
         {/* Call to Action */}
-        <section className="mb-16">
+        <section>
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -323,7 +323,7 @@ const About = () => {
             viewport={{ once: true }}
             className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl p-10 text-white text-center"
           >
-            <h2 className="text-3xl font-bold mb-4">
+            <h2 className="text-3xl font-bold mb-4 text-white">
               {t('about.cta.title')}
             </h2>
             <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
@@ -332,7 +332,7 @@ const About = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={() => navigate('/feeds')}
-                className="group px-8 py-4 bg-white text-blue-700 rounded-lg font-semibold flex items-center justify-center gap-2 hover:shadow-xl hover:scale-105 transition-all duration-300 shadow-md"
+                className="group px-8 py-4 bg-white/20 text-white rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-white/30 hover:scale-105 transition-all duration-300 backdrop-blur-sm border border-white/30"
               >
                 <MessageSquare className="w-5 h-5" />
                 {t('about.cta.joinCommunity')}
@@ -349,12 +349,6 @@ const About = () => {
             </div>
           </motion.div>
         </section>
-
-        {/* Footer Note */}
-        <div className="text-center text-gray-500 text-sm mb-8">
-          <p>{t('about.footer.madeWith')}</p>
-          <p className="mt-1">{t('about.footer.platformBy')}</p>
-        </div>
       </div>
     </ContentLayout>
   );

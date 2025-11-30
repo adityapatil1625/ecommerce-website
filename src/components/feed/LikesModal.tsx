@@ -48,12 +48,12 @@ const LikesModal = ({ isOpen, onClose, postId, totalLikes }: LikesModalProps) =>
     if (loading) {
       // Show loading state height based on expected count
       const expectedCount = totalLikes || 1;
-      return Math.min(expectedCount * 76 + 40, 500);
+      return Math.min(expectedCount * 56 + 40, 500);
     }
     if (likers.length === 0) {
       return 200; // Empty state height
     }
-    return Math.min(likers.length * 76 + 40, 500);
+    return Math.min(likers.length * 56 + 40, 500);
   };
 
   if (!isOpen) return null;
@@ -89,23 +89,18 @@ const LikesModal = ({ isOpen, onClose, postId, totalLikes }: LikesModalProps) =>
             <div className={styles.likersList}>
               {likers.map((liker) => (
                 <div key={liker.uid} className={styles.likerItem}>
-                  <div className={styles.avatarWrapper}>
-                    <div className={styles.avatar}>
-                      {liker.photoURL && !avatarErrors.has(liker.uid) ? (
-                        <img
-                          src={liker.photoURL}
-                          alt={liker.name}
-                          onError={() => setAvatarErrors(prev => new Set(prev).add(liker.uid))}
-                        />
-                      ) : (
-                        <div className={styles.avatarPlaceholder}>
-                          {getInitials(liker.name)}
-                        </div>
-                      )}
-                    </div>
-                    <div className={styles.likeIconBadge}>
-                      <Heart size={14} fill="currentColor" />
-                    </div>
+                  <div className={styles.avatar}>
+                    {liker.photoURL && !avatarErrors.has(liker.uid) ? (
+                      <img
+                        src={liker.photoURL}
+                        alt={liker.name}
+                        onError={() => setAvatarErrors(prev => new Set(prev).add(liker.uid))}
+                      />
+                    ) : (
+                      <div className={styles.avatarPlaceholder}>
+                        {getInitials(liker.name)}
+                      </div>
+                    )}
                   </div>
                   <span className={styles.name}>{liker.name}</span>
                 </div>

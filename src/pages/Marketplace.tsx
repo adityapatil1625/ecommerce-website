@@ -1091,17 +1091,6 @@ const Marketplace = () => {
             {hasMore && (
               <div ref={observerTarget} style={{ height: "20px" }}></div>
             )}
-
-            {/* End of Results Message */}
-            {!hasMore && items.length > 0 && (
-              <div className={styles.endMessage}>
-                <div className={styles.endLine}></div>
-                <span className={styles.endText}>
-                  {t("marketplace.reachedEnd")}
-                </span>
-                <div className={styles.endLine}></div>
-              </div>
-            )}
           </>
         )}
       </div>
