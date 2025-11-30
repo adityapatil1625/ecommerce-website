@@ -30,6 +30,8 @@ const Search = () => {
 
     return {
       id: post.id,
+      active: true,
+      deletedAt: null,
       type: feedType,
       category: feedCategory,
       title: post.title || undefined,
@@ -49,8 +51,6 @@ const Search = () => {
       updatedAt: post.updatedAt,
       likes: post.likes,
       shares: post.shares,
-      isVerified: post.isOfficial,
-      isPinned: post.isPinned,
     };
   };
 

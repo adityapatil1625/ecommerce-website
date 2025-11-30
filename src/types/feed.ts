@@ -1,5 +1,6 @@
 import { Timestamp } from 'firebase/firestore';
 import { SharePlatform } from './enums';
+import { BaseType } from './core';
 
 // Re-export for backward compatibility
 export { SharePlatform };
@@ -35,8 +36,7 @@ export interface AnnouncementDetails {
   expiryDate?: Timestamp;
 }
 
-export interface FeedPost {
-  id: string;
+export interface FeedPost extends BaseType {
   type: FeedType;
   category: FeedCategory; // Main category for filtering
   title?: string;
@@ -45,12 +45,8 @@ export interface FeedPost {
   media?: FeedMedia[];
   tags?: string[];
   location?: string;
-  createdAt: Timestamp;
-  updatedAt?: Timestamp;
   likes: number;
   shares: number; // Total share count (like likes)
-  isVerified?: boolean; // For official announcements
-  isPinned?: boolean;
 
   // Category-specific details
   eventDetails?: EventDetails;

@@ -6,7 +6,6 @@ import toast from 'react-hot-toast';
 import {
   Heart,
   MapPin,
-  BadgeCheck,
   Calendar,
   Megaphone,
 } from 'lucide-react';
@@ -382,9 +381,6 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
               style={{ cursor: 'pointer' }}
             >
               {feed.author.name}
-              {feed.isVerified && (
-                <BadgeCheck className={styles.verifiedBadge} />
-              )}
             </div>
             <div className={styles.postMeta}>
               <span className={styles.timestamp}>{formatTime(feed.createdAt)}</span>

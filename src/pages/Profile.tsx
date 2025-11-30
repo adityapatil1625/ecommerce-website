@@ -7,7 +7,7 @@ import { isProfileComplete } from '@contexts/AuthContext';
 import LoginModal from '@components/auth/LoginModal';
 import FeedCard from '@components/feed/FeedCard';
 import EditPostModal from '@components/feed/EditPostModal';
-import { Pencil, FileText, Trash2, MoreVertical, Check } from 'lucide-react';
+import { Pencil, FileText, Trash2, MoreVertical } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { PostStatus } from '@/types/post';
 import { getBusinessesByOwnerId } from '@services/firebase/business';
@@ -23,7 +23,7 @@ import UpdateProfileForm from '@components/auth/UpdateProfileForm';
 
 const Profile = () => {
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [showEditForm, setShowEditForm] = useState(false);
@@ -118,6 +118,8 @@ const Profile = () => {
 
     const feedPost: FeedPost = {
       id: post.id,
+      active: true,
+      deletedAt: null,
       type: feedType,
       category: feedCategory,
       title: post.title || undefined,
@@ -134,8 +136,6 @@ const Profile = () => {
       updatedAt: post.updatedAt,
       likes: post.likes,
       shares: post.shares,
-      isVerified: post.isOfficial,
-      isPinned: post.isPinned,
     };
 
     // Add event details if it's an event post

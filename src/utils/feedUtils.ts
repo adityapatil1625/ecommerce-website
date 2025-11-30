@@ -39,6 +39,8 @@ export const convertPostToFeed = (post: Post): FeedPost => {
 
   const feedPost: FeedPost = {
     id: post.id,
+    active: true,
+    deletedAt: null,
     type: feedType,
     category: feedCategory,
     title: post.title || undefined,
@@ -55,8 +57,6 @@ export const convertPostToFeed = (post: Post): FeedPost => {
     updatedAt: post.updatedAt,
     likes: post.likes,
     shares: post.shares,
-    isVerified: post.isOfficial,
-    isPinned: post.isPinned,
   };
 
   if (post.type === 'event' && post.eventStartDate && post.eventEndDate) {
@@ -186,16 +186,7 @@ export const sortFeeds = (feeds: FeedPost[], sortOption: SortOption): FeedPost[]
 };
 
 /**
- * Apply pinned posts to top
- */
-export const applyPinnedPosts = (feeds: FeedPost[]): FeedPost[] => {
-  const pinned = feeds.filter((feed) => feed.isPinned);
-  const unpinned = feeds.filter((feed) => !feed.isPinned);
-  return [...pinned, ...unpinned];
-};
-
-/**
- * Main function to process feeds with filtering, sorting, and pinning
+ * Main function to process feeds with filtering and sorting
  */
 export const processFeeds = (
   feeds: FeedPost[],
@@ -210,9 +201,6 @@ export const processFeeds = (
 
   // Step 3: Sort feeds
   processedFeeds = sortFeeds(processedFeeds, sortOption);
-
-  // Step 4: Apply pinned posts to top
-  processedFeeds = applyPinnedPosts(processedFeeds);
 
   return processedFeeds;
 };

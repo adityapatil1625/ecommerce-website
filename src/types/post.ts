@@ -1,13 +1,13 @@
 import { Timestamp } from 'firebase/firestore';
 import { PostType, PostStatus } from './enums';
+import { BaseType } from './core';
 
 // Re-export for backward compatibility
 export { PostType, PostStatus };
 
 export type Language = 'en' | 'kn';
 
-export interface Post {
-  id: string;
+export interface Post extends BaseType {
   type: PostType;
   authorId: string;
   authorName: string;
@@ -20,7 +20,6 @@ export interface Post {
   tags: string[];
   language: Language;
   isOfficial: boolean; // admin posts
-  isPinned: boolean;
   status: PostStatus;
   eventDate: Timestamp | null; // events only (deprecated - use eventStartDate/eventEndDate)
   eventStartDate?: Timestamp | null; // event start date
@@ -32,13 +31,11 @@ export interface Post {
   reports: number;
   rsvpGoing: number; // count of users going to event
   rsvpInterested: number; // count of users interested in event
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
   approvedAt: Timestamp | null;
   approvedBy: string | null; // admin uid
 }
 
-export interface PostData extends Omit<Post, 'id' | 'createdAt' | 'updatedAt' | 'approvedAt' | 'eventDate'> {
+export interface PostData extends Omit<Post, 'id' | 'active' | 'deletedAt' | 'createdAt' | 'updatedAt' | 'approvedAt' | 'eventDate'> {
   createdAt: Date;
   updatedAt: Date;
   approvedAt: Date | null;

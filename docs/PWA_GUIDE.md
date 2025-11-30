@@ -5,13 +5,10 @@
 The Humnabad Community app is a **Progressive Web App (PWA)** with advanced mobile-first features including:
 
 - ✅ Offline-first architecture
-- ✅ Push notifications (Firebase Cloud Messaging)
-- ✅ Background sync for offline actions
 - ✅ Custom install prompts
 - ✅ Share Target API integration
-- ✅ Periodic background sync
-- ✅ App badging
 - ✅ Advanced caching strategies
+- ✅ Service worker for offline support
 
 ---
 
@@ -30,25 +27,12 @@ The Humnabad Community app is a **Progressive Web App (PWA)** with advanced mobi
 - Previously loaded feeds available offline
 - Up to 7 days of cached content
 
-### 3. **Push Notifications**
-- Category-based subscriptions (Events, Announcements, Posts)
-- Consolidated notifications per category
-- Background message handling
-- Foreground notification display
-- Click actions to navigate to relevant content
-
-### 4. **Background Sync**
-- Offline post creation (queued for up to 24 hours)
-- Offline likes (automatic sync when online)
-- Periodic sync every 12 hours for new content
-- App badge shows unread count
-
-### 5. **Share Target API**
+### 3. **Share Target API**
 - Share TO the app from other apps
 - Supports text, links, and images
 - Automatically opens create post form with shared content
 
-### 6. **Advanced Caching**
+### 4. **Advanced Caching**
 - **Firestore API**: Network-first, 7-day cache
 - **Firebase Storage**: Cache-first, 30-day cache
 - **Images**: Cache-first, 7-day cache, max 200 entries
@@ -61,8 +45,7 @@ The Humnabad Community app is a **Progressive Web App (PWA)** with advanced mobi
 
 ### **Tech Stack**
 - **Vite PWA Plugin**: Automated service worker generation
-- **Workbox**: Advanced caching and sync strategies
-- **Firebase Cloud Messaging**: Push notifications
+- **Workbox**: Advanced caching strategies
 - **React**: UI components and hooks
 - **TypeScript**: Type-safe development
 
@@ -73,17 +56,14 @@ The Humnabad Community app is a **Progressive Web App (PWA)** with advanced mobi
 - `public/manifest.webmanifest` - Auto-generated app manifest
 - `public/sw.js` - Auto-generated service worker
 - `public/sw-custom.js` - Custom service worker extensions
-- `public/firebase-messaging-sw.js` - FCM background handler
 
 #### Components
 - `src/components/pwa/InstallPrompt.tsx` - Custom install UI
 - `src/components/pwa/OfflineIndicator.tsx` - Network status banner
 - `src/components/pwa/UpdateBanner.tsx` - SW update notification
-- `src/components/pwa/NotificationSettings.tsx` - Subscription management
 
 #### Hooks & Utilities
 - `src/hooks/usePWA.ts` - PWA state and actions hook
-- `src/utils/notifications.ts` - FCM integration utilities
 
 #### Pages
 - `src/pages/ShareTarget.tsx` - Share Target handler
@@ -120,44 +100,9 @@ The Humnabad Community app is a **Progressive Web App (PWA)** with advanced mobi
 1. Open DevTools → Network tab
 2. Set to "Offline"
 3. Navigate between pages → Should load cached content
-4. Try to like a post → Should queue for background sync
-5. Go online → Check console for sync completion
-6. Navigate to uncached page → See offline.html fallback
+4. Navigate to uncached page → See offline.html fallback
 
-### **3. Test Push Notifications**
-
-#### Setup
-1. Open app → Allow notifications when prompted
-2. Go to Settings or Profile
-3. Enable notification categories (Events, Announcements, Posts)
-
-#### Simulate Notification (Dev Console)
-```javascript
-// In browser console
-const registration = await navigator.serviceWorker.ready;
-registration.showNotification('Test Event', {
-  body: 'Upcoming festival tomorrow!',
-  icon: '/icons/icon-placeholder.svg',
-  tag: 'test-event',
-  data: { url: '/?filter=event' }
-});
-```
-
-#### Production Testing
-- Use Firebase Console → Cloud Messaging
-- Send test message to FCM token
-- Check both background and foreground delivery
-
-### **4. Test Background Sync**
-
-1. Set network to "Offline" in DevTools
-2. Try to create a post
-3. Submit → Check console for "queued" message
-4. Go online
-5. Check console for "synced" message
-6. Verify post appears in Firestore
-
-### **5. Test Share Target**
+### **3. Test Share Target**
 
 #### Android
 1. Install app to home screen
@@ -171,22 +116,7 @@ registration.showNotification('Test Event', {
 3. "Share" → Select "Humnabad"
 4. App opens with shared content
 
-### **6. Test Periodic Sync**
-
-```javascript
-// In browser console
-const registration = await navigator.serviceWorker.ready;
-await registration.periodicSync.register('sync-new-content', {
-  minInterval: 12 * 60 * 60 * 1000 // 12 hours
-});
-console.log('Periodic sync registered');
-```
-
-Check:
-- Console logs "Synced new content" every 12 hours
-- App badge updates with new post count
-
-### **7. Test App Update**
+### **4. Test App Update**
 
 1. Make a code change
 2. Build: `npm run build`
@@ -221,10 +151,9 @@ Check:
 ## 🔐 Security Considerations
 
 1. **HTTPS Required**: PWAs only work on HTTPS (localhost exception)
-2. **VAPID Keys**: Store in environment variables
-3. **FCM Tokens**: Securely stored, user-specific
-4. **Cache Poisoning**: Content validation before caching
-5. **Service Worker Scope**: Limited to app origin
+2. **Cache Poisoning**: Content validation before caching
+3. **Service Worker Scope**: Limited to app origin
+4. **Secure Storage**: Sensitive data encrypted in cache
 
 ---
 
@@ -233,11 +162,10 @@ Check:
 | Feature | Chrome | Firefox | Safari | Edge |
 |---------|--------|---------|--------|------|
 | Installation | ✅ | ✅ | ✅ (iOS 16.4+) | ✅ |
-| Push Notifications | ✅ | ✅ | ✅ (iOS 16.4+) | ✅ |
-| Background Sync | ✅ | ❌ | ❌ | ✅ |
-| Periodic Sync | ✅ | ❌ | ❌ | ✅ |
+| Service Worker | ✅ | ✅ | ✅ | ✅ |
+| Offline Support | ✅ | ✅ | ✅ | ✅ |
 | Share Target | ✅ | ❌ | ✅ (iOS 15+) | ✅ |
-| App Badging | ✅ | ❌ | ✅ (iOS 16.4+) | ✅ |
+| Caching | ✅ | ✅ | ✅ | ✅ |
 
 ---
 
@@ -246,15 +174,12 @@ Check:
 ### **Before Production**
 
 - [ ] Replace dummy Firebase config with real credentials
-- [ ] Add real VAPID key to environment variables
 - [ ] Generate actual app icons (512x512 PNG)
 - [ ] Test on real devices (Android, iOS)
-- [ ] Configure Firebase Cloud Functions for notifications
 - [ ] Set up Firestore security rules
-- [ ] Enable Firebase Cloud Messaging
-- [ ] Configure backend API for FCM token storage
-- [ ] Test notification delivery end-to-end
 - [ ] Optimize cache sizes based on analytics
+- [ ] Test offline functionality
+- [ ] Test share target functionality
 
 ### **Environment Variables**
 
@@ -266,7 +191,6 @@ VITE_FIREBASE_PROJECT_ID=your-project-id
 VITE_FIREBASE_STORAGE_BUCKET=your-app.appspot.com
 VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
 VITE_FIREBASE_APP_ID=your-app-id
-VITE_FIREBASE_VAPID_KEY=your-vapid-key
 ```
 
 ### **Build for Production**
@@ -296,13 +220,6 @@ npm run preview
 3. Tap "Install" → App installs to your device
 4. Open from home screen like any other app
 
-### **Enable Notifications**
-
-1. Open app → Go to Settings/Profile
-2. Find "Notification Preferences"
-3. Enable categories you want (Events, Announcements, Posts)
-4. Allow notifications when prompted
-
 ### **Share to Humnabad**
 
 1. Find image/link you want to share
@@ -326,12 +243,6 @@ npm run preview
 - Check browser supports PWA
 - Try clearing cache and reload
 
-### **Notifications not working**
-- Check permission in browser settings
-- Verify FCM configured correctly
-- Check console for errors
-- Ensure Firebase project set up
-
 ### **Offline mode not working**
 - Check service worker registered (DevTools → Application)
 - Verify cache populated (Application → Cache Storage)
@@ -349,9 +260,9 @@ npm run preview
 
 - [Web.dev PWA Guide](https://web.dev/progressive-web-apps/)
 - [Workbox Documentation](https://developer.chrome.com/docs/workbox/)
-- [Firebase Cloud Messaging](https://firebase.google.com/docs/cloud-messaging)
 - [PWA Builder](https://www.pwabuilder.com/)
 - [MDN Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
+- [Vite PWA Plugin](https://vite-pwa-org.netlify.app/)
 
 ---
 

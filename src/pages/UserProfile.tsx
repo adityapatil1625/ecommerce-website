@@ -47,6 +47,8 @@ const UserProfile = () => {
 
     return {
       id: post.id,
+      active: true,
+      deletedAt: null,
       type: feedType,
       category: feedCategory,
       title: post.title || undefined,
@@ -66,8 +68,6 @@ const UserProfile = () => {
       updatedAt: post.updatedAt,
       likes: post.likes,
       shares: post.shares,
-      isVerified: post.isOfficial,
-      isPinned: post.isPinned,
       eventDetails: post.type === 'event' && (post.eventStartDate || post.eventDate) ? {
         startDate: (post.eventStartDate || post.eventDate)!,
         endDate: (post.eventEndDate || post.eventStartDate || post.eventDate)!,
@@ -156,7 +156,6 @@ const UserProfile = () => {
               location: data.location,
               status: data.status,
               isOfficial: data.isOfficial || false,
-              isPinned: data.isPinned || false,
               likes: data.likes || 0,
               shares: data.shares || 0,
               createdAt: data.createdAt,

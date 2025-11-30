@@ -6,7 +6,6 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
-  addDoc,
   query,
   where,
   orderBy,
@@ -173,6 +172,8 @@ export const createPost = async (
   const postRef = doc(collection(db, "posts"));
 
   const newPost: Omit<Post, "id"> = {
+    active: true,
+    deletedAt: null,
     type: postData.type,
     authorId,
     authorName,
@@ -185,7 +186,6 @@ export const createPost = async (
     tags: postData.tags || [],
     language: postData.language,
     isOfficial: false, // Only admins can set this
-    isPinned: false,
     status: PostStatus.APPROVED, // Auto-approve posts
     eventDate: postData.eventDate
       ? Timestamp.fromDate(postData.eventDate)
