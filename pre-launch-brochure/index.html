@@ -39,13 +39,16 @@
 
     <style>
         :root {
-            --primary: #2563EB;
-            --primary-dark: #1d4ed8;
-            --secondary: #7C3AED;
+            --primary: #3B82F6;
+            /* Softer Blue */
+            --primary-dark: #2563EB;
+            --secondary: #8B5CF6;
+            /* Softer Purple */
             --accent: #10B981;
             --background: #F8FAFC;
             --surface: #FFFFFF;
-            --text-main: #1E293B;
+            --text-main: #334155;
+            /* Softer Dark Gray */
             --text-muted: #64748B;
             --border: #E2E8F0;
         }
@@ -93,6 +96,7 @@
             font-weight: 800;
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -0.02em;
         }
@@ -101,9 +105,31 @@
         .hero {
             padding: 5rem 0 6rem;
             text-align: center;
+            max-width: 100%;
+            /* Allow full width for canvas */
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            /* Remove animation from container, apply to content */
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
             max-width: 850px;
             margin: 0 auto;
             animation: fade-up 0.8s ease-out 0.2s backwards;
+        }
+
+        #network-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.6;
+            /* Slight transparency so text pops */
         }
 
         .badge {
@@ -112,8 +138,8 @@
             color: var(--primary);
             padding: 0.5rem 1.25rem;
             border-radius: 99px;
-            font-size: 0.875rem;
-            font-weight: 600;
+            font-size: 0.9rem;
+            font-weight: 500;
             margin-bottom: 1.5rem;
             border: 1px solid #DBEAFE;
             box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
@@ -131,6 +157,7 @@
         .hero h1 span {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
@@ -155,7 +182,8 @@
         .feature-card {
             background: var(--surface);
             padding: 2.5rem;
-            border-radius: 1.5rem;
+            border-radius: 2rem;
+            /* Rounder corners */
             transition: all 0.3s ease;
             border: 1px solid var(--border);
             /* Modern, soft shadow */
@@ -178,7 +206,8 @@
             height: 3.5rem;
             background: linear-gradient(135deg, #EFF6FF, #FFFFFF);
             color: var(--primary);
-            border-radius: 1rem;
+            border-radius: 1.25rem;
+            /* Rounder icons */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -201,7 +230,8 @@
         /* Form Section */
         .join-section {
             background: var(--surface);
-            border-radius: 2rem;
+            border-radius: 2.5rem;
+            /* Rounder */
             padding: 4rem 2rem;
             max-width: 600px;
             margin: 0 auto 6rem;
@@ -254,7 +284,8 @@
             width: 100%;
             padding: 1rem;
             border: 2px solid var(--border);
-            border-radius: 0.75rem;
+            border-radius: 1rem;
+            /* Rounder inputs */
             font-family: 'Inter', sans-serif;
             font-size: 1rem;
             transition: all 0.2s;
@@ -273,7 +304,8 @@
             color: white;
             border: none;
             padding: 1.25rem;
-            border-radius: 0.75rem;
+            border-radius: 1rem;
+            /* Rounder button */
             font-size: 1.1rem;
             font-weight: 600;
             cursor: pointer;
@@ -395,7 +427,13 @@
             .feature-card {
                 padding: 2rem;
             }
+
+            .feature-card {
+                padding: 2rem;
+            }
         }
+
+        /* Community Network Section Removed - Merged into Hero */
     </style>
 </head>
 
@@ -413,10 +451,12 @@
         <!-- English Content -->
         <main id="content-en">
             <section class="hero">
-                <span class="badge">🚀 Launching Soon</span>
-                <h1>Connecting the People of <span>Humnabad</span></h1>
-                <p>A dedicated platform for our local community. Verified neighbors, trusted businesses, and real
-                    connections. Built for us, by us.</p>
+                <canvas id="network-canvas"></canvas>
+                <div class="hero-content">
+                    <span class="badge">👋 Hello Humnabad!</span>
+                    <h1>Bringing Our Community <span>Together</span></h1>
+                    <p>A place for neighbors to connect, share, and grow. Join Humnabad's own digital community.</p>
+                </div>
             </section>
 
             <section class="features">
@@ -427,9 +467,9 @@
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                         </svg>
                     </div>
-                    <h3>Verified Community</h3>
-                    <p>We use geo-based verification to ensure every member is a real resident of Humnabad. No fakes,
-                        just neighbors.</p>
+                    <h3>Real Neighbors Only</h3>
+                    <p>We verify every member to make sure you are connecting with real people from Humnabad. Safe and
+                        simple.</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">
@@ -439,8 +479,8 @@
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
                         </svg>
                     </div>
-                    <h3>Local Marketplace</h3>
-                    <p>Discover products and services from businesses right here in town. Support local, grow local.</p>
+                    <h3>Support Local Shops</h3>
+                    <p>Find what you need from shops right here in town. Let's help our local businesses grow.</p>
                 </div>
                 <div class="feature-card">
                     <div class="icon">
@@ -450,14 +490,16 @@
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                         </svg>
                     </div>
-                    <h3>Secure & Private</h3>
-                    <p>Your data is stored securely using modern encryption. We value your privacy above all else.</p>
+                    <h3>Safe & Friendly</h3>
+                    <p>A private space for our town. Your data is safe, and our community is built on trust.</p>
                 </div>
             </section>
 
+            <!-- Community Network Section Removed -->
+
             <section class="join-section">
-                <h2>Get Early Access</h2>
-                <p>Be the first to experience the new digital Humnabad. Join the waitlist today.</p>
+                <h2>Join the Waitlist</h2>
+                <p>Be the first to join. We are launching soon!</p>
 
                 <form id="form-en" class="form-grid">
                     <div class="input-group">
@@ -477,14 +519,14 @@
                         <input type="text" id="location" name="location" placeholder="e.g., Manik Nagar, Housing Board"
                             required>
                     </div>
-                    <button type="submit" class="submit-btn">Request Access</button>
+                    <button type="submit" class="submit-btn">Join the Waitlist</button>
                     <div class="form-message"></div>
                 </form>
             </section>
         </main>
 
         <footer>
-            <p>&copy; 2025 Humnabad.in. Made with ❤️ for the community.</p>
+            <p>&copy; 2025 Humnabad.in. Built with ❤️ for the people of Humnabad.</p>
         </footer>
     </div>
 
@@ -596,11 +638,145 @@
             animate();
         }
 
-        // Resize canvas on window resize
+        // === NETWORK ANIMATION ===
+        (function () {
+            const canvas = document.getElementById('network-canvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            // Configuration
+            const particleCount = 60;
+            const connectionDistance = 150;
+            const mouseDistance = 200;
+
+            // Mouse position
+            let mouse = { x: null, y: null };
+
+            window.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = e.clientX - rect.left;
+                mouse.y = e.clientY - rect.top;
+            });
+
+            window.addEventListener('mouseleave', () => {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.vx = (Math.random() - 0.5) * 0.8; // Slower speed
+                    this.vy = (Math.random() - 0.5) * 0.8;
+                    this.size = Math.random() * 3 + 2;
+                    // Randomly assign as "business" (blue) or "resident" (green)
+                    this.isBusiness = Math.random() > 0.7;
+                    this.color = this.isBusiness ? '#2563EB' : '#10B981';
+                }
+
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    // Bounce off edges
+                    if (this.x < 0 || this.x > width) this.vx *= -1;
+                    if (this.y < 0 || this.y > height) this.vy *= -1;
+
+                    // Mouse interaction
+                    if (mouse.x != null) {
+                        let dx = mouse.x - this.x;
+                        let dy = mouse.y - this.y;
+                        let distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < mouseDistance) {
+                            const forceDirectionX = dx / distance;
+                            const forceDirectionY = dy / distance;
+                            const force = (mouseDistance - distance) / mouseDistance;
+                            const directionX = forceDirectionX * force * 0.6;
+                            const directionY = forceDirectionY * force * 0.6;
+
+                            this.vx -= directionX;
+                            this.vy -= directionY;
+                        }
+                    }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+
+                    // Add a subtle glow for businesses
+                    if (this.isBusiness) {
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = this.color;
+                    } else {
+                        ctx.shadowBlur = 0;
+                    }
+                    ctx.shadowBlur = 0; // Reset
+                }
+            }
+
+            function init() {
+                width = canvas.width = canvas.offsetWidth;
+                height = canvas.height = canvas.offsetHeight;
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Update and draw particles
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+
+                // Draw connections
+                connectParticles();
+
+                requestAnimationFrame(animate);
+            }
+
+            function connectParticles() {
+                for (let a = 0; a < particles.length; a++) {
+                    for (let b = a; b < particles.length; b++) {
+                        let dx = particles[a].x - particles[b].x;
+                        let dy = particles[a].y - particles[b].y;
+                        let distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < connectionDistance) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(148, 163, 184, ${0.4 - (distance / connectionDistance) * 0.4})`; // Softer lines
+                            ctx.lineWidth = 1;
+                            ctx.moveTo(particles[a].x, particles[a].y);
+                            ctx.lineTo(particles[b].x, particles[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            window.addEventListener('resize', init);
+            init();
+            animate();
+        })();
+
+        // Resize canvas on window resize (for confetti)
         window.addEventListener('resize', () => {
             const canvas = document.getElementById('confetti-canvas');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
         });
     </script>
 </body>
