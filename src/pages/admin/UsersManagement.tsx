@@ -133,6 +133,8 @@ const UserCard = ({
   onViewDetails,
   onGrantAdmin,
   onRevokeAdmin,
+  onGrantOfficial,
+  onRevokeOfficial,
   onDelete,
 }: {
   user: User;
@@ -143,11 +145,14 @@ const UserCard = ({
   onViewDetails: () => void;
   onGrantAdmin: () => void;
   onRevokeAdmin: () => void;
+  onGrantOfficial: () => void;
+  onRevokeOfficial: () => void;
   onDelete: () => void;
 }) => {
   const userRoles = user.roles || [UserRole.USER];
   const displayRoles = getDisplayRoles(userRoles);
   const isAdmin = hasRole(userRoles, UserRole.ADMIN);
+  const isOfficial = hasRole(userRoles, UserRole.OFFICIAL);
   const isSelf = user.uid === currentUserId;
 
   return (
@@ -194,23 +199,45 @@ const UserCard = ({
                 {/* Role Management Section */}
                 <div className="px-4 py-2 bg-gray-50">
                   <p className="text-xs font-medium text-gray-700 mb-2 text-left">Manage Roles</p>
-                  {!isAdmin && !isSelf && (
-                    <button
-                      onClick={onGrantAdmin}
-                      className="mt-2 w-full px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded hover:bg-orange-100 transition-colors flex items-center gap-1.5"
-                    >
-                      <Shield className="w-3 h-3" />
-                      Grant Admin Access
-                    </button>
-                  )}
-                  {isAdmin && !isSelf && (
-                    <button
-                      onClick={onRevokeAdmin}
-                      className="mt-2 w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
-                    >
-                      <X className="w-3 h-3" />
-                      Revoke Admin Access
-                    </button>
+                  {!isSelf && (
+                    <div className="space-y-2">
+                      {!isAdmin && (
+                        <button
+                          onClick={onGrantAdmin}
+                          className="w-full px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded hover:bg-orange-100 transition-colors flex items-center gap-1.5"
+                        >
+                          <Shield className="w-3 h-3" />
+                          Grant Admin Access
+                        </button>
+                      )}
+                      {isAdmin && (
+                        <button
+                          onClick={onRevokeAdmin}
+                          className="w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
+                        >
+                          <X className="w-3 h-3" />
+                          Revoke Admin Access
+                        </button>
+                      )}
+                      {!isOfficial && (
+                        <button
+                          onClick={onGrantOfficial}
+                          className="w-full px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded hover:bg-blue-100 transition-colors flex items-center gap-1.5"
+                        >
+                          <Shield className="w-3 h-3" />
+                          Grant Official Status
+                        </button>
+                      )}
+                      {isOfficial && (
+                        <button
+                          onClick={onRevokeOfficial}
+                          className="w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
+                        >
+                          <X className="w-3 h-3" />
+                          Revoke Official Status
+                        </button>
+                      )}
+                    </div>
                   )}
                   {isSelf && (
                     <p className="text-xs text-gray-500 italic text-left">You cannot modify your own roles</p>
@@ -381,6 +408,70 @@ const UsersManagement = () => {
       },
       type: 'danger',
       confirmText: 'Revoke Admin Access',
+    });
+  };
+
+  const handleGrantOfficial = async (userId: string, userName: string) => {
+    if (!currentUser) return;
+
+    setConfirmModal({
+      isOpen: true,
+      title: '⚠️ Grant Official Status',
+      message: (
+        <div>
+          <p className="mb-3">You are about to grant official status to <strong>{userName}</strong>.</p>
+          <p className="mb-2">Official users can:</p>
+          <ul className="list-disc list-inside space-y-1 text-xs">
+            <li>Create announcements</li>
+            <li>Post official community updates</li>
+          </ul>
+          <p className="mt-3 text-blue-600 font-medium">Are you sure you want to proceed?</p>
+        </div>
+      ),
+      onConfirm: async () => {
+        try {
+          await addUserRole(userId, UserRole.OFFICIAL, currentUser.uid);
+          toast.success(`Successfully granted official status to ${userName}`);
+          fetchUsers();
+        } catch (error) {
+          console.error('Error granting official status:', error);
+          toast.error(error instanceof Error ? error.message : 'Failed to grant official status');
+        }
+      },
+      type: 'warning',
+      confirmText: 'Grant Official Status',
+    });
+  };
+
+  const handleRevokeOfficial = async (userId: string, userName: string) => {
+    if (!currentUser) return;
+
+    setConfirmModal({
+      isOpen: true,
+      title: '⚠️ Revoke Official Status',
+      message: (
+        <div>
+          <p className="mb-3">You are about to remove official status from <strong>{userName}</strong>.</p>
+          <p className="mb-2">They will no longer be able to:</p>
+          <ul className="list-disc list-inside space-y-1 text-xs">
+            <li>Create announcements</li>
+            <li>Post as an official user</li>
+          </ul>
+          <p className="mt-3 text-orange-600 font-medium">Are you sure you want to proceed?</p>
+        </div>
+      ),
+      onConfirm: async () => {
+        try {
+          await removeUserRole(userId, UserRole.OFFICIAL, currentUser.uid);
+          toast.success(`Successfully revoked official status from ${userName}`);
+          fetchUsers();
+        } catch (error) {
+          console.error('Error revoking official status:', error);
+          toast.error(error instanceof Error ? error.message : 'Failed to revoke official status');
+        }
+      },
+      type: 'danger',
+      confirmText: 'Revoke Official Status',
     });
   };
 
@@ -592,6 +683,14 @@ const UsersManagement = () => {
                     handleRevokeAdmin(user.uid, user.name);
                     setOpenMenuUserId(null);
                   }}
+                  onGrantOfficial={() => {
+                    handleGrantOfficial(user.uid, user.name);
+                    setOpenMenuUserId(null);
+                  }}
+                  onRevokeOfficial={() => {
+                    handleRevokeOfficial(user.uid, user.name);
+                    setOpenMenuUserId(null);
+                  }}
                   onDelete={() => {
                     handleDeleteUser(user.uid, user.name);
                     setOpenMenuUserId(null);
@@ -616,6 +715,7 @@ const UsersManagement = () => {
                     const userRoles = user.roles || [UserRole.USER];
                     const displayRoles = getDisplayRoles(userRoles);
                     const isAdmin = hasRole(userRoles, UserRole.ADMIN);
+                    const isOfficial = hasRole(userRoles, UserRole.OFFICIAL);
                     const isSelf = user.uid === currentUser?.uid;
 
                     return (
@@ -696,30 +796,60 @@ const UsersManagement = () => {
                                     <div className="px-4 py-2 bg-gray-50">
                                       <p className="text-xs font-medium text-gray-700 mb-2 text-left">Manage Roles</p>
 
-                                      {!isAdmin && !isSelf && (
-                                        <button
-                                          onClick={() => {
-                                            handleGrantAdmin(user.uid, user.name);
-                                            setOpenMenuUserId(null);
-                                          }}
-                                          className="w-full px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded hover:bg-orange-100 transition-colors flex items-center gap-1.5"
-                                        >
-                                          <Shield className="w-3 h-3" />
-                                          Grant Admin Access
-                                        </button>
-                                      )}
+                                      {!isSelf && (
+                                        <div className="space-y-2">
+                                          {!isAdmin && (
+                                            <button
+                                              onClick={() => {
+                                                handleGrantAdmin(user.uid, user.name);
+                                                setOpenMenuUserId(null);
+                                              }}
+                                              className="w-full px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded hover:bg-orange-100 transition-colors flex items-center gap-1.5"
+                                            >
+                                              <Shield className="w-3 h-3" />
+                                              Grant Admin Access
+                                            </button>
+                                          )}
 
-                                      {isAdmin && !isSelf && (
-                                        <button
-                                          onClick={() => {
-                                            handleRevokeAdmin(user.uid, user.name);
-                                            setOpenMenuUserId(null);
-                                          }}
-                                          className="w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
-                                        >
-                                          <X className="w-3 h-3" />
-                                          Revoke Admin Access
-                                        </button>
+                                          {isAdmin && (
+                                            <button
+                                              onClick={() => {
+                                                handleRevokeAdmin(user.uid, user.name);
+                                                setOpenMenuUserId(null);
+                                              }}
+                                              className="w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
+                                            >
+                                              <X className="w-3 h-3" />
+                                              Revoke Admin Access
+                                            </button>
+                                          )}
+
+                                          {!isOfficial && (
+                                            <button
+                                              onClick={() => {
+                                                handleGrantOfficial(user.uid, user.name);
+                                                setOpenMenuUserId(null);
+                                              }}
+                                              className="w-full px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded hover:bg-blue-100 transition-colors flex items-center gap-1.5"
+                                            >
+                                              <Shield className="w-3 h-3" />
+                                              Grant Official Status
+                                            </button>
+                                          )}
+
+                                          {isOfficial && (
+                                            <button
+                                              onClick={() => {
+                                                handleRevokeOfficial(user.uid, user.name);
+                                                setOpenMenuUserId(null);
+                                              }}
+                                              className="w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
+                                            >
+                                              <X className="w-3 h-3" />
+                                              Revoke Official Status
+                                            </button>
+                                          )}
+                                        </div>
                                       )}
 
                                       {isSelf && (

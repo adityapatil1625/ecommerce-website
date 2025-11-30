@@ -2,17 +2,18 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, X, FileText, Calendar, Megaphone } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import toast from 'react-hot-toast';
 import { useAuth } from '@hooks/useAuth';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationModal from '@components/auth/RegistrationModal';
 import styles from './FloatingActionButton.module.scss';
-import { PostType, postTypeToParam, getPostTypeTranslationKey } from '@/types/enums';
+import { PostType, postTypeToParam, getPostTypeTranslationKey, UserRole } from '@/types/enums';
 
 const FloatingActionButton = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMerging, setIsMerging] = useState(false);
   const [pendingPostType, setPendingPostType] = useState<PostType | null>(null);
@@ -55,6 +56,13 @@ const FloatingActionButton = () => {
   };
 
   const handleMenuItemClick = (postType: PostType) => {
+    // Check if user is trying to create an announcement without OFFICIAL role
+    if (postType === PostType.ANNOUNCEMENT && isAuthenticated && user && !user.roles.includes(UserRole.OFFICIAL)) {
+      toast.error(t('composer.announcementPermissionRequired') || 'Only official users can create announcements');
+      setIsMenuOpen(false);
+      return;
+    }
+
     setIsMerging(true);
     setTimeout(() => {
       if (!isAuthenticated) {

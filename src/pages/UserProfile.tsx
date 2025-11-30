@@ -155,7 +155,6 @@ const UserProfile = () => {
               tags: data.tags || [],
               location: data.location,
               status: data.status,
-              isOfficial: data.isOfficial || false,
               likes: data.likes || 0,
               shares: data.shares || 0,
               createdAt: data.createdAt,

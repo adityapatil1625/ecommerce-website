@@ -185,7 +185,6 @@ export const createPost = async (
     videoUrl: videoUrl || null,
     tags: postData.tags || [],
     language: postData.language,
-    isOfficial: false, // Only admins can set this
     status: PostStatus.APPROVED, // Auto-approve posts
     eventDate: postData.eventDate
       ? Timestamp.fromDate(postData.eventDate)

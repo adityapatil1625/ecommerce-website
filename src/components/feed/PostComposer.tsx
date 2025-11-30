@@ -12,7 +12,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
-import { PostType, Language } from '@/types/enums';
+import { PostType, Language, UserRole } from '@/types/enums';
 import { createPost } from '@services/firebase/firestore';
 import { uploadPostImages, uploadPostVideo } from '@services/firebase/storage';
 import { CreatePostData } from '@/types/post';
@@ -266,6 +266,14 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       resetBodyOverflow();
     };
   }, [resetBodyOverflow]);
+
+  // Check OFFICIAL role for announcements
+  useEffect(() => {
+    if (isOpen && postType === PostType.ANNOUNCEMENT && user && !user.roles.includes(UserRole.OFFICIAL)) {
+      toast.error(t('composer.announcementPermissionRequired') || 'Only official users can create announcements');
+      onClose();
+    }
+  }, [isOpen, postType, user, onClose, t]);
 
   // Focus trap & keyboard handling
   useEffect(() => {

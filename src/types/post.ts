@@ -19,7 +19,6 @@ export interface Post extends BaseType {
   videoUrl?: string | null; // Firebase Storage URL for single video
   tags: string[];
   language: Language;
-  isOfficial: boolean; // admin posts
   status: PostStatus;
   eventDate: Timestamp | null; // events only (deprecated - use eventStartDate/eventEndDate)
   eventStartDate?: Timestamp | null; // event start date
