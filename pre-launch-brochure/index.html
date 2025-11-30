@@ -1,1473 +1,608 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Humnabad - Coming Soon | Your Community, Your Platform</title>
-    <meta name="description" content="Connect with your Humnabad community. A regional platform built for locals, by locals. Launching soon!">
+
+    <!-- SEO & Meta Tags -->
+    <title>Humnabad.in - The Future of Our Community | Join Early Access</title>
+    <meta name="description"
+        content="Join Humnabad.in, the exclusive verified community platform for Humnabad. Connect with neighbors, discover local businesses, and build a stronger community. Request early access today.">
+    <meta name="keywords"
+        content="Humnabad, Community, Local Business, Humnabad App, Social Network, Karnataka, Early Access">
+    <meta name="author" content="Humnabad.in Team">
+    <link rel="canonical" href="https://humnabad.in">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://humnabad.in/">
+    <meta property="og:title" content="Humnabad.in - Connecting Our Community">
+    <meta property="og:description"
+        content="A verified platform for Humnabad locals. Connect, trade, and grow together. Join the waitlist.">
+    <meta property="og:image" content="https://humnabad.in/og-image.jpg">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://humnabad.in/">
+    <meta property="twitter:title" content="Humnabad.in - Connecting Our Community">
+    <meta property="twitter:description"
+        content="A verified platform for Humnabad locals. Connect, trade, and grow together. Join the waitlist.">
+    <meta property="twitter:image" content="https://humnabad.in/og-image.jpg">
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+
     <style>
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1d4ed8;
+            --secondary: #7C3AED;
+            --accent: #10B981;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        :root {
-            --primary: #1E40AF;
-            --primary-light: #3B82F6;
-            --primary-dark: #1E3A8A;
-            --accent: #7C3AED;
-            --success: #10B981;
-            --gray-50: #F9FAFB;
-            --gray-100: #F3F4F6;
-            --gray-200: #E5E7EB;
-            --gray-600: #4B5563;
-            --gray-700: #374151;
-            --gray-900: #111827;
-            --white: #FFFFFF;
-        }
-
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
             line-height: 1.6;
-            color: var(--gray-900);
-            background-color: var(--white);
-            min-height: 100vh;
             overflow-x: hidden;
         }
 
+        h1,
+        h2,
+        h3 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-main);
+        }
+
         .container {
-            max-width: 1280px;
+            max-width: 1200px;
             margin: 0 auto;
             padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
         }
 
-        /* Language Toggle */
-        .lang-toggle-wrapper {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
+        /* Header */
+        header {
+            padding: 1.5rem 0;
             display: flex;
-            gap: 0.75rem;
+            justify-content: center;
             align-items: center;
+            animation: fade-down 0.8s ease-out;
         }
 
-        .coming-soon-badge {
-            background: linear-gradient(135deg, var(--accent), var(--primary-light));
-            color: white;
-            padding: 0.5rem 1.25rem;
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
-            animation: pulse 2s infinite;
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 1000;
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
         }
 
-        .lang-toggle {
-            background: white;
-            border: 2px solid var(--gray-200);
-            padding: 0.5rem 1rem;
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .lang-toggle:hover {
-            border-color: var(--primary-light);
-            color: var(--primary);
-            transform: scale(1.05);
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.05);
-            }
-        }
-
-        /* Fireworks Animation */
-        .sparkles-container {
-            position: fixed;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 9999;
-            top: 0;
-            left: 0;
-            overflow: hidden;
-        }
-
-        .firework {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            bottom: 0;
-        }
-
-        .particle {
-            position: absolute;
-            width: 3px;
-            height: 3px;
-            border-radius: 50%;
-        }
-
-        @keyframes launch {
-            0% {
-                bottom: 0;
-                opacity: 1;
-            }
-            100% {
-                bottom: var(--target-height);
-                opacity: 0;
-            }
-        }
-
-        @keyframes explode {
-            0% {
-                transform: translate(0, 0);
-                opacity: 1;
-            }
-            100% {
-                transform: translate(var(--x), var(--y));
-                opacity: 0;
-            }
-        }
-
-        @keyframes trail {
-            0% {
-                height: 40px;
-                opacity: 1;
-            }
-            100% {
-                height: 0;
-                opacity: 0;
-            }
-        }
-
-        /* Hero Section */
+        /* Hero */
         .hero {
+            padding: 5rem 0 6rem;
             text-align: center;
-            padding: 6rem 1rem 4rem;
-            max-width: 1100px;
+            max-width: 850px;
             margin: 0 auto;
+            animation: fade-up 0.8s ease-out 0.2s backwards;
         }
 
-        .hero-badge {
+        .badge {
             display: inline-block;
-            background: #DBEAFE;
+            background: linear-gradient(135deg, #EFF6FF, #F5F3FF);
             color: var(--primary);
-            padding: 0.5rem 1.5rem;
-            border-radius: 50px;
+            padding: 0.5rem 1.25rem;
+            border-radius: 99px;
             font-size: 0.875rem;
             font-weight: 600;
             margin-bottom: 1.5rem;
+            border: 1px solid #DBEAFE;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
+            animation: bounce 2s infinite;
         }
 
         .hero h1 {
-            font-family: 'Poppins', sans-serif;
-            font-size: clamp(2.25rem, 5vw, 3.5rem);
-            font-weight: 800;
-            line-height: 1.4;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            line-height: 1.1;
             margin-bottom: 1.5rem;
-            color: var(--gray-900);
+            font-weight: 800;
+            letter-spacing: -0.02em;
         }
 
-        .gradient-text {
-            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 100%);
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            background-clip: text;
-            display: inline-block;
-            min-width: 240px;
-        }
-
-        @media (min-width: 768px) {
-            .gradient-text {
-                min-width: 320px;
-            }
-        }
-
-        .typewriter-cursor {
-            opacity: 0;
         }
 
         .hero p {
-            font-size: 1.125rem;
-            color: var(--gray-600);
-            max-width: 700px;
-            margin: 0 auto 2rem;
-            line-height: 1.75;
-        }
-
-        .hero strong {
-            color: var(--gray-900);
-            font-weight: 700;
-        }
-
-        /* Stats Grid */
-        .stats-section {
-            margin-bottom: 4rem;
-            max-width: 1100px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .section-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.875rem;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 2rem;
-            color: var(--gray-900);
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1rem;
-        }
-
-        .stat-card {
-            background: white;
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            border: 1px solid var(--gray-100);
-            transition: all 0.3s ease;
-        }
-
-        .stat-card:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .stat-icon {
-            display: inline-flex;
-            padding: 0.75rem;
-            background: #DBEAFE;
-            color: var(--primary);
-            border-radius: 0.5rem;
-            margin-bottom: 1rem;
-            flex-shrink: 0;
-        }
-
-        .stat-content {
-            flex: 1;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-label {
-            font-size: 0.875rem;
-            color: var(--gray-600);
-        }
-
-        /* Why Section - With Background */
-        .why-section {
-            margin-bottom: 4rem;
-            max-width: 1100px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .section-subtitle {
-            text-align: center;
-            font-size: 1.125rem;
-            color: var(--gray-600);
+            font-size: 1.25rem;
+            color: var(--text-muted);
             margin-bottom: 3rem;
-        }
-
-        .section-subtitle em {
-            color: var(--primary-light);
-            font-weight: 600;
-            font-style: normal;
-        }
-
-        .mission-box {
-            background: linear-gradient(135deg, #EFF6FF 0%, #F3E8FF 100%);
-            border-radius: 1rem;
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .mission-box h3 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            color: var(--gray-900);
-        }
-
-        .mission-box p {
-            color: var(--gray-700);
-            line-height: 1.75;
-            margin-bottom: 1rem;
-        }
-
-        .mission-box p:last-child {
-            margin-bottom: 0;
-        }
-
-        .mission-box strong {
-            color: var(--gray-900);
-        }
-
-        /* Features Grid - Matching About Page */
-        .features-section {
-            margin-bottom: 4rem;
-            max-width: 1100px;
+            max-width: 650px;
             margin-left: auto;
             margin-right: auto;
         }
 
-        .features-grid {
+        /* Features */
+        .features {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 1.5rem;
+            gap: 2rem;
+            margin-bottom: 8rem;
+            animation: fade-up 0.8s ease-out 0.4s backwards;
         }
 
         .feature-card {
-            background: white;
-            border-radius: 0.75rem;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            border: 1px solid var(--gray-100);
+            background: var(--surface);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
             transition: all 0.3s ease;
-            display: flex;
-            gap: 1rem;
+            border: 1px solid var(--border);
+            /* Modern, soft shadow */
+            box-shadow:
+                0 4px 6px -1px rgba(0, 0, 0, 0.05),
+                0 2px 4px -1px rgba(0, 0, 0, 0.03);
         }
 
         .feature-card:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            border-color: #BFDBFE;
+            transform: translateY(-8px);
+            border-color: rgba(37, 99, 235, 0.2);
+            /* Elevated shadow on hover */
+            box-shadow:
+                0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
 
-        .feature-icon-wrapper {
-            flex-shrink: 0;
-        }
-
-        .feature-icon {
-            width: 3rem;
-            height: 3rem;
-            background: #DBEAFE;
+        .icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            background: linear-gradient(135deg, #EFF6FF, #FFFFFF);
             color: var(--primary);
-            border-radius: 0.5rem;
+            border-radius: 1rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #DBEAFE;
         }
 
-        .feature-content h3 {
-            font-size: 1.125rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--gray-900);
-        }
-
-        .feature-content p {
-            font-size: 0.875rem;
-            color: var(--gray-600);
-            line-height: 1.65;
-        }
-
-        /* Early Access Section */
-        .early-access {
-            background: linear-gradient(135deg, var(--primary-light) 0%, var(--accent) 100%);
-            border-radius: 1rem;
-            padding: 3rem 2rem;
-            margin-bottom: 4rem;
-            text-align: center;
-            color: white;
-            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
-            max-width: 1100px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .early-access h2 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.875rem;
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
             font-weight: 700;
-            margin-bottom: 1rem;
         }
 
-        .early-access-subtitle {
-            font-size: 1.125rem;
-            color: #DBEAFE;
-            margin-bottom: 2rem;
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        /* Form Section */
+        .join-section {
+            background: var(--surface);
+            border-radius: 2rem;
+            padding: 4rem 2rem;
             max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
+            margin: 0 auto 6rem;
+            border: 1px solid var(--border);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: fade-up 0.8s ease-out 0.6s backwards;
+            /* Deep, layered shadow for the main CTA card */
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(0, 0, 0, 0.02);
         }
 
-        .form-container {
-            max-width: 500px;
-            margin: 0 auto;
+        .join-section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
         }
 
-        .form-group {
+        .join-section h2 {
+            font-size: 2rem;
             margin-bottom: 1rem;
+        }
+
+        .join-section p {
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 1.25rem;
             text-align: left;
         }
 
-        .form-label {
+        .input-group label {
             display: block;
-            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
             font-weight: 500;
-            color: white;
-            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
         }
 
-        .form-input {
+        .input-group input {
             width: 100%;
-            padding: 0.875rem 1rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 0.5rem;
-            font-size: 1rem;
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            transition: all 0.3s ease;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
             font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: #F8FAFC;
         }
 
-        .form-input::placeholder {
-            color: rgba(255, 255, 255, 0.6);
-        }
-
-        .form-input:focus {
+        .input-group input:focus {
             outline: none;
-            border-color: white;
-            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
         }
 
         .submit-btn {
-            width: 100%;
-            padding: 1rem 2rem;
-            background: white;
-            color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
             border: none;
-            border-radius: 0.5rem;
-            font-size: 1.125rem;
-            font-weight: 700;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            margin-top: 0.5rem;
+            transition: all 0.3s;
+            margin-top: 1rem;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+            position: relative;
+            overflow: hidden;
         }
 
         .submit-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
         }
 
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
+        .submit-btn:active {
+            transform: translateY(0);
         }
 
         .form-message {
-            margin-top: 1rem;
-            padding: 0.875rem;
-            border-radius: 0.5rem;
-            font-size: 0.875rem;
-            text-align: center;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            display: none;
+            font-weight: 500;
+            animation: fade-in 0.3s ease-out;
         }
 
         .form-message.success {
-            background: rgba(16, 185, 129, 0.15);
-            color: #D1FAE5;
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
         }
 
         .form-message.error {
-            background: rgba(239, 68, 68, 0.15);
-            color: #FEE2E2;
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
         }
 
-        /* Footer */
-        .footer {
+        footer {
             text-align: center;
-            padding: 2rem 1rem 3rem;
-            color: var(--gray-600);
-            font-size: 0.875rem;
+            padding-bottom: 3rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            animation: fade-in 1s ease-out 1s backwards;
         }
 
-        .footer p {
-            margin-bottom: 0.25rem;
+        /* Animations */
+        @keyframes fade-down {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        /* Language Specific Styles */
-        [lang="kn"] {
-            font-family: 'Noto Sans Kannada', 'Inter', sans-serif;
+        @keyframes fade-up {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Utilities */
         .hidden {
-            display: none !important;
+            display: none;
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .lang-toggle-wrapper {
-                top: 10px;
-                right: 10px;
-                flex-direction: column-reverse;
-                align-items: flex-end;
-                gap: 0.5rem;
+        @media (max-width: 640px) {
+            .hero h1 {
+                font-size: 2.5rem;
             }
 
-            .coming-soon-badge {
-                padding: 0.375rem 1rem;
-                font-size: 0.75rem;
-            }
-
-            .lang-toggle {
-                padding: 0.375rem 0.875rem;
-                font-size: 0.75rem;
-            }
-
-            .lang-toggle-wrapper {
-                top: 10px;
-                right: 10px;
-            }
-
-            .coming-soon-badge {
-                padding: 0.375rem 1rem;
-                font-size: 0.75rem;
-                top: 10px;
-                left: 10px;
-            }
-
-            .hero {
-                padding: 4rem 1rem 3rem;
-            }
-
-            .section-title {
-                font-size: 1.5rem;
-            }
-
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr) !important;
-                gap: 0.75rem;
-            }
-
-            .stat-card {
-                padding: 0.75rem !important;
-            }
-
-            .stat-icon {
-                padding: 0.5rem !important;
-                margin-bottom: 0.5rem !important;
-            }
-
-            .stat-icon svg {
-                width: 20px !important;
-                height: 20px !important;
-            }
-
-            .stat-value {
-                font-size: 1.125rem !important;
-                line-height: 1.2;
-                margin-bottom: 0.125rem;
-            }
-
-            .stat-label {
-                font-size: 0.6875rem !important;
-                line-height: 1.3;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-
-            .feature-card {
-                padding: 1.25rem;
-            }
-
-            .mission-box {
-                padding: 1.5rem;
-            }
-
-            .mission-box h3 {
-                font-size: 1.25rem;
-            }
-
-            .early-access {
+            .join-section {
                 padding: 2rem 1.5rem;
             }
 
-            .early-access h2 {
-                font-size: 1.5rem;
-            }
-
-            .early-access-subtitle {
-                font-size: 1rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
+            .feature-card {
+                padding: 2rem;
             }
         }
     </style>
-    <!-- Load Kannada font -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
-    <!-- Sparkles Container -->
-    <div class="sparkles-container" id="sparklesContainer"></div>
 
-    <!-- Language Toggle & Coming Soon Badge -->
-    <div class="lang-toggle-wrapper">
-        <div class="coming-soon-badge" id="comingSoonBadge">🚀 &nbsp; Launching Soon</div>
-        <button class="lang-toggle" id="langToggle" onclick="toggleLanguage()">ಕನ್ನಡ</button>
-    </div>
+    <!-- Canvas for Confetti -->
+    <canvas id="confetti-canvas"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></canvas>
 
-    <!-- English Version -->
-    <div id="content-en" class="container">
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="hero-badge">About Humnabad.in</div>
-            <h1>
-                <span class="gradient-text" id="typewriterText"></span><span class="typewriter-cursor">|</span><br/>
-                Our Local Community
-            </h1>
-            <p>
-                A dedicated platform designed to bring together the people, businesses, and communities across Humnabad taluk.<br/>
-                <strong>Share, discover, and grow</strong> with your neighbors.
-            </p>
-        </section>
+    <div class="container">
+        <header>
+            <div class="logo">Humnabad.in</div>
+        </header>
 
-        <!-- City Statistics -->
-        <section class="stats-section">
-            <h2 class="section-title">Humnabad at a Glance</h2>
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        <!-- English Content -->
+        <main id="content-en">
+            <section class="hero">
+                <span class="badge">🚀 Launching Soon</span>
+                <h1>Connecting the People of <span>Humnabad</span></h1>
+                <p>A dedicated platform for our local community. Verified neighbors, trusted businesses, and real
+                    connections. Built for us, by us.</p>
+            </section>
+
+            <section class="features">
+                <div class="feature-card">
+                    <div class="icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                         </svg>
                     </div>
-                    <div class="stat-content">
-                        <div class="stat-value">1,45,851</div>
-                        <div class="stat-label">Population</div>
-                    </div>
+                    <h3>Verified Community</h3>
+                    <p>We use geo-based verification to ensure every member is a real resident of Humnabad. No fakes,
+                        just neighbors.</p>
                 </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                            <circle cx="12" cy="10" r="3"></circle>
+                <div class="feature-card">
+                    <div class="icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 3v18h18" />
+                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
                         </svg>
                     </div>
-                    <div class="stat-content">
-                        <div class="stat-value">621 km²</div>
-                        <div class="stat-label">Total Area</div>
-                    </div>
+                    <h3>Local Marketplace</h3>
+                    <p>Discover products and services from businesses right here in town. Support local, grow local.</p>
                 </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                <div class="feature-card">
+                    <div class="icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                         </svg>
                     </div>
-                    <div class="stat-content">
-                        <div class="stat-value">148</div>
-                        <div class="stat-label">Villages</div>
-                    </div>
+                    <h3>Secure & Private</h3>
+                    <p>Your data is stored securely using modern encryption. We value your privacy above all else.</p>
                 </div>
+            </section>
 
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value">457m</div>
-                        <div class="stat-label">Elevation</div>
-                    </div>
-                </div>
-            </div>
-        </section>
+            <section class="join-section">
+                <h2>Get Early Access</h2>
+                <p>Be the first to experience the new digital Humnabad. Join the waitlist today.</p>
 
-        <!-- Why Section -->
-        <section class="why-section">
-            <h2 class="section-title">Why Humnabad.in?</h2>
-            <p class="section-subtitle">
-                We built this platform to serve the unique needs of <em>our local community</em> in Humnabad taluk.
-            </p>
-
-            <div class="mission-box">
-                <h3>Built for the people of Humnabad, By People Who Care</h3>
-                <p>
-                    Humnabad.in is designed to bring people and businesses together in meaningful ways. We provide a platform where you can stay connected with your community, discover local services, and support neighborhood businesses.
-                </p>
-                <p>
-                    Whether you're looking for local products, sharing community updates, or promoting your business, Humnabad.in helps you connect with the people who matter most.
-                </p>
-                <p>
-                    Join us in building a stronger, more connected Humnabad—one post, one business, and one conversation at a time.
-                </p>
-            </div>
-        </section>
-
-        <!-- Platform Features -->
-        <section class="features-section">
-            <h2 class="section-title">What Makes Us Different</h2>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                            </svg>
-                        </div>
+                <form id="form-en" class="form-grid">
+                    <div class="input-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your full name" required>
                     </div>
-                    <div class="feature-content">
-                        <h3>100% Verified Users</h3>
-                        <p>Aadhaar-verified accounts. No fake profiles, no spam. Just real people from your region.</p>
+                    <div class="input-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" required>
                     </div>
-                </div>
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="location">Location in Humnabad</label>
+                        <input type="text" id="location" name="location" placeholder="e.g., Manik Nagar, Housing Board"
+                            required>
+                    </div>
+                    <button type="submit" class="submit-btn">Request Access</button>
+                    <div class="form-message"></div>
+                </form>
+            </section>
+        </main>
 
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>End-to-End Security</h3>
-                        <p>Your posts and data are protected with industry-standard security measures.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Local Community Feed</h3>
-                        <p>See what's happening in your circle. Events, announcements, and posts that actually matter to you.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                                <line x1="3" y1="6" x2="21" y2="6"></line>
-                                <path d="M16 10a4 4 0 0 1-8 0"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Marketplace for Local Business</h3>
-                        <p>Promote your products, services, and jobs to people who'll actually visit your shop.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m3 11 18-5v12L3 14v-3z"></path>
-                                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Product Marketing</h3>
-                        <p>Business owners can showcase products and reach the entire Humnabad taluk without getting lost in algorithms.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <circle cx="12" cy="12" r="6"></circle>
-                                <circle cx="12" cy="12" r="2"></circle>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>Events & Announcements</h3>
-                        <p>Never miss local festivals, community events, or important announcements again.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Early Access Form -->
-        <section class="early-access">
-            <h2>Request Early Access</h2>
-            <p class="early-access-subtitle">
-                Be among the first to experience Humnabad. Join our exclusive waitlist and get priority access when we launch!
-            </p>
-
-            <form id="earlyAccessForm" class="form-container">
-                <div class="form-group">
-                    <label for="name" class="form-label">Full Name</label>
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        class="form-input"
-                        placeholder="Enter your full name"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="phone" class="form-label">Phone Number</label>
-                    <input
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        class="form-input"
-                        placeholder="+91 98765 43210"
-                        inputmode="tel"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="submit-btn" id="submitBtn">
-                    Request Early Access
-                </button>
-
-                <div id="formMessage" class="form-message" style="display: none;"></div>
-            </form>
-        </section>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <p>Made with ❤️ for the people of Humnabad</p>
-            <p>A platform by locals, for locals. No corporate nonsense.</p>
-        </footer>
-    </div>
-
-    <!-- Kannada Version -->
-    <div id="content-kn" class="container hidden" lang="kn">
-        <!-- Hero Section -->
-        <section class="hero">
-            <div class="hero-badge">Humnabad.in ಬಗ್ಗೆ</div>
-            <h1>
-                <span class="gradient-text" id="typewriterTextKn"></span><span class="typewriter-cursor">|</span><br/>
-                ನಮ್ಮ ಸ್ಥಳೀಯ ಸಮುದಾಯ
-            </h1>
-            <p>
-                ಹುಮನಾಬಾದ್ ತಾಲೂಕಿನಾದ್ಯಂತ ಜನರು, ವ್ಯಾಪಾರಗಳು ಮತ್ತು ಸಮುದಾಯಗಳನ್ನು ಒಟ್ಟುಗೂಡಿಸಲು ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ಸಮರ್ಪಿತ ವೇದಿಕೆ.<br/>
-                <strong>ಹಂಚಿಕೊಳ್ಳಿ, ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಬೆಳೆಯಿರಿ</strong> ನಿಮ್ಮ ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ.
-            </p>
-        </section>
-
-        <!-- City Statistics -->
-        <section class="stats-section">
-            <h2 class="section-title">ಹುಮನಾಬಾದ್ ಒಂದು ನೋಟದಲ್ಲಿ</h2>
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value">1,45,851</div>
-                        <div class="stat-label">ಜನಸಂಖ್ಯೆ</div>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                            <circle cx="12" cy="10" r="3"></circle>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value">621 km²</div>
-                        <div class="stat-label">ಒಟ್ಟು ವಿಸ್ತೀರ್ಣ</div>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value">148</div>
-                        <div class="stat-label">ಗ್ರಾಮಗಳು</div>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
-                        </svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value">457m</div>
-                        <div class="stat-label">ಎತ್ತರ</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Why Section -->
-        <section class="why-section">
-            <h2 class="section-title">ಹುಮನಾಬಾದ್ ಯಾಕೆ?</h2>
-            <p class="section-subtitle">
-                ಏಕೆಂದರೆ ದೈತ್ಯ ವೇದಿಕೆಗಳು <em>ನಿಮ್ಮ</em> ನೆರೆಹೊರೆಯ ಬಗ್ಗೆ ಕಾಳಜಿ ವಹಿಸುವುದಿಲ್ಲ.
-            </p>
-
-            <div class="mission-box">
-                <h3>ಹುಮನಾಬಾದ್‌ಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ, ಕಾಳಜಿ ವಹಿಸುವ ಜನರಿಂದ</h3>
-                <p>
-                    ನಿಮ್ಮ ಗಮನವನ್ನು ಮಾರಾಟ ಮಾಡುವ ಮೂಲಕ ಶತಕೋಟಿಗಳನ್ನು ಗಳಿಸಲು ನಾವು ಇಲ್ಲಿಲ್ಲ. ನಿಜವಾಗಿಯೂ <strong>ನಿಮ್ಮ ಸಮುದಾಯಕ್ಕೆ</strong> ಸೇವೆ ಸಲ್ಲಿಸುವ ವೇದಿಕೆಯನ್ನು ನೀಡಲು ನಾವು ಇಲ್ಲಿದ್ದೇವೆ. ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಸಂಪರ್ಕ ಸಾಧಿಸಿ, ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಗಳನ್ನು ಬೆಂಬಲಿಸಿ, ಮತ್ತು ನಿಮ್ಮ ಸುತ್ತಲೂ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂಬುದರ ಬಗ್ಗೆ ತಿಳಿದಿರಿ—ಯಾವುದೇ ಗದ್ದಲವಿಲ್ಲದೆ.
-                </p>
-                <p>
-                    ಇದು ಕೇವಲ ಆರಂಭ. ನಮ್ಮ ಸಮುದಾಯವು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಅಭಿವೃದ್ಧಿ ಹೊಂದುವ ಸ್ಥಳವನ್ನು ಹುಮನಾಬಾದ್ ಮಾಡಲು ನಮಗೆ ಸಹಾಯ ಮಾಡಿ, ಅದು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಇರುವಂತೆಯೇ.
-                </p>
-            </div>
-        </section>
-
-        <!-- Platform Features -->
-        <section class="features-section">
-            <h2 class="section-title">ನಮ್ಮನ್ನು ವಿಶೇಷವಾಗಿಸುವುದು ಏನು</h2>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>100% ಪರಿಶೀಲಿತ ಬಳಕೆದಾರರು</h3>
-                        <p>ಆಧಾರ್ ಪರಿಶೀಲಿತ ಖಾತೆಗಳು. ನಕಲಿ ಪ್ರೊಫೈಲ್‌ಗಳಿಲ್ಲ, ಸ್ಪ್ಯಾಮ್ ಇಲ್ಲ. ನಿಮ್ಮ ಪ್ರದೇಶದ ನಿಜವಾದ ಜನರು ಮಾತ್ರ.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>ಸಂಪೂರ್ಣ ಸುರಕ್ಷತೆ</h3>
-                        <p>ನಿಮ್ಮ ಪೋಸ್ಟ್‌ಗಳು ಮತ್ತು ಡೇಟಾವನ್ನು ಉದ್ಯಮ-ಮಾನದಂಡದ ಭದ್ರತಾ ಕ್ರಮಗಳಿಂದ ರಕ್ಷಿಸಲಾಗಿದೆ.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>ಸ್ಥಳೀಯ ಸಮುದಾಯ ಫೀಡ್</h3>
-                        <p>ನಿಮ್ಮ ವಲಯದಲ್ಲಿ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂದು ನೋಡಿ. ಕಾರ್ಯಕ್ರಮಗಳು, ಘೋಷಣೆಗಳು ಮತ್ತು ನಿಮಗೆ ನಿಜವಾಗಿಯೂ ಮುಖ್ಯವಾದ ಪೋಸ್ಟ್‌ಗಳು.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                                <line x1="3" y1="6" x2="21" y2="6"></line>
-                                <path d="M16 10a4 4 0 0 1-8 0"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಕ್ಕಾಗಿ ಮಾರುಕಟ್ಟೆ</h3>
-                        <p>ನಿಮ್ಮ ಅಂಗಡಿಗೆ ನಿಜವಾಗಿಯೂ ಭೇಟಿ ನೀಡುವ ಜನರಿಗೆ ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು, ಸೇವೆಗಳು ಮತ್ತು ಉದ್ಯೋಗಗಳನ್ನು ಪ್ರಚಾರ ಮಾಡಿ.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m3 11 18-5v12L3 14v-3z"></path>
-                                <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>ಉತ್ಪನ್ನ ಮಾರ್ಕೆಟಿಂಗ್</h3>
-                        <p>ವ್ಯಾಪಾರ ಮಾಲೀಕರು ಉತ್ಪನ್ನಗಳನ್ನು ಪ್ರದರ್ಶಿಸಬಹುದು ಮತ್ತು ಅಲ್ಗಾರಿದಮ್‌ಗಳಲ್ಲಿ ಕಳೆದುಹೋಗದೆ ಇಡೀ ಹುಮನಾಬಾದ್ ತಾಲೂಕನ್ನು ತಲುಪಬಹುದು.</p>
-                    </div>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon-wrapper">
-                        <div class="feature-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <circle cx="12" cy="12" r="6"></circle>
-                                <circle cx="12" cy="12" r="2"></circle>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="feature-content">
-                        <h3>ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಘೋಷಣೆಗಳು</h3>
-                        <p>ಸ್ಥಳೀಯ ಹಬ್ಬಗಳು, ಸಮುದಾಯ ಕಾರ್ಯಕ್ರಮಗಳು ಅಥವಾ ಪ್ರಮುಖ ಘೋಷಣೆಗಳನ್ನು ಮತ್ತೆ ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Early Access Form -->
-        <section class="early-access">
-            <h2>ಮುಂಚಿನ ಪ್ರವೇಶಕ್ಕಾಗಿ ವಿನಂತಿಸಿ</h2>
-            <p class="early-access-subtitle">
-                ಹುಮನಾಬಾದ್ ಅನುಭವಿಸುವ ಮೊದಲಿಗರಲ್ಲಿ ಒಬ್ಬರಾಗಿರಿ. ನಮ್ಮ ವಿಶೇಷ ಕಾಯುವ ಪಟ್ಟಿಗೆ ಸೇರಿ ಮತ್ತು ನಾವು ಪ್ರಾರಂಭಿಸಿದಾಗ ಆದ್ಯತೆಯ ಪ್ರವೇಶವನ್ನು ಪಡೆಯಿರಿ!
-            </p>
-
-            <form id="earlyAccessFormKn" class="form-container">
-                <div class="form-group">
-                    <label for="nameKn" class="form-label">ಪೂರ್ಣ ಹೆಸರು</label>
-                    <input
-                        type="text"
-                        id="nameKn"
-                        name="name"
-                        class="form-input"
-                        placeholder="ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು ನಮೂದಿಸಿ"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="phoneKn" class="form-label">ದೂರವಾಣಿ ಸಂಖ್ಯೆ</label>
-                    <input
-                        type="tel"
-                        id="phoneKn"
-                        name="phone"
-                        class="form-input"
-                        placeholder="+91 98765 43210"
-                        inputmode="tel"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="submit-btn" id="submitBtnKn">
-                    ಮುಂಚಿನ ಪ್ರವೇಶಕ್ಕಾಗಿ ವಿನಂತಿಸಿ
-                </button>
-
-                <div id="formMessageKn" class="form-message" style="display: none;"></div>
-            </form>
-        </section>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <p>ಹುಮನಾಬಾದ್ ಜನರಿಗಾಗಿ ❤️ ನೊಂದಿಗೆ ತಯಾರಿಸಲಾಗಿದೆ</p>
-            <p>ಸ್ಥಳೀಯರಿಂದ, ಸ್ಥಳೀಯರಿಗಾಗಿ ಒಂದು ವೇದಿಕೆ. ಕಾರ್ಪೊರೇಟ್ ಅಸಂಬದ್ಧತೆ ಇಲ್ಲ.</p>
+        <footer>
+            <p>&copy; 2025 Humnabad.in. Made with ❤️ for the community.</p>
         </footer>
     </div>
 
     <script>
-        // ===== REALISTIC FIREWORKS ANIMATION =====
-        const fireworkColors = [
-            '#FF1744', '#F50057', '#D500F9', '#651FFF',
-            '#3D5AFE', '#2979FF', '#00B0FF', '#00E5FF',
-            '#1DE9B6', '#00E676', '#76FF03', '#FFEA00',
-            '#FFC400', '#FF9100', '#FF3D00'
-        ];
+        // Form Handling
+        const API_URL = '/api/submit-lead';
 
-        function createFirework() {
-            const container = document.getElementById('sparklesContainer');
-            const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+        async function handleForm(e) {
+            e.preventDefault();
+            const form = e.target;
+            const btn = form.querySelector('button');
+            const msg = form.querySelector('.form-message');
 
-            // Random position from left 20% to right 20% of screen
-            const startX = 20 + Math.random() * 60; // 20% to 80% of screen width
-            const targetHeight = 40 + Math.random() * 40; // 40% to 80% of screen height
+            // Get values
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
 
-            // Create rocket
-            const rocket = document.createElement('div');
-            rocket.className = 'firework';
-            rocket.style.left = startX + '%';
-            rocket.style.backgroundColor = color;
-            rocket.style.boxShadow = `0 0 10px ${color}`;
-            container.appendChild(rocket);
-
-            // Create trail effect
-            const trail = document.createElement('div');
-            trail.style.position = 'absolute';
-            trail.style.bottom = '0';
-            trail.style.left = startX + '%';
-            trail.style.width = '2px';
-            trail.style.background = `linear-gradient(to top, ${color}, transparent)`;
-            trail.style.animation = 'trail 1s ease-out forwards';
-            container.appendChild(trail);
-
-            // Launch rocket
-            const launchDuration = 1000 + Math.random() * 500;
-            rocket.style.setProperty('--target-height', targetHeight + '%');
-            rocket.style.animation = `launch ${launchDuration}ms ease-out forwards`;
-
-            // Explode at peak
-            setTimeout(() => {
-                rocket.remove();
-                trail.remove();
-                explode(startX, 100 - targetHeight, color);
-            }, launchDuration);
-        }
-
-        function explode(x, y, color) {
-            const container = document.getElementById('sparklesContainer');
-            const particleCount = 30 + Math.floor(Math.random() * 30); // 30-60 particles
-            const explosionRadius = 100 + Math.random() * 100; // pixels
-
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = x + '%';
-                particle.style.top = y + '%';
-                particle.style.backgroundColor = color;
-                particle.style.boxShadow = `0 0 6px ${color}`;
-
-                // Random explosion direction (360 degrees)
-                const angle = (Math.PI * 2 * i) / particleCount;
-                const velocity = 0.5 + Math.random() * 0.5;
-                const distance = explosionRadius * velocity;
-
-                const offsetX = Math.cos(angle) * distance;
-                const offsetY = Math.sin(angle) * distance;
-
-                particle.style.setProperty('--x', offsetX + 'px');
-                particle.style.setProperty('--y', offsetY + 'px');
-
-                const duration = 1000 + Math.random() * 500;
-                particle.style.animation = `explode ${duration}ms ease-out forwards`;
-
-                container.appendChild(particle);
-
-                // Remove particle after animation
-                setTimeout(() => {
-                    particle.remove();
-                }, duration);
-            }
-
-            // Create sparkle effect at explosion center
-            createSparkles(x, y, color);
-        }
-
-        function createSparkles(x, y, color) {
-            const container = document.getElementById('sparklesContainer');
-            // Fireworks and celebration relevant emojis only
-            const celebrationEmojis = [
-                '🎉', '🎊', '🎆', '🎇', // Party poppers and fireworks
-                '✨', '⭐', '🌟', '💫', // Stars and sparkles
-                '🎈', '🎁', // Balloons and gifts
-                '💥', '☄️', '🔥',      // Explosions and effects
-                '🌈'                    // Rainbow
-            ];
-
-            const sparkleCount = 8; // More sparkles for variety
-
-            for (let i = 0; i < sparkleCount; i++) {
-                setTimeout(() => {
-                    const sparkle = document.createElement('div');
-                    sparkle.style.position = 'absolute';
-                    sparkle.style.left = x + '%';
-                    sparkle.style.top = y + '%';
-                    sparkle.textContent = celebrationEmojis[Math.floor(Math.random() * celebrationEmojis.length)];
-
-                    // Small, tiny sizes (0.5rem to 0.9rem)
-                    const size = 0.5 + Math.random() * 0.4;
-                    sparkle.style.fontSize = size + 'rem';
-                    sparkle.style.color = color;
-                    sparkle.style.textShadow = `0 0 5px ${color}`;
-                    sparkle.style.animation = 'explode 1.2s ease-out forwards';
-
-                    // Spread across much larger area (100-250px radius)
-                    const angle = Math.random() * Math.PI * 2;
-                    const distance = 100 + Math.random() * 150;
-                    sparkle.style.setProperty('--x', Math.cos(angle) * distance + 'px');
-                    sparkle.style.setProperty('--y', Math.sin(angle) * distance + 'px');
-
-                    container.appendChild(sparkle);
-
-                    setTimeout(() => sparkle.remove(), 1200);
-                }, i * 80);
-            }
-        }
-
-        // Launch fireworks continuously for 1 minute
-        let fireworkInterval;
-        let fireworkTimeout;
-
-        function startFireworks() {
-            // Launch fireworks at random intervals (every 300-800ms)
-            function launchRandomFirework() {
-                createFirework();
-                const nextDelay = 300 + Math.random() * 500;
-                fireworkTimeout = setTimeout(launchRandomFirework, nextDelay);
-            }
-
-            launchRandomFirework();
-
-            // Stop after 1 minute (60000ms)
-            setTimeout(() => {
-                clearTimeout(fireworkTimeout);
-            }, 60000);
-        }
-
-        // Trigger fireworks on page load
-        window.addEventListener('load', () => {
-            setTimeout(startFireworks, 500);
-        });
-
-        // ===== CONFIGURATION =====
-        // IMPORTANT: Replace this URL with your actual Google Apps Script Web App URL
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwVpTVc09hCpFqXTG9LuX4hmGD-ZCcRBr_lC6BOJUiS8DJJpI6HkgKK86r0yWFZYqb_pQ/exec';
-
-        // ===== LANGUAGE TOGGLE =====
-        let currentLang = 'en';
-
-        function toggleLanguage() {
-            const contentEn = document.getElementById('content-en');
-            const contentKn = document.getElementById('content-kn');
-            const langToggle = document.getElementById('langToggle');
-            const comingSoonBadge = document.getElementById('comingSoonBadge');
-
-            if (currentLang === 'en') {
-                contentEn.classList.add('hidden');
-                contentKn.classList.remove('hidden');
-                langToggle.textContent = 'English';
-                comingSoonBadge.textContent = '🚀 ಶೀಘ್ರದಲ್ಲೇ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ';
-                currentLang = 'kn';
-            } else {
-                contentKn.classList.add('hidden');
-                contentEn.classList.remove('hidden');
-                langToggle.textContent = 'ಕನ್ನಡ';
-                comingSoonBadge.textContent = '🚀 Launching Soon';
-                currentLang = 'en';
-            }
-        }
-
-        // ===== FORM SUBMISSION LOGIC (English) =====
-        const formEn = document.getElementById('earlyAccessForm');
-        const submitBtnEn = document.getElementById('submitBtn');
-        const formMessageEn = document.getElementById('formMessage');
-
-        if (formEn) {
-            formEn.addEventListener('submit', async (e) => {
-                e?.preventDefault();
-                const nameInput = document.getElementById('name');
-                const phoneInput = document.getElementById('phone');
-
-                await handleFormSubmit(
-                    nameInput?.value?.trim() || '',
-                    phoneInput?.value?.trim() || '',
-                    submitBtnEn,
-                    formMessageEn,
-                    'Request Early Access',
-                    {
-                        success: '🎉 Thank you! You\'re on our beta waitlist. We\'ll send you early access when we launch!',
-                        error: '❌ Something went wrong. Please try again or contact us directly.'
-                    }
-                );
-                formEn?.reset();
-            });
-        }
-
-        // ===== FORM SUBMISSION LOGIC (Kannada) =====
-        const formKn = document.getElementById('earlyAccessFormKn');
-        const submitBtnKn = document.getElementById('submitBtnKn');
-        const formMessageKn = document.getElementById('formMessageKn');
-
-        if (formKn) {
-            formKn.addEventListener('submit', async (e) => {
-                e?.preventDefault();
-                const nameInputKn = document.getElementById('nameKn');
-                const phoneInputKn = document.getElementById('phoneKn');
-
-                await handleFormSubmit(
-                    nameInputKn?.value?.trim() || '',
-                    phoneInputKn?.value?.trim() || '',
-                    submitBtnKn,
-                    formMessageKn,
-                    'ಮುಂಚಿನ ಪ್ರವೇಶಕ್ಕಾಗಿ ವಿನಂತಿಸಿ',
-                    {
-                        success: '🎉 ಧನ್ಯವಾದಗಳು! ನೀವು ನಮ್ಮ ಬೀಟಾ ಕಾಯುವ ಪಟ್ಟಿಯಲ್ಲಿದ್ದೀರಿ. ನಾವು ಪ್ರಾರಂಭಿಸಿದಾಗ ನಿಮಗೆ ಮುಂಚಿನ ಪ್ರವೇಶವನ್ನು ಕಳುಹಿಸುತ್ತೇವೆ!',
-                        error: '❌ ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ನೇರವಾಗಿ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ.'
-                    }
-                );
-                formKn?.reset();
-            });
-        }
-
-        // ===== SHARED FORM HANDLER =====
-        async function handleFormSubmit(name, phone, submitBtn, formMessage, btnText, messages) {
-            // Validate with null checks
-            if (!name || !phone) {
-                showMessage(formMessage, currentLang === 'en' ? 'Please fill in all fields' : 'ದಯವಿಟ್ಟು ಎಲ್ಲಾ ಕ್ಷೇತ್ರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ', 'error');
-                return;
-            }
-
-            // Disable button with null checks
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = currentLang === 'en' ? 'Submitting...' : 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...';
-            }
+            // UI Loading state
+            const originalBtnText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Submitting...';
+            msg.style.display = 'none';
+            msg.className = 'form-message';
 
             try {
-                // Send to Google Apps Script
-                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                const response = await fetch(API_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        name: name,
-                        phone: phone,
-                        language: currentLang,
-                        timestamp: new Date().toISOString()
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
                 });
 
-                showMessage(formMessage, messages?.success || 'Success!', 'success');
+                const result = await response.json();
 
-            } catch (error) {
-                console.error('Submission error:', error);
-                showMessage(formMessage, messages?.error || 'Error occurred', 'error');
-            } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = btnText;
-                }
-            }
-        }
-
-        function showMessage(messageElement, text, type) {
-            if (!messageElement) return;
-
-            messageElement.textContent = text;
-            messageElement.className = `form-message ${type}`;
-            messageElement.style.display = 'block';
-
-            setTimeout(() => {
-                if (messageElement) {
-                    messageElement.style.display = 'none';
-                }
-            }, 5000);
-        }
-
-        // Typewriter effect
-        function initTypewriter(elementId, words) {
-            const element = document.getElementById(elementId);
-            if (!element) return;
-
-            let currentWordIndex = 0;
-            let displayText = '';
-            let isDeleting = false;
-
-            const typingSpeed = 100; // milliseconds per character
-            const deletingSpeed = 50;
-            const pauseDuration = 2000; // pause before deleting
-
-            function type() {
-                const currentWord = words[currentWordIndex];
-
-                if (!isDeleting) {
-                    // Typing
-                    if (displayText.length < currentWord.length) {
-                        displayText = currentWord.slice(0, displayText.length + 1);
-                        element.textContent = displayText;
-                        setTimeout(type, typingSpeed);
-                    } else {
-                        // Pause before deleting
-                        setTimeout(() => {
-                            isDeleting = true;
-                            type();
-                        }, pauseDuration);
-                    }
+                if (response.ok && result.success) {
+                    msg.textContent = '🎉 Thanks! You are on the list. We will contact you soon.';
+                    msg.classList.add('success');
+                    form.reset();
+                    fireConfetti(); // Trigger confetti on success
                 } else {
-                    // Deleting
-                    if (displayText.length > 0) {
-                        displayText = displayText.slice(0, -1);
-                        element.textContent = displayText;
-                        setTimeout(type, deletingSpeed);
-                    } else {
-                        // Move to next word
-                        isDeleting = false;
-                        currentWordIndex = (currentWordIndex + 1) % words.length;
-                        type();
+                    throw new Error(result.error || 'Failed');
+                }
+            } catch (error) {
+                console.error(error);
+                msg.textContent = '❌ Something went wrong. Please try again.';
+                msg.classList.add('error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalBtnText;
+                msg.style.display = 'block';
+            }
+        }
+
+        document.getElementById('form-en').addEventListener('submit', handleForm);
+
+        // === CONFETTI ANIMATION ===
+        function fireConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const particleCount = 150;
+            const colors = ['#2563EB', '#7C3AED', '#10B981', '#F59E0B', '#EF4444'];
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 10 + 5,
+                    vx: (Math.random() - 0.5) * 20,
+                    vy: (Math.random() - 0.5) * 20 - 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    gravity: 0.2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 10
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let activeParticles = false;
+
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.rotation += p.rotationSpeed;
+
+                    if (p.y < canvas.height) {
+                        activeParticles = true;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rotation * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
                     }
+                });
+
+                if (activeParticles) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
                 }
             }
 
-            type();
+            animate();
         }
 
-        // Initialize typewriter effects for both languages
-        const englishWords = ["Empowering", "Connecting", "Building", "Growing", "Uniting"];
-        const kannadaWords = ["ಬಲಪಡಿಸುವುದು", "ಸಂಪರ್ಕಿಸುವುದು", "ನಿರ್ಮಿಸುವುದು", "ಬೆಳೆಯುವುದು", "ಒಗ್ಗೂಡಿಸುವುದು"];
-
-        // Start typewriter effect after page loads
-        window.addEventListener('load', () => {
-            initTypewriter('typewriterText', englishWords);
-            initTypewriter('typewriterTextKn', kannadaWords);
+        // Resize canvas on window resize
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
         });
     </script>
 </body>
+
 </html>
