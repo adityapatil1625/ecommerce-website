@@ -34,7 +34,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Business } from '@/types/business';
-import { getBusiness, verifyBusiness, rejectBusiness, banBusiness, startVerification, deleteRejectedBusiness } from '@/services/firebase/business';
+import { getBusiness, verifyBusiness, rejectBusiness, terminateBusinessByAdmin, startVerification, deleteRejectedBusiness } from '@/services/firebase/business';
 import { getUserById } from '@/services/firebase/users';
 import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory, BusinessStatus } from '@/types/enums';
@@ -205,22 +205,22 @@ const BusinessDetails = () => {
     }
   };
 
-  const handleBan = async () => {
+  const handleTerminate = async () => {
     if (!user || !business) return;
 
-    const reason = window.prompt('Please provide a reason for banning this business:');
+    const reason = window.prompt('Please provide a reason for terminating this business:');
     if (!reason) return;
 
-    if (!window.confirm('Are you sure you want to ban this business? This action cannot be undone.')) return;
+    if (!window.confirm('Are you sure you want to terminate this business? This will deactivate the business and all its products/services. This action cannot be undone.')) return;
 
     setActionLoading(true);
     try {
-      await banBusiness(business.id, user.uid, reason);
-      toast.success('Business banned');
+      await terminateBusinessByAdmin(business.id, user.uid, reason);
+      toast.success('Business terminated successfully');
       navigate('/operations/businesses');
     } catch (error) {
-      console.error('Error banning business:', error);
-      toast.error('Failed to ban business');
+      console.error('Error terminating business:', error);
+      toast.error('Failed to terminate business');
     } finally {
       setActionLoading(false);
     }
@@ -738,16 +738,16 @@ const BusinessDetails = () => {
             <div className="bg-white border border-gray-200 rounded-lg p-5 order-last">
               <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions</h2>
               <button
-                onClick={handleBan}
+                onClick={handleTerminate}
                 disabled={actionLoading}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-900 text-white text-sm font-medium rounded-lg hover:bg-red-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Ban className="w-4 h-4" />
-                Reject Business
+                Terminate Business
               </button>
               <p className="mt-2 px-2 py-1.5 text-xs text-gray-600 flex items-start gap-1.5">
                 <AlertCircle className="w-3 h-3 flex-shrink-0 mt-0.5" />
-                <span>This will set the business as rejected and remove owner's business role.</span>
+                <span>This will terminate the business, deactivate all products/services, and remove the owner's business role.</span>
               </p>
             </div>
           )}

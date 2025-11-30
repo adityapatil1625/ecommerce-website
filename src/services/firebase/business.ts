@@ -694,10 +694,11 @@ export const getBannedBusinesses = async (): Promise<Business[]> => {
 };
 
 /**
- * Ban/Reject a business (Admin action)
- * Legacy function - now uses REJECTED status instead of BANNED
+ * Terminate an approved business (Admin action)
+ * Directly sets status to TERMINATED and deactivates all products/services
+ * This is used when admin needs to forcefully terminate an approved business
  */
-export const banBusiness = async (
+export const terminateBusinessByAdmin = async (
   businessId: string,
   adminId: string,
   reason: string
@@ -710,84 +711,62 @@ export const banBusiness = async (
       throw new Error("Business not found");
     }
 
-    await updateDoc(businessRef, {
-      status: BusinessStatus.REJECTED,
+    // Only allow terminating approved businesses
+    if (business.status !== BusinessStatus.APPROVED) {
+      throw new Error("Only approved businesses can be terminated");
+    }
+
+    const now = Timestamp.now();
+    const batch = writeBatch(db);
+
+    // 1. Update business status to TERMINATED
+    batch.update(businessRef, {
+      status: BusinessStatus.TERMINATED,
       isActive: false,
-      rejectedReason: reason,
-      verifiedBy: adminId,
-      bannedAt: Timestamp.now(), // Keep for legacy tracking
-      bannedBy: adminId, // Keep for legacy tracking
-      banReason: reason, // Keep for legacy tracking
+      terminatedAt: now,
+      terminatedBy: adminId,
+      terminationReason: reason,
       updatedAt: serverTimestamp(),
     });
 
-    // Remove BUSINESS_OWNER role from user's roles array
+    // 2. Deactivate all products associated with this business
+    const productsQuery = query(
+      collection(db, PRODUCTS_COLLECTION),
+      where("businessId", "==", businessId)
+    );
+    const productsSnapshot = await getDocs(productsQuery);
+    productsSnapshot.forEach((productDoc) => {
+      batch.update(productDoc.ref, {
+        active: false,
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    // 3. Deactivate all services associated with this business
+    const servicesQuery = query(
+      collection(db, "services"),
+      where("businessId", "==", businessId)
+    );
+    const servicesSnapshot = await getDocs(servicesQuery);
+    servicesSnapshot.forEach((serviceDoc) => {
+      batch.update(serviceDoc.ref, {
+        active: false,
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    // 4. Remove BUSINESS_OWNER role from user's roles array
     const userRef = doc(db, USERS_COLLECTION, business.ownerId);
-    await updateDoc(userRef, {
+    batch.update(userRef, {
       roles: arrayRemove(UserRole.BUSINESS_OWNER),
       businessId: null,
       updatedAt: serverTimestamp(),
     });
+
+    // Commit all changes in a single transaction
+    await batch.commit();
   } catch (error) {
-    console.error("Error rejecting business:", error);
-    throw error;
-  }
-};
-
-/**
- * Restore a business from REJECTED/BANNED back to APPROVED
- * Note: This should rarely be used - rejected businesses typically should not be restored
- */
-export const unbanBusiness = async (
-  businessId: string,
-  adminId: string
-): Promise<void> => {
-  try {
-    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
-    const business = await getBusiness(businessId);
-
-    if (!business) {
-      throw new Error("Business not found");
-    }
-
-    // Only allow restoring if not TERMINATED
-    if (business.status === BusinessStatus.TERMINATED) {
-      throw new Error("Cannot restore terminated businesses");
-    }
-
-    await updateDoc(businessRef, {
-      status: BusinessStatus.APPROVED,
-      isActive: true,
-      bannedAt: null,
-      bannedBy: null,
-      banReason: null,
-      rejectedReason: null,
-      unbannedAt: Timestamp.now(),
-      unbannedBy: adminId,
-      updatedAt: serverTimestamp(),
-    });
-
-    // Restore BUSINESS_OWNER role to user's roles array
-    const userRef = doc(db, USERS_COLLECTION, business.ownerId);
-    const userDoc = await getDoc(userRef);
-    const userData = userDoc.data();
-    const currentRoles = userData?.roles || [UserRole.USER];
-
-    // Only add if not already present
-    if (!currentRoles.includes(UserRole.BUSINESS_OWNER)) {
-      await updateDoc(userRef, {
-        roles: arrayUnion(UserRole.BUSINESS_OWNER),
-        businessId: businessId,
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      await updateDoc(userRef, {
-        businessId: businessId,
-        updatedAt: serverTimestamp(),
-      });
-    }
-  } catch (error) {
-    console.error("Error restoring business:", error);
+    console.error("Error terminating business by admin:", error);
     throw error;
   }
 };
@@ -821,9 +800,10 @@ export const terminateBusiness = async (
     }
 
     const now = Timestamp.now();
+    const batch = writeBatch(db);
 
-    // Update business status to TERMINATED
-    await updateDoc(businessRef, {
+    // 1. Update business status to TERMINATED
+    batch.update(businessRef, {
       status: BusinessStatus.TERMINATED,
       isActive: false,
       terminatedAt: now,
@@ -833,23 +813,50 @@ export const terminateBusiness = async (
       updatedAt: serverTimestamp(),
     });
 
+    // 2. Deactivate all products associated with this business
+    const productsQuery = query(
+      collection(db, PRODUCTS_COLLECTION),
+      where("businessId", "==", businessId)
+    );
+    const productsSnapshot = await getDocs(productsQuery);
+    productsSnapshot.forEach((productDoc) => {
+      batch.update(productDoc.ref, {
+        active: false,
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    // 3. Deactivate all services associated with this business
+    const servicesQuery = query(
+      collection(db, "services"),
+      where("businessId", "==", businessId)
+    );
+    const servicesSnapshot = await getDocs(servicesQuery);
+    servicesSnapshot.forEach((serviceDoc) => {
+      batch.update(serviceDoc.ref, {
+        active: false,
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    // 4. Check if user has other active approved businesses
     const businessesRef = collection(db, BUSINESSES_COLLECTION);
     const querySnapshot = await getDocs(
       query(businessesRef, where("ownerId", "==", userId), where("isActive", "==", true), where("status", "==", BusinessStatus.APPROVED))
     );
 
+    // 5. Remove BUSINESS_OWNER role if no other active businesses
     if (querySnapshot.empty) {
-      // Remove BUSINESS_OWNER role from user's roles array
       const userRef = doc(db, USERS_COLLECTION, userId);
-      await updateDoc(userRef, {
+      batch.update(userRef, {
         roles: arrayRemove(UserRole.BUSINESS_OWNER),
         businessId: null,
         updatedAt: serverTimestamp(),
       });
     }
 
-    // TODO: Disable all associated products and services
-    // This will be handled by the caller with proper UI feedback
+    // Commit all changes in a single transaction
+    await batch.commit();
   } catch (error) {
     console.error("Error terminating business:", error);
     throw error;

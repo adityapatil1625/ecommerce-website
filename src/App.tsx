@@ -25,7 +25,6 @@ const About = lazy(() => import('@pages/About'));
 const ShareTarget = lazy(() => import('@pages/ShareTarget'));
 const Marketplace = lazy(() => import('@pages/Marketplace'));
 const BusinessProfile = lazy(() => import('@pages/BusinessProfile'));
-const CreateListing = lazy(() => import('@pages/CreateListing'));
 const RegisterBusiness = lazy(() => import('@/pages/business-owner/RegisterBusiness'));
 const Profile = lazy(() => import('@pages/Profile'));
 const CreatePost = lazy(() => import('@pages/CreatePost'));
@@ -118,8 +117,7 @@ function AppContent() {
                   <Route path="/share" element={<ShareTarget />} />
                   <Route path="/marketplace" element={<Marketplace />} />
                   <Route path="/business/:businessId" element={<BusinessProfile />} />
-                  <Route path="/marketplace/create" element={<CreateListing />} />
-                  <Route path="/business" element={<Navigate to="/business/dashboard" replace />} />
+                  <Route path="/business" element={<Navigate to="/manage-business" replace />} />
                   <Route path="/business/register" element={<RegisterBusiness />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/create-post" element={<CreatePost />} />

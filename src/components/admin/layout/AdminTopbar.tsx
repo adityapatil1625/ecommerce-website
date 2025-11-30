@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useAuth } from '@hooks/useAuth';
 import { LogOut, UserCircle2, Settings, ChevronDown } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { UserRole, hasRole, getRoleLabelsString } from '@/types/enums';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { getRoleLabelsString, UserRole, hasRole } from '@/types/enums';
 import BusinessSelector from '@components/layout/BusinessSelector';
 
 const AdminTopbar = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
 
   const handleSignOut = async () => {
@@ -20,16 +21,18 @@ const AdminTopbar = () => {
     navigate(path);
   };
 
-  const isAdminPanel = hasRole(user?.roles, UserRole.ADMIN);
+  // Determine which dashboard we're in based on BOTH route and user role
+  const isAdminPanel = location.pathname.startsWith('/operations') && hasRole(user?.roles, UserRole.ADMIN);
+  const isBusinessPanel = location.pathname.startsWith('/manage-business') && hasRole(user?.roles, UserRole.BUSINESS_OWNER);
 
-  // Menu configuration based on role
+  // Menu configuration based on current panel
   const profileMenuItem = isAdminPanel
     ? { path: '/operations/profile', label: 'Manage Profile' }
     : { path: '/profile', label: 'My Profile' };
 
   const settingsMenuItem = isAdminPanel
     ? { path: '/operations/preferences', label: 'Preferences' }
-    : { path: '/manage-business', label: 'Business Dashboard' };
+    : { path: '/manage-business', label: 'Manage Business' };
 
   return (
     <header className={`bg-white border-b border-gray-200 ${isAdminPanel ? 'sticky top-0 z-20 px-8' : 'fixed md:sticky top-0 w-full z-20 px-5 md:px-8'}`}>
@@ -41,8 +44,8 @@ const AdminTopbar = () => {
 
         {/* Right: Business Selector + User dropdown */}
         <div className="flex items-center gap-2">
-          {/* Business Selector - Show only for business owners */}
-          {!isAdminPanel && <BusinessSelector />}
+          {/* Business Selector - Show only for business owners on business panel */}
+          {isBusinessPanel && <BusinessSelector />}
 
           {/* User dropdown - hidden on mobile for business dashboard */}
           <div className={`relative ${isAdminPanel ? '' : 'hidden md:block'}`}>

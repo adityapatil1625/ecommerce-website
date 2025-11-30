@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Home,
   FileText,
@@ -18,8 +18,19 @@ import { UserRole, hasRole } from '@/types/enums';
 const AdminSidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { user } = useAuth();
+  const location = useLocation();
 
-  const navItems = hasRole(user?.roles, UserRole.ADMIN) ? [
+  // Determine which dashboard we're in based on the current path
+  const isAdminPanel = location.pathname.startsWith('/operations');
+  const isBusinessPanel = location.pathname.startsWith('/manage-business');
+
+  // Only show navigation items if BOTH conditions are met:
+  // 1. User is on the correct route
+  // 2. User has the required role for that panel
+  const shouldShowAdminNav = isAdminPanel && hasRole(user?.roles, UserRole.ADMIN);
+  const shouldShowBusinessNav = isBusinessPanel && hasRole(user?.roles, UserRole.BUSINESS_OWNER);
+
+  const navItems = shouldShowAdminNav ? [
     { to: '/operations', icon: Home, label: 'Dashboard', end: true },
     { to: '/operations/analytics', icon: BarChart3, label: 'Analytics' },
     { to: '/operations/posts', icon: FileText, label: 'Posts' },
@@ -27,11 +38,11 @@ const AdminSidebar = () => {
     { to: '/operations/products', icon: Package, label: 'Products' },
     { to: '/operations/services', icon: Wrench, label: 'Services' },
     { to: '/operations/users', icon: Users, label: 'Users' },
-  ] : [
+  ] : shouldShowBusinessNav ? [
     { to: '/manage-business', icon: Home, label: 'Overview', end: true },
     { to: '/manage-business/products', icon: Package, label: 'Products' },
     { to: '/manage-business/services', icon: Briefcase, label: 'Services' },
-  ];
+  ] : [];
 
   return (
     <aside className={`

@@ -93,9 +93,9 @@ const BusinessMobileSidebar = ({ isOpen, onToggle }: BusinessMobileSidebarProps)
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-2 overflow-y-auto">
-          {/* Business Dashboard section title */}
+          {/* Manage Business section title */}
           <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">
-            Business Dashboard
+            Manage Business
           </div>
 
           <ul className="space-y-0.5">
