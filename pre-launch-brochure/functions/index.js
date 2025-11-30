@@ -1,29 +1,38 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
 const { google } = require("googleapis");
-const cors = require("cors")({ origin: true });
 
 // Configuration
-// In a real deployment, these should be set as secrets or environment variables
+// Set these as environment variables or Firebase secrets:
 // firebase functions:secrets:set GOOGLE_SHEETS_ID
-// firebase functions:secrets:set GOOGLE_SHEETS_CREDENTIALS (if using a specific service account)
+// firebase functions:secrets:set GOOGLE_SHEETS_CREDENTIALS
 
-const SPREADSHEET_ID = process.env.GOOGLE_SHEETS_ID || "1Us4EWLydOr9lCaEJKOAm5chrSJyYFOi7kseuTaoqZLs"; // Fallback to the one found in the codebase
-const SHEET_NAME = "Leads";
+const SHEET_NAME = "Leads"; // Default Google Sheets tab name
 
-exports.submitLead = onRequest({ cors: true }, async (req, res) => {
-  // Enable CORS
-  return cors(req, res, async () => {
+exports.submitLead = onRequest(
+  {
+    cors: true, // Handles CORS automatically
+    region: "asia-south1", // Mumbai - closest to Humnabad
+  },
+  async (req, res) => {
     try {
+      // Get spreadsheet ID from environment (loaded at runtime)
+      const SPREADSHEET_ID = process.env.GOOGLE_SHEETS_ID;
+      if (!SPREADSHEET_ID) {
+        logger.error("GOOGLE_SHEETS_ID environment variable is not set");
+        res.status(500).json({ error: "Server configuration error" });
+        return;
+      }
+
       if (req.method !== "POST") {
-        res.status(405).send({ error: "Method Not Allowed" });
+        res.status(405).json({ error: "Method Not Allowed" });
         return;
       }
 
       const { name, phone, email, location } = req.body;
 
       if (!name || !phone || !location) {
-        res.status(400).send({ error: "Name, phone, and location are required" });
+        res.status(400).json({ error: "Name, phone, and location are required" });
         return;
       }
 
@@ -38,10 +47,9 @@ exports.submitLead = onRequest({ cors: true }, async (req, res) => {
         hour12: true,
       });
 
-      // Initialize Auth
+      // Initialize Auth - uses default service account in Cloud Functions
       let auth;
 
-      // Check if we have specific credentials provided via env/secret
       if (process.env.GOOGLE_SHEETS_CREDENTIALS) {
         const credentials = JSON.parse(process.env.GOOGLE_SHEETS_CREDENTIALS);
         auth = new google.auth.GoogleAuth({
@@ -49,7 +57,6 @@ exports.submitLead = onRequest({ cors: true }, async (req, res) => {
           scopes: ["https://www.googleapis.com/auth/spreadsheets"],
         });
       } else {
-        // Fallback to default credentials (e.g., App Engine default service account)
         auth = new google.auth.GoogleAuth({
           scopes: ["https://www.googleapis.com/auth/spreadsheets"],
         });
@@ -57,7 +64,6 @@ exports.submitLead = onRequest({ cors: true }, async (req, res) => {
 
       const sheets = google.sheets({ version: "v4", auth });
 
-      // Append to sheet
       await sheets.spreadsheets.values.append({
         spreadsheetId: SPREADSHEET_ID,
         range: `${SHEET_NAME}!A:E`,
@@ -68,11 +74,11 @@ exports.submitLead = onRequest({ cors: true }, async (req, res) => {
       });
 
       logger.info(`Lead added: ${name}, ${phone}`);
-      res.status(200).send({ success: true, message: "Lead captured successfully" });
+      res.status(200).json({ success: true, message: "Lead captured successfully" });
 
     } catch (error) {
       logger.error("Error submitting lead", error);
-      res.status(500).send({ success: false, error: error.message });
+      res.status(500).json({ success: false, error: error.message });
     }
-  });
-});
+  }
+);
