@@ -948,7 +948,6 @@ const BusinessDetails = () => {
           onClose={() => setShowTerminateModal(false)}
           onConfirm={handleTerminate}
           businessName={business.businessName}
-          businessId={business.id}
         />
       )}
     </div>

@@ -6,7 +6,6 @@ interface TerminateBusinessModalProps {
   onClose: () => void;
   onConfirm: (reason: string) => Promise<void>;
   businessName: string;
-  businessId: string;
 }
 
 const TerminateBusinessModal = ({
@@ -14,7 +13,6 @@ const TerminateBusinessModal = ({
   onClose,
   onConfirm,
   businessName,
-  businessId,
 }: TerminateBusinessModalProps) => {
   const [reason, setReason] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -101,14 +99,9 @@ const TerminateBusinessModal = ({
             <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
               Business Details
             </h4>
-            <div className="space-y-1">
-              <p className="text-sm text-gray-900">
-                <span className="font-medium">Name:</span> {businessName}
-              </p>
-              <p className="text-sm text-gray-600">
-                <span className="font-medium">ID:</span> {businessId}
-              </p>
-            </div>
+            <p className="text-sm text-gray-900">
+              <span className="font-medium">Name:</span> {businessName}
+            </p>
           </div>
 
           {/* Reason Input */}

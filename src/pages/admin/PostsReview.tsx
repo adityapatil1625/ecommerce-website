@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, X, Eye, Edit2, Trash2, MoreVertical } from 'lucide-react';
+import { Check, X, Eye, MoreVertical } from 'lucide-react';
 import { Post, PostStatus } from '@/types/post';
-import { getPostsByStatus, approvePost, rejectPost, deletePost } from '@services/firebase/firestore';
+import { getPostsByStatus, approvePost, rejectPost } from '@services/firebase/firestore';
 import { useAuth } from '@hooks/useAuth';
-import StatusBadge from '@components/admin/common/StatusBadge';
 import toast from 'react-hot-toast';
+import ViewPostModal from '@/components/admin/ViewPostModal';
+import RejectPostModal from '@/components/admin/RejectPostModal';
 
 const PostsReview = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -16,6 +17,14 @@ const PostsReview = () => {
     (searchParams.get('status') as PostStatus) || PostStatus.APPROVED
   );
   const [openMenuPostId, setOpenMenuPostId] = useState<string | null>(null);
+  const [viewPostModal, setViewPostModal] = useState<{ isOpen: boolean; post: Post | null }>({
+    isOpen: false,
+    post: null,
+  });
+  const [rejectPostModal, setRejectPostModal] = useState<{ isOpen: boolean; post: Post | null }>({
+    isOpen: false,
+    post: null,
+  });
 
   const filters: { label: string; value: PostStatus }[] = [
     { label: 'Pending', value: PostStatus.PENDING },
@@ -70,35 +79,23 @@ const PostsReview = () => {
     }
   };
 
-  const handleReject = async (postId: string) => {
-    if (!confirm('Are you sure you want to reject this post?')) return;
+  const handleReject = async (reason: string) => {
+    if (!user || !rejectPostModal.post) return;
 
-    try {
-      await rejectPost(postId);
-      toast.success('Post rejected');
-      fetchPosts();
-    } catch (error) {
-      console.error('Error rejecting post:', error);
-      toast.error('Failed to reject post');
-    }
+    await rejectPost(rejectPostModal.post.id, user.uid, reason);
+    toast.success('Post rejected successfully');
+    setRejectPostModal({ isOpen: false, post: null });
+    fetchPosts();
   };
 
-  const handleDelete = async (postId: string, authorId: string) => {
-    if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) return;
-
-    try {
-      await deletePost(postId, authorId);
-      toast.success('Post deleted successfully');
-      fetchPosts();
-    } catch (error) {
-      console.error('Error deleting post:', error);
-      toast.error('Failed to delete post');
-    }
+  const handleViewPost = (post: Post) => {
+    setViewPostModal({ isOpen: true, post });
+    setOpenMenuPostId(null);
   };
 
-  const handleEdit = (postId: string) => {
-    // TODO: Implement edit modal or navigation to edit page
-    toast('Edit functionality coming soon', { icon: '⚠️' });
+  const handleOpenRejectModal = (post: Post) => {
+    setRejectPostModal({ isOpen: true, post });
+    setOpenMenuPostId(null);
   };
 
   const formatDate = (timestamp: any) => {
@@ -109,6 +106,21 @@ const PostsReview = () => {
       day: 'numeric',
       year: 'numeric',
     });
+  };
+
+  const getPostTypeColor = (type: string) => {
+    switch (type.toLowerCase()) {
+      case 'announcement':
+        return 'bg-red-100 text-red-800 border-red-200';
+      case 'event':
+        return 'bg-amber-100 text-amber-800 border-amber-200';
+      case 'general':
+        return 'bg-sky-100 text-sky-800 border-sky-200';
+      case 'news':
+        return 'bg-orange-100 text-orange-800 border-orange-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
   };
 
   return (
@@ -166,9 +178,6 @@ const PostsReview = () => {
                     Created
                   </th>
                   <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
@@ -176,7 +185,7 @@ const PostsReview = () => {
               <tbody className="bg-white divide-y divide-gray-200">
                 {posts.map((post) => (
                   <tr key={post.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 cursor-pointer" onClick={() => handleViewPost(post)}>
                       <div className="max-w-md">
                         {post.title && (
                           <p className="font-medium text-gray-900 mb-1">{post.title}</p>
@@ -194,15 +203,12 @@ const PostsReview = () => {
                       </div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 capitalize">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border capitalize ${getPostTypeColor(post.type)}`}>
                         {post.type}
                       </span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
                       {formatDate(post.createdAt)}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <StatusBadge status={post.status} />
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
@@ -222,15 +228,14 @@ const PostsReview = () => {
                             <div className="absolute right-0 mt-1 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
                               <div className="py-1">
                                 <button
-                                  onClick={() => {
-                                    // View details action
-                                    setOpenMenuPostId(null);
-                                  }}
+                                  onClick={() => handleViewPost(post)}
                                   className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
                                 >
                                   <Eye className="w-4 h-4" />
                                   View Details
                                 </button>
+
+                                {/* Actions for PENDING posts */}
                                 {post.status === PostStatus.PENDING && (
                                   <>
                                     <div className="border-t border-gray-100 my-1" />
@@ -245,10 +250,7 @@ const PostsReview = () => {
                                       Approve Post
                                     </button>
                                     <button
-                                      onClick={() => {
-                                        handleReject(post.id);
-                                        setOpenMenuPostId(null);
-                                      }}
+                                      onClick={() => handleOpenRejectModal(post)}
                                       className="w-full px-4 py-2 text-left text-sm text-orange-600 hover:bg-orange-50 flex items-center gap-2"
                                     >
                                       <X className="w-4 h-4" />
@@ -256,27 +258,22 @@ const PostsReview = () => {
                                     </button>
                                   </>
                                 )}
-                                <div className="border-t border-gray-100 my-1" />
-                                <button
-                                  onClick={() => {
-                                    handleEdit(post.id);
-                                    setOpenMenuPostId(null);
-                                  }}
-                                  className="w-full px-4 py-2 text-left text-sm text-blue-600 hover:bg-blue-50 flex items-center gap-2"
-                                >
-                                  <Edit2 className="w-4 h-4" />
-                                  Edit Post
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    handleDelete(post.id, post.authorId);
-                                    setOpenMenuPostId(null);
-                                  }}
-                                  className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                  Delete Post
-                                </button>
+
+                                {/* Actions for APPROVED posts */}
+                                {post.status === PostStatus.APPROVED && (
+                                  <>
+                                    <div className="border-t border-gray-100 my-1" />
+                                    <button
+                                      onClick={() => handleOpenRejectModal(post)}
+                                      className="w-full px-4 py-2 text-left text-sm text-orange-600 hover:bg-orange-50 flex items-center gap-2"
+                                    >
+                                      <X className="w-4 h-4" />
+                                      Reject Post
+                                    </button>
+                                  </>
+                                )}
+
+                                {/* No additional actions for REJECTED posts */}
                               </div>
                             </div>
                           )}
@@ -290,6 +287,26 @@ const PostsReview = () => {
           </div>
         )}
       </div>
+
+      {/* View Post Modal */}
+      {viewPostModal.post && (
+        <ViewPostModal
+          isOpen={viewPostModal.isOpen}
+          onClose={() => setViewPostModal({ isOpen: false, post: null })}
+          post={viewPostModal.post}
+        />
+      )}
+
+      {/* Reject Post Modal */}
+      {rejectPostModal.post && (
+        <RejectPostModal
+          isOpen={rejectPostModal.isOpen}
+          onClose={() => setRejectPostModal({ isOpen: false, post: null })}
+          onConfirm={handleReject}
+          postTitle={rejectPostModal.post.title || undefined}
+          postContent={rejectPostModal.post.content}
+        />
+      )}
     </div>
   );
 };

@@ -388,8 +388,7 @@ export const updatePost = async (
 };
 
 export const deletePost = async (
-  postId: string,
-  authorId: string
+  postId: string
 ): Promise<void> => {
   const postRef = doc(db, "posts", postId);
   await deleteDoc(postRef);
@@ -408,12 +407,27 @@ export const approvePost = async (
   });
 };
 
-export const rejectPost = async (postId: string): Promise<void> => {
+export const rejectPost = async (
+  postId: string,
+  adminId?: string,
+  reason?: string
+): Promise<void> => {
   const postRef = doc(db, "posts", postId);
-  await updateDoc(postRef, {
+  const updateData: any = {
     status: "rejected",
     updatedAt: serverTimestamp(),
-  });
+  };
+
+  if (adminId) {
+    updateData.rejectedBy = adminId;
+    updateData.rejectedAt = serverTimestamp();
+  }
+
+  if (reason) {
+    updateData.rejectionReason = reason;
+  }
+
+  await updateDoc(postRef, updateData);
 };
 
 
@@ -473,7 +487,7 @@ export const incrementShares = async (postId: string): Promise<void> => {
 
 // Get posts by status (for admin review)
 export const getPostsByStatus = async (
-  status: "pending" | "approved" | "rejected",
+  status: PostStatus,
   limitCount: number = 50
 ): Promise<Post[]> => {
   const postsRef = collection(db, "posts");
@@ -527,7 +541,7 @@ export const getPostsByStatus = async (
 export const getPendingPosts = async (
   limitCount: number = 50
 ): Promise<Post[]> => {
-  return getPostsByStatus("pending", limitCount);
+  return getPostsByStatus(PostStatus.PENDING, limitCount);
 };
 
 
