@@ -369,24 +369,19 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
           </div>
         </div>
 
-        {/* Mobile Search Overlay - Full Screen */}
+        {/* Mobile Search Dropdown - Autocomplete Style */}
         {showSuggestions && (
-          <div
-            className="fixed inset-0 bg-white z-50 flex flex-col"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("nav.searchPeople")}
-          >
-            <div className="flex items-center gap-3 p-4 border-b border-gray-200">
-              <button
-                onClick={() => setShowSuggestions(false)}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                aria-label="Close search"
-              >
-                <X className="text-xl text-gray-600" />
-              </button>
-              <form onSubmit={handleSearch} className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <>
+            {/* Backdrop */}
+            <div
+              className="md:hidden fixed inset-0 bg-black/30 z-[999]"
+              onClick={() => setShowSuggestions(false)}
+            />
+
+            {/* Search Dropdown */}
+            <div className="md:hidden fixed top-0 left-0 right-0 z-[1000] bg-white shadow-sm border-b border-gray-200 px-4 py-2 h-16">
+              <form onSubmit={handleSearch} className="relative flex items-center h-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" />
                 <input
                   type="text"
                   placeholder={t("nav.searchPeople")}
@@ -400,7 +395,7 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
                   <button
                     type="button"
                     onClick={clearSearchInput}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors z-10"
                     aria-label="Clear search"
                   >
                     <X className="text-lg" />
@@ -409,24 +404,26 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
               </form>
             </div>
 
-            {/* Search Suggestions */}
-            <div className="flex-1 overflow-y-auto">
-              <SearchSuggestions
-                suggestions={suggestions}
-                loading={loading}
-                onSelect={handleSuggestionSelect}
-                query={searchQuery}
-                isMobileOverlay={true}
-              />
-            </div>
-          </div>
+            {/* Search Suggestions - Separate dropdown below header - Only show when query is at least 2 characters */}
+            {searchQuery.length >= 2 && (
+              <div className="md:hidden fixed top-16 left-0 right-0 z-[1000] bg-white shadow-lg border-b border-gray-200 max-h-[calc(100vh-4rem)] overflow-y-auto">
+                <SearchSuggestions
+                  suggestions={suggestions}
+                  loading={loading}
+                  onSelect={handleSuggestionSelect}
+                  query={searchQuery}
+                  isMobileOverlay={true}
+                />
+              </div>
+            )}
+          </>
         )}
       </header>
 
       {/* ========================================
           MOBILE BOTTOM NAVIGATION
           ======================================== */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white border-t border-gray-200 flex justify-around py-2 shadow-lg">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-[1001] bg-white border-t border-gray-200 flex justify-around py-2 shadow-lg">
         <Link
           to="/"
           className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
@@ -495,7 +492,7 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
 
           {/* Mobile Profile Popover */}
           {isAuthenticated && showMobileProfilePopover && (
-            <div className="absolute bottom-full right-0 mb-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[80]">
+            <div className="absolute bottom-full right-0 mb-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[1000]">
               {/* View Profile */}
               <button
                 onClick={() => {

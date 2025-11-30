@@ -52,6 +52,19 @@ const FloatingActionButton = () => {
     };
   }, [isMenuOpen]);
 
+  // Prevent body scroll when menu is open
+  useEffect(() => {
+    if (!isMarketplace && isMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMenuOpen, isMarketplace]);
+
   if (loading) return null;
 
   if (!isAllowedRoute) return null;
@@ -165,6 +178,14 @@ const FloatingActionButton = () => {
 
   return (
     <>
+      {/* Backdrop - Only show on non-marketplace pages when menu is open */}
+      {!isMarketplace && isMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-[998] transition-opacity duration-300"
+          onClick={() => setIsMenuOpen(false)}
+        />
+      )}
+
       <div ref={fabRef}>
         {/* Menu Items - Only show on non-marketplace pages */}
         {!isMarketplace && isMenuOpen && (
@@ -179,7 +200,7 @@ const FloatingActionButton = () => {
                   className={`flex items-center justify-end gap-4 relative cursor-pointer ${styles.fabMenuItem} ${isMerging ? styles.merging : ''}`}
                   style={{ animationDelay: `${delay}s` }}
                 >
-                  <span className="text-sm font-semibold whitespace-nowrap text-gray-800 leading-none max-md:text-xs">
+                  <span className="text-sm font-semibold whitespace-nowrap text-white leading-none max-md:text-xs">
                     {item.label}
                   </span>
                   <button
