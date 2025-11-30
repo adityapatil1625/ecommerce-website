@@ -37,7 +37,6 @@ export const signInWithGoogle = async (): Promise<FirebaseUser> => {
         gender: null,
         dateOfBirth: null,
         isPrivate: false,
-        isAdmin: false,
         roles: [UserRole.USER], // Default roles array
         status: UserStatus.ACTIVE,
         createdAt: serverTimestamp(),

@@ -6,6 +6,7 @@ import {
   CategoryApprovalStatus,
 } from "./enums";
 import { InquiryType, RatingType, ViewType } from "./common";
+import { BaseType } from "./core";
 
 /**
  * Business Document - Verification documents uploaded by merchant
@@ -82,8 +83,7 @@ export interface BusinessAnalytics {
 /**
  * Business - Main business/merchant entity
  */
-export interface Business {
-  id: string;
+export interface Business extends BaseType {
   ownerId: string; // User ID of business owner
   ownerName: string;
   ownerPhone: string;
@@ -123,7 +123,6 @@ export interface Business {
   terminatedAt?: Timestamp | null;
   terminatedBy?: string | null; // Admin user ID or business owner user ID
   terminationReason?: string | null;
-  deletedAt?: Timestamp | null; // Soft delete timestamp
 
   // Analytics
   analytics: BusinessAnalytics;
@@ -137,11 +136,6 @@ export interface Business {
   //visits
   inquiries: InquiryType[];
   views: ViewType[];
-
-  // Metadata
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-  isActive: boolean;
 }
 
 /**

@@ -89,7 +89,6 @@ export const createService = async (
 
                   priceRange: data.priceRange,
 
-                  isAvailable: true,
                   active: true,
                   isEnabled: true,
 
@@ -196,22 +195,10 @@ export const updateService = async (
             const newBusinessId = data.businessId || service.businessId;
             const businessHasChanged = newBusinessId !== service.businessId;
 
-            // Define the "active" state based on all 3 flags
-            const wasActive =
-                  service.isAvailable && service.active && service.isEnabled;
-
-            // Use new data value if present, otherwise fall back to existing service value
-            const newIsAvailable =
-                  data.isAvailable !== undefined
-                        ? data.isAvailable
-                        : service.isAvailable;
-            const newIsEnabled =
-                  data.isEnabled !== undefined
-                        ? data.isEnabled
-                        : service.isEnabled;
-            const newActive = service.active; // 'active' is not in the form, assume it's true unless soft-deleted
-
-            const isActive = newIsAvailable && newActive && newIsEnabled;
+            // Track marketplace visibility: service shown if active (not deleted) AND enabled
+            const wasActiveInMarketplace = service.active && service.isEnabled;
+            const newIsEnabled = data.isEnabled !== undefined ? data.isEnabled : service.isEnabled;
+            const isActiveInMarketplace = service.active && newIsEnabled;
 
             // 2. Handle Business Analytics
             if (businessHasChanged) {
@@ -225,7 +212,7 @@ export const updateService = async (
                   batch.update(oldBusinessRef, {
                         "analytics.totalServices": increment(-1),
                         "analytics.activeServices": increment(
-                              wasActive ? -1 : 0
+                              wasActiveInMarketplace ? -1 : 0
                         ),
                         "analytics.lastUpdated": serverTimestamp(),
                         updatedAt: serverTimestamp(),
@@ -239,12 +226,12 @@ export const updateService = async (
                   );
                   batch.update(newBusinessRef, {
                         "analytics.totalServices": increment(1),
-                        "analytics.activeServices": increment(isActive ? 1 : 0),
+                        "analytics.activeServices": increment(isActiveInMarketplace ? 1 : 0),
                         "analytics.lastUpdated": serverTimestamp(),
                         updatedAt: serverTimestamp(),
                   });
-            } else if (wasActive !== isActive) {
-                  // Business has NOT changed, but active status has
+            } else if (wasActiveInMarketplace !== isActiveInMarketplace) {
+                  // Business has NOT changed, but marketplace visibility has changed
                   const businessRef = doc(
                         db,
                         BUSINESSES_COLLECTION,
@@ -252,7 +239,7 @@ export const updateService = async (
                   );
                   batch.update(businessRef, {
                         "analytics.activeServices": increment(
-                              isActive ? 1 : -1
+                              isActiveInMarketplace ? 1 : -1
                         ),
                         "analytics.lastUpdated": serverTimestamp(),
                         updatedAt: serverTimestamp(),
@@ -313,10 +300,8 @@ export const deleteService = async (
                   // Do not decrement totalServices on soft delete
                   // 'analytics.totalServices': increment(-1),
 
-                  // DecrementactiveServices only if it wasactiveand available
-                  "analytics.activeServices": increment(
-                        service.isAvailable && service.active ? -1 : 0
-                  ),
+                  // Decrement activeServices only if it was active in marketplace
+                  "analytics.activeServices": increment(service.active && service.isEnabled ? -1 : 0),
                   "analytics.lastUpdated": serverTimestamp(),
                   updatedAt: serverTimestamp(),
             });
@@ -329,7 +314,7 @@ export const deleteService = async (
 };
 
 /**
- * Toggle service enabled/disabled status for business owners
+ * Toggle service marketplace visibility for business owners
  */
 export const toggleServiceStatus = async (
       serviceId: string,
@@ -354,7 +339,7 @@ export const toggleServiceStatus = async (
             // Use a batch write
             const batch = writeBatch(db);
 
-            // Update service status
+            // Update service isEnabled status
             batch.update(serviceRef, {
                   isEnabled,
                   updatedAt: serverTimestamp(),
@@ -363,12 +348,12 @@ export const toggleServiceStatus = async (
             // Update business analytics
             const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
 
-            // If changing from enabled to disabled, decrement activeServices
             // If changing from disabled to enabled, increment activeServices
+            // If changing from enabled to disabled, decrement activeServices
             const analyticsChange = isEnabled ? 1 : -1;
 
-            // Only update analytics if the service is available and active
-            if (service.isAvailable && service.active) {
+            // Only update analytics if service is not soft-deleted AND status changed
+            if (service.active && service.isEnabled !== isEnabled) {
                   batch.update(businessRef, {
                         "analytics.activeServices": increment(analyticsChange),
                         "analytics.lastUpdated": serverTimestamp(),
@@ -496,9 +481,8 @@ export const getAllServices = async (
       try {
             const q = query(
                   collection(db, SERVICES_COLLECTION),
-                  orderBy("createdAt", "desc"),
-                  where("isAvailable", "==", true),
                   where("active", "==", true), // Filter out soft-deleted
+                  orderBy("createdAt", "desc"),
                   limit(limitCount)
             );
             const snapshot = await getDocs(q);
@@ -757,12 +741,8 @@ export const getServicesAnalytics = async (): Promise<{
 
             const services = snapshot.docs.map((doc) => doc.data() as Service);
             const totalServices = services.filter((p) => p.active).length;
-            const activeServices = services.filter(
-                  (p) => p.active && p.isEnabled
-            ).length;
-            const inactiveServices = services.filter(
-                  (p) => p.active && !p.isEnabled
-            ).length;
+            const activeServices = services.filter((p) => p.active && p.isEnabled).length;
+            const inactiveServices = services.filter((p) => p.active && !p.isEnabled).length;
 
             // Calculate total inquiries
             const totalInquiries = services

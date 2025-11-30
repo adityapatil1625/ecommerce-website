@@ -578,7 +578,7 @@ const CreateServiceForm: React.FC<CreateServiceFormProps> = ({ onSuccess }) => {
                                                                                           category
                                                                                     )
                                                                               }
-                                                                              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border-2 ${
+                                                                              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
                                                                                     isSelected
                                                                                           ? "bg-blue-600 text-white border-blue-600"
                                                                                           : "bg-white text-gray-700 border-gray-300 hover:border-blue-400 hover:bg-blue-50"
@@ -591,7 +591,7 @@ const CreateServiceForm: React.FC<CreateServiceFormProps> = ({ onSuccess }) => {
                                                                                           </span>
                                                                                     )}
                                                                                     {!isSelected && (
-                                                                                          <span className="w-4 h-4 rounded-full border-2 border-gray-400"></span>
+                                                                                          <span className="w-4 h-4 rounded-full border border-gray-400"></span>
                                                                                     )}
                                                                                     {getBusinessCategoryLabel(
                                                                                           category

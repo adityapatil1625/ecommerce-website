@@ -141,7 +141,8 @@ export const createBusinessRegistration = async (
 
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
-      isActive: true,
+      active: true,
+      deletedAt: null,
 
       ...(data.gstNumber ? { gstNumber: data.gstNumber } : {}),
       ...(gstDocument ? { gstDocument } : {}),
@@ -196,7 +197,7 @@ export const getBusinessByOwnerId = async (
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
       where("ownerId", "==", userId),
-      where("isActive", "==", true)
+      where("active", "==", true)
     );
     const snapshot = await getDocs(q);
 
@@ -223,7 +224,7 @@ export const getBusinessesByOwnerId = async (
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
       where("ownerId", "==", userId),
-      where("isActive", "==", true) // Only return active businesses
+      where("active", "==", true) // Only return active businesses
     );
     const snapshot = await getDocs(q);
 
@@ -250,13 +251,13 @@ export const getPendingBusinesses = async (): Promise<Business[]> => {
       query(
         collection(db, BUSINESSES_COLLECTION),
         where("status", "==", BusinessStatus.REQUESTED),
-        where("isActive", "==", true),
+        where("active", "==", true),
         orderBy("createdAt", "desc")
       ),
       query(
         collection(db, BUSINESSES_COLLECTION),
         where("status", "==", BusinessStatus.VERIFICATION),
-        where("isActive", "==", true),
+        where("active", "==", true),
         orderBy("createdAt", "desc")
       ),
     ];
@@ -293,7 +294,7 @@ export const getPendingBusinesses = async (): Promise<Business[]> => {
         if (
           (data.status === BusinessStatus.REQUESTED ||
           data.status === BusinessStatus.VERIFICATION) &&
-          data.isActive === true
+          data.active === true
         ) {
           businesses.push({
             id: doc.id,
@@ -325,7 +326,7 @@ export const getVerifiedBusinesses = async (): Promise<Business[]> => {
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
       where("status", "==", BusinessStatus.APPROVED),
-      where("isActive", "==", true),
+      where("active", "==", true),
       orderBy("businessName")
     );
 
@@ -353,7 +354,7 @@ export const getVerifiedBusinesses = async (): Promise<Business[]> => {
 
         if (
           data.status === BusinessStatus.APPROVED &&
-          data.isActive === true
+          data.active === true
         ) {
           businesses.push({
             id: doc.id,
@@ -384,7 +385,7 @@ export const getBusinessesByCategory = async (
       collection(db, BUSINESSES_COLLECTION),
       where("status", "==", BusinessStatus.APPROVED),
       where("approvedCategories", "array-contains", category),
-      where("isActive", "==", true),
+      where("active", "==", true),
       orderBy("businessName")
     );
 
@@ -465,7 +466,7 @@ export const verifyBusiness = async (
       pendingCategories: updatedPendingCategories,
       verifiedAt: Timestamp.now(),
       verifiedBy: adminId,
-      isActive: true,
+      active: true,
       updatedAt: Timestamp.now(),
     });
 
@@ -496,7 +497,7 @@ export const verifyBusiness = async (
 
 /**
  * Reject business (Admin only)
- * Sets isActive to false and prevents restoration
+ * Sets active to false and prevents restoration
  */
 export const rejectBusiness = async (
   businessId: string,
@@ -515,7 +516,7 @@ export const rejectBusiness = async (
       status: BusinessStatus.REJECTED,
       rejectedReason: reason,
       verifiedBy: adminId,
-      isActive: false,
+      active: false,
       updatedAt: Timestamp.now(),
     });
 
@@ -644,7 +645,7 @@ export const getRejectedBusinesses = async (): Promise<Business[]> => {
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
       where("status", "==", BusinessStatus.REJECTED),
-      where("isActive", "==", true),
+      where("active", "==", true),
       orderBy("updatedAt", "desc")
     );
 
@@ -674,7 +675,7 @@ export const getRejectedBusinesses = async (): Promise<Business[]> => {
       allDocs.forEach((doc) => {
         const data = doc.data();
 
-        if (data.status === BusinessStatus.REJECTED && data.isActive === true) {
+        if (data.status === BusinessStatus.REJECTED && data.active === true) {
           businesses.push({
             id: doc.id,
             ...data,
@@ -726,7 +727,7 @@ export const terminateBusinessByAdmin = async (
     // 1. Update business status to TERMINATED
     batch.update(businessRef, {
       status: BusinessStatus.TERMINATED,
-      isActive: false,
+      active: false,
       terminatedAt: now,
       terminatedBy: adminId,
       terminationReason: reason,
@@ -765,7 +766,7 @@ export const terminateBusinessByAdmin = async (
     // 4. Check if user has any other active approved businesses
     const businessesRef = collection(db, BUSINESSES_COLLECTION);
     const querySnapshot = await getDocs(
-      query(businessesRef, where("ownerId", "==", business.ownerId), where("isActive", "==", true), where("status", "==", BusinessStatus.APPROVED))
+      query(businessesRef, where("ownerId", "==", business.ownerId), where("active", "==", true), where("status", "==", BusinessStatus.APPROVED))
     );
 
     // If no other active businesses, remove BUSINESS_OWNER role
@@ -785,7 +786,7 @@ export const terminateBusinessByAdmin = async (
 
 /**
  * Delete a rejected business (Admin action)
- * Keeps REJECTED status but sets isActive = false (soft delete)
+ * Keeps REJECTED status but sets active = false (soft delete)
  * This hides the business from admin views while preserving the data
  */
 export const deleteRejectedBusiness = async (
@@ -806,11 +807,11 @@ export const deleteRejectedBusiness = async (
 
     const now = Timestamp.now();
 
-    // Soft delete: Keep REJECTED status, set isActive = false
+    // Soft delete: Keep REJECTED status, set active = false
     const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
     await updateDoc(businessRef, {
       // status remains REJECTED - do not change
-      isActive: false,
+      active: false,
       deletedAt: now,
       terminatedBy: adminId, // Track who deleted it
       updatedAt: serverTimestamp(),

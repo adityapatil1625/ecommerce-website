@@ -13,9 +13,7 @@ export interface Service extends BaseType {
 
       priceRange: PriceRange;
 
-      isAvailable: boolean;
-      isEnabled: boolean;
-      active: boolean;
+      isEnabled: boolean; // Marketplace visibility toggle
 
       inquiries: InquiryType[];
       views: ViewType[];
@@ -46,7 +44,6 @@ export interface UpdateServiceData
             | "description"
             | "categories"
             | "priceRange"
-            | "isAvailable"
             | "isEnabled"
       > {
       specification?: specificationType[];

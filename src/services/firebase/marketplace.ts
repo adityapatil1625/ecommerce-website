@@ -37,7 +37,6 @@ export interface MarketplaceItem {
   createdAt: Timestamp;
   inquiryCount?: number;
   views?: number;
-  isAvailable?: boolean;
   rating?: number;
   ratingCount?: number;
   // Original data for detail view
@@ -129,7 +128,7 @@ export const getUnifiedMarketplaceItems = async (options?: {
           const product = { id: docSnap.id, ...docSnap.data() } as Product;
 
           // Filter in memory (graceful degradation when indexes not available)
-          if (!product.isEnabled || !product.isAvailable) return;
+          if (!product.isEnabled) return;
 
           // Get business info from map (already fetched)
           const business = businessMap.get(product.businessId);
@@ -150,7 +149,6 @@ export const getUnifiedMarketplaceItems = async (options?: {
             businessId: product.businessId,
             createdAt: product.createdAt,
             inquiryCount: product.inquiries?.length || 0,
-            isAvailable: product.isAvailable,
             rating: product.customerRating?.average || 0,
             ratingCount: product.customerRating?.ratings?.length || 0,
             originalData: product,
@@ -181,7 +179,7 @@ export const getUnifiedMarketplaceItems = async (options?: {
           const service = { id: docSnap.id, ...docSnap.data() } as any;
 
           // Filter in memory (graceful degradation when indexes not available)
-          if (!service.isEnabled || !service.isAvailable) return;
+          if (!service.isEnabled) return;
 
           // Get business info from map (already fetched)
           const business = businessMap.get(service.businessId);
@@ -202,7 +200,6 @@ export const getUnifiedMarketplaceItems = async (options?: {
             businessId: service.businessId,
             createdAt: service.createdAt,
             inquiryCount: service.inquiryCount || 0,
-            isAvailable: service.isAvailable,
             rating: service.rating || 0,
             ratingCount: service.ratingCount || 0,
             originalData: service,
@@ -219,7 +216,7 @@ export const getUnifiedMarketplaceItems = async (options?: {
         // Use single where clause to avoid index requirement - filter in memory
         const businessesQuery = query(
           collection(db, BUSINESSES_COLLECTION),
-          where('isActive', '==', true)
+          where('active', '==', true)
         );
         const businessesSnapshot = await getDocs(businessesQuery);
 
@@ -227,7 +224,7 @@ export const getUnifiedMarketplaceItems = async (options?: {
           const business = { id: docSnap.id, ...docSnap.data() } as Business;
 
           // Filter in memory - only show approved and active businesses
-          if (business.status !== BusinessStatus.APPROVED || !business.isActive) return;
+          if (business.status !== BusinessStatus.APPROVED || !business.active) return;
 
           // Use approvedCategories if available
           const businessCategories = business.approvedCategories || [];
@@ -253,7 +250,6 @@ export const getUnifiedMarketplaceItems = async (options?: {
             tags: [],
             location: fullAddress,
             createdAt: business.createdAt,
-            isAvailable: business.isActive,
             originalData: business,
           });
         });
@@ -405,7 +401,7 @@ export const getAllAvailableCategories = async (): Promise<string[]> => {
       getDocs(
         query(
           collection(db, BUSINESSES_COLLECTION),
-          where('isActive', '==', true),
+          where('active', '==', true),
           limit(500)
         )
       ),
@@ -414,7 +410,7 @@ export const getAllAvailableCategories = async (): Promise<string[]> => {
     // Extract categories from products (filter in memory)
     productsSnapshot.docs.forEach((doc) => {
       const data = doc.data();
-      if (data.isEnabled && data.isAvailable) {
+      if (data.isEnabled) {
         const categories = data.categories || [];
         categories.forEach((cat: string) => categoriesSet.add(cat));
       }
@@ -423,7 +419,7 @@ export const getAllAvailableCategories = async (): Promise<string[]> => {
     // Extract categories from services (filter in memory)
     servicesSnapshot.docs.forEach((doc) => {
       const data = doc.data();
-      if (data.isEnabled && data.isAvailable) {
+      if (data.isEnabled) {
         const categories = data.categories || [];
         categories.forEach((cat: string) => categoriesSet.add(cat));
       }
@@ -432,7 +428,7 @@ export const getAllAvailableCategories = async (): Promise<string[]> => {
     // Extract categories from businesses (filter in memory)
     businessesSnapshot.docs.forEach((doc) => {
       const data = doc.data();
-      if (data.status === BusinessStatus.APPROVED && data.isActive) {
+      if (data.status === BusinessStatus.APPROVED && data.active) {
         const categories = data.approvedCategories || [];
         categories.forEach((cat: string) => categoriesSet.add(cat));
       }

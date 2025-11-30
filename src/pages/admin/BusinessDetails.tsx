@@ -833,7 +833,7 @@ const BusinessDetails = () => {
                       <button
                         key={catRequest.id}
                         onClick={() => handleCategoryToggle(catRequest.category)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium border-2 transition-all ${
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                           selectedCategories.includes(catRequest.category)
                             ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
                             : 'bg-blue-50 text-blue-700 border-blue-200 hover:border-blue-400 hover:bg-blue-100'
@@ -854,7 +854,7 @@ const BusinessDetails = () => {
                     {business.pendingCategories.map((catRequest) => (
                       <span
                         key={catRequest.id}
-                        className="px-3 py-1.5 bg-gray-50 text-gray-700 border-2 border-gray-200 rounded-full text-xs font-medium"
+                        className="px-3 py-1.5 bg-gray-50 text-gray-700 border border-gray-200 rounded-full text-xs font-medium"
                       >
                         {getBusinessCategoryLabel(catRequest.category)}
                       </span>
@@ -874,7 +874,7 @@ const BusinessDetails = () => {
                     {business.approvedCategories.map((cat) => (
                       <span
                         key={cat}
-                        className="px-3 py-1.5 bg-emerald-50 text-emerald-700 border-2 border-emerald-200 rounded-full text-xs font-medium"
+                        className="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-medium"
                       >
                         {getBusinessCategoryLabel(cat)}
                       </span>
@@ -894,7 +894,7 @@ const BusinessDetails = () => {
                     {business.pendingCategories.map((catRequest) => (
                       <span
                         key={catRequest.id}
-                        className="px-3 py-1.5 bg-amber-50 text-amber-700 border-2 border-amber-200 rounded-full text-xs font-medium"
+                        className="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-xs font-medium"
                       >
                         {getBusinessCategoryLabel(catRequest.category)}
                       </span>

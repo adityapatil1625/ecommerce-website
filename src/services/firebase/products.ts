@@ -85,7 +85,6 @@ export const createProduct = async (
 
       priceRange: data.priceRange,
 
-      isAvailable: true,
       active: true,
       isEnabled: true,
 
@@ -190,18 +189,10 @@ export const updateProduct = async (
     const newBusinessId = data.businessId || product.businessId;
     const businessHasChanged = newBusinessId !== product.businessId;
 
-    // Define the "active" state based on all 3 flags
-    const wasActive =
-      product.isAvailable && product.active && product.isEnabled;
-
-    // Use new data value if present, otherwise fall back to existing product value
-    const newIsAvailable =
-      data.isAvailable !== undefined ? data.isAvailable : product.isAvailable;
-    const newIsEnabled =
-      data.isEnabled !== undefined ? data.isEnabled : product.isEnabled;
-    const newActive = product.active; // 'active' is not in the form, assume it's true unless soft-deleted
-
-    const isActive = newIsAvailable && newActive && newIsEnabled;
+    // Track marketplace visibility: product shown if active (not deleted) AND enabled
+    const wasActiveInMarketplace = product.active && product.isEnabled;
+    const newIsEnabled = data.isEnabled !== undefined ? data.isEnabled : product.isEnabled;
+    const isActiveInMarketplace = product.active && newIsEnabled;
 
     // 2. Handle Business Analytics
     if (businessHasChanged) {
@@ -210,7 +201,7 @@ export const updateProduct = async (
       const oldBusinessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
       batch.update(oldBusinessRef, {
         "analytics.totalProducts": increment(-1),
-        "analytics.activeProducts": increment(wasActive ? -1 : 0),
+        "analytics.activeProducts": increment(wasActiveInMarketplace ? -1 : 0),
         "analytics.lastUpdated": serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -219,15 +210,15 @@ export const updateProduct = async (
       const newBusinessRef = doc(db, BUSINESSES_COLLECTION, newBusinessId);
       batch.update(newBusinessRef, {
         "analytics.totalProducts": increment(1),
-        "analytics.activeProducts": increment(isActive ? 1 : 0),
+        "analytics.activeProducts": increment(isActiveInMarketplace ? 1 : 0),
         "analytics.lastUpdated": serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-    } else if (wasActive !== isActive) {
-      // Business has NOT changed, but active status has
+    } else if (wasActiveInMarketplace !== isActiveInMarketplace) {
+      // Business has NOT changed, but marketplace visibility has changed
       const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
       batch.update(businessRef, {
-        "analytics.activeProducts": increment(isActive ? 1 : -1),
+        "analytics.activeProducts": increment(isActiveInMarketplace ? 1 : -1),
         "analytics.lastUpdated": serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -281,10 +272,8 @@ export const deleteProduct = async (
       // Do not decrement totalProducts on soft delete
       // 'analytics.totalProducts': increment(-1),
 
-      // DecrementactiveProducts only if it wasactiveand available
-      "analytics.activeProducts": increment(
-        product.isAvailable && product.active ? -1 : 0
-      ),
+      // Decrement activeProducts only if it was active in marketplace
+      "analytics.activeProducts": increment(product.active && product.isEnabled ? -1 : 0),
       "analytics.lastUpdated": serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -297,7 +286,7 @@ export const deleteProduct = async (
 };
 
 /**
- * Toggle product enabled/disabled status for business owners
+ * Toggle product marketplace visibility for business owners
  */
 export const toggleProductStatus = async (
   productId: string,
@@ -322,7 +311,7 @@ export const toggleProductStatus = async (
     // Use a batch write
     const batch = writeBatch(db);
 
-    // Update product status
+    // Update product isEnabled status
     batch.update(productRef, {
       isEnabled,
       updatedAt: serverTimestamp(),
@@ -331,12 +320,12 @@ export const toggleProductStatus = async (
     // Update business analytics
     const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
 
-    // If changing from enabled to disabled, decrement activeProducts
     // If changing from disabled to enabled, increment activeProducts
+    // If changing from enabled to disabled, decrement activeProducts
     const analyticsChange = isEnabled ? 1 : -1;
 
-    // Only update analytics if the product is available and active
-    if (product.isAvailable && product.active) {
+    // Only update analytics if product is not soft-deleted AND status changed
+    if (product.active && product.isEnabled !== isEnabled) {
       batch.update(businessRef, {
         "analytics.activeProducts": increment(analyticsChange),
         "analytics.lastUpdated": serverTimestamp(),
@@ -464,9 +453,8 @@ export const getAllProducts = async (
   try {
     const q = query(
       collection(db, PRODUCTS_COLLECTION),
-      orderBy("createdAt", "desc"),
-      where("isAvailable", "==", true),
       where("active", "==", true), // Filter out soft-deleted
+      orderBy("createdAt", "desc"),
       limit(limitCount)
     );
     const snapshot = await getDocs(q);
@@ -480,7 +468,7 @@ export const getAllProducts = async (
 };
 
 /**
- * Get all enabled and active products for public marketplace
+ * Get all active and enabled products for public marketplace
  */
 export const getMarketplaceProducts = async (): Promise<Product[]> => {
   try {
@@ -488,7 +476,6 @@ export const getMarketplaceProducts = async (): Promise<Product[]> => {
       collection(db, PRODUCTS_COLLECTION),
       where("active", "==", true),
       where("isEnabled", "==", true),
-      where("isAvailable", "==", true),
       orderBy("createdAt", "desc")
     );
     const snapshot = await getDocs(q);
@@ -747,12 +734,8 @@ export const getProductsAnalytics = async (): Promise<{
 
     const products = snapshot.docs.map((doc) => doc.data() as Product);
     const totalProducts = products.filter((p) => p.active).length;
-    const activeProducts = products.filter(
-      (p) => p.active && p.isEnabled
-    ).length;
-    const inactiveProducts = products.filter(
-      (p) => p.active && !p.isEnabled
-    ).length;
+    const activeProducts = products.filter((p) => p.active && p.isEnabled).length;
+    const inactiveProducts = products.filter((p) => p.active && !p.isEnabled).length;
 
     // Calculate total inquiries
     const totalInquiries = products
@@ -973,7 +956,7 @@ export const adminDeleteProduct = async (productId: string): Promise<void> => {
     // Update business analytics
     const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
     batch.update(businessRef, {
-      "analytics.activeProducts": increment(product.isEnabled ? -1 : 0),
+      "analytics.activeProducts": increment(product.active && product.isEnabled ? -1 : 0),
       "analytics.lastUpdated": serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -986,7 +969,7 @@ export const adminDeleteProduct = async (productId: string): Promise<void> => {
 };
 
 /**
- * Admin toggle product enabled status
+ * Admin toggle product marketplace visibility
  */
 export const adminToggleProductStatus = async (
   productId: string,
@@ -1014,15 +997,18 @@ export const adminToggleProductStatus = async (
     // Update business analytics
     const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
 
-    // If changing from enabled to disabled, decrement activeProducts
     // If changing from disabled to enabled, increment activeProducts
+    // If changing from enabled to disabled, decrement activeProducts
     const analyticsChange = isEnabled ? 1 : -1;
 
-    batch.update(businessRef, {
-      "analytics.activeProducts": increment(analyticsChange),
-      "analytics.lastUpdated": serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    // Only update analytics if product is not soft-deleted AND status changed
+    if (product.active && product.isEnabled !== isEnabled) {
+      batch.update(businessRef, {
+        "analytics.activeProducts": increment(analyticsChange),
+        "analytics.lastUpdated": serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
 
     await batch.commit();
   } catch (error) {

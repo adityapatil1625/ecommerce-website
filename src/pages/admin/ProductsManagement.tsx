@@ -44,7 +44,7 @@ const accordionStyles = `
 
 const ProductsManagement = () => {
   const [searchParams] = useSearchParams();
-  const businessIdFromUrl = searchParams.get('business');
+  const businessIdFromUrl = searchParams.get("business");
 
   const [analytics, setAnalytics] = useState({
     totalProducts: 0,
@@ -64,13 +64,17 @@ const ProductsManagement = () => {
   });
   const [loading, setLoading] = useState(true);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState<{ [key: string]: number }>({});
+  const [currentImageIndex, setCurrentImageIndex] = useState<{
+    [key: string]: number;
+  }>({});
   const [businesses, setBusinesses] = useState<Business[]>([]);
 
   // Filters and search
   const [searchTerm, setSearchTerm] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [selectedBusiness, setSelectedBusiness] = useState<string>(businessIdFromUrl || "");
+  const [selectedBusiness, setSelectedBusiness] = useState<string>(
+    businessIdFromUrl || ""
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedStatus, setSelectedStatus] = useState<boolean | undefined>(
     undefined
@@ -81,7 +85,7 @@ const ProductsManagement = () => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [menuPosition, setMenuPosition] = useState<'top' | 'bottom'>('bottom');
+  const [menuPosition, setMenuPosition] = useState<"top" | "bottom">("bottom");
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -116,7 +120,10 @@ const ProductsManagement = () => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       // Only close if clicking outside menu buttons and menu containers
-      if (!target.closest('.action-menu') && !target.closest('.action-menu-button')) {
+      if (
+        !target.closest(".action-menu") &&
+        !target.closest(".action-menu-button")
+      ) {
         setOpenMenu(null);
       }
     };
@@ -237,7 +244,10 @@ const ProductsManagement = () => {
     }
   };
 
-  const handleMenuToggle = (productId: string, event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleMenuToggle = (
+    productId: string,
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
     if (openMenu === productId) {
       setOpenMenu(null);
       return;
@@ -252,9 +262,9 @@ const ProductsManagement = () => {
 
     // Open upward if more space above, otherwise open downward
     if (spaceAbove > spaceBelow && spaceAbove >= menuHeight) {
-      setMenuPosition('top');
+      setMenuPosition("top");
     } else {
-      setMenuPosition('bottom');
+      setMenuPosition("bottom");
     }
 
     setOpenMenu(productId);
@@ -511,7 +521,9 @@ const ProductsManagement = () => {
                       {/* Main Row */}
                       <tr
                         key={product.id}
-                        className={`hover:bg-gray-50 transition-colors ${!product.isEnabled ? 'bg-gray-100' : ''}`}
+                        className={`hover:bg-gray-50 transition-colors ${
+                          !product.isEnabled ? "bg-gray-100" : ""
+                        }`}
                       >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
@@ -573,9 +585,13 @@ const ProductsManagement = () => {
                               )}
                             </button>
                             {openMenu === product.id && (
-                              <div className={`action-menu absolute right-0 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-[999] ${
-                                menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
-                              }`}>
+                              <div
+                                className={`action-menu absolute right-0 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-[999] ${
+                                  menuPosition === "top"
+                                    ? "bottom-full mb-1"
+                                    : "top-full mt-1"
+                                }`}
+                              >
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -655,7 +671,12 @@ const ProductsManagement = () => {
                                       product.images.length > 0 ? (
                                         <div className="relative group">
                                           <img
-                                            src={product.images[currentImageIndex[product.id] || 0]}
+                                            src={
+                                              product.images[
+                                                currentImageIndex[product.id] ||
+                                                  0
+                                              ]
+                                            }
                                             alt={product.name}
                                             className="w-full h-52 object-cover rounded-lg shadow-md"
                                           />
@@ -666,9 +687,21 @@ const ProductsManagement = () => {
                                               {/* Previous Button */}
                                               <button
                                                 onClick={() => {
-                                                  const currentIndex = currentImageIndex[product.id] || 0;
-                                                  const newIndex = currentIndex === 0 ? product.images.length - 1 : currentIndex - 1;
-                                                  setCurrentImageIndex(prev => ({...prev, [product.id]: newIndex}));
+                                                  const currentIndex =
+                                                    currentImageIndex[
+                                                      product.id
+                                                    ] || 0;
+                                                  const newIndex =
+                                                    currentIndex === 0
+                                                      ? product.images.length -
+                                                        1
+                                                      : currentIndex - 1;
+                                                  setCurrentImageIndex(
+                                                    (prev) => ({
+                                                      ...prev,
+                                                      [product.id]: newIndex,
+                                                    })
+                                                  );
                                                 }}
                                                 className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                                               >
@@ -678,9 +711,21 @@ const ProductsManagement = () => {
                                               {/* Next Button */}
                                               <button
                                                 onClick={() => {
-                                                  const currentIndex = currentImageIndex[product.id] || 0;
-                                                  const newIndex = currentIndex === product.images.length - 1 ? 0 : currentIndex + 1;
-                                                  setCurrentImageIndex(prev => ({...prev, [product.id]: newIndex}));
+                                                  const currentIndex =
+                                                    currentImageIndex[
+                                                      product.id
+                                                    ] || 0;
+                                                  const newIndex =
+                                                    currentIndex ===
+                                                    product.images.length - 1
+                                                      ? 0
+                                                      : currentIndex + 1;
+                                                  setCurrentImageIndex(
+                                                    (prev) => ({
+                                                      ...prev,
+                                                      [product.id]: newIndex,
+                                                    })
+                                                  );
                                                 }}
                                                 className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                                               >
@@ -689,20 +734,31 @@ const ProductsManagement = () => {
 
                                               {/* Dots Indicator */}
                                               <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-                                                {product.images.map((_, idx) => (
-                                                  <button
-                                                    key={idx}
-                                                    onClick={() => {
-                                                      setCurrentImageIndex(prev => ({...prev, [product.id]: idx}));
-                                                    }}
-                                                    className={`rounded-full transition-all ${
-                                                      (currentImageIndex[product.id] || 0) === idx
-                                                        ? 'w-6 h-2 bg-white'
-                                                        : 'w-2 h-2 bg-white/60 hover:bg-white/80'
-                                                    }`}
-                                                    aria-label={`Go to image ${idx + 1}`}
-                                                  />
-                                                ))}
+                                                {product.images.map(
+                                                  (_, idx) => (
+                                                    <button
+                                                      key={idx}
+                                                      onClick={() => {
+                                                        setCurrentImageIndex(
+                                                          (prev) => ({
+                                                            ...prev,
+                                                            [product.id]: idx,
+                                                          })
+                                                        );
+                                                      }}
+                                                      className={`rounded-full transition-all ${
+                                                        (currentImageIndex[
+                                                          product.id
+                                                        ] || 0) === idx
+                                                          ? "w-6 h-2 bg-white"
+                                                          : "w-2 h-2 bg-white/60 hover:bg-white/80"
+                                                      }`}
+                                                      aria-label={`Go to image ${
+                                                        idx + 1
+                                                      }`}
+                                                    />
+                                                  )
+                                                )}
                                               </div>
                                             </>
                                           )}
@@ -851,11 +907,17 @@ const ProductsManagement = () => {
                                             <div className="grid grid-cols-2 gap-x-6 gap-y-2">
                                               {product.specification.map(
                                                 (spec, idx) => {
-                                                  let displayText = '';
-                                                  if (typeof spec === "string") {
+                                                  let displayText = "";
+                                                  if (
+                                                    typeof spec === "string"
+                                                  ) {
                                                     displayText = spec;
                                                   } else {
-                                                    const capitalizedKey = spec.key.charAt(0).toUpperCase() + spec.key.slice(1);
+                                                    const capitalizedKey =
+                                                      spec.key
+                                                        .charAt(0)
+                                                        .toUpperCase() +
+                                                      spec.key.slice(1);
                                                     displayText = `${capitalizedKey}: ${spec.value}`;
                                                   }
                                                   return (

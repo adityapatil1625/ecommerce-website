@@ -166,9 +166,9 @@ export enum ListingCategory {
  * - TERMINATED: Business closed (only from APPROVED)
  *
  * Deletion Rules:
- * - REJECTED: Delete → stays REJECTED, sets isActive = false
- * - APPROVED: Terminate → changes to TERMINATED, sets isActive = false
- * - Both hidden from UI when isActive = false
+ * - REJECTED: Delete → stays REJECTED, sets active = false
+ * - APPROVED: Terminate → changes to TERMINATED, sets active = false
+ * - Both hidden from UI when active = false
  * - Terminated businesses deactivate products/services and remove owner role if no other businesses
  */
 export enum BusinessStatus {
@@ -725,7 +725,6 @@ export const getPricingTypeLabel = (type: PricingType): string => {
       return 'Per Day';
     default:
       // This helps catch any missing enum values during development
-      const exhaustiveCheck: never = type;
       return type;
   }
 };
