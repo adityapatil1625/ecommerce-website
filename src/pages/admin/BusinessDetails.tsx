@@ -39,6 +39,7 @@ import { getUserById } from '@/services/firebase/users';
 import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory, BusinessStatus } from '@/types/enums';
 import { getBusinessCategoryLabel, getBusinessStatusLabel, getBusinessStatusColor } from '@/types/enums';
+import TerminateBusinessModal from '@/components/admin/TerminateBusinessModal';
 
 const BusinessDetails = () => {
   const { businessId } = useParams<{ businessId: string }>();
@@ -54,6 +55,7 @@ const BusinessDetails = () => {
   const [verifiedByName, setVerifiedByName] = useState<string | null>(null);
   const [allBusinessIds, setAllBusinessIds] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
+  const [showTerminateModal, setShowTerminateModal] = useState(false);
 
   useEffect(() => {
     // Load business IDs from sessionStorage only
@@ -205,25 +207,13 @@ const BusinessDetails = () => {
     }
   };
 
-  const handleTerminate = async () => {
+  const handleTerminate = async (reason: string) => {
     if (!user || !business) return;
 
-    const reason = window.prompt('Please provide a reason for terminating this business:');
-    if (!reason) return;
-
-    if (!window.confirm('Are you sure you want to terminate this business? This will deactivate the business and all its products/services. This action cannot be undone.')) return;
-
-    setActionLoading(true);
-    try {
-      await terminateBusinessByAdmin(business.id, user.uid, reason);
-      toast.success('Business terminated successfully');
-      navigate('/operations/businesses');
-    } catch (error) {
-      console.error('Error terminating business:', error);
-      toast.error('Failed to terminate business');
-    } finally {
-      setActionLoading(false);
-    }
+    await terminateBusinessByAdmin(business.id, user.uid, reason);
+    toast.success('Business terminated successfully');
+    setShowTerminateModal(false);
+    navigate('/operations/businesses');
   };
 
   const handleCategoryToggle = (category: BusinessCategory) => {
@@ -738,7 +728,7 @@ const BusinessDetails = () => {
             <div className="bg-white border border-gray-200 rounded-lg p-5 order-last">
               <h2 className="text-sm font-semibold text-gray-900 mb-4">Actions</h2>
               <button
-                onClick={handleTerminate}
+                onClick={() => setShowTerminateModal(true)}
                 disabled={actionLoading}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-900 text-white text-sm font-medium rounded-lg hover:bg-red-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -950,6 +940,17 @@ const BusinessDetails = () => {
           </div>
         </div>
       </div>
+
+      {/* Terminate Business Modal */}
+      {business && (
+        <TerminateBusinessModal
+          isOpen={showTerminateModal}
+          onClose={() => setShowTerminateModal(false)}
+          onConfirm={handleTerminate}
+          businessName={business.businessName}
+          businessId={business.id}
+        />
+      )}
     </div>
   );
 };

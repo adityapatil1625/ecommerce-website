@@ -17,9 +17,11 @@ import {
       Pause,
       Star,
       Users,
-      Trash2,
+      Phone,
+      Mail,
+      Info,
 } from "lucide-react";
-import { getBusiness, terminateBusiness } from "@services/firebase/business";
+import { getBusiness } from "@services/firebase/business";
 import { Business } from "@/types/business";
 import {
       BusinessStatus,
@@ -30,7 +32,6 @@ import {
 import toast from "react-hot-toast";
 import { Timestamp } from "firebase/firestore";
 import { useBusiness } from "@/contexts/BusinessContext";
-import { TerminateBusinessModal } from "@/components/business/TerminateBusinessModal";
 
 // --- CONSTANT FOR BUSINESS LIMIT ---
 const MAX_BUSINESS_LIMIT = 2; // User cannot have more than 2 businesses
@@ -348,11 +349,10 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
 const ManageBusiness = () => {
       const { user } = useAuth();
       const navigate = useNavigate();
-      const { businesses, selectedBusinessId, loading: loadingBusinesses, refreshBusinesses } = useBusiness();
+      const { businesses, selectedBusinessId, loading: loadingBusinesses } = useBusiness();
       const [currentBusiness, setCurrentBusiness] = useState<Business | null>(null);
       const [loading, setLoading] = useState(true);
       const [limitReached, setLimitReached] = useState(false);
-      const [showTerminateModal, setShowTerminateModal] = useState(false);
 
       // Fetch the selected business
       useEffect(() => {
@@ -390,22 +390,6 @@ const ManageBusiness = () => {
 
             fetchSelectedBusiness();
       }, [user, selectedBusinessId, businesses, loadingBusinesses]);
-
-      // Handle business termination
-      const handleTerminateBusiness = async (reason: string) => {
-            if (!user || !currentBusiness) return;
-
-            try {
-                  await terminateBusiness(currentBusiness.id, user.uid, reason);
-                  toast.success("Business terminated successfully");
-                  await refreshBusinesses();
-                  navigate("/manage-business");
-            } catch (error) {
-                  console.error("Error terminating business:", error);
-                  toast.error(error instanceof Error ? error.message : "Failed to terminate business");
-                  throw error; // Re-throw to keep modal open
-            }
-      };
 
       if (loading || loadingBusinesses) {
             return (
@@ -481,39 +465,40 @@ const ManageBusiness = () => {
                   {/* Business Details */}
                   <BusinessDetails business={currentBusiness} />
 
-                  {/* Danger Zone - Only show for approved businesses */}
-                  {currentBusiness.status === BusinessStatus.APPROVED && (
-                        <div className="bg-white border-2 border-red-200 rounded-lg p-5">
-                              <div className="flex items-start justify-between gap-4">
-                                    <div className="flex-1">
-                                          <h2 className="text-sm font-semibold text-red-900 mb-2">
-                                                Danger Zone
-                                          </h2>
-                                          <p className="text-sm text-gray-600 mb-3">
-                                                Permanently delete your business and all associated products and services.
-                                                This action cannot be undone.
-                                          </p>
+                  {/* Support Contact Section */}
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6 mt-6">
+                        <div className="flex items-start gap-4">
+                              <div className="flex-shrink-0">
+                                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                          <Info className="w-5 h-5 text-blue-600" />
                                     </div>
-                                    <button
-                                          onClick={() => setShowTerminateModal(true)}
-                                          className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
-                                    >
-                                          <Trash2 className="w-4 h-4" />
-                                          Terminate Business
-                                    </button>
+                              </div>
+                              <div className="flex-1">
+                                    <h3 className="text-base font-semibold text-gray-900 mb-2">
+                                          Need Assistance with Your Business?
+                                    </h3>
+                                    <p className="text-sm text-gray-600 mb-4">
+                                          For any business-related queries, account modifications, or support requests, please contact our dedicated support team. We're here to help you succeed.
+                                    </p>
+                                    <div className="flex flex-col sm:flex-row gap-3">
+                                          <a
+                                                href="tel:+918660680888"
+                                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-blue-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+                                          >
+                                                <Phone className="w-4 h-4 text-blue-600" />
+                                                <span>+91 86606 80888</span>
+                                          </a>
+                                          <a
+                                                href="mailto:support@humnabad.com"
+                                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-blue-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+                                          >
+                                                <Mail className="w-4 h-4 text-blue-600" />
+                                                <span>support@humnabad.com</span>
+                                          </a>
+                                    </div>
                               </div>
                         </div>
-                  )}
-
-                  {/* Terminate Business Modal */}
-                  <TerminateBusinessModal
-                        isOpen={showTerminateModal}
-                        onClose={() => setShowTerminateModal(false)}
-                        onConfirm={handleTerminateBusiness}
-                        businessName={currentBusiness.businessName}
-                        productsCount={currentBusiness.analytics.totalProducts || 0}
-                        servicesCount={currentBusiness.analytics.totalServices || 0}
-                  />
+                  </div>
             </div>
       );
 };
