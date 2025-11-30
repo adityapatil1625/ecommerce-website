@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import Header from './Header';
+import Footer from './Footer';
 import { PostComposer } from '@components/feed/PostComposer';
 import { paramToPostType } from '@/types/enums';
 
@@ -48,6 +49,9 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       >
         {children}
       </main>
+
+      {/* Footer */}
+      <Footer />
 
       {/* Post Composer Modal - Only on allowed routes */}
       {allowedPaths.includes(location.pathname) && (

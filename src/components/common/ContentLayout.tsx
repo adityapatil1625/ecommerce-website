@@ -30,14 +30,19 @@ const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => 
     <div className="min-h-screen bg-gray-50">
       {/* Container matching header width */}
       <div className="max-w-[1400px] mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-6 min-h-[calc(100vh-80px)]">
-        {/* Layout: Sidebar + Content */}
-        <div className="flex items-start gap-6">
-          {/* Sticky Side Navigation - Hidden on mobile */}
+        {/* Layout: Three columns with justify-between (Left: SideNav, Center: Content, Right: Empty) */}
+        <div className="flex items-start justify-between gap-6">
+          {/* Left: Sticky Side Navigation - Hidden on mobile */}
           {showSideNav && <SideNav />}
 
-          {/* Main Content Area - Full width on mobile, aligned with search bar on desktop */}
-          <div className="flex-1 w-full md:max-w-[850px] md:ml-28">
+          {/* Center: Main Content Area - Matches header search width (max-w-3xl = 768px) */}
+          <div className="flex-1 w-full md:max-w-3xl">
             {children}
+          </div>
+
+          {/* Right: Empty div for symmetry and future content */}
+          <div className="hidden md:block w-[116px] flex-shrink-0">
+            {/* Reserved for future content (trending topics, suggestions, etc.) */}
           </div>
         </div>
       </div>

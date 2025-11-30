@@ -432,15 +432,17 @@ const Marketplace = () => {
             className={styles.businessCTA}
           >
             <div className={styles.ctaContent}>
-              <div className={styles.ctaIcon}>
-                <Briefcase size={32} />
-              </div>
               <div className={styles.ctaText}>
-                <h3>{t("marketplace.cta.heading1")}</h3>
+                <div className={styles.ctaHeader}>
+                  <div className={styles.ctaIcon}>
+                    <Briefcase size={28} />
+                  </div>
+                  <h3>{t("marketplace.cta.heading1")}</h3>
+                </div>
                 <p>{t("marketplace.cta.description1")}</p>
               </div>
               <Link to="/business/register" className={styles.ctaButton}>
-                <span>{t("marketplace.registerBusiness")}</span>
+                <span>{t("marketplace.getStarted")}</span>
                 <ArrowRight size={20} />
               </Link>
             </div>
@@ -455,11 +457,13 @@ const Marketplace = () => {
             className={styles.businessCTA}
           >
             <div className={styles.ctaContent}>
-              <div className={styles.ctaIcon}>
-                <Briefcase size={32} />
-              </div>
               <div className={styles.ctaText}>
-                <h3>{t("marketplace.cta.heading2")}</h3>
+                <div className={styles.ctaHeader}>
+                  <div className={styles.ctaIcon}>
+                    <Briefcase size={28} />
+                  </div>
+                  <h3>{t("marketplace.cta.heading2")}</h3>
+                </div>
                 <p>{t("marketplace.cta.description2")}</p>
               </div>
               <Link to="/business/register" className={styles.ctaButton}>

@@ -214,7 +214,7 @@ const Profile = () => {
         {/* Cover Banner - Compact */}
         <div className="relative -mx-4 md:-mx-6">
           <div
-            className="h-24 md:h-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden"
+            className="h-32 md:h-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden"
             style={{
               backgroundImage: 'linear-gradient(135deg, #667eea Info%, #764ba2 100%)'
             }}
@@ -224,11 +224,11 @@ const Profile = () => {
           </div>
 
           {/* Profile Container - Compact */}
-          <div className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
+          <div className="max-w-5xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
             <div className="relative">
               {/* Profile Section - Compact */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-start -mt-10 md:-mt-12 pb-3 md:pb-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm rounded-t-2xl shadow-lg relative">
-                <div className="flex flex-row items-center gap-3 md:gap-4 px-3 md:px-4 pt-3 md:pt-4 pb-2 md:pb-3 sm:pb-0 flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-start -mt-10 md:-mt-12 pb-6 md:pb-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm rounded-t-2xl shadow-lg relative">
+                <div className="flex flex-row items-center gap-3 md:gap-4 px-2 md:px-4 pt-4 md:pt-4 pb-4 md:pb-3 sm:pb-0 flex-1">
                   {/* Avatar - Leftmost */}
                   <div className="relative flex-shrink-0">
                     {user.photoURL ? (
@@ -247,7 +247,7 @@ const Profile = () => {
                   {/* Profile Info - Left Aligned */}
                   <div className="text-left min-w-0">
                     {/* Name and Badge */}
-                    <div className="flex flex-row items-center gap-1.5 md:gap-2 mb-1.5 md:mb-2">
+                    <div className="flex flex-row items-center gap-1.5 md:gap-2 mb-2 md:mb-2">
                       <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-900 truncate">
                         {user.name || 'No name set'}
                       </h1>
@@ -275,7 +275,7 @@ const Profile = () => {
 
                 {/* Location - Top Right Absolute */}
                 {user.location && (
-                  <div className="flex items-center gap-1 text-gray-600 absolute right-3 md:right-4 top-3 md:top-4">
+                  <div className="flex items-center gap-1 text-gray-600 absolute right-2 md:right-4 top-2 md:top-4">
                     <svg className="w-3 h-3 md:w-3.5 md:h-3.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                     </svg>
@@ -284,7 +284,7 @@ const Profile = () => {
                 )}
 
                 {/* Action Buttons - Bottom Right Absolute */}
-                <div className="flex items-center gap-2 absolute right-3 md:right-4 bottom-3 md:bottom-4">
+                <div className="flex items-center gap-2 absolute right-2 md:right-4 bottom-3 md:bottom-4">
                   {(user.roles.includes(UserRole.BUSINESS_OWNER)) && userBusinesses.length > 0 && (
                     <button
                       onClick={() => navigate('/manage-business')}
@@ -309,7 +309,7 @@ const Profile = () => {
 
         {/* Warning for incomplete profile */}
         {!profileComplete && (
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+          <div className="max-w-5xl mx-auto px-2 sm:px-6 lg:px-8 mt-6">
             <div className="p-5 bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 rounded-lg shadow-sm">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0">
@@ -333,7 +333,7 @@ const Profile = () => {
         )}
 
         {/* Content */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-6 py-8">
+        <div className="max-w-5xl mx-auto px-0 sm:px-4 lg:px-6 py-8">
           <AnimatePresence mode="wait">
             <motion.div
               key="posts"

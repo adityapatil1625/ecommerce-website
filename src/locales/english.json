@@ -353,7 +353,7 @@
       },
       "businessOwner": {
         "title": "Business Account Required",
-        "description": "Only registered business owners can create marketplace listings. Register your business to start selling.",
+        "description": "Only registered business owners can create marketplace listings. Register your business to showcase your offerings.",
         "buttonText": "Register Business"
       }
     }
@@ -401,11 +401,11 @@
       "subtitle1": "We built this platform to serve the unique needs of",
       "subtitle2": "our local community",
       "subtitle3": "in Humnabad taluk.",
-      "missionTitle": "Our Mission: Strengthening Local Connections",
-      "missionText1": "Humnabad.in is designed to bring people and businesses together in meaningful ways. We provide a platform where you can stay connected with your community, discover local services, and support neighborhood businesses.",
-      "missionText2": "your community",
-      "missionText3": "Whether you're looking for local products, sharing community updates, or promoting your business, Humnabad.in helps you connect with the people who matter most.",
-      "missionText4": "Join us in building a stronger, more connected Humnabad—one post, one business, and one conversation at a time."
+      "missionTitle": "Our Mission: Connecting Humnabad",
+      "missionText1": "We help you find local businesses, share community news, and stay connected with people in your village and nearby areas.",
+      "missionText2": "everything local",
+      "missionText3": "From finding a local shop to sharing important updates with neighbors ",
+      "missionText4": "it's all here in one place."
     },
     "features": {
       "title": "Platform Features",
@@ -418,25 +418,22 @@
         "description": "Your information and communications are protected with modern security standards to keep your data safe."
       },
       "communityFeed": {
-        "title": "Community Feed",
-        "description": "Stay updated with local news, events, and announcements from across Humnabad's 87 villages and communities."
+        "title": "Community Feed & Events",
+        "description": "Stay updated with local news, events, festivals, and announcements across 87 villages."
       },
       "marketplace": {
-        "title": "Local Marketplace",
-        "description": "Discover products and services from local businesses, or list your own offerings to reach community members."
+        "title": "Are you a business owner?",
+        "description": "Showcase your products and services to thousands of customers across 87 villages.",
+        "cta": "Get Started"
       },
       "marketing": {
         "title": "Business Promotion",
-        "description": "Local businesses can showcase products, list services, and connect directly with customers across the taluk."
-      },
-      "events": {
-        "title": "Events & Updates",
-        "description": "Never miss important community events, festivals, or local announcements happening in your area."
+        "description": "Showcase your products, list services, and connect with customers across the taluk."
       }
     },
     "cta": {
       "title": "Join Our Community",
-      "subtitle": "Connect with neighbors, support local businesses, and stay informed about what's happening in Humnabad.",
+      "subtitle": "Connect with neighbors, discover local businesses, and stay informed.",
       "joinCommunity": "Explore Community Feed",
       "browseMarketplace": "Browse Marketplace"
     }
@@ -485,10 +482,10 @@
       "alphabetical": "A-Z"
     },
     "cta": {
-      "heading1": "Want to sell your products or services?",
-      "description1": "Register your business and start reaching customers in Humnabad",
-      "heading2": "Sell your products & services to local customers",
-      "description2": "Join hundreds of local businesses in Humnabad. Register for free!"
+      "heading1": "Are you a business owner?",
+      "description1": "Showcase your products & services to thousands of customers across 87 villages. Register your business today!",
+      "heading2": "Are you a business owner?",
+      "description2": "Connect with thousands of customers across 87 villages. Register your business for free!"
     },
     "alerts": {
       "pleaseLogin": "Please login to view contact details",

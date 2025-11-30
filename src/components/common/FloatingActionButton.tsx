@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { Plus, X, FileText, Calendar, Megaphone } from 'lucide-react';
+import { Plus, X, FileText, Calendar, Megaphone, Briefcase } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
+import { useBusiness } from '@contexts/BusinessContext';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationModal from '@components/auth/RegistrationModal';
 import styles from './FloatingActionButton.module.scss';
@@ -13,12 +14,17 @@ const FloatingActionButton = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, loading, user } = useAuth();
+  const { businesses } = useBusiness();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMerging, setIsMerging] = useState(false);
   const [pendingPostType, setPendingPostType] = useState<PostType | null>(null);
   const fabRef = useRef<HTMLDivElement>(null);
 
   const [modalView, setModalView] = useState<"none" | "login" | "register">("none");
+
+  // Check if on marketplace page
+  const isMarketplace = location.pathname.startsWith('/marketplace');
+  const hasBusinesses = businesses.length > 0;
 
   // Show FAB only on specific routes: '/', '/marketplace', '/about', '/create-post', '/profile', and '/post/:id'
   const allowedRoutes = ['/', '/marketplace', '/about', '/create-post', '/profile'];
@@ -50,8 +56,27 @@ const FloatingActionButton = () => {
 
   if (!isAllowedRoute) return null;
 
+  // Handle business navigation on marketplace
+  const handleBusinessClick = () => {
+    if (!isAuthenticated) {
+      setModalView('login');
+      return;
+    }
+
+    if (hasBusinesses) {
+      navigate('/manage-business');
+    } else {
+      navigate('/register-business');
+    }
+  };
+
   const handleMainClick = () => {
-    setIsMenuOpen(!isMenuOpen);
+    // If on marketplace, directly handle business action
+    if (isMarketplace) {
+      handleBusinessClick();
+    } else {
+      setIsMenuOpen(!isMenuOpen);
+    }
   };
 
   const handleMenuItemClick = (postType: PostType) => {
@@ -119,11 +144,30 @@ const FloatingActionButton = () => {
     item.type !== PostType.ANNOUNCEMENT || isOfficial
   );
 
+  // Determine FAB icon and label based on context
+  const getFabContent = () => {
+    if (isMarketplace) {
+      return {
+        icon: Briefcase,
+        label: hasBusinesses ? 'Manage Business' : 'Create Business',
+        ariaLabel: hasBusinesses ? 'Manage Business' : 'Create Business'
+      };
+    }
+    return {
+      icon: isMenuOpen ? X : Plus,
+      label: t('nav.createPost'),
+      ariaLabel: t('nav.createPost')
+    };
+  };
+
+  const fabContent = getFabContent();
+  const FabIcon = fabContent.icon;
+
   return (
     <>
       <div ref={fabRef}>
-        {/* Menu Items */}
-        {isMenuOpen && (
+        {/* Menu Items - Only show on non-marketplace pages */}
+        {!isMarketplace && isMenuOpen && (
           <div className="fixed bottom-[94px] right-6 flex flex-col gap-3 z-[999] md:bottom-[94px] md:right-8 max-md:bottom-[138px] max-md:right-5">
             {menuItems.map((item, index) => {
               const Icon = item.icon;
@@ -154,17 +198,13 @@ const FloatingActionButton = () => {
 
         {/* Main FAB */}
         <button
-          className={`fixed bottom-6 right-6 w-[60px] h-[60px] rounded-full bg-gradient-to-br from-blue-900 to-blue-800 text-white border-0 cursor-pointer flex items-center justify-center shadow-lg z-[999] transition-all duration-300 hover:scale-110 active:scale-95 max-md:w-[52px] max-md:h-[52px] max-md:bottom-[76px] max-md:right-4 ${isMenuOpen ? 'rotate-180' : ''
+          className={`fixed bottom-6 right-6 w-[60px] h-[60px] rounded-full bg-gradient-to-br from-blue-900 to-blue-800 text-white border-0 cursor-pointer flex items-center justify-center shadow-lg z-[999] transition-all duration-300 hover:scale-110 active:scale-95 max-md:w-[52px] max-md:h-[52px] max-md:bottom-[76px] max-md:right-4 ${!isMarketplace && isMenuOpen ? 'rotate-180' : ''
             }`}
           onClick={handleMainClick}
-          aria-label={t('nav.createPost')}
-          title={t('nav.createPost')}
+          aria-label={fabContent.ariaLabel}
+          title={fabContent.label}
         >
-          {isMenuOpen ? (
-            <X size={28} strokeWidth={2.5} className="max-md:w-[22px] max-md:h-[22px]" />
-          ) : (
-            <Plus size={28} strokeWidth={2.5} className="max-md:w-[22px] max-md:h-[22px]" />
-          )}
+          <FabIcon size={28} strokeWidth={2.5} className="max-md:w-[22px] max-md:h-[22px]" />
         </button>
       </div>
 
