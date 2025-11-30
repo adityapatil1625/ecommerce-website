@@ -16,7 +16,6 @@ import { Post } from '@/types/post';
 import { FeedPost, FeedType } from '@/types/feed';
 import { UserRole } from '@/types/enums';
 import toast from 'react-hot-toast';
-
 import ContentLayout from '@components/common/ContentLayout';
 import UpdateProfileForm from '@components/auth/UpdateProfileForm';
 
@@ -24,7 +23,7 @@ import UpdateProfileForm from '@components/auth/UpdateProfileForm';
 
 const Profile = () => {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [showEditForm, setShowEditForm] = useState(false);

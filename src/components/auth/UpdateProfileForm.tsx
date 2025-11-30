@@ -442,7 +442,6 @@ const UpdateProfileForm = ({
                     >
                       {verifyOTPAndUpdatePhone.isPending ? "Verifying..." : "Verify OTP"}
                     </button>
-                    
                   </div>
                 </div>
               ) : (
