@@ -561,13 +561,39 @@ export const getUsers = async (
 };
 
 // Toggle user admin status (LEGACY - kept for backward compatibility)
+// @deprecated Use addUserRole/removeUserRole instead
 export const toggleUserAdmin = async (
   userId: string,
   isAdmin: boolean
 ): Promise<void> => {
   const userRef = doc(db, "users", userId);
+  const userSnap = await getDoc(userRef);
+
+  if (!userSnap.exists()) {
+    throw new Error("User not found");
+  }
+
+  const userData = userSnap.data();
+  const currentRoles: UserRole[] = userData.roles || [UserRole.USER];
+
+  // Add or remove ADMIN role based on isAdmin parameter
+  let updatedRoles: UserRole[];
+  if (isAdmin) {
+    // Add ADMIN role if not present
+    updatedRoles = currentRoles.includes(UserRole.ADMIN)
+      ? currentRoles
+      : [...currentRoles, UserRole.ADMIN];
+  } else {
+    // Remove ADMIN role
+    updatedRoles = currentRoles.filter((role: UserRole) => role !== UserRole.ADMIN);
+    // Ensure at least USER role remains
+    if (updatedRoles.length === 0) {
+      updatedRoles = [UserRole.USER];
+    }
+  }
+
   await updateDoc(userRef, {
-    isAdmin,
+    roles: updatedRoles,
     updatedAt: serverTimestamp(),
   });
 };
@@ -625,7 +651,6 @@ export const addUserRole = async (
 
   await updateDoc(userRef, {
     roles: updatedRoles,
-    isAdmin: updatedRoles.includes(UserRole.ADMIN),
     updatedAt: serverTimestamp(),
   });
 };
@@ -693,7 +718,6 @@ export const removeUserRole = async (
 
   await updateDoc(userRef, {
     roles: updatedRoles,
-    isAdmin: updatedRoles.includes(UserRole.ADMIN),
     updatedAt: serverTimestamp(),
   });
 };
@@ -746,7 +770,6 @@ export const updateUserRole = async (
 
   await updateDoc(userRef, {
     roles,
-    isAdmin: roles.includes(UserRole.ADMIN),
     updatedAt: serverTimestamp(),
   });
 };

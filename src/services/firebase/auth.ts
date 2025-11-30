@@ -34,19 +34,10 @@ export const signInWithGoogle = async (): Promise<FirebaseUser> => {
         phoneNumber: user.phoneNumber || null,
         photoURL: user.photoURL || null,
         location: '',
-        bio: null,
         gender: null,
         dateOfBirth: null,
-        isPrivate: false,
-        isAdmin: false,
-        roles: [UserRole.USER], // Default roles array
+        roles: [UserRole.USER], // Default role (array)
         status: UserStatus.ACTIVE,
-        isVerified: true, // Google accounts are considered verified
-        verificationType: VerificationType.EMAIL, // Verified via Google/Email
-        verifiedAt: Timestamp.now(),
-        verifiedBy: null,
-        emailNotifications: true,
-        pushNotifications: true,
         createdAt: serverTimestamp(),
         lastActive: serverTimestamp(),
         updatedAt: serverTimestamp(),
