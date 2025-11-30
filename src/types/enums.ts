@@ -79,6 +79,20 @@ export enum PostStatus {
 }
 
 /**
+ * Place Category - Popular places categorization
+ */
+export enum PlaceCategory {
+  TEMPLE = 'temple',
+  SHOPPING = 'shopping',
+  HOTEL = 'hotel',
+  MALL = 'mall',
+  STREET = 'street',
+  PARK = 'park',
+  MONUMENT = 'monument',
+  OTHER = 'other',
+}
+
+/**
  * Post Type - Content categorization
  */
 export enum PostType {

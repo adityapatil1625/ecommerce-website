@@ -18,6 +18,7 @@ import { uploadPostImages, uploadPostVideo } from '@services/firebase/storage';
 import { CreatePostData } from '@/types/post';
 import toast from 'react-hot-toast';
 import imageCompression from 'browser-image-compression';
+import { LocationSelector } from './LocationSelector';
 interface PostComposerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -210,11 +211,9 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
   // New features state
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [showLocationSelector, setShowLocationSelector] = useState(false);
 
   const [locationInput, setLocationInput] = useState('');
-  const [locationIconAnimate, setLocationIconAnimate] = useState(false);
-  const [showLocationError, setShowLocationError] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -251,7 +250,6 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   // Close all pickers
   const closeAllPickers = () => {
     setShowEmojiPicker(false);
-    setShowLocationPicker(false);
   };
 
   // Get user's first name
@@ -277,7 +275,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !showDiscardConfirm) {
-        if (showEmojiPicker || showLocationPicker) {
+        if (showEmojiPicker) {
           closeAllPickers();
         } else {
           handleCloseAttempt();
@@ -328,15 +326,17 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       }
       previousActiveElementRef.current?.focus();
     };
-  }, [isOpen, showDiscardConfirm, showEmojiPicker, showLocationPicker]); // eslint-disable-line
+  }, [isOpen, showDiscardConfirm, showEmojiPicker]); // eslint-disable-line
 
-  // Auto-resize textarea
+  // Auto-resize textarea (dynamic height based on content)
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 300)}px`;
+      const minHeight = locationInput.trim() ? 80 : 140;
+      const newHeight = Math.max(minHeight, Math.min(textareaRef.current.scrollHeight, 300));
+      textareaRef.current.style.height = `${newHeight}px`;
     }
-  }, [content]);
+  }, [content, locationInput]);
 
   // Reset form when modal closes
   useEffect(() => {
@@ -356,8 +356,6 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       setEventVenue('');
       setShowDiscardConfirm(false);
       setLocationInput('');
-      setShowLocationError(false);
-      setLocationIconAnimate(false);
       closeAllPickers();
     }
   }, [isOpen, revokeObjectURLs, resetBodyOverflow]);
@@ -369,14 +367,11 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       if (showEmojiPicker && !target.closest('[data-emoji-picker]')) {
         setShowEmojiPicker(false);
       }
-      if (showLocationPicker && !target.closest('[data-location-picker]')) {
-        setShowLocationPicker(false);
-      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showEmojiPicker, showLocationPicker]);
+  }, [showEmojiPicker]);
 
   const handleCloseAttempt = () => {
     if (hasUnsavedChanges() && !isSubmitting) {
@@ -646,19 +641,6 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   const handleSubmit = async () => {
     if (!user) return;
 
-    // Check if location is required but not entered
-    const hasContent = content.trim().length > 0;
-    const hasMedia = mediaFiles.length > 0 || videoFile !== null;
-    if ((hasContent || hasMedia) && !locationInput.trim()) {
-      // Show error and animate location icon
-      setShowLocationError(true);
-      setLocationIconAnimate(true);
-      setTimeout(() => {
-        setLocationIconAnimate(false);
-      }, 2000);
-      return;
-    }
-
     if (!isPostEnabled()) return;
 
     setIsSubmitting(true);
@@ -688,7 +670,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         content: finalContent,
         tags: extractedTags,
         language: currentLanguage,
-        location: locationInput.trim() || user.location || '',
+        location: locationInput.trim() || '',
       };
 
       if (postType === PostType.EVENT) {
@@ -727,6 +709,10 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleLocationSelect = (location: string) => {
+    setLocationInput(location);
   };
 
   if (!isOpen) return null;
@@ -768,13 +754,22 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       >
         <div
           ref={modalRef}
-          className={`bg-white w-full h-full md:h-auto md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col max-h-full md:max-h-[90vh] transition-all duration-300 relative overflow-hidden ${isDragging ? 'ring-4 ring-primary/30' : ''
-            }`}
+          className={`bg-white w-full h-full md:h-auto md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col max-h-full md:max-h-[90vh] transition-all duration-300 relative overflow-hidden ${
+            isDragging ? 'ring-4 ring-primary/30' : ''
+          } ${
+            postType === PostType.EVENT ? 'border-[2px] border-gray-500' : ''
+          }`}
           onClick={(e) => e.stopPropagation()}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
         >
+          {/* Main Content - slides left when location selector is open */}
+          <div
+            className={`w-full h-full flex flex-col ${
+              showLocationSelector ? '-translate-x-full' : 'translate-x-0'
+            }`}
+          >
           {/* Header */}
           <div className="flex items-center justify-between p-3 border-b shrink-0">
             <h2 id="composer-title" className="text-lg font-semibold text-gray-900 pl-2">
@@ -802,9 +797,9 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t(`composer.titlePlaceholder.${postType === PostType.EVENT ? 'event' : 'announcement'}`)}
                   maxLength={100}
-                  className="w-full py-2.5 px-3 bg-gray-100 border-0 rounded-lg text-sm
-               focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white
-               transition-all mt-3"
+                  className="w-full py-2.5 px-3 border border-gray-300 rounded-md text-sm
+               focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300
+               mt-3"
                   disabled={isSubmitting}
                   aria-label={t(`composer.titleLabel.${postType === PostType.EVENT ? 'event' : 'announcement'}`)}
                 />
@@ -816,7 +811,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
               {/* Event Date Fields */}
               {postType === PostType.EVENT && (
                 <div className="space-y-3 mb-3 mt-3">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="flex items-center gap-1.5 text-xs font-medium text-gray-700 mb-1.5">
                         <Calendar className="h-3.5 w-3.5 text-gray-500" />
@@ -826,9 +821,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                         type="datetime-local"
                         value={eventStartDate}
                         onChange={(e) => setEventStartDate(e.target.value)}
-                        className="w-full py-2.5 px-3 bg-gray-100 border-0 rounded-lg text-sm box-border
-           focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white
-           transition-all"
+                        className="w-full py-2 px-3 border border-gray-300 rounded-md text-sm
+           focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
                         disabled={isSubmitting}
                       />
                     </div>
@@ -842,9 +836,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                         value={eventEndDate}
                         onChange={(e) => setEventEndDate(e.target.value)}
                         min={eventStartDate}
-                        className="w-full py-2.5 px-3 bg-gray-100 border-0 rounded-lg text-sm box-border
-           focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white
-           transition-all"
+                        className="w-full py-2 px-3 border border-gray-300 rounded-md text-sm
+           focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
                         disabled={isSubmitting}
                       />
                     </div>
@@ -855,9 +848,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                     value={eventVenue}
                     onChange={(e) => setEventVenue(e.target.value)}
                     placeholder={t('composer.eventVenuePlaceholder')}
-                    className="w-full py-2.5 px-3 bg-gray-100 border-0 rounded-lg text-sm
-             focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white
-             transition-all"
+                    className="w-full py-2.5 px-3 border border-gray-300 rounded-md text-sm
+             focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
                     disabled={isSubmitting}
                   />
 
@@ -873,9 +865,10 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                   onChange={(e) => setContent(e.target.value)}
                   placeholder={getPlaceholder()}
                   maxLength={2000}
-                  className="w-full min-h-[140px] resize-none focus:outline-none text-base leading-relaxed text-gray-900 placeholder-gray-400 p-3 mt-1"
+                  className={`w-full ${locationInput.trim() ? 'min-h-[80px]' : 'min-h-[140px]'} max-h-[300px] resize-none focus:outline-none text-base leading-relaxed text-gray-900 placeholder-gray-400 p-3 mt-1`}
                   disabled={isSubmitting}
                   aria-label={t('composer.contentLabel')}
+                  style={{ height: 'auto' }}
                 />
 
                 {/* Character Count */}
@@ -946,6 +939,34 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                   </div>
                 </div>
               )}
+
+              {/* Selected Location Display - Show below media if location is selected */}
+              {locationInput.trim() && (
+                <div className="mb-4 border border-gray-200 rounded-lg bg-white overflow-hidden">
+                  <div className="p-3">
+                    <div className="flex items-start gap-2">
+                      <div className="p-1.5 bg-blue-50 rounded-full flex-shrink-0 mt-0.5">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#3B82F6"/>
+                        </svg>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 truncate">{locationInput}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {t('map.selectedLocation') || 'Selected location'}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setLocationInput('')}
+                        className="p-1.5 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        aria-label={t('common.close') || 'Remove location'}
+                      >
+                        <X className="h-4 w-4 text-gray-600" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Add to Post Options */}
@@ -969,58 +990,19 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                   />
 
                   {/* Location Icon - Icon 2 */}
-                  <div className="relative" data-location-picker>
+                  <div className="relative">
                     <button
                       onClick={() => {
                         closeAllPickers();
-                        setShowLocationPicker(true);
-                        setShowLocationError(false);
+                        setShowLocationSelector(true);
                       }}
-                      className={`p-1.5 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 ${locationIconAnimate ? 'animate-bounce' : ''}`}
+                      className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
                       disabled={isSubmitting}
                       aria-label={t('composer.addLocation') || 'Add location'}
                       title={t('composer.addLocation') || 'Add location'}
                     >
                       <MapPin className={`h-6 w-6 ${locationInput.trim() ? 'text-blue-600' : 'text-gray-600'} transition-colors`} />
                     </button>
-                    {showLocationPicker && (
-                      <div className="absolute bottom-full right-0 mb-2 w-72 bg-white border border-gray-200 rounded-lg shadow-xl z-30 transition-all duration-200 p-3">
-                        <div className="mb-2">
-                          <p className="text-sm font-medium text-gray-900 mb-2">{t('composer.addLocation') || 'Add Location'}</p>
-                        </div>
-                        <input
-                          type="text"
-                          value={locationInput}
-                          onChange={(e) => setLocationInput(e.target.value)}
-                          placeholder={t('composer.locationPlaceholder') || 'Enter location...'}
-                          className="w-full py-2.5 px-3 bg-gray-100 border-0 rounded-md text-sm box-border
-           focus:outline-none focus:ring-2 focus:ring-blue-900/20 focus:bg-white
-           transition-all"
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              setShowLocationPicker(false);
-                            }
-                          }}
-                        />
-                        <div className="mt-2 flex justify-end gap-2">
-                          <button
-                            onClick={() => {
-                              setLocationInput('');
-                              setShowLocationPicker(false);
-                            }}
-                            className="px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
-                          >
-                            {t('common.clear') || 'Clear'}
-                          </button>
-                          <button
-                            onClick={() => setShowLocationPicker(false)}
-                            className="px-3 py-1.5 text-xs bg-blue-600 text-white hover:bg-blue-700 rounded-md transition-colors"
-                          >
-                            {t('common.done') || 'Done'}
-                          </button>
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   {/* Emoji Picker - Icon 3 */}
@@ -1071,18 +1053,6 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
             {/* Post Button - Mobile Only (below Add to Post) */}
             <div className="md:hidden mx-3 mb-3">
-              {/* Location Required Warning - Mobile */}
-              {showLocationError && !locationInput.trim() && (
-                <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                  <MapPin className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0 animate-pulse" />
-                  <p className="text-xs text-amber-800">
-                    <span className="font-semibold">{t('composer.locationRequired') || 'Location is required'}</span>
-                    <br />
-                    {t('composer.locationHint') || 'Please add your location to continue'}
-                  </p>
-                </div>
-              )}
-
               <button
                 onClick={handleSubmit}
                 disabled={!isPostEnabled()}
@@ -1118,18 +1088,6 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
           {/* Footer - Desktop Only */}
           <div className="hidden md:block p-3 border-t bg-white shrink-0">
-            {/* Location Required Warning - Desktop */}
-            {showLocationError && !locationInput.trim() && (
-              <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                <MapPin className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0 animate-pulse" />
-                <p className="text-xs text-amber-800">
-                  <span className="font-semibold">{t('composer.locationRequired') || 'Location is required'}</span>
-                  <br />
-                  {t('composer.locationHint') || 'Please add your location to continue'}
-                </p>
-              </div>
-            )}
-
             {/* Post Button - Desktop */}
             <button
               onClick={handleSubmit}
@@ -1149,6 +1107,23 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                 t('composer.post')
               )}
             </button>
+          </div>
+          </div>
+          {/* End of Main Content */}
+
+          {/* Location Selector - slides in from right */}
+          <div
+            className={`absolute inset-0 w-full h-full flex flex-col bg-white ${
+              showLocationSelector ? 'translate-x-0' : 'translate-x-full'
+            }`}
+          >
+            {showLocationSelector && (
+              <LocationSelector
+                isOpen={showLocationSelector}
+                onClose={() => setShowLocationSelector(false)}
+                onSelect={handleLocationSelect}
+              />
+            )}
           </div>
         </div>
       </div>

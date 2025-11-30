@@ -626,7 +626,35 @@
     "post": "Post",
     "posting": "Posting...",
     "locationRequired": "Location is required",
-    "locationHint": "Please add your location to continue"
+    "locationHint": "Please add your location to continue",
+    "selectLocation": "Add Location",
+    "suggested": "Suggested",
+    "popularTemples": "Temples",
+    "popularParks": "Parks & Gardens",
+    "popularRestaurants": "Restaurants",
+    "monuments": "Monuments & Landmarks",
+    "allVillages": "Villages in Humnabad Taluk",
+    "searchResults": "Results",
+    "searchingVillages": "Searching villages...",
+    "noVillagesFound": "No villages found",
+    "tryDifferentSearch": "Try searching for a different village",
+    "removeLocation": "Remove location"
+  },
+  "location": {
+    "currentLocation": "Current Location",
+    "useCurrentLocation": "Use current location",
+    "locationDetected": "Location detected successfully",
+    "notSupported": "Geolocation is not supported by your browser",
+    "permissionDenied": "Location permission denied. Please enable location access in your browser settings",
+    "unavailable": "Location information is unavailable",
+    "timeout": "Location request timed out",
+    "error": "Unable to get your location"
+  },
+  "map": {
+    "selectedLocation": "Selected location",
+    "villages": "Villages",
+    "places": "Places",
+    "cluster": "Cluster"
   },
   "validation": {
     "required": "This field is required",
