@@ -151,22 +151,72 @@ const AuthAction = () => {
     const getStatusColor = () => {
         if (status === "success") return "text-green-600";
         if (status === "error") return "text-red-600";
-        return "text-gray-600";
+        return "text-blue-600";
+    };
+
+    const getStatusIcon = () => {
+        if (status === "success") {
+            return (
+                <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+            );
+        }
+        if (status === "error") {
+            return (
+                <div className="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+                    <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </div>
+            );
+        }
+        return (
+            <div className="w-16 h-16 mx-auto mb-4">
+                <svg className="animate-spin h-16 w-16 text-blue-600" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+            </div>
+        );
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-100">
-            <div className="p-8 bg-white rounded-lg shadow-md max-w-md text-center">
-                <h1 className="text-2xl font-bold mb-4">Account Action</h1>
-                <p className={`text-lg ${getStatusColor()}`}>{message}</p>
+        <div className="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm p-4">
+            <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl transform transition-all duration-300 overflow-hidden">
+                {/* Header */}
+                <div className="px-6 sm:px-8 pt-6 sm:pt-8 pb-4 border-b border-gray-100">
+                    <div className="text-center">
+                        <div className="inline-flex items-center gap-2 mb-2">
+                            <div className="w-9 h-9 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-base shadow-lg">
+                                H
+                            </div>
+                            <span className="text-xl font-bold text-blue-900 tracking-tight">
+                                Humnabad.in
+                            </span>
+                        </div>
+                        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Account Action</h1>
+                    </div>
+                </div>
 
+                {/* Content */}
+                <div className="px-6 sm:px-8 py-8 text-center">
+                    {getStatusIcon()}
+                    <p className={`text-base sm:text-lg font-medium ${getStatusColor()}`}>{message}</p>
+                </div>
+
+                {/* Footer */}
                 {status !== "verifying" && (
-                    <button
-                        onClick={() => navigate("/")}
-                        className="mt-6 px-4 py-2 bg-blue-900 text-white rounded-md hover:bg-blue-800"
-                    >
-                        Go to Homepage
-                    </button>
+                    <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-gray-100">
+                        <button
+                            onClick={() => navigate("/")}
+                            className="w-full bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 hover:shadow-lg hover:shadow-blue-900/30 text-white py-3 sm:py-3.5 rounded-xl font-semibold text-sm sm:text-base transition-all duration-300 transform active:scale-[0.98]"
+                        >
+                            Go to Homepage
+                        </button>
+                    </div>
                 )}
             </div>
         </div>

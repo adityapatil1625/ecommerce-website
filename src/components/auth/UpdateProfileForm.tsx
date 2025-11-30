@@ -42,6 +42,19 @@ const UpdateProfileForm = ({
   const [pendingPhoneNumber, setPendingPhoneNumber] = useState<string | null>(null);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
 
+  // Disable body scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
+
   const formatDate = (value: any) => {
     if (!value) return "";
     let d: Date;
@@ -262,62 +275,87 @@ const UpdateProfileForm = ({
     };
   }, []);
 
+  // Disable body scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
+
   if (!isOpen || !user) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center backdrop-blur-sm"
-      style={{ backgroundColor: "rgba(15,23,42,0.6)" }}
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-2xl w-[90%] max-w-md max-h-[90vh] shadow-2xl flex flex-col overflow-hidden relative"
+        className="bg-white rounded-2xl w-full max-w-md max-h-[75vh] shadow-2xl flex flex-col overflow-hidden relative transform transition-all duration-300 hover:shadow-[0_20px_60px_-15px_rgba(30,58,138,0.3)]"
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200 hover:text-gray-700 transition-all duration-200 z-10"
         >
-          <X />
+          <X className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
-        <div className="p-8 overflow-y-auto">
-          <h2 className="text-2xl font-bold text-gray-900 text-center">
-            Update Profile
-          </h2>
-          <p className="text-gray-600 text-center mb-6">
-            Update your personal details
-          </p>
+        {/* Fixed Header */}
+        <div className="px-5 sm:px-6 md:px-8 pt-5 sm:pt-6 md:pt-8 pb-4 border-b border-gray-100">
+          <div className="text-center">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 font-heading">
+              Update Profile
+            </h2>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1.5">
+              Update your personal details
+            </p>
+          </div>
+        </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 py-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+          <style>{`
+            .flex-1.overflow-y-auto::-webkit-scrollbar {
+              display: none;
+            }
+          `}</style>
+          
+          <form id="profile-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3 sm:gap-4">
             {/* Profile Image */}
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-24 h-24 rounded-full overflow-hidden relative">
+            <div className="flex flex-col items-center gap-2 sm:gap-3">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden relative ring-4 ring-gray-100">
                 {preview ? (
                   <>
                     <img
                       src={preview}
                       className="w-full h-full object-cover"
+                      alt="Profile"
                     />
                     {profileImage && (
                       <button
                         type="button"
                         onClick={removeImage}
-                        className="absolute top-1 right-1 bg-black/70 text-white w-6 h-6 rounded-full flex items-center justify-center"
+                        className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center transition-colors duration-200"
                       >
-                        <X size={14} />
+                        <X size={12} className="sm:w-3.5 sm:h-3.5" />
                       </button>
                     )}
                   </>
                 ) : (
-                  <div className="bg-gray-200 w-full h-full flex items-center justify-center">
-                    <Camera size={32} />
+                  <div className="bg-gradient-to-br from-gray-100 to-gray-200 w-full h-full flex items-center justify-center">
+                    <Camera size={28} className="sm:w-8 sm:h-8 text-gray-400" />
                   </div>
                 )}
               </div>
 
-              <label className="text-blue-900 flex items-center gap-2 cursor-pointer">
-                <Camera size={18} />
+              <label className="text-primary hover:text-primary-light flex items-center gap-2 cursor-pointer font-medium text-sm transition-colors duration-200">
+                <Camera size={16} className="sm:w-[18px] sm:h-[18px]" />
                 Upload Photo
                 <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
               </label>
@@ -325,68 +363,65 @@ const UpdateProfileForm = ({
 
             {/* Name */}
             <div>
+              <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
+                <User className="w-4 h-4 text-primary" />
+                Full Name
+              </label>
               <div
-                className={`flex items-center gap-3 border rounded-xl py-3 px-4 bg-gray-50 ${
-                  errors.name ? "border-red-500" : "border-gray-300"
+                className={`flex items-center gap-3 border-2 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 ${
+                  errors.name ? "border-red-500 ring-4 ring-red-100" : "border-gray-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300"
                 }`}
               >
-                <User />
                 <input
                   {...register("name")}
-                  placeholder="Full Name"
-                  className="flex-1 bg-transparent outline-none"
+                  placeholder="Enter your full name"
+                  className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                 />
               </div>
-              {errors.name && <p className="text-red-500 text-xs">{errors.name.message}</p>}
+              {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
             </div>
 
             {/* Phone */}
             <div>
+              <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
+                <Phone className="w-4 h-4 text-primary" />
+                Phone Number
+              </label>
               {user?.phoneNumber ? (
                 <div className="relative group">
-                  <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3 px-4 bg-gray-100">
-                    <Phone />
+                  <div className="flex items-center gap-3 border-2 border-gray-200 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-gray-50">
                     <input
                       value={formatPhoneForDisplay(user.phoneNumber)}
                       disabled
-                      className="flex-1 bg-transparent outline-none text-gray-600 cursor-not-allowed"
+                      className="flex-1 bg-transparent outline-none text-gray-600 cursor-not-allowed text-sm sm:text-base"
                     />
                   </div>
                   {/* Tooltip on hover */}
-                  <div className="absolute left-0 top-full mt-2 w-72 p-3 bg-gray-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 shadow-lg">
+                  <div className="absolute left-0 top-full mt-2 w-64 sm:w-72 p-3 bg-gray-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 shadow-lg">
                     <p className="leading-relaxed">
-                      This phone number is linked with your authentication account and cannot be modified. To use a different phone number, please create a new account.
+                      This phone number is linked with your authentication account and cannot be modified.
                     </p>
                     <div className="absolute -top-1 left-4 w-2 h-2 bg-gray-800 transform rotate-45"></div>
                   </div>
                 </div>
               ) : phoneVerificationStep === 'otp' && pendingPhoneNumber ? (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-3 border border-blue-300 rounded-xl py-3 px-4 bg-blue-50">
-                    <Phone />
-                    <span className="flex-1 text-sm text-gray-700">
+                  <div className="flex items-center gap-3 border-2 border-blue-300 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-blue-50">
+                    <span className="flex-1 text-xs sm:text-sm text-gray-700">
                       OTP sent to {formatPhoneForDisplay(pendingPhoneNumber)}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3 px-4 bg-gray-50">
+                  <div className="flex items-center gap-3 border-2 border-gray-200 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
                     <input
                       type="text"
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder="Enter 6-digit OTP"
                       maxLength={6}
-                      className="flex-1 bg-transparent outline-none"
+                      className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                     />
                   </div>
                   <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={handleOTPVerify}
-                      disabled={otp.length !== 6 || verifyOTPAndUpdatePhone.isPending}
-                      className="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2 rounded-xl font-medium disabled:opacity-50"
-                    >
-                      {verifyOTPAndUpdatePhone.isPending ? "Verifying..." : "Verify OTP"}
-                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -395,73 +430,87 @@ const UpdateProfileForm = ({
                         setPhoneConfirmationResult(null);
                         setPendingPhoneNumber(null);
                       }}
-                      className="px-4 py-2 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50"
+                      className="px-3 sm:px-4 py-2.5 sm:py-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 font-medium text-sm sm:text-base transition-all duration-200"
                     >
                       Cancel
                     </button>
+                    <button
+                      type="button"
+                      onClick={handleOTPVerify}
+                      disabled={otp.length !== 6 || verifyOTPAndUpdatePhone.isPending}
+                      className="flex-1 bg-gradient-to-r from-primary to-primary-light hover:shadow-lg hover:shadow-primary/30 text-white py-2.5 sm:py-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {verifyOTPAndUpdatePhone.isPending ? "Verifying..." : "Verify OTP"}
+                    </button>
+                    
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3 px-4 bg-gray-50">
-                  <Phone />
+                <div className="flex items-center gap-3 border-2 border-gray-200 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300">
                   <input
                     {...register("phoneNumber")}
                     placeholder="Enter 10-digit phone number"
-                    className="flex-1 bg-transparent outline-none"
+                    className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                     disabled={isSendingOTP}
                     maxLength={10}
                     onInput={(e) => {
-                      // Only allow digits, remove any non-digit characters
                       const value = e.currentTarget.value.replace(/\D/g, '');
-                      e.currentTarget.value = value.slice(0, 10); // Limit to 10 digits
+                      e.currentTarget.value = value.slice(0, 10);
                     }}
                   />
                 </div>
               )}
-              {errors.phoneNumber && <p className="text-red-500 text-xs">{errors.phoneNumber.message}</p>}
+              {errors.phoneNumber && <p className="text-red-500 text-xs mt-1">{errors.phoneNumber.message}</p>}
             </div>
 
             {/* Email */}
             <div>
+              <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
+                <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                Email Address
+              </label>
               {user?.email ? (
                 <div className="relative group">
-                  <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3 px-4 bg-gray-100">
-                    <User />
+                  <div className="flex items-center gap-3 border-2 border-gray-200 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-gray-50">
                     <input
                       value={user.email}
                       disabled
-                      className="flex-1 bg-transparent outline-none text-gray-600 cursor-not-allowed"
+                      className="flex-1 bg-transparent outline-none text-gray-600 cursor-not-allowed text-sm sm:text-base"
                     />
                   </div>
                   {/* Tooltip on hover */}
-                  <div className="absolute left-0 top-full mt-2 w-72 p-3 bg-gray-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 shadow-lg">
+                  <div className="absolute left-0 top-full mt-2 w-64 sm:w-72 p-3 bg-gray-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 shadow-lg">
                     <p className="leading-relaxed">
-                      This email address is linked with your authentication account and cannot be modified. To use a different email address, please create a new account.
+                      This email address is linked with your authentication account and cannot be modified.
                     </p>
                     <div className="absolute -top-1 left-4 w-2 h-2 bg-gray-800 transform rotate-45"></div>
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-3 border border-gray-300 rounded-xl py-3 px-4 bg-gray-50">
-                  <User />
+                <div className="flex items-center gap-3 border-2 border-gray-200 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300">
                   <input
                     {...register("email")}
-                    placeholder="Email Address"
-                    className="flex-1 bg-transparent outline-none"
+                    placeholder="Enter your email address"
+                    className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                   />
                 </div>
               )}
-              {errors.email && <p className="text-red-500 text-xs">{errors.email.message}</p>}
+              {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
             </div>
 
             {/* Location (Village) */}
             <div>
+              <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
+                <MapPin className="w-4 h-4 text-primary" />
+                Location
+              </label>
               <div
-                className={`flex items-center gap-3 border rounded-xl py-3 px-4 bg-gray-50 ${
-                  errors.location ? "border-red-500" : "border-gray-300"
+                className={`flex items-center gap-3 border-2 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 ${
+                  errors.location ? "border-red-500 ring-4 ring-red-100" : "border-gray-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300"
                 }`}
               >
-                <MapPin />
                 <Controller
                   name="location"
                   control={control}
@@ -472,21 +521,27 @@ const UpdateProfileForm = ({
                       placeholder="Select your village"
                       onSelect={(opt) => field.onChange(opt.name)}
                       onChange={field.onChange}
+                      className="w-full"
                     />
                   )}
                 />
               </div>
-              {errors.location && <p className="text-red-500 text-xs">{errors.location.message}</p>}
+              {errors.location && <p className="text-red-500 text-xs mt-1">{errors.location.message}</p>}
             </div>
 
             {/* Gender */}
             <div>
+              <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
+                <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                Gender
+              </label>
               <div
-                className={`flex items-center gap-3 border rounded-xl py-3 px-4 bg-gray-50 ${
-                  errors.gender ? "border-red-500" : "border-gray-300"
+                className={`flex items-center gap-3 border-2 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 ${
+                  errors.gender ? "border-red-500 ring-4 ring-red-100" : "border-gray-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300"
                 }`}
               >
-                <User />
                 <Controller
                   name="gender"
                   control={control}
@@ -508,39 +563,61 @@ const UpdateProfileForm = ({
                             const selectedOption = genderOptions.find(opt => opt.name === name);
                             field.onChange(selectedOption ? selectedOption.id : '');
                         }}
+                        className="w-full"
                       />
                     );
                   }}
                 />
               </div>
-              {errors.gender && <p className="text-red-500 text-xs">{errors.gender.message}</p>}
+              {errors.gender && <p className="text-red-500 text-xs mt-1">{errors.gender.message}</p>}
             </div>
 
             {/* DOB */}
             <div>
-              <div className={`flex items-center gap-3 border rounded-xl py-3 px-4 bg-gray-50 ${
-                errors.dateOfBirth ? "border-red-500" : "border-gray-300"
+              <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
+                <Calendar className="w-4 h-4 text-primary" />
+                Date of Birth
+              </label>
+              <div className={`flex items-center gap-3 border-2 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 ${
+                errors.dateOfBirth ? "border-red-500 ring-4 ring-red-100" : "border-gray-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300"
               }`}>
-                <Calendar />
                 <input
                   type="date"
                   {...register("dateOfBirth")}
                   max={new Date(new Date().setFullYear(new Date().getFullYear() - 16)).toISOString().split("T")[0]}
-                  className="flex-1 bg-transparent outline-none"
+                  className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                 />
               </div>
               {errors.dateOfBirth && <p className="text-red-500 text-xs mt-1">{errors.dateOfBirth.message}</p>}
             </div>
-
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={updateProfile.isPending}
-              className="bg-blue-900 hover:bg-blue-800 text-white py-3 rounded-xl font-medium"
-            >
-              {updateProfile.isPending ? "Saving..." : "Save"}
-            </button>
           </form>
+        </div>
+
+        {/* Fixed Footer with Submit Button */}
+        <div className="p-5 sm:p-6 md:p-8 pt-3 sm:pt-4 border-t border-gray-100 bg-gray-50">
+          <button
+            type="submit"
+            form="profile-form"
+            disabled={updateProfile.isPending}
+            className="w-full bg-gradient-to-r from-primary via-primary-dark to-primary-light hover:shadow-lg hover:shadow-primary/30 text-white py-3 sm:py-3.5 rounded-xl font-semibold text-sm sm:text-base transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transform active:scale-[0.98] flex items-center justify-center gap-2"
+          >
+            {updateProfile.isPending ? (
+              <>
+                <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+                <span>Saving...</span>
+              </>
+            ) : (
+              <>
+                <span>Save Changes</span>
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              </>
+            )}
+          </button>
         </div>
       </div>
     </div>

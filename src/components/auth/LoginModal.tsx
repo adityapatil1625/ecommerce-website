@@ -56,8 +56,18 @@ export default function LoginModal({
     }
   }, [isOpen]);
 
-  const primary = "bg-[#1a73e8]";
-  const primaryHover = "hover:bg-[#1669d6]";
+  /* Disable body scroll when modal is open */
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
 
   /* ----------------------------------------------------------
       STEP 1 — Check userExists → Then send OTP
@@ -135,48 +145,64 @@ export default function LoginModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 ${!isOpen && "hidden"}`}
+      className={`fixed inset-0 z-[1000] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm transition-all duration-300 p-4 ${!isOpen && "hidden"}`}
       aria-modal="true"
       role="dialog"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md mx-4 bg-white rounded-2xl shadow-xl p-6"
+        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl transform transition-all duration-300 hover:shadow-[0_20px_60px_-15px_rgba(30,58,138,0.3)] max-h-[75vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close */}
         <button
           aria-label="Close"
-          className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200 hover:text-gray-700 transition-all duration-200 z-10"
           onClick={onClose}
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
-        {/* Header */}
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-semibold text-gray-900">Login</h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Continue to your account
-          </p>
+        {/* Fixed Header */}
+        <div className="px-5 sm:px-6 md:px-8 pt-5 sm:pt-6 md:pt-8 pb-4 border-b border-gray-100">
+          <div className="text-center">
+            <h2 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent font-heading mb-2">Humnabad.in</h2>
+            <p className="text-sm sm:text-base font-semibold text-gray-700">Welcome Back</p>
+            <p className="mt-1 text-xs sm:text-sm text-gray-500">
+              Login to continue to your account
+            </p>
+          </div>
         </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 py-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+          <style>{`
+            .flex-1.overflow-y-auto::-webkit-scrollbar {
+              display: none;
+            }
+          `}</style>
 
         {/* FORM */}
         <form
           onSubmit={
             confirmationResult ? handleVerifyOTP : handleSendOTP
           }
-          className="space-y-4"
+          className="space-y-3 sm:space-y-4"
         >
           {/* PHONE INPUT */}
-          <>
-            <label className="block text-sm font-medium text-gray-700">
+          <div className="space-y-2">
+            <label className="block text-sm font-semibold text-gray-700">
               Phone Number
             </label>
 
-            <div className="flex items-center gap-3">
-              <div className="flex items-center rounded-lg border border-gray-300 px-3 py-2 w-full focus-within:border-[#1a73e8]">
-                <span className="text-gray-600 text-sm">+91</span>
+            <div className="relative">
+              <div className="flex items-center rounded-xl border-2 border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 w-full transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-gray-300">
+                <div className="flex items-center gap-2 pr-3 border-r border-gray-300">
+                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
+                  <span className="text-gray-700 font-medium text-sm">+91</span>
+                </div>
 
                 <input
                   inputMode="tel"
@@ -185,42 +211,43 @@ export default function LoginModal({
                     setPhone(e.target.value.replace(/\D/g, ""))
                   }
                   maxLength={10}
-                  placeholder="Enter phone number"
-                  className="ml-3 w-full bg-transparent outline-none text-sm text-gray-900"
+                  placeholder="Enter your mobile number"
+                  className="ml-3 w-full bg-transparent outline-none text-base text-gray-900 placeholder:text-gray-400"
                   autoFocus
                   disabled={!!confirmationResult}
                 />
               </div>
             </div>
-          </>
+          </div>
 
           {/* OTP INPUT */}
           {confirmationResult && (
-            <>
-              <p className="text-sm text-green-600 font-medium mb-2">
-                OTP sent to +91 {phone}
-              </p>
+            <div className="space-y-3 bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-xl border border-green-200">
+              <div className="flex items-center gap-2 text-green-700">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <p className="text-sm font-medium">
+                  OTP sent to +91 {phone}
+                </p>
+              </div>
 
-              <label className="block text-sm font-semibold text-gray-700 mb-1">
-                Enter OTP
-              </label>
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold text-gray-700">
+                  Enter 6-digit OTP
+                </label>
 
-              <div className="w-full flex items-center justify-between gap-2">
                 <input
                   type="text"
                   inputMode="numeric"
                   maxLength={6}
                   value={otp}
-                  placeholder="000000"
+                  placeholder="• • • • • •"
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  className="
-          h-12 w-full text-center text-lg tracking-widest 
-          border-2 border-gray-300 rounded-xl outline-none 
-          focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100
-        "
+                  className="h-12 sm:h-14 w-full text-center text-xl sm:text-2xl tracking-[0.5em] font-semibold border-2 border-gray-300 rounded-xl outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 transition-all duration-200 bg-white"
                 />
               </div>
-            </>
+            </div>
           )}
 
 
@@ -239,24 +266,32 @@ export default function LoginModal({
                   !recaptchaVerifier)) ||
               (confirmationResult && otp.length !== 6)
             }
-            className={`w-full rounded-lg py-2 text-white font-medium ${primary} ${primaryHover} transition disabled:opacity-60 disabled:cursor-not-allowed`}
-          >
-            {loading
-              ? confirmationResult
-                ? "Verifying..."
-                : "Sending..."
-              : confirmationResult
-                ? "Login"
-                : "Send OTP"}
+            className="w-full bg-gradient-to-r from-primary via-primary-dark to-primary-light hover:shadow-lg hover:shadow-primary/30 text-white font-semibold py-3 sm:py-3.5 rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transform active:scale-[0.98] flex items-center justify-center gap-2">
+            {loading ? (
+              <>
+                <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+                <span>{confirmationResult ? "Verifying..." : "Sending..."}</span>
+              </>
+            ) : (
+              <>
+                <span>{confirmationResult ? "Verify & Login" : "Send OTP"}</span>
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </>
+            )}
           </button>
         </form>
 
         {/* GOOGLE + REGISTER */}
-        <div className="mt-4 space-y-4">
-            <div className={`flex items-center gap-3 ${!!confirmationResult && 'opacity-50'}`}>
-              <div className="h-px bg-gray-300 flex-1" />
-              <div className="text-sm text-gray-500">or</div>
-              <div className="h-px bg-gray-300 flex-1" />
+        <div className="mt-5 sm:mt-6 space-y-3 sm:space-y-4">
+            <div className={`flex items-center gap-4 ${!!confirmationResult && 'opacity-50 pointer-events-none'}`}>
+              <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent flex-1" />
+              <div className="text-sm font-medium text-gray-400 uppercase tracking-wider">or</div>
+              <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent flex-1" />
             </div>
 
             <button
@@ -267,29 +302,32 @@ export default function LoginModal({
                   onClose();
                 } catch { }
               }}
-              className="w-full rounded-lg border border-gray-300 py-2 flex items-center justify-center gap-3 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-xl border-2 border-gray-200 py-2.5 sm:py-3 flex items-center justify-center gap-3 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
               disabled={!!confirmationResult}
             >
-              <FcGoogle className="w-5 h-5" />
-              <span className="text-sm text-gray-700 font-medium">
+              <FcGoogle className="w-6 h-6" />
+              <span className="text-sm text-gray-700 font-semibold group-hover:text-gray-900">
                 Continue with Google
               </span>
             </button>
 
-            <p className={`text-center text-sm text-gray-600 ${!!confirmationResult && 'opacity-50'}`}>
-              New user?{" "}
-              <button
-                type="button"
-                className="text-[#1a73e8] font-medium hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => {
-                  onClose();
-                  openRegistrationModal?.();
-                }}
-                disabled={!!confirmationResult}
-              >
-                Create an account
-              </button>
-            </p>
+            <div className={`text-center pt-2 ${!!confirmationResult && 'opacity-50 pointer-events-none'}`}>
+              <p className="text-sm text-gray-600">
+                Don't have an account?{" "}
+                <button
+                  type="button"
+                  className="text-primary font-semibold hover:text-primary-light hover:underline transition-colors duration-200"
+                  onClick={() => {
+                    onClose();
+                    openRegistrationModal?.();
+                  }}
+                  disabled={!!confirmationResult}
+                >
+                  Sign up now
+                </button>
+              </p>
+            </div>
+        </div>
         </div>
       </div>
 
