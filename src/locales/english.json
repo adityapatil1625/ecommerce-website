@@ -623,6 +623,7 @@
     "creating": "Creating post...",
     "success": "Post created successfully!",
     "error": "Failed to create post",
+    "announcementPermissionRequired": "Only official users can create announcements",
     "post": "Post",
     "posting": "Posting...",
     "locationRequired": "Location is required",

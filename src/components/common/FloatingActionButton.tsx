@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, X, FileText, Calendar, Megaphone } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import toast from 'react-hot-toast';
 import { useAuth } from '@hooks/useAuth';
 import LoginModal from '@components/auth/LoginModal';
 import RegistrationModal from '@components/auth/RegistrationModal';
@@ -56,13 +55,6 @@ const FloatingActionButton = () => {
   };
 
   const handleMenuItemClick = (postType: PostType) => {
-    // Check if user is trying to create an announcement without OFFICIAL role
-    if (postType === PostType.ANNOUNCEMENT && isAuthenticated && user && !user.roles.includes(UserRole.OFFICIAL)) {
-      toast.error(t('composer.announcementPermissionRequired') || 'Only official users can create announcements');
-      setIsMenuOpen(false);
-      return;
-    }
-
     setIsMerging(true);
     setTimeout(() => {
       if (!isAuthenticated) {
@@ -98,10 +90,13 @@ const FloatingActionButton = () => {
     setPendingPostType(null);
   };
 
+  // Check if user has OFFICIAL role
+  const isOfficial = user?.roles?.includes(UserRole.OFFICIAL) || false;
+
   // Display order from top to bottom: Post → Event → Announcement
   // Opening: Post (0ms) → Event (80ms) → Announcement (160ms)
   // Closing: Announcement (0ms) → Event (80ms) → Post (160ms)
-  const menuItems = [
+  const allMenuItems = [
     {
       type: PostType.ANNOUNCEMENT,
       icon: Megaphone,
@@ -118,6 +113,11 @@ const FloatingActionButton = () => {
       label: t(getPostTypeTranslationKey(PostType.POST)),
     },
   ];
+
+  // Filter menu items - only show announcement option to official users
+  const menuItems = allMenuItems.filter(item =>
+    item.type !== PostType.ANNOUNCEMENT || isOfficial
+  );
 
   return (
     <>
