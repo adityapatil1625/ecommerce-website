@@ -21,9 +21,67 @@ const BusinessSelector = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Don't show if no businesses or only one business
-  if (loading || businesses.length === 0 || businesses.length === 1) {
+  // Don't show if no businesses
+  if (loading || businesses.length === 0) {
     return null;
+  }
+
+  // Show business name without dropdown if only one business
+  if (businesses.length === 1) {
+    const businessName = selectedBusiness?.businessName || 'Business';
+
+    // Get at least 2 words for display
+    const getDisplayName = (name: string, maxChars: number) => {
+      const words = name.split(' ');
+      if (words.length <= 2) return name;
+
+      // Try to show at least 2 words
+      let displayText = words[0] + ' ' + words[1];
+      if (displayText.length <= maxChars) {
+        // Add more words if they fit
+        let lastFitIndex = 1;
+        for (let i = 2; i < words.length; i++) {
+          const testText = displayText + ' ' + words[i];
+          if (testText.length > maxChars) break;
+          displayText = testText;
+          lastFitIndex = i;
+        }
+        // Add ellipsis if there are more words remaining
+        return lastFitIndex < words.length - 1 ? displayText + '…' : displayText;
+      }
+      // If even 2 words exceed max, truncate with ellipsis
+      return displayText.length > maxChars ? displayText.substring(0, maxChars - 1) + '…' : displayText;
+    };
+
+    return (
+      <div className="relative">
+        {/* Desktop - Single Business Display */}
+        <div
+          className="hidden md:flex items-center gap-2 px-2.5 py-1 bg-gradient-to-r from-blue-50 to-indigo-50 rounded border-l-2 border-blue-500"
+          title={businessName}
+        >
+          <div className="flex items-center justify-center w-5 h-5 bg-blue-100 rounded">
+            <Building2 className="w-3.5 h-3.5 text-blue-600" />
+          </div>
+          <span className="text-sm font-semibold text-gray-900 line-clamp-1">
+            {getDisplayName(businessName, 30)}
+          </span>
+        </div>
+
+        {/* Mobile - Single Business Display */}
+        <div
+          className="md:hidden flex items-center gap-1.5 px-2 py-1 bg-gradient-to-r from-blue-50 to-indigo-50 rounded border-l-2 border-blue-500"
+          title={businessName}
+        >
+          <div className="flex items-center justify-center w-4 h-4 bg-blue-100 rounded">
+            <Building2 className="w-2.5 h-2.5 text-blue-600" />
+          </div>
+          <span className="text-xs font-semibold text-gray-900 line-clamp-1">
+            {getDisplayName(businessName, 20)}
+          </span>
+        </div>
+      </div>
+    );
   }
 
   const handleBusinessSelect = (businessId: string) => {
@@ -60,25 +118,29 @@ const BusinessSelector = () => {
         {/* Desktop Business Selector */}
         <button
           onClick={() => setShowDropdown(!showDropdown)}
-          className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-all border border-gray-300"
+          className="hidden md:flex items-center gap-2 px-2.5 py-1.5 bg-gradient-to-r from-blue-50 to-indigo-50 rounded border-l-2 border-blue-500 hover:from-blue-100 hover:to-indigo-100 transition-all"
         >
-          <Building2 className="w-4 h-4 text-gray-600" />
+          <div className="flex items-center justify-center w-5 h-5 bg-blue-100 rounded">
+            <Building2 className="w-3.5 h-3.5 text-blue-600" />
+          </div>
           <span className="text-sm font-medium text-gray-900 max-w-[150px] truncate">
             {selectedBusiness?.businessName || 'Select Business'}
           </span>
-          <ChevronDown className={`w-4 h-4 text-gray-600 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-4 h-4 text-blue-600 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
         </button>
 
         {/* Mobile Business Selector */}
         <button
           onClick={() => setShowDropdown(!showDropdown)}
-          className="md:hidden flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 transition-all"
+          className="md:hidden flex items-center gap-1.5 px-2 py-1.5 bg-gradient-to-r from-blue-50 to-indigo-50 rounded border-l-2 border-blue-500 hover:from-blue-100 hover:to-indigo-100 transition-all"
         >
-          <Building2 className="w-4 h-4 text-gray-600" />
+          <div className="flex items-center justify-center w-4 h-4 bg-blue-100 rounded">
+            <Building2 className="w-2.5 h-2.5 text-blue-600" />
+          </div>
           <span className="text-xs font-medium text-gray-900 max-w-[100px] truncate">
             {selectedBusiness?.businessName || 'Select'}
           </span>
-          <ChevronDown className={`w-3 h-3 text-gray-600 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-3 h-3 text-blue-600 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
         </button>
 
         {/* Dropdown Menu */}

@@ -329,6 +329,61 @@ export const deleteService = async (
 };
 
 /**
+ * Toggle service enabled/disabled status for business owners
+ */
+export const toggleServiceStatus = async (
+      serviceId: string,
+      userId: string,
+      isEnabled: boolean
+): Promise<void> => {
+      try {
+            const serviceRef = doc(db, SERVICES_COLLECTION, serviceId);
+            const serviceSnap = await getDoc(serviceRef);
+
+            if (!serviceSnap.exists()) {
+                  throw new Error("Service not found");
+            }
+
+            const service = { id: serviceSnap.id, ...serviceSnap.data() } as Service;
+
+            // Verify ownership
+            if (service.createdBy !== userId) {
+                  throw new Error("Unauthorized: You can only update your own services");
+            }
+
+            // Use a batch write
+            const batch = writeBatch(db);
+
+            // Update service status
+            batch.update(serviceRef, {
+                  isEnabled,
+                  updatedAt: serverTimestamp(),
+            });
+
+            // Update business analytics
+            const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
+
+            // If changing from enabled to disabled, decrement activeServices
+            // If changing from disabled to enabled, increment activeServices
+            const analyticsChange = isEnabled ? 1 : -1;
+
+            // Only update analytics if the service is available and active
+            if (service.isAvailable && service.active) {
+                  batch.update(businessRef, {
+                        "analytics.activeServices": increment(analyticsChange),
+                        "analytics.lastUpdated": serverTimestamp(),
+                        updatedAt: serverTimestamp(),
+                  });
+            }
+
+            await batch.commit();
+      } catch (error) {
+            console.error("Error toggling service status:", error);
+            throw error;
+      }
+};
+
+/**
  * Get a single service by its ID
  */
 export const getService = async (

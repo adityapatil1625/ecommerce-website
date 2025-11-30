@@ -574,44 +574,6 @@ export const getUsers = async (
   return { users, lastDoc: lastVisible };
 };
 
-// Toggle user admin status (LEGACY - kept for backward compatibility)
-// @deprecated Use addUserRole/removeUserRole instead
-export const toggleUserAdmin = async (
-  userId: string,
-  isAdmin: boolean
-): Promise<void> => {
-  const userRef = doc(db, "users", userId);
-  const userSnap = await getDoc(userRef);
-
-  if (!userSnap.exists()) {
-    throw new Error("User not found");
-  }
-
-  const userData = userSnap.data();
-  const currentRoles: UserRole[] = userData.roles || [UserRole.USER];
-
-  // Add or remove ADMIN role based on isAdmin parameter
-  let updatedRoles: UserRole[];
-  if (isAdmin) {
-    // Add ADMIN role if not present
-    updatedRoles = currentRoles.includes(UserRole.ADMIN)
-      ? currentRoles
-      : [...currentRoles, UserRole.ADMIN];
-  } else {
-    // Remove ADMIN role
-    updatedRoles = currentRoles.filter((role: UserRole) => role !== UserRole.ADMIN);
-    // Ensure at least USER role remains
-    if (updatedRoles.length === 0) {
-      updatedRoles = [UserRole.USER];
-    }
-  }
-
-  await updateDoc(userRef, {
-    roles: updatedRoles,
-    updatedAt: serverTimestamp(),
-  });
-};
-
 // Add role to user (NEW - roles array support)
 export const addUserRole = async (
   userId: string,
@@ -893,7 +855,7 @@ export const getRecentActivity = async (): Promise<{
     announcements: number;
     regular: number;
   };
-  businesses: { registered: number; approved: number; banned: number };
+  businesses: { registered: number; approved: number; rejected: number };
   products: number;
   services: number;
   users: number;
@@ -908,7 +870,7 @@ export const getRecentActivity = async (): Promise<{
     recentUsersSnapshot,
     recentBusinessesSnapshot,
     recentApprovedBusinessesSnapshot,
-    recentBannedBusinessesSnapshot,
+    recentRejectedBusinessesSnapshot,
   ] = await Promise.all([
     getDocs(
       query(
@@ -937,7 +899,7 @@ export const getRecentActivity = async (): Promise<{
     getDocs(
       query(
         collection(db, "businesses"),
-        where("bannedAt", ">=", twentyFourHoursAgoTimestamp)
+        where("rejectedAt", ">=", twentyFourHoursAgoTimestamp)
       )
     ),
   ]);
@@ -972,7 +934,7 @@ export const getRecentActivity = async (): Promise<{
     businesses: {
       registered: recentBusinessesSnapshot.size,
       approved: recentApprovedBusinessesSnapshot.size,
-      banned: recentBannedBusinessesSnapshot.size,
+      rejected: recentRejectedBusinessesSnapshot.size,
     },
     products: recentProducts,
     services: recentServices,

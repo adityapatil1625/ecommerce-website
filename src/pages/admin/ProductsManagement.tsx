@@ -113,8 +113,12 @@ const ProductsManagement = () => {
 
   // Close menu on outside click
   useEffect(() => {
-    const handleClickOutside = () => {
-      setOpenMenu(null);
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      // Only close if clicking outside menu buttons and menu containers
+      if (!target.closest('.action-menu') && !target.closest('.action-menu-button')) {
+        setOpenMenu(null);
+      }
     };
 
     if (openMenu) {
@@ -425,7 +429,7 @@ const ProductsManagement = () => {
         </div>
 
         {/* Products Table */}
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 className="w-8 h-8 text-blue-600 animate-spin mb-3" />
@@ -471,9 +475,6 @@ const ProductsManagement = () => {
                     <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700 w-[16%]">
                       Price Range (₹)
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[13%]">
-                      Status
-                    </th>
                     <th
                       className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 w-[15%]"
                       onClick={() => handleSort("createdAt")}
@@ -510,18 +511,25 @@ const ProductsManagement = () => {
                       {/* Main Row */}
                       <tr
                         key={product.id}
-                        className="hover:bg-gray-50 transition-colors"
+                        className={`hover:bg-gray-50 transition-colors ${!product.isEnabled ? 'bg-gray-100' : ''}`}
                       >
                         <td className="px-4 py-3">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleRow(product.id);
-                            }}
-                            className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
-                          >
-                            {product.name}
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleRow(product.id);
+                              }}
+                              className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
+                            >
+                              {product.name}
+                            </button>
+                            {!product.isEnabled && (
+                              <span className="px-2 py-0.5 bg-gray-200 text-gray-600 text-xs font-medium rounded-full border border-gray-300">
+                                Disabled
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap gap-1">
@@ -544,17 +552,6 @@ const ProductsManagement = () => {
                         <td className="px-4 py-3 text-sm text-gray-700 text-right">
                           {formatPrice(product.priceRange)}
                         </td>
-                        <td className="px-4 py-3">
-                          {product.isEnabled ? (
-                            <span className="px-2.5 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
-                              Enabled
-                            </span>
-                          ) : (
-                            <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
-                              Disabled
-                            </span>
-                          )}
-                        </td>
                         <td className="px-4 py-3 text-sm text-gray-600">
                           {formatDate(product.createdAt)}
                         </td>
@@ -566,7 +563,7 @@ const ProductsManagement = () => {
                                 handleMenuToggle(product.id, e);
                               }}
                               disabled={deletingId === product.id}
-                              className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
+                              className="action-menu-button p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
                               title="Actions"
                             >
                               {deletingId === product.id ? (
@@ -576,7 +573,7 @@ const ProductsManagement = () => {
                               )}
                             </button>
                             {openMenu === product.id && (
-                              <div className={`absolute right-0 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
+                              <div className={`action-menu absolute right-0 w-40 bg-white rounded-md shadow-lg border border-gray-200 z-[999] ${
                                 menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
                               }`}>
                                 <button
@@ -739,55 +736,15 @@ const ProductsManagement = () => {
                                           <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                             Description
                                           </h4>
-                                          {/* Status - Icon and Text (Not Button) */}
+                                          {/* Status - Text Only */}
                                           {product.isEnabled ? (
-                                            <div className="flex items-center gap-1.5 flex-shrink-0">
-                                              <div className="relative">
-                                                <div className="absolute inset-0 bg-green-500 rounded-full blur-sm opacity-40 animate-pulse"></div>
-                                                <svg
-                                                  className="relative w-4 h-4 text-green-600"
-                                                  viewBox="0 0 24 24"
-                                                  fill="currentColor"
-                                                >
-                                                  <circle
-                                                    cx="12"
-                                                    cy="12"
-                                                    r="10"
-                                                  />
-                                                </svg>
-                                              </div>
-                                              <span className="text-xs font-bold text-green-600 tracking-wide">
-                                                LIVE
-                                              </span>
-                                            </div>
+                                            <span className="text-xs font-semibold text-green-600 flex-shrink-0">
+                                              Enabled
+                                            </span>
                                           ) : (
-                                            <div className="flex items-center gap-1.5 flex-shrink-0">
-                                              <svg
-                                                className="w-4 h-4 text-gray-400"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                              >
-                                                <circle
-                                                  cx="12"
-                                                  cy="12"
-                                                  r="10"
-                                                  stroke="currentColor"
-                                                  strokeWidth="2"
-                                                />
-                                                <line
-                                                  x1="8"
-                                                  y1="12"
-                                                  x2="16"
-                                                  y2="12"
-                                                  stroke="currentColor"
-                                                  strokeWidth="2"
-                                                  strokeLinecap="round"
-                                                />
-                                              </svg>
-                                              <span className="text-xs font-semibold text-gray-500">
-                                                Paused
-                                              </span>
-                                            </div>
+                                            <span className="text-xs font-semibold text-gray-500 flex-shrink-0">
+                                              Disabled
+                                            </span>
                                           )}
                                         </div>
                                         <p className="text-sm text-gray-700 leading-snug">

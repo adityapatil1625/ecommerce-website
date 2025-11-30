@@ -28,9 +28,6 @@ export interface UserProfile {
   roles: UserRole[];
   status: UserStatus;
 
-  // Legacy field
-  isAdmin?: boolean;
-
   // Verification
   isVerified: boolean;
   verificationType: VerificationType;
@@ -55,8 +52,7 @@ interface AuthContextType {
   user: UserProfile | null;
   loading: boolean;
   isAuthenticated: boolean;
-  isAdmin: boolean; // Keep for backward compatibility
-  hasAdminAccess: boolean; // New role-based check
+  hasAdminAccess: boolean; // Role-based admin check
   updateProfile: (data: Partial<UserProfile>) => Promise<void>;
   logout: () => Promise<void>;
   refetchUser: () => Promise<void>;
@@ -151,7 +147,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         user,
         loading,
         isAuthenticated: !!user,
-        isAdmin: IS_DEV_MODE ? true : (user?.isAdmin || false),
         hasAdminAccess: IS_DEV_MODE ? true : (user ? hasAdminAccess(user.roles) : false),
         updateProfile,
         logout,

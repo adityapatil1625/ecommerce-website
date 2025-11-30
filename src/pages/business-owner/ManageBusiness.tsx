@@ -8,18 +8,17 @@ import {
       FileText,
       Loader2,
       AlertCircle,
-      TrendingUp,
       Eye,
       MessageSquare,
       Calendar,
       Shield,
       ExternalLink,
-      Pause,
-      Star,
-      Users,
       Phone,
       Mail,
       Info,
+      Settings,
+      CheckCircle,
+      PauseCircle,
 } from "lucide-react";
 import { getBusiness } from "@services/firebase/business";
 import { Business } from "@/types/business";
@@ -62,16 +61,24 @@ const toDate = (val: any): Date | null => {
       return isNaN(d.getTime()) ? null : d;
 };
 
-// Helper: Format date
-const formatDate = (timestamp: any) => {
-      if (!timestamp) return "N/A";
+// Helper: Format date with time
+const formatDateTime = (timestamp: any) => {
+      if (!timestamp) return { date: "N/A", time: "" };
       const date = toDate(timestamp);
-      if (!date) return "N/A";
-      return date.toLocaleDateString("en-US", {
+      if (!date) return { date: "N/A", time: "" };
+
+      const dateStr = date.toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
             year: "numeric",
       });
+
+      const timeStr = date.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+      });
+
+      return { date: dateStr, time: timeStr };
 };
 
 // Helper component for Document Links
@@ -103,12 +110,11 @@ const DocumentLink = ({
 
 // --- Business Details Component ---
 const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
-      const pausedProducts =
-            (business.analytics.totalProducts || 0) -
-            (business.analytics.activeProducts || 0);
-      const pausedServices =
-            (business.analytics.totalServices || 0) -
-            (business.analytics.activeServices || 0);
+      // Calculate paused (disabled but not deleted) items
+      const enabledProducts = business.analytics.activeProducts || 0;
+      const enabledServices = business.analytics.activeServices || 0;
+      const pausedProducts = (business.analytics.totalProducts || 0) - enabledProducts;
+      const pausedServices = (business.analytics.totalServices || 0) - enabledServices;
 
       return (
             <div className="space-y-4">
@@ -159,20 +165,20 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
                               </div>
                               <div className="px-5 py-3.5">
                                     <div className="flex items-center gap-1.5 mb-1">
-                                          <Star className="w-3.5 h-3.5 text-yellow-500" />
-                                          <p className="text-xs text-gray-500">Rating</p>
+                                          <Store className="w-3.5 h-3.5 text-blue-600" />
+                                          <p className="text-xs text-gray-500">Products</p>
                                     </div>
                                     <p className="text-xl font-semibold text-gray-900">
-                                          {business.customerRating?.average?.toFixed(1) || "0.0"}
+                                          {business.analytics.totalProducts || 0}
                                     </p>
                               </div>
                               <div className="px-5 py-3.5">
                                     <div className="flex items-center gap-1.5 mb-1">
-                                          <Users className="w-3.5 h-3.5 text-indigo-600" />
-                                          <p className="text-xs text-gray-500">Ratings</p>
+                                          <Settings className="w-3.5 h-3.5 text-indigo-600" />
+                                          <p className="text-xs text-gray-500">Services</p>
                                     </div>
                                     <p className="text-xl font-semibold text-gray-900">
-                                          {business.customerRating?.ratings?.length || 0}
+                                          {business.analytics.totalServices || 0}
                                     </p>
                               </div>
                         </div>
@@ -180,42 +186,63 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
 
                   {/* Main Grid */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        {/* Performance Metrics */}
+                        {/* Products & Services Status */}
                         <div className="bg-white border border-gray-200 rounded-lg p-5">
-                              <div className="flex items-center gap-2 mb-4">
-                                    <TrendingUp className="w-4 h-4 text-gray-400" />
-                                    <h2 className="text-sm font-semibold text-gray-900">Performance Metrics</h2>
-                              </div>
-                              <div className="grid grid-cols-2 gap-3">
-                                    <div className="p-3 bg-green-50 rounded-lg border border-green-100">
-                                          <p className="text-xs text-gray-600 mb-1">Active Products</p>
-                                          <p className="text-2xl font-bold text-green-600">
-                                                {business.analytics.activeProducts || 0}
-                                          </p>
-                                    </div>
-                                    <div className="p-3 bg-green-50 rounded-lg border border-green-100">
-                                          <p className="text-xs text-gray-600 mb-1">Active Services</p>
-                                          <p className="text-2xl font-bold text-green-600">
-                                                {business.analytics.activeServices || 0}
-                                          </p>
-                                    </div>
-                                    <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
-                                          <div className="flex items-center gap-1 mb-1">
-                                                <Pause className="w-3 h-3 text-gray-500" />
-                                                <p className="text-xs text-gray-600">Paused Products</p>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {/* Products */}
+                                    <div>
+                                          <div className="flex items-center gap-1.5 mb-3">
+                                                <Store className="w-4 h-4 text-blue-600" />
+                                                <h3 className="text-sm font-semibold text-blue-900">Products</h3>
                                           </div>
-                                          <p className="text-2xl font-bold text-gray-600">
-                                                {pausedProducts}
-                                          </p>
-                                    </div>
-                                    <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
-                                          <div className="flex items-center gap-1 mb-1">
-                                                <Pause className="w-3 h-3 text-gray-500" />
-                                                <p className="text-xs text-gray-600">Paused Services</p>
+                                          <div className="space-y-2">
+                                                <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                                                      <div className="flex items-center gap-2">
+                                                            <CheckCircle className="w-4 h-4 text-green-600" />
+                                                            <span className="text-sm font-medium text-green-900">Enabled</span>
+                                                      </div>
+                                                      <span className="text-2xl font-bold text-green-700">
+                                                            {enabledProducts}
+                                                      </span>
+                                                </div>
+                                                <div className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                                      <div className="flex items-center gap-2">
+                                                            <PauseCircle className="w-4 h-4 text-gray-600" />
+                                                            <span className="text-sm font-medium text-gray-700">Paused</span>
+                                                      </div>
+                                                      <span className="text-2xl font-bold text-gray-600">
+                                                            {pausedProducts}
+                                                      </span>
+                                                </div>
                                           </div>
-                                          <p className="text-2xl font-bold text-gray-600">
-                                                {pausedServices}
-                                          </p>
+                                    </div>
+
+                                    {/* Services */}
+                                    <div>
+                                          <div className="flex items-center gap-1.5 mb-3">
+                                                <Settings className="w-4 h-4 text-indigo-600" />
+                                                <h3 className="text-sm font-semibold text-indigo-900">Services</h3>
+                                          </div>
+                                          <div className="space-y-2">
+                                                <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                                                      <div className="flex items-center gap-2">
+                                                            <CheckCircle className="w-4 h-4 text-green-600" />
+                                                            <span className="text-sm font-medium text-green-900">Enabled</span>
+                                                      </div>
+                                                      <span className="text-2xl font-bold text-green-700">
+                                                            {enabledServices}
+                                                      </span>
+                                                </div>
+                                                <div className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                                      <div className="flex items-center gap-2">
+                                                            <PauseCircle className="w-4 h-4 text-gray-600" />
+                                                            <span className="text-sm font-medium text-gray-700">Paused</span>
+                                                      </div>
+                                                      <span className="text-2xl font-bold text-gray-600">
+                                                            {pausedServices}
+                                                      </span>
+                                                </div>
+                                          </div>
                                     </div>
                               </div>
                         </div>
@@ -226,43 +253,64 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
                                     <Calendar className="w-4 h-4 text-gray-400" />
                                     <h2 className="text-sm font-semibold text-gray-900">Timeline</h2>
                               </div>
-                              <div className="space-y-3 text-sm">
-                                    <div>
-                                          <p className="text-xs text-gray-500 mb-0.5">Registered</p>
-                                          <p className="text-gray-900 text-xs">
-                                                {formatDate(business.createdAt)}
-                                          </p>
-                                    </div>
 
-                                    {business.verifiedAt && (
-                                          <div className="pt-3 border-t border-gray-100">
-                                                <p className="text-xs text-gray-500 mb-0.5">Verified</p>
-                                                <p className="text-gray-900 text-xs">
-                                                      {formatDate(business.verifiedAt)}
+                              {/* Vertical Timeline - Recent at Top */}
+                              <div className="relative pl-7 flex flex-col-reverse gap-5">
+                                    {/* Vertical Line - connects dot centers, only between dots */}
+                                    <div className="absolute left-[10px] top-[8px] w-0.5 bg-gray-200" style={{ height: 'calc(100% - 40px)' }}></div>
+
+                                    {/* Requested (oldest - at bottom) */}
+                                    <div className="relative">
+                                          <div className="absolute -left-[25px] top-0 w-4 h-4 bg-yellow-500 rounded-full border-2 border-white shadow-sm"></div>
+                                          <div>
+                                                <p className="text-xs font-semibold text-yellow-600">Requested</p>
+                                                <p className="text-xs text-gray-600 mt-0.5">
+                                                      {formatDateTime(business.createdAt).date} · {formatDateTime(business.createdAt).time}
                                                 </p>
                                           </div>
-                                    )}
+                                    </div>
 
-                                    {business.bannedAt && (
-                                          <div className="pt-3 border-t border-gray-100">
-                                                <p className="text-xs text-gray-500 mb-0.5">Banned</p>
-                                                <p className="text-gray-900 text-xs">
-                                                      {formatDate(business.bannedAt)}
-                                                </p>
-                                                {business.banReason && (
-                                                      <p className="text-xs text-red-600 mt-1 italic">
-                                                            Reason: {business.banReason}
+                                    {/* Verification */}
+                                    {business.verificationStartedAt && (
+                                          <div className="relative">
+                                                <div className="absolute -left-[25px] top-0 w-4 h-4 bg-blue-500 rounded-full border-2 border-white shadow-sm"></div>
+                                                <div>
+                                                      <p className="text-xs font-semibold text-blue-600">Verification</p>
+                                                      <p className="text-xs text-gray-600 mt-0.5">
+                                                            {formatDateTime(business.verificationStartedAt).date} · {formatDateTime(business.verificationStartedAt).time} <span className="font-bold">~</span> {business.verifiedAt ? `${formatDateTime(business.verifiedAt).date} · ${formatDateTime(business.verifiedAt).time}` : '--'}
                                                       </p>
-                                                )}
+                                                </div>
                                           </div>
                                     )}
 
-                                    <div className="pt-3 border-t border-gray-100">
-                                          <p className="text-xs text-gray-500 mb-0.5">Last Updated</p>
-                                          <p className="text-gray-900 text-xs">
-                                                {formatDate(business.updatedAt)}
-                                          </p>
-                                    </div>
+                                    {/* Approved */}
+                                    {business.verifiedAt && (
+                                          <div className="relative">
+                                                <div className="absolute -left-[25px] top-0 w-4 h-4 bg-green-500 rounded-full border-2 border-white shadow-sm"></div>
+                                                <div>
+                                                      <p className="text-xs font-semibold text-green-600">Approved</p>
+                                                      <p className="text-xs text-gray-600 mt-0.5">
+                                                            {formatDateTime(business.verifiedAt).date} · {formatDateTime(business.verifiedAt).time}
+                                                      </p>
+                                                </div>
+                                          </div>
+                                    )}
+
+                                    {/* Rejected (newest - at top if exists) */}
+                                    {business.rejectedAt && (
+                                          <div className="relative">
+                                                <div className="absolute -left-[25px] top-0 w-4 h-4 bg-red-500 rounded-full border-2 border-white shadow-sm"></div>
+                                                <div>
+                                                      <p className="text-xs font-semibold text-red-600">Rejected</p>
+                                                      <p className="text-xs text-gray-600 mt-0.5">
+                                                            {formatDateTime(business.rejectedAt).date} · {formatDateTime(business.rejectedAt).time}
+                                                      </p>
+                                                      {business.rejectedReason && (
+                                                            <p className="text-xs text-red-600 italic mt-1">Reason: {business.rejectedReason}</p>
+                                                      )}
+                                                </div>
+                                          </div>
+                                    )}
                               </div>
                         </div>
                   </div>
@@ -272,11 +320,11 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
                         {/* Categories */}
                         <div className="bg-white border border-gray-200 rounded-lg p-5">
                               <h2 className="text-sm font-semibold text-gray-900 mb-4">Categories</h2>
-                              <div className="space-y-4">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     {/* Approved Categories */}
                                     {business.approvedCategories && business.approvedCategories.length > 0 && (
                                           <div>
-                                                <p className="text-xs text-gray-500 mb-2">Approved Categories</p>
+                                                <p className="text-xs text-gray-500 mb-2">Approved</p>
                                                 <div className="flex flex-wrap gap-2">
                                                       {business.approvedCategories.map((cat) => (
                                                             <span
@@ -293,7 +341,7 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
                                     {/* Pending Categories */}
                                     {business.pendingCategories && business.pendingCategories.length > 0 && (
                                           <div>
-                                                <p className="text-xs text-gray-500 mb-2">Pending Categories</p>
+                                                <p className="text-xs text-gray-500 mb-2">Pending</p>
                                                 <div className="flex flex-wrap gap-2">
                                                       {business.pendingCategories.map((cat) => (
                                                             <span
@@ -308,7 +356,7 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
                                     )}
 
                                     {business.approvedCategories.length === 0 && business.pendingCategories.length === 0 && (
-                                          <p className="text-sm text-gray-400 italic">No categories</p>
+                                          <p className="text-sm text-gray-400 italic col-span-2">No categories</p>
                                     )}
                               </div>
                         </div>
@@ -466,35 +514,39 @@ const ManageBusiness = () => {
                   <BusinessDetails business={currentBusiness} />
 
                   {/* Support Contact Section */}
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6 mt-6">
-                        <div className="flex items-start gap-4">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mt-6">
+                        <div className="flex items-start gap-3">
                               <div className="flex-shrink-0">
-                                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                                          <Info className="w-5 h-5 text-blue-600" />
+                                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                          <Info className="w-4 h-4 text-blue-600" />
                                     </div>
                               </div>
                               <div className="flex-1">
-                                    <h3 className="text-base font-semibold text-gray-900 mb-2">
-                                          Need Assistance with Your Business?
-                                    </h3>
-                                    <p className="text-sm text-gray-600 mb-4">
-                                          For any business-related queries, account modifications, or support requests, please contact our dedicated support team. We're here to help you succeed.
-                                    </p>
-                                    <div className="flex flex-col sm:flex-row gap-3">
-                                          <a
-                                                href="tel:+918660680888"
-                                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-blue-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
-                                          >
-                                                <Phone className="w-4 h-4 text-blue-600" />
-                                                <span>+91 86606 80888</span>
-                                          </a>
-                                          <a
-                                                href="mailto:support@humnabad.com"
-                                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-blue-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
-                                          >
-                                                <Mail className="w-4 h-4 text-blue-600" />
-                                                <span>support@humnabad.com</span>
-                                          </a>
+                                    <div className="flex items-center justify-between gap-4">
+                                          <div>
+                                                <h3 className="text-sm font-semibold text-gray-900">
+                                                      Need Assistance?
+                                                </h3>
+                                                <p className="text-xs text-gray-600">
+                                                      Contact our support team for queries, account changes, or assistance.
+                                                </p>
+                                          </div>
+                                          <div className="flex flex-col sm:flex-row gap-2">
+                                                <a
+                                                      href="tel:+918660680888"
+                                                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+                                                >
+                                                      <Phone className="w-3.5 h-3.5 text-blue-600" />
+                                                      <span>+91 86606 80888</span>
+                                                </a>
+                                                <a
+                                                      href="mailto:support@humnabad.com"
+                                                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+                                                >
+                                                      <Mail className="w-3.5 h-3.5 text-blue-600" />
+                                                      <span>support@humnabad.com</span>
+                                                </a>
+                                          </div>
                                     </div>
                               </div>
                         </div>

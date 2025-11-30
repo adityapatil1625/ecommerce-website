@@ -122,7 +122,7 @@ interface DailyBreakdown {
     total: number;
     registered: number;
     approved: number;
-    banned: number;
+    rejected: number;
   };
   products: {
     total: number;
@@ -149,7 +149,7 @@ interface AnalyticsData {
     total: AnalyticsMetric;
     registered: AnalyticsMetric;
     approved: AnalyticsMetric;
-    banned: AnalyticsMetric;
+    rejected: AnalyticsMetric;
   };
   products: {
     total: AnalyticsMetric;
@@ -550,9 +550,9 @@ const Analytics = () => {
             />
 
             <MetricCard
-              title="Banned"
+              title="Rejected"
               icon={<TrendingDown className="w-5 h-5 text-red-600" />}
-              metric={analyticsData.businesses.banned}
+              metric={analyticsData.businesses.rejected}
               color="red"
             />
           </div>

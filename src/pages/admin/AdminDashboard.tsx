@@ -34,7 +34,7 @@ const AdminDashboard = () => {
   });
   const [recentActivity, setRecentActivity] = useState({
     posts: { total: 0, events: 0, announcements: 0, regular: 0 },
-    businesses: { registered: 0, approved: 0, banned: 0 },
+    businesses: { registered: 0, approved: 0, rejected: 0 },
     products: 0,
     services: 0,
     users: 0,
@@ -281,7 +281,7 @@ const AdminDashboard = () => {
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-100">
                           <Ban className="w-3 h-3" />
-                          {recentActivity.businesses.banned} Banned
+                          {recentActivity.businesses.rejected} Rejected
                         </span>
                       </div>
                     </div>

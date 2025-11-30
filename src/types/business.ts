@@ -109,6 +109,10 @@ export interface Business {
   status: BusinessStatus;
   verifiedAt: Timestamp | null;
   verifiedBy: string | null; // Admin user ID
+
+  // Rejection tracking
+  rejectedAt?: Timestamp | null;
+  rejectedBy?: string | null; // Admin user ID
   rejectedReason?: string;
 
   // Verification tracking
@@ -117,16 +121,9 @@ export interface Business {
 
   // Termination tracking (soft delete)
   terminatedAt?: Timestamp | null;
-  terminatedBy?: string | null; // Business owner user ID
+  terminatedBy?: string | null; // Admin user ID or business owner user ID
   terminationReason?: string | null;
   deletedAt?: Timestamp | null; // Soft delete timestamp
-
-  // Ban information (Legacy - will be migrated to rejected)
-  bannedAt?: Timestamp | null;
-  bannedBy?: string | null; // Admin user ID
-  banReason?: string | null;
-  unbannedAt?: Timestamp | null;
-  unbannedBy?: string | null; // Admin user ID
 
   // Analytics
   analytics: BusinessAnalytics;

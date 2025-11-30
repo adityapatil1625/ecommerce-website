@@ -214,7 +214,7 @@ export const getBusinessByOwnerId = async (
 
 /**
  * Get ALL active businesses owned by a user ID
- * Filters out banned and deleted businesses
+ * Filters out rejected and deleted businesses
  */
 export const getBusinessesByOwnerId = async (
   userId: string
@@ -245,16 +245,18 @@ export const getBusinessesByOwnerId = async (
  */
 export const getPendingBusinesses = async (): Promise<Business[]> => {
   try {
-    // Fetch all pending statuses in parallel
+    // Fetch all pending statuses in parallel (exclude soft deleted businesses)
     const queries = [
       query(
         collection(db, BUSINESSES_COLLECTION),
         where("status", "==", BusinessStatus.REQUESTED),
+        where("isActive", "==", true),
         orderBy("createdAt", "desc")
       ),
       query(
         collection(db, BUSINESSES_COLLECTION),
         where("status", "==", BusinessStatus.VERIFICATION),
+        where("isActive", "==", true),
         orderBy("createdAt", "desc")
       ),
     ];
@@ -289,8 +291,9 @@ export const getPendingBusinesses = async (): Promise<Business[]> => {
         const data = doc.data();
 
         if (
-          data.status === BusinessStatus.REQUESTED ||
-          data.status === BusinessStatus.VERIFICATION
+          (data.status === BusinessStatus.REQUESTED ||
+          data.status === BusinessStatus.VERIFICATION) &&
+          data.isActive === true
         ) {
           businesses.push({
             id: doc.id,
@@ -636,11 +639,12 @@ export const getAllBusinesses = async (): Promise<Business[]> => {
 /**
  * Get rejected businesses
  */
-export const getBannedBusinesses = async (): Promise<Business[]> => {
+export const getRejectedBusinesses = async (): Promise<Business[]> => {
   try {
     const q = query(
       collection(db, BUSINESSES_COLLECTION),
       where("status", "==", BusinessStatus.REJECTED),
+      where("isActive", "==", true),
       orderBy("updatedAt", "desc")
     );
 
@@ -670,7 +674,7 @@ export const getBannedBusinesses = async (): Promise<Business[]> => {
       allDocs.forEach((doc) => {
         const data = doc.data();
 
-        if (data.status === BusinessStatus.REJECTED) {
+        if (data.status === BusinessStatus.REJECTED && data.isActive === true) {
           businesses.push({
             id: doc.id,
             ...data,
@@ -781,7 +785,7 @@ export const terminateBusinessByAdmin = async (
 
 /**
  * Delete a rejected business (Admin action)
- * Moves REJECTED/BANNED businesses to TERMINATED status (soft delete)
+ * Keeps REJECTED status but sets isActive = false (soft delete)
  * This hides the business from admin views while preserving the data
  */
 export const deleteRejectedBusiness = async (
@@ -802,15 +806,13 @@ export const deleteRejectedBusiness = async (
 
     const now = Timestamp.now();
 
-    // Update business status to TERMINATED
+    // Soft delete: Keep REJECTED status, set isActive = false
     const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
     await updateDoc(businessRef, {
-      status: BusinessStatus.TERMINATED,
+      // status remains REJECTED - do not change
       isActive: false,
-      terminatedAt: now,
-      terminatedBy: adminId,
-      terminationReason: 'Deleted by admin (rejected business)',
       deletedAt: now,
+      terminatedBy: adminId, // Track who deleted it
       updatedAt: serverTimestamp(),
     });
 

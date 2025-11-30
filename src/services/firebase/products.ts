@@ -297,6 +297,61 @@ export const deleteProduct = async (
 };
 
 /**
+ * Toggle product enabled/disabled status for business owners
+ */
+export const toggleProductStatus = async (
+  productId: string,
+  userId: string,
+  isEnabled: boolean
+): Promise<void> => {
+  try {
+    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+    const productSnap = await getDoc(productRef);
+
+    if (!productSnap.exists()) {
+      throw new Error("Product not found");
+    }
+
+    const product = { id: productSnap.id, ...productSnap.data() } as Product;
+
+    // Verify ownership
+    if (product.createdBy !== userId) {
+      throw new Error("Unauthorized: You can only update your own products");
+    }
+
+    // Use a batch write
+    const batch = writeBatch(db);
+
+    // Update product status
+    batch.update(productRef, {
+      isEnabled,
+      updatedAt: serverTimestamp(),
+    });
+
+    // Update business analytics
+    const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
+
+    // If changing from enabled to disabled, decrement activeProducts
+    // If changing from disabled to enabled, increment activeProducts
+    const analyticsChange = isEnabled ? 1 : -1;
+
+    // Only update analytics if the product is available and active
+    if (product.isAvailable && product.active) {
+      batch.update(businessRef, {
+        "analytics.activeProducts": increment(analyticsChange),
+        "analytics.lastUpdated": serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  } catch (error) {
+    console.error("Error toggling product status:", error);
+    throw error;
+  }
+};
+
+/**
  * Get a single product by its ID
  */
 export const getProduct = async (

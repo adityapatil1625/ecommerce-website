@@ -16,6 +16,7 @@ import {
 import {
       getServicesByUserId,
       deleteService,
+      toggleServiceStatus,
 } from "@services/firebase/services";
 import { Service } from "@/types/service";
 import {
@@ -340,10 +341,9 @@ const ManageServices = () => {
       // Handle click outside for actions menu
       useEffect(() => {
             const handleClickOutside = (event: MouseEvent) => {
-                  if (
-                        menuRef.current &&
-                        !menuRef.current.contains(event.target as Node)
-                  ) {
+                  const target = event.target as HTMLElement;
+                  // Only close if clicking outside menu buttons and menu containers
+                  if (!target.closest('.action-menu') && !target.closest('.action-menu-button')) {
                         setOpenMenuId(null);
                         setMenuPosition(null);
                   }
@@ -358,7 +358,39 @@ const ManageServices = () => {
             };
       }, [openMenuId]);
 
-      // --- Actions (Unchanged) ---
+      // --- Actions ---
+      const handleToggleStatus = async (
+            serviceId: string,
+            serviceName: string,
+            currentIsEnabled: boolean
+      ) => {
+            if (!user?.uid) return;
+
+            const action = currentIsEnabled ? "disable" : "enable";
+            if (
+                  !window.confirm(
+                        `Are you sure you want to ${action} "${serviceName}"?`
+                  )
+            ) {
+                  setOpenMenuId(null);
+                  return;
+            }
+
+            setOpenMenuId(null);
+            try {
+                  await toggleServiceStatus(serviceId, user.uid, !currentIsEnabled);
+                  toast.success(
+                        `Service ${currentIsEnabled ? "disabled" : "enabled"} successfully!`
+                  );
+                  // Refresh the services list
+                  const services = await getServicesByUserId(user.uid);
+                  setAllServices(services);
+            } catch (error: any) {
+                  console.error("Error toggling service status:", error);
+                  toast.error(`Failed to ${action} service: ${error.message}`);
+            }
+      };
+
       const handleDelete = async (serviceId: string) => {
             if (!user?.uid) return;
             if (
@@ -454,113 +486,16 @@ const ManageServices = () => {
                                                                               Description
                                                                         </h4>
 
-                                                                        {/* --- NEW: Wrapper for all status badges --- */}
-                                                                        <div className="flex items-center gap-4 flex-shrink-0">
-                                                                              {/* 1. Available / Unavailable Badge (Your original code) */}
-                                                                              {service.isAvailable ? (
-                                                                                    <div className="flex items-center gap-1.5">
-                                                                                          <div className="relative">
-                                                                                                <div className="absolute inset-0 bg-green-500 rounded-full blur-sm opacity-40 animate-pulse"></div>
-                                                                                                <svg
-                                                                                                      className="relative w-4 h-4 text-green-600"
-                                                                                                      viewBox="0 0 24 24"
-                                                                                                      fill="currentColor"
-                                                                                                >
-                                                                                                      <circle
-                                                                                                            cx="12"
-                                                                                                            cy="12"
-                                                                                                            r="10"
-                                                                                                      />
-                                                                                                </svg>
-                                                                                          </div>
-                                                                                          <span className="text-xs font-bold text-green-600 tracking-wide">
-                                                                                                Available
-                                                                                          </span>
-                                                                                    </div>
-                                                                              ) : (
-                                                                                    <div className="flex items-center gap-1.5">
-                                                                                          <svg
-                                                                                                className="w-4 h-4 text-gray-400"
-                                                                                                viewBox="0 0 24 24"
-                                                                                                fill="none"
-                                                                                          >
-                                                                                                <circle
-                                                                                                      cx="12"
-                                                                                                      cy="12"
-                                                                                                      r="10"
-                                                                                                      stroke="currentColor"
-                                                                                                      strokeWidth="2"
-                                                                                                />
-                                                                                                <line
-                                                                                                      x1="8"
-                                                                                                      y1="12"
-                                                                                                      x2="16"
-                                                                                                      y2="12"
-                                                                                                      stroke="currentColor"
-                                                                                                      strokeWidth="2"
-                                                                                                      strokeLinecap="round"
-                                                                                                />
-                                                                                          </svg>
-                                                                                          <span className="text-xs font-semibold text-gray-500">
-                                                                                                Unavailable
-                                                                                          </span>
-                                                                                    </div>
-                                                                              )}
-
-                                                                              {/* 2. --- NEW: Enabled / Disabled Badge --- */}
-                                                                              {service.isEnabled ? (
-                                                                                    <div className="flex items-center gap-1.5">
-                                                                                          <svg
-                                                                                                className="w-4 h-4 text-blue-600"
-                                                                                                viewBox="0 0 24 24"
-                                                                                                fill="currentColor"
-                                                                                          >
-                                                                                                <circle
-                                                                                                      cx="12"
-                                                                                                      cy="12"
-                                                                                                      r="10"
-                                                                                                />
-                                                                                          </svg>
-                                                                                          <span className="text-xs font-bold text-blue-600 tracking-wide">
-                                                                                                Enabled
-                                                                                          </span>
-                                                                                    </div>
-                                                                              ) : (
-                                                                                    <div className="flex items-center gap-1.5">
-                                                                                          <svg
-                                                                                                className="w-4 h-4 text-red-500"
-                                                                                                viewBox="0 0 24 24"
-                                                                                                fill="none"
-                                                                                                stroke="currentColor"
-                                                                                                strokeWidth="2"
-                                                                                                strokeLinecap="round"
-                                                                                                strokeLinejoin="round"
-                                                                                          >
-                                                                                                <circle
-                                                                                                      cx="12"
-                                                                                                      cy="12"
-                                                                                                      r="10"
-                                                                                                />
-                                                                                                <line
-                                                                                                      x1="15"
-                                                                                                      y1="9"
-                                                                                                      x2="9"
-                                                                                                      y2="15"
-                                                                                                />
-                                                                                                <line
-                                                                                                      x1="9"
-                                                                                                      y1="9"
-                                                                                                      x2="15"
-                                                                                                      y2="15"
-                                                                                                />
-                                                                                          </svg>
-                                                                                          <span className="text-xs font-semibold text-red-600">
-                                                                                                Disabled
-                                                                                          </span>
-                                                                                    </div>
-                                                                              )}
-                                                                        </div>
-                                                                        {/* --- End of wrapper --- */}
+                                                                        {/* Status - Text Only */}
+                                                                        {service.isEnabled ? (
+                                                                              <span className="text-xs font-semibold text-green-600 flex-shrink-0">
+                                                                                    Enabled
+                                                                              </span>
+                                                                        ) : (
+                                                                              <span className="text-xs font-semibold text-gray-500 flex-shrink-0">
+                                                                                    Disabled
+                                                                              </span>
+                                                                        )}
                                                                   </div>
                                                                   <p className="text-sm text-gray-700 leading-snug">
                                                                         {
@@ -571,36 +506,20 @@ const ManageServices = () => {
 
                                                             {/* Info Grid */}
                                                             <div className="space-y-2.5 pb-3 border-b border-gray-200">
-                                                                  <div className="grid grid-cols-2 gap-3">
-                                                                        <div className="flex items-start gap-2">
-                                                                              <div className="w-6 h-6 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                                                                    <Package className="w-3 h-3 text-blue-600" />
-                                                                              </div>
-                                                                              <div className="min-w-0 flex-1">
-                                                                                    <p className="text-xs text-gray-500">
-                                                                                          Business
-                                                                                    </p>
-                                                                                    <p className="text-sm font-medium text-gray-900 truncate">
-                                                                                          {service.businessName ||
-                                                                                                "N/A"}
-                                                                                    </p>
-                                                                              </div>
+                                                                  <div className="flex items-start gap-2">
+                                                                        <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                                                                              <ArrowUp className="w-3 h-3 text-orange-600" />
                                                                         </div>
-                                                                        <div className="flex items-start gap-2">
-                                                                              <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
-                                                                                    <ArrowUp className="w-3 h-3 text-orange-600" />
-                                                                              </div>
-                                                                              <div className="min-w-0 flex-1">
-                                                                                    <p className="text-xs text-gray-500">
-                                                                                          Updated
-                                                                                          On
-                                                                                    </p>
-                                                                                    <p className="text-sm font-medium text-gray-900">
-                                                                                          {formatDate(
-                                                                                                service.updatedAt
-                                                                                          )}
-                                                                                    </p>
-                                                                              </div>
+                                                                        <div className="min-w-0 flex-1">
+                                                                              <p className="text-xs text-gray-500">
+                                                                                    Updated
+                                                                                    On
+                                                                              </p>
+                                                                              <p className="text-sm font-medium text-gray-900">
+                                                                                    {formatDate(
+                                                                                          service.updatedAt
+                                                                                    )}
+                                                                              </p>
                                                                         </div>
                                                                   </div>
 
@@ -766,7 +685,7 @@ const ManageServices = () => {
                   );
             }
 
-            // Actions menu (Edit/Delete)
+            // Actions menu (Edit/Delete/Enable/Disable)
             const renderActionsMenu = (service: EnrichedService) => (
                   <div className="relative">
                         <button
@@ -784,7 +703,7 @@ const ManageServices = () => {
                                     );
                               }}
                               disabled={deletingServiceId === service.id}
-                              className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
+                              className="action-menu-button p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
                               title="Actions"
                         >
                               {deletingServiceId === service.id ? (
@@ -836,16 +755,10 @@ const ManageServices = () => {
                                                 </div>
                                           </th>
                                           <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
-                                                Business
-                                          </th>
-                                          <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
                                                 Category
                                           </th>
                                           <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
                                                 Price Range (₹)
-                                          </th>
-                                          <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
-                                                Availability
                                           </th>
                                           <th
                                                 className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
@@ -889,22 +802,24 @@ const ManageServices = () => {
                                     {filteredServices.map((service) => (
                                           <Fragment key={service.id}>
                                                 {/* Main Row */}
-                                                <tr className="hover:bg-gray-50 transition-colors">
+                                                <tr className={`hover:bg-gray-50 transition-colors ${!service.isEnabled ? 'bg-gray-100' : ''}`}>
                                                       <td className="px-4 py-3">
-                                                            <button
-                                                                  onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        toggleRow(service.id);
-                                                                  }}
-                                                                  className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
-                                                            >
-                                                                  {service.name}
-                                                            </button>
-                                                      </td>
-                                                      <td className="px-4 py-3 text-sm text-gray-600">
-                                                            {
-                                                                  service.businessName
-                                                            }
+                                                            <div className="flex items-center gap-2">
+                                                                  <button
+                                                                        onClick={(e) => {
+                                                                              e.stopPropagation();
+                                                                              toggleRow(service.id);
+                                                                        }}
+                                                                        className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
+                                                                  >
+                                                                        {service.name}
+                                                                  </button>
+                                                                  {!service.isEnabled && (
+                                                                        <span className="px-2 py-0.5 bg-gray-200 text-gray-600 text-xs font-medium rounded-full border border-gray-300">
+                                                                              Disabled
+                                                                        </span>
+                                                                  )}
+                                                            </div>
                                                       </td>
                                                       <td className="px-4 py-3">
                                                             <div className="flex flex-wrap gap-1">
@@ -947,17 +862,6 @@ const ManageServices = () => {
                                                       <td className="px-4 py-3 text-sm text-gray-700 text-right">
                                                             {formatPrice(
                                                                   service.priceRange
-                                                            )}
-                                                      </td>
-                                                      <td className="px-4 py-3">
-                                                            {service.isAvailable ? (
-                                                                  <span className="px-2.5 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
-                                                                        Available
-                                                                  </span>
-                                                            ) : (
-                                                                  <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
-                                                                        Unavailable
-                                                                  </span>
                                                             )}
                                                       </td>
                                                       <td className="px-4 py-3 text-sm text-gray-600">
@@ -1008,39 +912,58 @@ const ManageServices = () => {
                   </div>
 
                   {/* Floating Actions Menu Portal */}
-                  {openMenuId && menuPosition && (
-                        <div
-                              ref={menuRef}
-                              className="fixed w-40 bg-white rounded-md shadow-lg border border-gray-200 z-50 overflow-hidden"
-                              style={{
-                                    top: `${menuPosition.top}px`,
-                                    left: `${menuPosition.left}px`,
-                              }}
-                        >
-                              <Link
-                                    to={`/manage-business/services/edit?serviceId=${openMenuId}`}
-                                    onClick={() => {
-                                          setOpenMenuId(null);
-                                          setMenuPosition(null);
+                  {openMenuId && menuPosition && (() => {
+                        const currentService = filteredServices.find(s => s.id === openMenuId);
+                        if (!currentService) return null;
+                        return (
+                              <div
+                                    ref={menuRef}
+                                    className="action-menu fixed w-40 bg-white rounded-md shadow-lg border border-gray-200 z-[999] overflow-hidden"
+                                    style={{
+                                          top: `${menuPosition.top}px`,
+                                          left: `${menuPosition.left}px`,
                                     }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                               >
-                                    <Edit className="w-4 h-4" /> Edit
-                              </Link>
-                              <div className="border-t border-gray-200"></div>
-                              <button
-                                    onClick={(e) => {
-                                          e.stopPropagation();
-                                          setOpenMenuId(null);
-                                          setMenuPosition(null);
-                                          handleDelete(openMenuId);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                              >
-                                    <Trash2 className="w-4 h-4" /> Delete
-                              </button>
-                        </div>
-                  )}
+                                    <Link
+                                          to={`/manage-business/services/edit?serviceId=${openMenuId}`}
+                                          onClick={() => {
+                                                setOpenMenuId(null);
+                                                setMenuPosition(null);
+                                          }}
+                                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                                    >
+                                          <Edit className="w-4 h-4" /> Edit
+                                    </Link>
+                                    <div className="border-t border-gray-200"></div>
+                                    <button
+                                          onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleToggleStatus(currentService.id, currentService.name, currentService.isEnabled);
+                                          }}
+                                          className={`w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
+                                                currentService.isEnabled
+                                                      ? 'text-orange-600 hover:bg-orange-50'
+                                                      : 'text-green-600 hover:bg-green-50'
+                                          }`}
+                                    >
+                                          <Package className="w-4 h-4" />
+                                          {currentService.isEnabled ? 'Disable' : 'Enable'}
+                                    </button>
+                                    <div className="border-t border-gray-200"></div>
+                                    <button
+                                          onClick={(e) => {
+                                                e.stopPropagation();
+                                                setOpenMenuId(null);
+                                                setMenuPosition(null);
+                                                handleDelete(openMenuId);
+                                          }}
+                                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                                    >
+                                          <Trash2 className="w-4 h-4" /> Delete
+                                    </button>
+                              </div>
+                        );
+                  })()}
                   </>
             );
       };

@@ -27,7 +27,7 @@ export interface DailyBreakdown {
     total: number;
     registered: number;
     approved: number;
-    banned: number;
+    rejected: number;
   };
   products: {
     total: number;
@@ -54,7 +54,7 @@ export interface AnalyticsData {
     total: AnalyticsMetric;
     registered: AnalyticsMetric;
     approved: AnalyticsMetric;
-    banned: AnalyticsMetric;
+    rejected: AnalyticsMetric;
   };
   products: {
     total: AnalyticsMetric;
@@ -244,7 +244,7 @@ export const getAnalyticsData = async (
   let currentBusinessesTotal = 0;
   let currentBusinessesRegistered = 0;
   let currentBusinessesApproved = 0;
-  let currentBusinessesBanned = 0;
+  let currentBusinessesRejected = 0;
 
   currentBusinesses.forEach((doc) => {
     const data = doc.data();
@@ -252,7 +252,7 @@ export const getAnalyticsData = async (
     currentBusinessesRegistered++;
 
     if (data.status === 'verified') currentBusinessesApproved++;
-    else if (data.status === 'banned') currentBusinessesBanned++;
+    else if (data.status === 'rejected') currentBusinessesRejected++;
   });
 
   // Process products - current period (count products created in this period)
@@ -328,7 +328,7 @@ export const getAnalyticsData = async (
   let previousBusinessesTotal = 0;
   let previousBusinessesRegistered = 0;
   let previousBusinessesApproved = 0;
-  let previousBusinessesBanned = 0;
+  let previousBusinessesRejected = 0;
 
   previousBusinesses.forEach((doc) => {
     const data = doc.data();
@@ -336,7 +336,7 @@ export const getAnalyticsData = async (
     previousBusinessesRegistered++;
 
     if (data.status === 'verified') previousBusinessesApproved++;
-    else if (data.status === 'banned') previousBusinessesBanned++;
+    else if (data.status === 'rejected') previousBusinessesRejected++;
   });
 
   // Process products - previous period (count products created in previous period)
@@ -421,7 +421,7 @@ export const getAnalyticsData = async (
     let bucketBusinessesTotal = 0;
     let bucketBusinessesRegistered = 0;
     let bucketBusinessesApproved = 0;
-    let bucketBusinessesBanned = 0;
+    let bucketBusinessesRejected = 0;
     let bucketProductsTotal = 0;
     let bucketProductsActive = 0;
     let bucketServicesTotal = 0;
@@ -447,7 +447,7 @@ export const getAnalyticsData = async (
         bucketBusinessesTotal++;
         bucketBusinessesRegistered++;
         if (data.status === 'verified') bucketBusinessesApproved++;
-        else if (data.status === 'banned') bucketBusinessesBanned++;
+        else if (data.status === 'rejected') bucketBusinessesRejected++;
       }
     });
 
@@ -492,7 +492,7 @@ export const getAnalyticsData = async (
         total: bucketBusinessesTotal,
         registered: bucketBusinessesRegistered,
         approved: bucketBusinessesApproved,
-        banned: bucketBusinessesBanned,
+        rejected: bucketBusinessesRejected,
       },
       products: {
         total: bucketProductsTotal,
@@ -524,7 +524,7 @@ export const getAnalyticsData = async (
       total: calculateMetric(currentBusinessesTotal, previousBusinessesTotal),
       registered: calculateMetric(currentBusinessesRegistered, previousBusinessesRegistered),
       approved: calculateMetric(currentBusinessesApproved, previousBusinessesApproved),
-      banned: calculateMetric(currentBusinessesBanned, previousBusinessesBanned),
+      rejected: calculateMetric(currentBusinessesRejected, previousBusinessesRejected),
     },
     products: {
       total: calculateMetric(currentProductsTotal, previousProductsTotal),

@@ -152,14 +152,24 @@ export enum ListingCategory {
 // ============= BUSINESS/MERCHANT ENUMS =============
 
 /**
- * Business Status - Verification and operational status
+ * Business Status - Lifecycle and verification states
  *
- * Lifecycle:
- * 1. REQUESTED - Initial state when user submits business registration
- * 2. VERIFICATION - Admin acknowledged and started verification process
- * 3. APPROVED - Verification successful, business is active
- * 4. REJECTED - Verification failed, shown in admin but cannot be restored
- * 5. TERMINATED - Business owner closed/deleted, hidden from admin, soft deleted
+ * Flow: REQUESTED → VERIFICATION → (APPROVED | REJECTED)
+ *                                      ↓
+ *                                  TERMINATED (only from APPROVED)
+ *
+ * States:
+ * - REQUESTED: Initial registration submitted
+ * - VERIFICATION: Admin reviewing documents
+ * - APPROVED: Verified and active
+ * - REJECTED: Verification failed, visible in admin dashboard
+ * - TERMINATED: Business closed (only from APPROVED)
+ *
+ * Deletion Rules:
+ * - REJECTED: Delete → stays REJECTED, sets isActive = false
+ * - APPROVED: Terminate → changes to TERMINATED, sets isActive = false
+ * - Both hidden from UI when isActive = false
+ * - Terminated businesses deactivate products/services and remove owner role if no other businesses
  */
 export enum BusinessStatus {
   REQUESTED = 'requested',

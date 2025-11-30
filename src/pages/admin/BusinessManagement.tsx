@@ -17,7 +17,7 @@ import toast from 'react-hot-toast';
 import {
   getPendingBusinesses,
   getVerifiedBusinesses,
-  getBannedBusinesses,
+  getRejectedBusinesses,
 } from '@services/firebase/business';
 import { Business } from '@/types/business';
 import { BusinessStatus, BusinessCategory, getBusinessStatusColor, getBusinessCategoryLabel, getBusinessStatusLabel } from '@/types/enums';
@@ -42,13 +42,13 @@ const BusinessManagement = () => {
     setLoading(true);
     try {
       // Fetch all business types in parallel
-      const [pending, approved, banned] = await Promise.all([
+      const [pending, approved, rejected] = await Promise.all([
         getPendingBusinesses(),
         getVerifiedBusinesses(),
-        getBannedBusinesses(),
+        getRejectedBusinesses(),
       ]);
 
-      setAllBusinesses([...pending, ...approved, ...banned]);
+      setAllBusinesses([...pending, ...approved, ...rejected]);
     } catch (error) {
       console.error('Error fetching businesses:', error);
       toast.error('Failed to load businesses');
@@ -109,7 +109,7 @@ const BusinessManagement = () => {
     sessionStorage.setItem('businessListIds', JSON.stringify(businessIds));
   }, [filteredBusinesses]);
 
-  // Calculate stats
+  // Calculate stats (TERMINATED businesses already excluded by backend)
   const stats = {
     all: allBusinesses.length,
     pending: allBusinesses.filter((b) =>

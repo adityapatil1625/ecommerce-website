@@ -52,6 +52,15 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
       const [loadingService, setLoadingService] = useState(true);
 
+      // --- Service State ---
+      const [serviceState, setServiceState] = useState<{
+            isAvailable: boolean;
+            isEnabled: boolean;
+      }>({
+            isAvailable: true,
+            isEnabled: true,
+      });
+
       // --- Image State ---
       const [existingImageUrls, setExistingImageUrls] = useState<string[]>([]);
       const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
@@ -75,8 +84,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                   tags: [],
                   priceRange: { min: undefined, max: undefined },
                   images: undefined,
-                  isAvailable: true,
-                  isEnabled: true,
             },
       });
 
@@ -104,8 +111,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
       const selectedBusinessId = watch("businessId");
       const priceRange = watch("priceRange");
       const specificationArray = watch("specification") || [];
-      const isAvailable = watch("isAvailable");
-      const isEnabled = watch("isEnabled");
 
       // --- Data Fetching ---
 
@@ -152,8 +157,12 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     max: service.priceRange.max || undefined,
                               },
                               images: undefined, // 'images' field is only for NEW uploads
-                              isAvailable: service.isAvailable,
-                              isEnabled: service.isEnabled,
+                        });
+
+                        // Store service state
+                        setServiceState({
+                              isAvailable: service.isAvailable ?? true,
+                              isEnabled: service.isEnabled ?? true,
                         });
 
                         setExistingImageUrls(service.images || []);
@@ -324,8 +333,8 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                               max: formData.priceRange.max,
                         }),
                   },
-                  isAvailable: formData.isAvailable,
-                  isEnabled: formData.isEnabled,
+                  isAvailable: serviceState.isAvailable,
+                  isEnabled: serviceState.isEnabled,
             };
 
             try {
@@ -379,108 +388,6 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                               onSubmit={handleSubmit(onSubmit)}
                               className="space-y-6"
                         >
-                              {/* Status Toggles */}
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div>
-                                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                Service Availability
-                                          </label>
-                                          <button
-                                                type="button"
-                                                onClick={() =>
-                                                      setValue(
-                                                            "isAvailable",
-                                                            !isAvailable,
-                                                            {
-                                                                  shouldValidate:
-                                                                        true,
-                                                            }
-                                                      )
-                                                }
-                                                className={`flex items-center gap-3 px-4 py-2 rounded-lg w-full ${
-                                                      isAvailable
-                                                            ? "bg-green-100 text-green-800"
-                                                            : "bg-gray-100 text-gray-700"
-                                                }`}
-                                          >
-                                                {isAvailable ? (
-                                                      <Eye size={20} />
-                                                ) : (
-                                                      <EyeOff size={20} />
-                                                )}
-                                                <span className="font-medium">
-                                                      {isAvailable
-                                                            ? "Available"
-                                                            : "Unavailable"}
-                                                </span>
-                                                {isAvailable ? (
-                                                      <ToggleRight
-                                                            size={24}
-                                                            className="ml-auto text-green-600"
-                                                      />
-                                                ) : (
-                                                      <ToggleLeft
-                                                            size={24}
-                                                            className="ml-auto text-gray-500"
-                                                      />
-                                                )}
-                                          </button>
-                                          <p className="text-xs text-gray-500 mt-1">
-                                                'Unavailable' hides the service
-                                                from customers.
-                                          </p>
-                                    </div>
-                                    <div>
-                                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                Service Status
-                                          </label>
-                                          <button
-                                                type="button"
-                                                onClick={() =>
-                                                      setValue(
-                                                            "isEnabled",
-                                                            !isEnabled,
-                                                            {
-                                                                  shouldValidate:
-                                                                        true,
-                                                            }
-                                                      )
-                                                }
-                                                className={`flex items-center gap-3 px-4 py-2 rounded-lg w-full ${
-                                                      isEnabled
-                                                            ? "bg-blue-100 text-blue-800"
-                                                            : "bg-gray-100 text-gray-700"
-                                                }`}
-                                          >
-                                                {isEnabled ? (
-                                                      <CheckCircle size={20} />
-                                                ) : (
-                                                      <XCircle size={20} />
-                                                )}
-                                                <span className="font-medium">
-                                                      {isEnabled
-                                                            ? "Enabled"
-                                                            : "Disabled"}
-                                                </span>
-                                                {isEnabled ? (
-                                                      <ToggleRight
-                                                            size={24}
-                                                            className="ml-auto text-blue-600"
-                                                      />
-                                                ) : (
-                                                      <ToggleLeft
-                                                            size={24}
-                                                            className="ml-auto text-gray-500"
-                                                      />
-                                                )}
-                                          </button>
-                                          <p className="text-xs text-gray-500 mt-1">
-                                                'Disabled' makes services
-                                                invisible or removed.
-                                          </p>
-                                    </div>
-                              </div>
-
                               {/* Service Name */}
                               <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -953,12 +860,20 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                                     </div>
                               </div>
 
-                              {/* Submit */}
-                              <div className="pt-4">
+                              {/* Submit and Cancel Buttons */}
+                              <div className="pt-4 flex gap-3">
+                                    <button
+                                          type="button"
+                                          onClick={() => navigate("/manage-business/services")}
+                                          disabled={isSubmitting}
+                                          className="flex-1 flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50"
+                                    >
+                                          Cancel
+                                    </button>
                                     <button
                                           type="submit"
                                           disabled={!isValid || isSubmitting}
-                                          className="w-full flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                                          className="flex-1 flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
                                     >
                                           {isSubmitting ? (
                                                 <>

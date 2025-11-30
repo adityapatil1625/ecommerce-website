@@ -54,12 +54,12 @@ export const signInWithGoogle = async (): Promise<FirebaseUser> => {
       if (!userData.email && user.email) {
         updates.email = user.email;
       }
-      
-      // Update roles if missing (migration)
+
+      // Update roles if missing
       if (!userData.roles || userData.roles.length === 0) {
-        updates.roles = userData.isAdmin ? [UserRole.ADMIN, UserRole.USER] : [UserRole.USER];
+        updates.roles = [UserRole.USER];
       }
-      
+
       // Update status if missing
       if (!userData.status) {
         updates.status = UserStatus.ACTIVE;

@@ -40,6 +40,53 @@ import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory, BusinessStatus } from '@/types/enums';
 import { getBusinessCategoryLabel, getBusinessStatusLabel, getBusinessStatusColor } from '@/types/enums';
 import TerminateBusinessModal from '@/components/admin/TerminateBusinessModal';
+import { Timestamp } from 'firebase/firestore';
+
+// Helper: normalize Timestamp / JS Date
+const toDate = (val: any): Date | null => {
+  if (!val && val !== 0) return null;
+  if (val && typeof val.toDate === "function") {
+    try {
+      return val.toDate();
+    } catch {
+      return null;
+    }
+  }
+  if (val instanceof Date) return val;
+  if (
+    val &&
+    typeof val.seconds === "number" &&
+    typeof val.nanoseconds === "number"
+  ) {
+    try {
+      return new Timestamp(val.seconds, val.nanoseconds).toDate();
+    } catch {
+      return null;
+    }
+  }
+  const d = new Date(val);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+// Helper: Format date with time
+const formatDateTime = (timestamp: any) => {
+  if (!timestamp) return { date: "N/A", time: "" };
+  const date = toDate(timestamp);
+  if (!date) return { date: "N/A", time: "" };
+
+  const dateStr = date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  const timeStr = date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return { date: dateStr, time: timeStr };
+};
 
 const BusinessDetails = () => {
   const { businessId } = useParams<{ businessId: string }>();
@@ -571,91 +618,85 @@ const BusinessDetails = () => {
                 <Calendar className="w-4 h-4 text-gray-400" />
                 <h2 className="text-sm font-semibold text-gray-900">Timeline</h2>
               </div>
-              <div className="space-y-3 text-sm">
-                <div>
-                  <p className="text-xs text-gray-500 mb-0.5">Created</p>
-                  <p className="text-gray-900 text-xs">
-                    {business.createdAt?.toDate().toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </p>
+
+              {/* Vertical Timeline - Recent at Top */}
+              <div className="relative pl-7 flex flex-col-reverse gap-5">
+                {/* Vertical Line - connects dot centers, only between dots */}
+                <div className="absolute left-[10px] top-[8px] w-0.5 bg-gray-200" style={{ height: 'calc(100% - 40px)' }}></div>
+
+                {/* Requested (oldest - at bottom) */}
+                <div className="relative">
+                  <div className="absolute -left-[25px] top-0 w-4 h-4 bg-yellow-500 rounded-full border-2 border-white shadow-sm"></div>
+                  <div>
+                    <p className="text-xs font-semibold text-yellow-600">Requested</p>
+                    <p className="text-xs text-gray-600 mt-0.5">
+                      {formatDateTime(business.createdAt).date} · {formatDateTime(business.createdAt).time}
+                    </p>
+                  </div>
                 </div>
 
+                {/* Verification */}
                 {business.verificationStartedAt && (
-                  <div className="pt-3 border-t border-gray-100">
-                    <p className="text-xs text-gray-500 mb-0.5">Verification Started</p>
-                    <p className="text-gray-900 text-xs">
-                      {business.verificationStartedAt.toDate().toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </p>
-                  </div>
-                )}
-
-                {business.verifiedAt && (
-                  <div className="pt-3 border-t border-gray-100">
-                    <p className="text-xs text-gray-500 mb-0.5">Approved</p>
-                    <p className="text-gray-900 text-xs">
-                      {business.verifiedAt.toDate().toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </p>
-                    {verifiedByName && (
-                      <p className="text-xs text-gray-500 mt-1">By: {verifiedByName}</p>
-                    )}
-                  </div>
-                )}
-
-                {(business.bannedAt || (business.rejectedReason && business.status === BusinessStatus.REJECTED)) && (
-                  <div className="pt-3 border-t border-gray-100">
-                    <p className="text-xs text-gray-500 mb-0.5">Rejected</p>
-                    {business.bannedAt && (
-                      <p className="text-gray-900 text-xs">
-                        {business.bannedAt.toDate().toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
+                  <div className="relative">
+                    <div className="absolute -left-[25px] top-0 w-4 h-4 bg-blue-500 rounded-full border-2 border-white shadow-sm"></div>
+                    <div>
+                      <p className="text-xs font-semibold text-blue-600">Verification</p>
+                      <p className="text-xs text-gray-600 mt-0.5">
+                        {formatDateTime(business.verificationStartedAt).date} · {formatDateTime(business.verificationStartedAt).time} <span className="font-bold">~</span> {business.verifiedAt ? `${formatDateTime(business.verifiedAt).date} · ${formatDateTime(business.verifiedAt).time}` : '--'}
                       </p>
-                    )}
-                    {(business.rejectedReason || business.banReason) && (
-                      <p className="text-xs text-red-600 mt-1 italic">Reason: {business.rejectedReason || business.banReason}</p>
-                    )}
+                    </div>
                   </div>
                 )}
 
+                {/* Approved */}
+                {business.verifiedAt && (
+                  <div className="relative">
+                    <div className="absolute -left-[25px] top-0 w-4 h-4 bg-green-500 rounded-full border-2 border-white shadow-sm"></div>
+                    <div>
+                      <p className="text-xs font-semibold text-green-600">Approved</p>
+                      <p className="text-xs text-gray-600 mt-0.5">
+                        {formatDateTime(business.verifiedAt).date} · {formatDateTime(business.verifiedAt).time}
+                      </p>
+                      {verifiedByName && (
+                        <p className="text-[10px] text-gray-500 italic mt-1">By: {verifiedByName}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Rejected - only show if NOT approved */}
+                {!business.verifiedAt && (business.rejectedAt || (business.rejectedReason && business.status === BusinessStatus.REJECTED)) && (
+                  <div className="relative">
+                    <div className="absolute -left-[25px] top-0 w-4 h-4 bg-red-500 rounded-full border-2 border-white shadow-sm"></div>
+                    <div>
+                      <p className="text-xs font-semibold text-red-600">Rejected</p>
+                      {business.rejectedAt && (
+                        <p className="text-xs text-gray-600 mt-0.5">
+                          {formatDateTime(business.rejectedAt).date} · {formatDateTime(business.rejectedAt).time}
+                        </p>
+                      )}
+                      {business.rejectedReason && (
+                        <p className="text-xs text-red-600 italic mt-1">Reason: {business.rejectedReason}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Terminated (newest - at top if exists) */}
                 {business.terminatedAt && (
-                  <div className="pt-3 border-t border-gray-100">
-                    <p className="text-xs text-gray-500 mb-0.5">Terminated</p>
-                    <p className="text-gray-900 text-xs">
-                      {business.terminatedAt.toDate().toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </p>
-                    {business.terminationReason && (
-                      <p className="text-xs text-gray-600 mt-1 italic">Reason: {business.terminationReason}</p>
-                    )}
+                  <div className="relative">
+                    <div className="absolute -left-[25px] top-0 w-4 h-4 bg-gray-900 rounded-full border-2 border-white shadow-sm"></div>
+                    <div>
+                      <p className="text-xs font-semibold text-gray-900">Terminated</p>
+                      <p className="text-xs text-gray-600 mt-0.5">
+                        {formatDateTime(business.terminatedAt).date} · {formatDateTime(business.terminatedAt).time}
+                      </p>
+                      {business.terminationReason && (
+                        <p className="text-xs text-gray-600 italic mt-1">Reason: {business.terminationReason}</p>
+                      )}
+                    </div>
                   </div>
                 )}
-
-                <div className="pt-3 border-t border-gray-100">
-                  <p className="text-xs text-gray-500 mb-0.5">Last Updated</p>
-                  <p className="text-gray-900 text-xs">
-                    {business.updatedAt?.toDate().toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </p>
-                </div>
               </div>
             </div>
           </div>

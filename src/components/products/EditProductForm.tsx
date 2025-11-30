@@ -22,12 +22,6 @@ import {
       Plus,
       Trash2,
       ChevronDown,
-      ToggleLeft,
-      ToggleRight,
-      Eye,
-      EyeOff,
-      CheckCircle,
-      XCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { compressMultipleImages } from "@services/imageCompression";
@@ -46,6 +40,15 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
       const { businesses, loading: loadingBusinesses } = useBusiness();
 
       const [loadingProduct, setLoadingProduct] = useState(true);
+
+      // --- Product State ---
+      const [productState, setProductState] = useState<{
+            isAvailable: boolean;
+            isEnabled: boolean;
+      }>({
+            isAvailable: true,
+            isEnabled: true,
+      });
 
       // --- Image State ---
       const [existingImageUrls, setExistingImageUrls] = useState<string[]>([]);
@@ -70,8 +73,6 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                   tags: [],
                   priceRange: { min: undefined, max: undefined },
                   images: undefined,
-                  isAvailable: true, 
-                  isEnabled: true, 
             },
       });
 
@@ -99,8 +100,6 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
       const selectedBusinessId = watch("businessId");
       const priceRange = watch("priceRange");
       const specificationArray = watch("specification") || [];
-      const isAvailable = watch("isAvailable");
-      const isEnabled = watch("isEnabled");
 
       // --- Data Fetching ---
 
@@ -148,8 +147,12 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                                     max: product.priceRange.max || undefined,
                               },
                               images: undefined, // 'images' field is only for NEW uploads
-                              isAvailable: product.isAvailable,
-                              isEnabled: product.isEnabled,
+                        });
+
+                        // Store product state
+                        setProductState({
+                              isAvailable: product.isAvailable ?? true,
+                              isEnabled: product.isEnabled ?? true,
                         });
 
                         setExistingImageUrls(product.images || []);
@@ -321,8 +324,8 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                               max: formData.priceRange.max,
                         }),
                   },
-                  isAvailable: formData.isAvailable,
-                  isEnabled: formData.isEnabled,
+                  isAvailable: productState.isAvailable,
+                  isEnabled: productState.isEnabled,
             };
 
             try {
@@ -376,110 +379,6 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                               onSubmit={handleSubmit(onSubmit)}
                               className="space-y-6"
                         >
-                              {/* Status Toggles */}
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div>
-                                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                Product Availability
-                                          </label>
-                                          <button
-                                                type="button"
-                                                onClick={() =>
-                                                      setValue(
-                                                            "isAvailable",
-                                                            !isAvailable,
-                                                            {
-                                                                  shouldValidate:
-                                                                        true,
-                                                            }
-                                                      )
-                                                }
-                                                className={`flex items-center gap-3 px-4 py-2 rounded-lg w-full ${
-                                                      isAvailable
-                                                            ? "bg-green-100 text-green-800"
-                                                            : "bg-gray-100 text-gray-700"
-                                                }`}
-                                          >
-                                                {isAvailable ? (
-                                                      <Eye size={20} />
-                                                ) : (
-                                                      <EyeOff size={20} />
-                                                )}
-                                                <span className="font-medium">
-                                                      {isAvailable
-                                                            ? "Available"
-                                                            : "Unavailable"}
-                                                </span>
-                                                {isAvailable ? (
-                                                      <ToggleRight
-                                                            size={24}
-                                                            className="ml-auto text-green-600"
-                                                      />
-                                                ) : (
-                                                      <ToggleLeft
-                                                            size={24}
-                                                            className="ml-auto text-gray-500"
-                                                      />
-                                                )}
-                                          </button>
-                                          <p className="text-xs text-gray-500 mt-1">
-                                                'Unavailable' hides the product
-                                                from customers (e.g., out of
-                                                stock).
-                                          </p>
-                                    </div>
-                                    <div>
-                                          <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                Product Status
-                                          </label>
-                                          <button
-                                                type="button"
-                                                onClick={() =>
-                                                      setValue(
-                                                            "isEnabled",
-                                                            !isEnabled,
-                                                            {
-                                                                  shouldValidate:
-                                                                        true,
-                                                            }
-                                                      )
-                                                }
-                                                className={`flex items-center gap-3 px-4 py-2 rounded-lg w-full ${
-                                                      isEnabled
-                                                            ? "bg-blue-100 text-blue-800"
-                                                            : "bg-gray-100 text-gray-700"
-                                                }`}
-                                          >
-                                                {isEnabled ? (
-                                                      <CheckCircle size={20} />
-                                                ) : (
-                                                      <XCircle size={20} />
-                                                )}
-                                                <span className="font-medium">
-                                                      {isEnabled
-                                                            ? "Enabled"
-                                                            : "Disabled"}
-                                                </span>
-                                                {isEnabled ? (
-                                                      <ToggleRight
-                                                            size={24}
-                                                            className="ml-auto text-blue-600"
-                                                      />
-                                                ) : (
-                                                      <ToggleLeft
-                                                            size={24}
-                                                            className="ml-auto text-gray-500"
-                                                      />
-                                                )}
-                                          </button>
-                                          <p className="text-xs text-gray-500 mt-1">
-                                                'Disabled' makes products
-                                                invisible or removed from the
-                                                marketplace.
-                                          </p>
-                                    </div>
-                              </div>
-
                               {/* Product Name */}
                               <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -964,12 +863,20 @@ const EditProductForm: React.FC<EditProductFormProps> = ({ onSuccess }) => {
                                     </div>
                               </div>
 
-                              {/* Submit */}
-                              <div className="pt-4">
+                              {/* Submit and Cancel Buttons */}
+                              <div className="pt-4 flex gap-3">
+                                    <button
+                                          type="button"
+                                          onClick={() => navigate("/manage-business/products")}
+                                          disabled={isSubmitting}
+                                          className="flex-1 flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50"
+                                    >
+                                          Cancel
+                                    </button>
                                     <button
                                           type="submit"
                                           disabled={!isValid || isSubmitting}
-                                          className="w-full flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                                          className="flex-1 flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
                                     >
                                           {isSubmitting ? (
                                                 <>
