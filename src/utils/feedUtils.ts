@@ -47,7 +47,6 @@ export const convertPostToFeed = (post: Post): FeedPost => {
       id: post.authorId,
       name: post.authorName,
       avatar: post.authorPhoto || undefined,
-      role: post.isOfficial ? 'Admin' : 'Community Member',
     },
     media: mediaArray.length > 0 ? mediaArray : undefined,
     tags: post.tags,

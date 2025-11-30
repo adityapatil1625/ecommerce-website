@@ -21,11 +21,6 @@ import {
 import { db } from "@config/firebase";
 import { User, CreateUserData, UpdateUserData } from "@/types/user";
 import { Post, CreatePostData, UpdatePostData } from "@/types/post";
-import {
-  Listing,
-  CreateListingData,
-  UpdateListingData,
-} from "@/types/marketplace";
 import { BusinessStatus, PostStatus, UserRole, UserStatus } from "@/types/enums";
 import { SharePlatform } from "@/types/feed";
 
@@ -421,104 +416,6 @@ export const rejectPost = async (postId: string): Promise<void> => {
   });
 };
 
-// ========== MARKETPLACE OPERATIONS ==========
-
-export const createListing = async (
-  sellerId: string,
-  sellerName: string,
-  sellerPhone: string,
-  sellerVillage: string,
-  listingData: CreateListingData,
-  imageUrls: string[] = []
-): Promise<string> => {
-  const listingRef = doc(collection(db, "marketplace"));
-
-  const newListing: Omit<Listing, "id"> = {
-    sellerId,
-    sellerName,
-    sellerPhone,
-    sellerVillage,
-    category: listingData.category,
-    subcategory: listingData.subcategory,
-    title: listingData.title,
-    description: listingData.description,
-    price: listingData.price || null,
-    currency: "INR",
-    images: imageUrls,
-    tags: listingData.tags || [],
-    language: listingData.language,
-    status: "pending", // Requires admin approval
-    isAvailable: true,
-    views: 0,
-    contacts: 0,
-    reports: 0,
-    createdAt: serverTimestamp() as Timestamp,
-    updatedAt: serverTimestamp() as Timestamp,
-    approvedAt: null,
-  };
-
-  await setDoc(listingRef, newListing);
-
-  return listingRef.id;
-};
-
-export const getListing = async (
-  listingId: string
-): Promise<Listing | null> => {
-  const listingRef = doc(db, "marketplace", listingId);
-  const listingSnap = await getDoc(listingRef);
-
-  if (listingSnap.exists()) {
-    return { ...listingSnap.data(), id: listingSnap.id } as Listing;
-  }
-
-  return null;
-};
-
-export const updateListing = async (
-  listingId: string,
-  updates: UpdateListingData
-): Promise<void> => {
-  const listingRef = doc(db, "marketplace", listingId);
-  await updateDoc(listingRef, {
-    ...updates,
-    updatedAt: serverTimestamp(),
-  });
-};
-
-export const deleteListing = async (
-  listingId: string,
-): Promise<void> => {
-  const listingRef = doc(db, "marketplace", listingId);
-  await deleteDoc(listingRef);
-};
-
-export const approveListing = async (listingId: string): Promise<void> => {
-  const listingRef = doc(db, "marketplace", listingId);
-  await updateDoc(listingRef, {
-    status: "approved",
-    approvedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-};
-
-export const incrementListingViews = async (
-  listingId: string
-): Promise<void> => {
-  const listingRef = doc(db, "marketplace", listingId);
-  await updateDoc(listingRef, {
-    views: increment(1),
-  });
-};
-
-export const incrementListingContacts = async (
-  listingId: string
-): Promise<void> => {
-  const listingRef = doc(db, "marketplace", listingId);
-  await updateDoc(listingRef, {
-    contacts: increment(1),
-  });
-};
 
 // ========== LIKE/SHARE OPERATIONS ==========
 
@@ -570,52 +467,6 @@ export const incrementShares = async (postId: string): Promise<void> => {
   await updateDoc(postRef, {
     shares: increment(1),
   });
-};
-
-// ========== FOLLOW OPERATIONS ==========
-
-export const followUser = async (
-  followerId: string,
-  userId: string
-): Promise<void> => {
-  const followRef = doc(collection(db, "follows"));
-  await setDoc(followRef, {
-    followerId,
-    followingType: "user",
-    followingId: userId,
-    createdAt: serverTimestamp(),
-  });
-};
-
-export const followVillage = async (
-  followerId: string,
-  villageName: string
-): Promise<void> => {
-  const followRef = doc(collection(db, "follows"));
-  await setDoc(followRef, {
-    followerId,
-    followingType: "village",
-    followingId: villageName,
-    createdAt: serverTimestamp(),
-  });
-};
-
-export const unfollowUser = async (
-  followerId: string,
-  userId: string
-): Promise<void> => {
-  const followsQuery = query(
-    collection(db, "follows"),
-    where("followerId", "==", followerId),
-    where("followingType", "==", "user"),
-    where("followingId", "==", userId),
-    limit(1)
-  );
-
-  const snapshot = await getDocs(followsQuery);
-  if (!snapshot.empty) {
-    await deleteDoc(snapshot.docs[0].ref);
-  }
 };
 
 // ========== ADMIN OPERATIONS ==========
@@ -679,64 +530,6 @@ export const getPendingPosts = async (
   return getPostsByStatus("pending", limitCount);
 };
 
-// Get listings by status
-export const getListingsByStatus = async (
-  status: "pending" | "approved" | "rejected" | "sold",
-  limitCount: number = 50
-): Promise<Listing[]> => {
-  const listingsRef = collection(db, "marketplace");
-
-  try {
-    const q = query(
-      listingsRef,
-      where("status", "==", status),
-      orderBy("createdAt", "desc"),
-      limit(limitCount)
-    );
-
-    const querySnapshot = await getDocs(q);
-    const listings: Listing[] = [];
-
-    querySnapshot.forEach((doc) => {
-      listings.push({ ...doc.data(), id: doc.id } as Listing);
-    });
-
-    return listings;
-  } catch (error: any) {
-    // Fallback for dev mode without indexes
-    if (
-      error?.code === "failed-precondition" ||
-      error?.message?.includes("index")
-    ) {
-      console.warn("⚠️ Listings query: using fallback (dev mode)");
-
-      const querySnapshot = await getDocs(listingsRef);
-      const listings: Listing[] = [];
-
-      querySnapshot.forEach((doc) => {
-        const data = doc.data() as Listing;
-        if (data.status === status) {
-          listings.push({ ...data, id: doc.id });
-        }
-      });
-
-      listings.sort((a, b) => {
-        return getTimeInMillis(b.createdAt) - getTimeInMillis(a.createdAt);
-      });
-
-      return listings.slice(0, limitCount);
-    }
-
-    throw error;
-  }
-};
-
-// Get pending listings
-export const getPendingListings = async (
-  limitCount: number = 50
-): Promise<Listing[]> => {
-  return getListingsByStatus("pending", limitCount);
-};
 
 // Get all users with pagination
 export const getUsers = async (
@@ -765,15 +558,6 @@ export const getUsers = async (
   const lastVisible = querySnapshot.docs[querySnapshot.docs.length - 1] || null;
 
   return { users, lastDoc: lastVisible };
-};
-
-// Reject listing (similar to approve)
-export const rejectListing = async (listingId: string): Promise<void> => {
-  const listingRef = doc(db, "marketplace", listingId);
-  await updateDoc(listingRef, {
-    status: "rejected",
-    updatedAt: serverTimestamp(),
-  });
 };
 
 // Toggle user admin status (LEGACY - kept for backward compatibility)

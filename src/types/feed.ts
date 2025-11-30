@@ -11,7 +11,6 @@ export interface FeedAuthor {
   id: string;
   name: string;
   avatar?: string;
-  role?: string; // e.g., 'Community Member', 'Admin', 'Verified'
 }
 
 export interface FeedMedia {
@@ -56,31 +55,4 @@ export interface FeedPost {
   // Category-specific details
   eventDetails?: EventDetails;
   announcementDetails?: AnnouncementDetails;
-}
-
-export interface FeedLike {
-  id: string;
-  feedId: string;
-  userId: string;
-  createdAt: Timestamp;
-}
-
-// RSVP tracking for events
-export interface EventRSVP {
-  id: string;
-  feedId: string;
-  userId: string;
-  userName: string;
-  status: 'going' | 'interested';
-  createdAt: Timestamp;
-}
-
-// Share tracking
-export interface ShareRecord {
-  id: string;
-  feedId: string;
-  userId: string;
-  userName: string;
-  platform: SharePlatform;
-  createdAt: Timestamp;
 }

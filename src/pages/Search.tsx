@@ -38,7 +38,6 @@ const Search = () => {
         id: post.authorId,
         name: post.authorName,
         avatar: post.authorPhoto || undefined,
-        role: post.isOfficial ? 'Admin' : 'Community Member',
       },
       media: post.media?.map((url) => ({
         type: 'image' as const,
