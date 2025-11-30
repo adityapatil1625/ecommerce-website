@@ -34,7 +34,7 @@ export interface AadharInfo {
  */
 export interface BusinessAddress {
   street: string;
-  area: string;
+  area?: string;
   town: string;
   city: string;
   state: string;
@@ -158,7 +158,7 @@ export interface BusinessRegistrationData {
   ownerAadhar: {
     number: string;
     name: string;
-    address: string;
+    address?: string;
     document: File;
   };
 

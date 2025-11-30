@@ -1,6 +1,6 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Upload, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, Upload, CheckCircle, AlertCircle, Search } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory, getBusinessCategoryLabel } from '@/types/enums';
 import { createBusinessRegistration } from '@services/firebase/business';
@@ -27,10 +27,25 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   const [loading, setLoading] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
   const [step, setStep] = useState(1);
+  const [categorySearch, setCategorySearch] = useState('');
 
   const gstFileRef = useRef<HTMLInputElement>(null);
   const registrationFileRef = useRef<HTMLInputElement>(null);
   const aadharFileRef = useRef<HTMLInputElement>(null);
+
+  // Prevent background scrolling when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    // Cleanup function to restore scroll on unmount
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isOpen]);
 
 
   const formatPhoneNumber = (phone: string | undefined | null) => {
@@ -153,7 +168,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         address: data.address,
         contact: {
           phone: data.contactPhone,
-          whatsapp: data.contactWhatsApp,
+          whatsapp: data.contactWhatsApp || "",
           email: user.email || '',
         },
         categories: data.categories,
@@ -243,10 +258,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {/* Village/Town */}
+        {/* Village */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Village <span className="text-red-500">*</span>
+            Village
           </label>
           <input
             type="text"
@@ -325,7 +340,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         {/* WhatsApp (Using Controller) */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            WhatsApp <span className="text-red-500">*</span>
+            WhatsApp
           </label>
           <Controller
             name="contactWhatsApp"
@@ -366,20 +381,57 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   );
 
 
-  const renderStep2 = () => (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">Business Categories</h3>
-      <p className="text-sm text-gray-600">
-        Select up to 5 categories for your business
-      </p>
+  const renderStep2 = () => {
+    // Filter categories based on search
+    const filteredCategories = Object.values(BusinessCategory).filter((category) => {
+      if (!categorySearch.trim()) return true;
+      const searchRegex = new RegExp(categorySearch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      const label = getBusinessCategoryLabel(category);
+      return searchRegex.test(label) || searchRegex.test(category);
+    });
 
-      {/* Categories (Using Controller) */}
-      <Controller
-        name="categories"
-        control={control}
-        render={({ field }) => (
-          <div className="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto">
-            {Object.values(BusinessCategory).map((category) => {
+    return (
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-gray-900">Business Categories</h3>
+        <p className="text-sm text-gray-600">
+          Select up to 10 categories for your business
+        </p>
+
+        {/* Search Bar */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+          <input
+            type="text"
+            value={categorySearch}
+            onChange={(e) => setCategorySearch(e.target.value)}
+            placeholder="Search categories..."
+            className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow shadow-sm"
+          />
+          {categorySearch && (
+            <button
+              type="button"
+              onClick={() => setCategorySearch('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label="Clear search"
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
+
+        {/* Categories (Using Controller) */}
+        <Controller
+          name="categories"
+          control={control}
+          render={({ field }) => (
+            <>
+              {filteredCategories.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <p>No categories found matching "{categorySearch}"</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-96 overflow-y-auto p-2">
+                  {filteredCategories.map((category) => {
               const isSelected = field.value.includes(category);
               return (
                 <button
@@ -390,8 +442,8 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                       ? field.value.filter((c) => c !== category)
                       : [...field.value, category];
 
-                    if (newValue.length > 5) {
-                      setSubmissionError('Maximum 5 categories allowed');
+                    if (newValue.length > 10) {
+                      setSubmissionError('Maximum 10 categories allowed');
                     } else {
                       field.onChange(newValue);
                       setSubmissionError('');
@@ -413,16 +465,18 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                 </button>
               );
             })}
-          </div>
+                </div>
+              )}
+            </>
+          )}
+        />
+        {errors.categories && (
+          <p className="text-xs text-red-600 mt-1">
+            {errors.categories.message}
+          </p>
         )}
-      />
-      {errors.categories && (
-        <p className="text-xs text-red-600 mt-1">
-          {errors.categories.message}
-        </p>
-      )}
 
-      <div className="flex justify-between">
+        <div className="flex justify-between">
         <button
           type="button"
           onClick={prevStep}
@@ -437,9 +491,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         >
           Next
         </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
 
   const renderStep3 = () => (
@@ -449,7 +504,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       {/* GST Number (Using Controller for toUpperCase) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          GST Number (Optional)
+          GST Number 
         </label>
         <Controller
           name="gstNumber"
@@ -476,7 +531,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       {/* GST Certificate (Using Controller) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          GST Certificate (Optional)
+          GST Certificate 
         </label>
         <Controller
           name="gstDocument"
@@ -520,7 +575,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       {/* Registration Document (Using Controller) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Registration/License (Optional)
+          Registration/License 
         </label>
         <Controller
           name="registrationDocument"
@@ -636,7 +691,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       {/* Aadhar Address */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Address on Aadhar <span className="text-red-500">*</span>
+          Address on Aadhar
         </label>
         <textarea
           {...register('aadharAddress')}

@@ -29,7 +29,7 @@ export const businessRegistrationSchema = z.object({
       businessName: z.string().min(1, "Business name is required"),
       address: z.object({
             street: z.string().min(1, "Street address is required"),
-            area: z.string().min(1, "Village/Town is required"),
+            area: z.string().optional(),
 
             // --- THIS IS THE FIX ---
             // Make sure 'city' and 'state' are required strings (z.string())
@@ -48,13 +48,15 @@ export const businessRegistrationSchema = z.object({
             .regex(/^[6-9][0-9]{9}$/, "Invalid phone: Must be 10 digits"),
       contactWhatsApp: z
             .string()
-            .regex(/^[6-9][0-9]{9}$/, "Invalid WhatsApp: Must be 10 digits"),
+            .regex(/^[6-9][0-9]{9}$/, "Invalid WhatsApp: Must be 10 digits")
+            .optional()
+            .or(z.literal("")),
 
       // Step 2
       categories: z
             .array(z.enum(BusinessCategory))
             .min(1, "Select at least one category")
-            .max(5, "Maximum 5 categories allowed"),
+            .max(10, "Maximum 10 categories allowed"),
 
       // Step 3
       gstNumber: z
@@ -83,7 +85,7 @@ export const businessRegistrationSchema = z.object({
                   /^[a-zA-Z\s.]+$/,
                   "Name can only contain letters, spaces, and dots"
             ),
-      aadharAddress: z.string().min(1, "Address on Aadhar is required"),
+      aadharAddress: z.string().optional(),
       aadharDocument: fileSchema, // Required (not optional)
 });
 

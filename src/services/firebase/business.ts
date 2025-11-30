@@ -112,7 +112,7 @@ export const createBusinessRegistration = async (
       ownerAadhar: {
         number: maskAadhar(data.ownerAadhar.number),
         name: data.ownerAadhar.name,
-        address: data.ownerAadhar.address,
+        address: data.ownerAadhar.address || "",
         documentUrl: aadharUrl,
       },
 
@@ -755,16 +755,24 @@ export const terminateBusinessByAdmin = async (
       });
     });
 
-    // 4. Remove BUSINESS_OWNER role from user's roles array
-    const userRef = doc(db, USERS_COLLECTION, business.ownerId);
-    batch.update(userRef, {
-      roles: arrayRemove(UserRole.BUSINESS_OWNER),
-      businessId: null,
-      updatedAt: serverTimestamp(),
-    });
-
     // Commit all changes in a single transaction
     await batch.commit();
+
+    // 4. Check if user has any other active approved businesses
+    const businessesRef = collection(db, BUSINESSES_COLLECTION);
+    const querySnapshot = await getDocs(
+      query(businessesRef, where("ownerId", "==", business.ownerId), where("isActive", "==", true), where("status", "==", BusinessStatus.APPROVED))
+    );
+
+    // If no other active businesses, remove BUSINESS_OWNER role
+    if (querySnapshot.empty) {
+      const userRef = doc(db, USERS_COLLECTION, business.ownerId);
+      await updateDoc(userRef, {
+        roles: arrayRemove(UserRole.BUSINESS_OWNER),
+        businessId: null,
+        updatedAt: serverTimestamp(),
+      });
+    }
   } catch (error) {
     console.error("Error terminating business by admin:", error);
     throw error;
