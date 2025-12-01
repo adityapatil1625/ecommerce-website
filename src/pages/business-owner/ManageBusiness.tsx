@@ -19,6 +19,8 @@ import {
   Settings,
   CheckCircle,
   PauseCircle,
+  MapPin,
+  User,
 } from "lucide-react";
 import { getBusiness } from "@services/firebase/business";
 import { Business } from "@/types/business";
@@ -398,12 +400,12 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
           </div>
         </div>
 
-        {/* Verification Documents */}
+        {/* Verified Documents */}
         <div className="bg-white border border-gray-200 rounded-lg p-5">
           <div className="flex items-center gap-2 mb-4">
             <Shield className="w-4 h-4 text-gray-400" />
             <h2 className="text-sm font-semibold text-gray-900">
-              Verification Documents
+              Verified Documents
             </h2>
           </div>
           <div className="space-y-2">
@@ -520,6 +522,85 @@ const ManageBusiness = () => {
     <div className="space-y-6">
       {/* Business Details */}
       <BusinessDetails business={currentBusiness} />
+
+      {/* Business Information Section */}
+      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-4 border-b border-gray-200">
+          <div className="flex items-center gap-2">
+            <Info className="w-5 h-5 text-blue-600" />
+            <h2 className="text-lg font-semibold text-gray-900">Information</h2>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-6">
+          {/* Owner Details & Address - Flex on desktop, block on mobile */}
+          <div className="flex flex-col md:flex-row gap-6">
+            {/* Owner Information */}
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-3">
+                <User className="w-4 h-4 text-gray-500" />
+                <h3 className="text-sm font-semibold text-gray-900">Owner Details</h3>
+              </div>
+              <div className="flex flex-col md:flex-row md:flex-wrap gap-4 pl-6">
+                <div className="md:flex-1 md:min-w-[200px]">
+                  <p className="text-xs text-gray-500">Name</p>
+                  <p className="text-sm font-medium text-gray-900">{currentBusiness.ownerName}</p>
+                </div>
+                <div className="md:flex-1 md:min-w-[200px]">
+                  <p className="text-xs text-gray-500">Phone</p>
+                  <p className="text-sm font-medium text-gray-900">{currentBusiness.ownerPhone}</p>
+                </div>
+                <div className="md:flex-1 md:min-w-[200px]">
+                  <p className="text-xs text-gray-500">Email</p>
+                  <p className="text-sm font-medium text-gray-900">{currentBusiness.ownerEmail}</p>
+                </div>
+                <div className="md:flex-1 md:min-w-[200px]">
+                  <p className="text-xs text-gray-500">Aadhar Number</p>
+                  <p className="text-sm font-medium text-gray-900">{currentBusiness.ownerAadhar.number}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Business Address */}
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-3">
+                <MapPin className="w-4 h-4 text-gray-500" />
+                <h3 className="text-sm font-semibold text-gray-900">Business Address</h3>
+              </div>
+              <div className="pl-6">
+                <p className="text-sm text-gray-900">
+                  {currentBusiness.address.street}
+                  {currentBusiness.address.area && `, ${currentBusiness.address.area}`}
+                  <br />
+                  {currentBusiness.address.town}, {currentBusiness.address.city}
+                  <br />
+                  {currentBusiness.address.state} - {currentBusiness.address.pincode}
+                  {currentBusiness.address.landmark && (
+                    <>
+                      <br />
+                      <span className="text-xs text-gray-500">Landmark: {currentBusiness.address.landmark}</span>
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* GST Information */}
+          {currentBusiness.gstNumber && (
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <FileText className="w-4 h-4 text-gray-500" />
+                <h3 className="text-sm font-semibold text-gray-900">GST Details</h3>
+              </div>
+              <div className="pl-6">
+                <p className="text-xs text-gray-500">GST Number</p>
+                <p className="text-sm font-medium text-gray-900">{currentBusiness.gstNumber}</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Support Contact Section */}
       <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mt-6">
