@@ -35,6 +35,7 @@ import { useAuth } from "@hooks/useAuth";
 import { useLoginModal } from "@contexts/LoginModalContext";
 import ContentLayout from "@components/common/ContentLayout";
 import ItemDetailDrawer from "@components/marketplace/ItemDetailDrawer";
+import ShareButton from "@components/common/ShareButton";
 import styles from "./Marketplace.module.scss";
 
 type TypeFilter = "product" | "service" | "business";
@@ -714,6 +715,18 @@ const Marketplace = () => {
                     transition={{ duration: 0.3, delay: index * 0.02 }}
                   >
                     <div className={styles.listingCard}>
+                      {/* Share Button - Top Right */}
+                      <div className="absolute top-2 right-2 z-10">
+                        <ShareButton
+                          shareUrl={item.type === 'business'
+                            ? `${window.location.origin}/business/${item.id}`
+                            : `${window.location.origin}/marketplace?tab=${item.type}&itemId=${item.id}&itemType=${item.type}`}
+                          title={item.name}
+                          iconSize={18}
+                          className="!bg-white/90 !backdrop-blur-sm shadow-md"
+                        />
+                      </div>
+
                       {item.type === "business" ? (
                         <>
                           {/* Image - Clickable for business */}

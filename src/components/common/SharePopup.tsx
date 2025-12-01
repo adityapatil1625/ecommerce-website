@@ -1,4 +1,5 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { SharePlatform } from '@/types/feed';
@@ -7,9 +8,10 @@ import { getPlatformLabel, getPlatformIconWithColor } from '@utils/shareUtils';
 interface SharePopupProps {
   isOpen: boolean;
   onClose: () => void;
-  postId: string;
   shareUrl: string;
+  title?: string;
   onShare: (platform: SharePlatform) => void;
+  buttonRef?: React.RefObject<HTMLDivElement>;
 }
 
 interface ShareOption {
@@ -19,8 +21,31 @@ interface ShareOption {
   onClick: () => void;
 }
 
-const SharePopup = ({ isOpen, onClose, shareUrl, onShare }: SharePopupProps) => {
+const SharePopup = ({ isOpen, onClose, shareUrl, title = 'Check this out', onShare, buttonRef }: SharePopupProps) => {
   const popupRef = useRef<HTMLDivElement>(null);
+  const [buttonPosition, setButtonPosition] = useState<{ top: number; right: number } | null>(null);
+
+  // Calculate button position for desktop popup
+  useEffect(() => {
+    if (isOpen && buttonRef?.current) {
+      const updatePosition = () => {
+        const rect = buttonRef.current!.getBoundingClientRect();
+        setButtonPosition({
+          top: rect.top,
+          right: window.innerWidth - rect.right
+        });
+      };
+
+      updatePosition();
+      window.addEventListener('resize', updatePosition);
+      window.addEventListener('scroll', updatePosition);
+
+      return () => {
+        window.removeEventListener('resize', updatePosition);
+        window.removeEventListener('scroll', updatePosition);
+      };
+    }
+  }, [isOpen, buttonRef]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -39,7 +64,7 @@ const SharePopup = ({ isOpen, onClose, shareUrl, onShare }: SharePopupProps) => 
   }, [isOpen, onClose]);
 
   const handleShareToWhatsApp = () => {
-    const text = `Check out this post: ${shareUrl}`;
+    const text = `${title}: ${shareUrl}`;
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(whatsappUrl, '_blank');
     onShare(SharePlatform.WHATSAPP);
@@ -150,44 +175,59 @@ const SharePopup = ({ isOpen, onClose, shareUrl, onShare }: SharePopupProps) => 
     }
   };
 
-  return (
+  const popupContent = (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Desktop popup - positioned diagonally to top of share button */}
+          {/* Mobile Backdrop */}
           <motion.div
-            ref={popupRef}
-            className="hidden md:block absolute left-0 bottom-full mb-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2 z-[100]"
-            variants={desktopVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-          >
-            <div className="flex gap-3">
-              {shareOptions.map((option) => {
-                const Icon = () => option.icon;
+            className="md:hidden fixed inset-0 bg-black/30 z-[10000]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+          />
 
-                return (
-                  <button
-                    key={option.platform}
-                    className="flex flex-col items-center gap-1 p-1.5 bg-transparent border-0 rounded-lg cursor-pointer transition-all hover:bg-gray-50 active:scale-95"
-                    onClick={option.onClick}
-                  >
-                    <div className="w-8 h-8 flex items-center justify-center flex-shrink-0 transition-transform duration-200 hover:scale-110">
-                      <Icon />
-                    </div>
-                    <span className="text-[9px] font-medium text-gray-600 text-center leading-tight whitespace-nowrap">
-                      {option.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </motion.div>
+          {/* Desktop popup - positioned near button */}
+          {buttonPosition && (
+            <motion.div
+              ref={popupRef}
+              className="hidden md:block fixed bg-white border border-gray-200 rounded-xl shadow-lg p-2 z-[10001]"
+              style={{
+                top: `${buttonPosition.top - 60}px`,
+                right: `${buttonPosition.right}px`,
+              }}
+              variants={desktopVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+            >
+              <div className="flex gap-3">
+                {shareOptions.map((option) => {
+                  const Icon = () => option.icon;
+
+                  return (
+                    <button
+                      key={option.platform}
+                      className="flex flex-col items-center gap-1 p-1.5 bg-transparent border-0 rounded-lg cursor-pointer transition-all hover:bg-gray-50 active:scale-95"
+                      onClick={option.onClick}
+                    >
+                      <div className="w-8 h-8 flex items-center justify-center flex-shrink-0 transition-transform duration-200 hover:scale-110">
+                        <Icon />
+                      </div>
+                      <span className="text-[9px] font-medium text-gray-600 text-center leading-tight whitespace-nowrap">
+                        {option.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
 
           {/* Mobile bottom sheet */}
           <motion.div
-            className="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-xl p-3 pb-safe z-[1000] shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
+            className="md:hidden fixed bottom-0 left-0 right-0 bg-white rounded-t-xl p-3 pb-safe z-[10001] shadow-[0_-4px_20px_rgba(0,0,0,0.15)]"
             variants={mobileVariants}
             initial="hidden"
             animate="visible"
@@ -221,6 +261,8 @@ const SharePopup = ({ isOpen, onClose, shareUrl, onShare }: SharePopupProps) => 
       )}
     </AnimatePresence>
   );
+
+  return createPortal(popupContent, document.body);
 };
 
 export default SharePopup;

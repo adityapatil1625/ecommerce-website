@@ -7,6 +7,7 @@ import { recordServiceView } from '@services/firebase/services';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@hooks/useAuth';
 import StarRating from '@components/common/StarRating';
+import ShareButton from '@components/common/ShareButton';
 import styles from './ItemDetailDrawer.module.scss';
 
 interface ItemDetailDrawerProps {
@@ -110,6 +111,19 @@ const ItemDetailDrawer = ({
     }
   }, [showRatingPopover]);
 
+  // Prevent body scroll when drawer is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
   const handleRatingChange = async (rate: number) => {
     if (!item || !user) return;
 
@@ -180,9 +194,11 @@ const ItemDetailDrawer = ({
               <h2 className={styles.headerTitle}>
                 {item.type === 'product' ? 'Product' : 'Service'}
               </h2>
-              <button onClick={onClose} className={styles.closeButton} aria-label="Close">
-                <X size={20} />
-              </button>
+              <div className="flex items-center gap-2">
+                <button onClick={onClose} className={styles.closeButton} aria-label="Close">
+                  <X size={20} />
+                </button>
+              </div>
             </div>
 
             {/* Content */}
@@ -197,6 +213,14 @@ const ItemDetailDrawer = ({
                         alt={item.name}
                         className={styles.image}
                       />
+                      {/* Share Button - Top Right Corner */}
+                      <div className={styles.shareButtonOverlay}>
+                        <ShareButton
+                          shareUrl={`${window.location.origin}/marketplace?tab=${item.type}&itemId=${item.id}&itemType=${item.type}`}
+                          title={item.name}
+                          iconSize={18}
+                        />
+                      </div>
                       {hasMultipleImages && (
                         <>
                           <button
@@ -259,8 +283,8 @@ const ItemDetailDrawer = ({
                   <p className={styles.description}>{item.description}</p>
                 </div>
 
-                {/* Specifications - for products only */}
-                {item.type === 'product' && item.originalData?.specification && Array.isArray(item.originalData.specification) && item.originalData.specification.length > 0 && (
+                {/* Specifications */}
+                {item.originalData?.specification && Array.isArray(item.originalData.specification) && item.originalData.specification.length > 0 && (
                   <div className={styles.section}>
                     <h3 className={styles.sectionTitle}>
                       {t('marketplace.specifications')}
@@ -435,9 +459,11 @@ const ItemDetailDrawer = ({
                 <h2 className={styles.headerTitle}>
                   {item.type === 'product' ? 'Product' : 'Service'}
                 </h2>
-                <button onClick={onClose} className={styles.closeButton} aria-label="Close">
-                  <X size={20} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button onClick={onClose} className={styles.closeButton} aria-label="Close">
+                    <X size={20} />
+                  </button>
+                </div>
               </div>
 
               {/* Reuse same content structure */}
@@ -452,6 +478,14 @@ const ItemDetailDrawer = ({
                           alt={item.name}
                           className={styles.image}
                         />
+                        {/* Share Button - Top Right Corner */}
+                        <div className={styles.shareButtonOverlay}>
+                          <ShareButton
+                            shareUrl={`${window.location.origin}/marketplace?tab=${item.type}&itemId=${item.id}&itemType=${item.type}`}
+                            title={item.name}
+                            iconSize={18}
+                          />
+                        </div>
                         {/* Rating on Image - Bottom Left */}
                         {item.originalData?.customerRating?.average > 0 && (
                           <div className={styles.imageRatingBadge}>
@@ -520,8 +554,8 @@ const ItemDetailDrawer = ({
                     <p className={styles.description}>{item.description}</p>
                   </div>
 
-                  {/* Specifications - for products only */}
-                  {item.type === 'product' && item.originalData?.specification && Array.isArray(item.originalData.specification) && item.originalData.specification.length > 0 && (
+                  {/* Specifications */}
+                  {item.originalData?.specification && Array.isArray(item.originalData.specification) && item.originalData.specification.length > 0 && (
                     <div className={styles.section}>
                       <h3 className={styles.sectionTitle}>
                         {t('marketplace.specifications')}

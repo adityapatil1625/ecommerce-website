@@ -20,7 +20,7 @@ import EventCard from './EventCard';
 import AnnouncementCard from './AnnouncementCard';
 import LikesModal from './LikesModal';
 import ShareButton from './ShareButton';
-import SharePopup from './SharePopup';
+import SharePopup from '@components/common/SharePopup';
 import ImageCarousel from './ImageCarousel';
 import styles from './FeedCard.module.scss';
 
@@ -499,9 +499,10 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
               <SharePopup
                 isOpen={showSharePopup}
                 onClose={() => setShowSharePopup(false)}
-                postId={feed.id}
                 shareUrl={`${window.location.origin}/post/${feed.id}`}
+                title="Check out this post"
                 onShare={handleShare}
+                buttonRef={shareButtonRef}
               />
             </div>
           </div>

@@ -10,6 +10,7 @@ import { useAuth } from '@hooks/useAuth';
 import ContentLayout from '@components/common/ContentLayout';
 import StarRating from '@components/common/StarRating';
 import ItemDetailDrawer from '@components/marketplace/ItemDetailDrawer';
+import ShareButton from '@components/common/ShareButton';
 import styles from './BusinessProfile.module.scss';
 import marketplaceStyles from './Marketplace.module.scss';
 
@@ -327,6 +328,14 @@ const BusinessProfile = () => {
                 <Briefcase size={64} />
               </div>
             )}
+            {/* Share Button - Top Right Corner */}
+            <div className={styles.shareButtonOverlay}>
+              <ShareButton
+                shareUrl={`${window.location.origin}/business/${businessId}`}
+                title={business.businessName}
+                iconSize={18}
+              />
+            </div>
           </div>
 
           <div className={styles.businessInfo}>
@@ -340,18 +349,20 @@ const BusinessProfile = () => {
                 </h1>
               </div>
 
-              {/* Average Rating Display - Opposite to title on desktop, below on mobile */}
-              {business.customerRating?.average > 0 && (
-                <div className={styles.bannerRating}>
-                  <div className={styles.bannerRatingBadge}>
-                    {business.customerRating.average.toFixed(1)}
-                    <Star size={10} fill="white" strokeWidth={0} />
+              <div className="flex items-center gap-3">
+                {/* Average Rating Display - Opposite to title on desktop, below on mobile */}
+                {business.customerRating?.average > 0 && (
+                  <div className={styles.bannerRating}>
+                    <div className={styles.bannerRatingBadge}>
+                      {business.customerRating.average.toFixed(1)}
+                      <Star size={10} fill="white" strokeWidth={0} />
+                    </div>
+                    <span className={styles.bannerRatingCount}>
+                      ({business.customerRating.ratings?.length || 0})
+                    </span>
                   </div>
-                  <span className={styles.bannerRatingCount}>
-                    ({business.customerRating.ratings?.length || 0})
-                  </span>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             {/* Address */}

@@ -50,7 +50,7 @@ const PostDetail = () => {
             if (cardRef.current) {
               cardRef.current.scrollIntoView({
                 behavior: 'smooth',
-                block: 'start'
+                block: 'center'
               });
             }
           }, 100);
@@ -158,6 +158,21 @@ const PostDetail = () => {
   // Process feeds with filtering, sorting, and pinning
   const processedFeeds = processFeeds(feedPosts, selectedCategory, selectedSort);
 
+  // Get ring color based on post category
+  const getRingColor = () => {
+    if (!isHighlighted) return '';
+
+    switch (sharedPost.category) {
+      case 'event':
+        return 'ring-2 ring-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.4)]';
+      case 'announcement':
+        return 'ring-2 ring-red-400 shadow-[0_0_10px_rgba(248,113,113,0.4)]';
+      default:
+        // Regular posts use blue
+        return 'ring-2 ring-blue-300 shadow-[0_0_10px_rgba(147,197,253,0.4)]';
+    }
+  };
+
   return (
     <ContentLayout>
       {/* Feed Controls - Always show at top */}
@@ -168,14 +183,12 @@ const PostDetail = () => {
         onSortChange={setSelectedSort}
       />
 
-      {/* Shared Post - shown first with hover animation on all sides */}
+      {/* Shared Post - shown first with highlight */}
       <div
         ref={cardRef}
-        className={`mt-4 mb-4 transition-all duration-500 ${
-          isHighlighted ? 'shadow-md animate-[pulse_2s_ease-in-out]' : ''
-        }`}
+        className={`mt-4 mb-4 rounded-xl transition-all duration-300 ${getRingColor()}`}
       >
-        <FeedCard feed={sharedPost} disableAnimation={false} />
+        <FeedCard feed={sharedPost} disableAnimation={true} />
       </div>
 
       {/* Divider */}

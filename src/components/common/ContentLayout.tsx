@@ -41,7 +41,7 @@ const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => 
           </div>
 
           {/* Right: Empty div for symmetry and future content */}
-          <div className="hidden md:block w-[116px] flex-shrink-0">
+          <div className="hidden md:block w-[130px] flex-shrink-0">
             {/* Reserved for future content (trending topics, suggestions, etc.) */}
           </div>
         </div>
