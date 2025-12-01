@@ -25,7 +25,7 @@ const ShareButton = ({ shareUrl, title, className = '', iconSize = 18, onShare }
     <div ref={containerRef} className="relative">
       <button
         className={`bg-transparent border-0 cursor-pointer transition-all duration-200 active:scale-95 hover:bg-gray-100/40 rounded-full ${className}`}
-        style={{ padding: '0.4rem' }}
+        style={{ padding: '0.3rem' }}
         onClick={(e) => {
           e.stopPropagation();
           e.preventDefault();

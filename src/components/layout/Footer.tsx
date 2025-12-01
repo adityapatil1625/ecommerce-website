@@ -55,7 +55,7 @@ const Footer = () => {
             </div>
 
             {/* Contact & Social - Side by Side on Mobile */}
-            <div className="flex flex-row md:contents gap-8 justify-center">
+            <div className="flex flex-row md:contents justify-around md:justify-center gap-4 md:gap-8">
               {/* Contact Information */}
               <div className="flex flex-col items-start gap-2">
                 <h4 className="text-sm font-semibold text-gray-900">
