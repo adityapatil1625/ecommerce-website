@@ -34,6 +34,9 @@ import toast from "react-hot-toast";
 import { Timestamp } from "firebase/firestore";
 import { useBusiness } from "@/contexts/BusinessContext";
 
+// --- CONSTANT FOR BUSINESS LIMIT ---
+const MAX_BUSINESS_LIMIT = 2; // User cannot have more than 2 businesses
+
 // Helper: normalize Timestamp / JS Date
 const toDate = (val: any): Date | null => {
   if (!val && val !== 0) return null;
@@ -445,6 +448,7 @@ const ManageBusiness = () => {
   } = useBusiness();
   const [currentBusiness, setCurrentBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
+  const [limitReached, setLimitReached] = useState(false);
 
   // Fetch the selected business
   useEffect(() => {
@@ -456,6 +460,15 @@ const ManageBusiness = () => {
     const fetchSelectedBusiness = async () => {
       setLoading(true);
       try {
+        // Check limit
+        const verifiableBusinesses = businesses.filter(
+          (b) =>
+            b.status === BusinessStatus.APPROVED ||
+            b.status === BusinessStatus.REQUESTED ||
+            b.status === BusinessStatus.VERIFICATION
+        );
+        setLimitReached(verifiableBusinesses.length >= MAX_BUSINESS_LIMIT);
+
         // Fetch the selected business details
         if (selectedBusinessId) {
           const businessData = await getBusiness(selectedBusinessId);
@@ -520,6 +533,36 @@ const ManageBusiness = () => {
 
   return (
     <div className="space-y-6">
+      {/* Page Header with Title and CTA */}
+      <div className="flex items-center justify-between gap-4 pt-2 md:pt-0">
+        <h1 className="text-2xl font-bold text-gray-900">
+          <span className="hidden md:inline">Business </span>Overview
+        </h1>
+
+        {/* Register New Business CTA */}
+        {!limitReached && (
+          <div className="flex items-center gap-1.5 md:gap-2">
+            <button
+              onClick={() => navigate("/business/register")}
+              className="inline-flex items-center justify-center gap-1.5 md:gap-2 px-2.5 md:px-3.5 py-1.5 md:py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-500 text-blue-900 rounded-lg hover:from-blue-100 hover:to-indigo-100 hover:border-blue-600 hover:shadow-md transition-all text-xs md:text-sm flex-shrink-0 font-medium shadow-sm ring-1 ring-blue-200"
+            >
+              <Plus size={14} className="flex-shrink-0" />
+              <span className="hidden md:inline">Register New Business</span>
+              <span className="md:hidden whitespace-nowrap">New Business</span>
+            </button>
+
+            {/* Info Tooltip */}
+            <div className="relative group flex-shrink-0">
+              <Info className="w-4 h-4 text-gray-400 cursor-help hover:text-blue-600 transition-colors" />
+              <div className="absolute right-0 top-full mt-2 w-56 md:w-60 bg-slate-900 border border-slate-700 text-white text-xs md:text-sm rounded-lg p-3 md:p-3.5 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                <p className="leading-snug text-white tracking-tight">You can register up to 2 businesses maximum per account.</p>
+                <div className="absolute -top-1.5 right-3 w-3 h-3 bg-slate-900 border-l border-t border-slate-700 transform rotate-45"></div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Business Details */}
       <BusinessDetails business={currentBusiness} />
 
