@@ -10,7 +10,7 @@ export type Language = 'en' | 'kn';
 export interface Post extends BaseType {
   type: PostType;
   authorId: string;
-  authorName: string;
+  authorName: string | null;
   authorPhoto: string | null;
   village: string; // author's village
   title: string | null; // for events

@@ -531,6 +531,11 @@
       "event": "Create Event",
       "announcement": "Create Announcement"
     },
+    "editTitle": {
+      "post": "Edit Post",
+      "event": "Edit Event",
+      "announcement": "Edit Announcement"
+    },
     "placeholder": {
       "post": "What's on your mind?",
       "event": "Describe your event...",
@@ -610,12 +615,28 @@
     "switchMedia": "Switch Media Type",
     "removeVideoToAddPhotos": "Remove the video to add photos?",
     "removePhotosToAddVideo": "Remove photos to add a video?",
+    "cannotAddVideoWithPhotos": "You cannot add video when photos exist",
     "creating": "Creating post...",
+    "updating": "Updating...",
     "success": "Post created successfully!",
+    "updateSuccess": "Post updated successfully!",
     "error": "Failed to create post",
     "announcementPermissionRequired": "Only official users can create announcements",
     "post": "Post",
     "posting": "Posting...",
+    "update": "Update",
+    "loadingPost": "Loading post...",
+    "editNote": {
+      "title": "Note:",
+      "message": "You can edit {{postType}}, tags, and add more images. Location and post type cannot be changed.",
+      "eventDetails": "title, event details, description",
+      "postDetails": "title, description"
+    },
+    "existingImages": "Current Images",
+    "existingImage": "Existing image",
+    "newImages": "New Images to Add",
+    "selectedImages": "Selected Images",
+    "locationCannotChange": "Location cannot be changed while editing",
     "locationRequired": "Location is required",
     "locationHint": "Please add your location to continue",
     "selectLocation": "Add Location",
