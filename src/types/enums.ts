@@ -510,8 +510,19 @@ const getSingleRolePermissions = (role: UserRole): Permission[] => {
       // Admins have all permissions
       return Object.values(Permission);
 
+    case UserRole.OFFICIAL:
+      // Officials can post announcements (no specific admin permissions)
+      return [];
+
     case UserRole.BUSINESS_OWNER:
       // Business owners have limited permissions for their own business
+      return [
+        Permission.MANAGE_OWN_LISTINGS,
+        Permission.VIEW_OWN_ANALYTICS,
+      ];
+
+    case UserRole.BUSINESS_MANAGER:
+      // Business managers have similar permissions to business owners
       return [
         Permission.MANAGE_OWN_LISTINGS,
         Permission.VIEW_OWN_ANALYTICS,
@@ -552,8 +563,12 @@ export const getRoleLabel = (role: UserRole): string => {
   switch (role) {
     case UserRole.ADMIN:
       return 'Administrator';
+    case UserRole.OFFICIAL:
+      return 'Official';
     case UserRole.BUSINESS_OWNER:
       return 'Business Owner';
+    case UserRole.BUSINESS_MANAGER:
+      return 'Business Manager';
     case UserRole.USER:
       return 'User';
     default:
@@ -571,9 +586,17 @@ export const getRoleLabels = (roles: UserRole[] | undefined): string[] => {
 
 /**
  * Get comma-separated string of role labels
+ * Excludes "User" role when user has other roles (e.g., Business Owner, Admin)
  */
 export const getRoleLabelsString = (roles: UserRole[] | undefined): string => {
-  const labels = getRoleLabels(roles);
+  if (!roles || roles.length === 0) return 'User';
+
+  // Filter out User role if there are other roles present
+  const filteredRoles = roles.length > 1
+    ? roles.filter(role => role !== UserRole.USER)
+    : roles;
+
+  const labels = filteredRoles.map(role => getRoleLabel(role));
   return labels.join(', ');
 };
 
@@ -584,8 +607,12 @@ export const getRoleBadgeColor = (role: UserRole): string => {
   switch (role) {
     case UserRole.ADMIN:
       return 'bg-gradient-to-r from-red-500 to-pink-500 text-white';
+    case UserRole.OFFICIAL:
+      return 'bg-gradient-to-r from-purple-500 to-indigo-500 text-white';
     case UserRole.BUSINESS_OWNER:
       return 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white';
+    case UserRole.BUSINESS_MANAGER:
+      return 'bg-gradient-to-r from-teal-500 to-cyan-500 text-white';
     case UserRole.USER:
       return 'bg-gray-100 text-gray-700';
     default:

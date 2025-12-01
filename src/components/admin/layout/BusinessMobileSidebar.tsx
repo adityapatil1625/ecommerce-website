@@ -6,7 +6,8 @@ import {
   Menu,
   LogOut,
   UserCircle2,
-  X
+  X,
+  ShoppingBag
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { getRoleLabelsString } from '@/types/enums';
@@ -37,7 +38,7 @@ const BusinessMobileSidebar = ({ isOpen, onToggle }: BusinessMobileSidebarProps)
       {/* Mobile hamburger menu button - only shown when sidebar is closed */}
       <button
         onClick={() => onToggle(true)}
-        className={`md:hidden fixed top-2 left-3 z-50 p-2.5 transition-all duration-300 ${
+        className={`md:hidden fixed top-2 right-3 z-50 p-2.5 transition-all duration-300 ${
           isOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
         aria-label="Open menu"
@@ -56,35 +57,33 @@ const BusinessMobileSidebar = ({ isOpen, onToggle }: BusinessMobileSidebarProps)
 
       {/* Mobile Sidebar */}
       <aside className={`
-        md:hidden fixed left-0 top-0 z-40 w-56 h-screen
-        bg-white border-r border-gray-200 flex flex-col
+        md:hidden fixed right-0 top-0 z-40 w-56 h-screen
+        bg-white border-l border-gray-200 flex flex-col
         transition-transform duration-300 ease-in-out
-        ${isOpen ? 'translate-x-0' : '-translate-x-full'}
+        ${isOpen ? 'translate-x-0' : 'translate-x-full'}
       `}>
-        {/* Close (X) button - positioned outside sidebar, slides with it */}
+        {/* Close (X) button - inside sidebar, top left corner */}
         <button
           onClick={() => onToggle(false)}
-          className={`absolute top-4 -right-8 p-1.5 transition-opacity duration-300 z-10 ${
-            isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
+          className="absolute top-3 left-3 p-1.5 hover:bg-gray-100 rounded-md transition-colors z-10"
           aria-label="Close menu"
         >
           <X className="w-5 h-5 text-gray-700" />
         </button>
 
-        {/* Profile section */}
+        {/* Profile section - block display */}
         <div className="px-4 py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col items-center text-center gap-2">
             <img
               src={user?.photoURL || 'https://ui-avatars.com/api/?name=' + (user?.name || 'User') + '&background=1E3A8A&color=fff'}
               alt={user?.name || 'User'}
-              className="w-12 h-12 rounded-full flex-shrink-0"
+              className="w-16 h-16 rounded-full"
             />
-            <div className="flex-1 min-w-0">
+            <div className="w-full">
               <p className="text-sm font-semibold text-gray-900 truncate">
                 {user?.name || 'Business User'}
               </p>
-              <p className="text-xs text-gray-500 truncate">
+              <p className="text-xs text-gray-500 break-words">
                 {getRoleLabelsString(user?.roles)}
               </p>
             </div>
@@ -93,8 +92,8 @@ const BusinessMobileSidebar = ({ isOpen, onToggle }: BusinessMobileSidebarProps)
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-2 overflow-y-auto">
-          {/* Manage Business section title */}
-          <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+          {/* Manage Business section title - reduced font size */}
+          <div className="px-3 py-2 text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
             Manage Business
           </div>
 
@@ -128,7 +127,17 @@ const BusinessMobileSidebar = ({ isOpen, onToggle }: BusinessMobileSidebarProps)
                   className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-all"
                 >
                   <Home className="w-5 h-5 flex-shrink-0" />
-                  <span>Home</span>
+                  <span>Feeds</span>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/marketplace"
+                  onClick={() => onToggle(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition-all"
+                >
+                  <ShoppingBag className="w-5 h-5 flex-shrink-0" />
+                  <span>Marketplace</span>
                 </Link>
               </li>
               <li>

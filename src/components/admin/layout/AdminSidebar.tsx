@@ -52,7 +52,7 @@ const AdminSidebar = () => {
     `}>
 
       {/* Header */}
-      <div className={`border-b border-gray-100 flex items-center justify-between ${isCollapsed ? 'px-5 py-4' : 'px-7 py-3'}`}>
+      <div className={`border-b border-gray-100 flex items-center justify-between py-3 ${isCollapsed ? 'px-3' : 'px-7'}`}>
         <div className="flex items-center gap-2 flex-1">
           {!isCollapsed && (
             <h1 className="text-lg font-bold text-blue-900">Humnabad</h1>

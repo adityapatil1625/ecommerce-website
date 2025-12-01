@@ -36,12 +36,7 @@ const AdminTopbar = () => {
 
   return (
     <header className={`bg-white border-b border-gray-200 ${isAdminPanel ? 'sticky top-0 z-20 px-8' : 'fixed md:sticky top-0 w-full z-20 px-5 md:px-8'}`}>
-      <div className={`flex items-center justify-between ${isAdminPanel ? 'h-16' : 'h-14 md:h-16'}`}>
-        {/* Left: Page title */}
-        <h2 className={`font-semibold text-gray-900 ${isAdminPanel ? 'text-xl' : 'text-lg md:text-xl ml-10 md:ml-0'}`}>
-          {isAdminPanel ? 'Dashboard' : 'Overview'}
-        </h2>
-
+      <div className={`flex items-center ${isAdminPanel ? 'justify-end h-14' : 'justify-between md:justify-end h-14'}`}>
         {/* Right: Business Selector + User dropdown */}
         <div className="flex items-center gap-2">
           {/* Business Selector - Show only for business owners on business panel */}

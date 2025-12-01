@@ -23,7 +23,6 @@ import {
 import { getBusiness } from "@services/firebase/business";
 import { Business } from "@/types/business";
 import {
-  BusinessStatus,
   getBusinessStatusColor,
   getBusinessCategoryLabel,
   getBusinessStatusLabel,
@@ -31,9 +30,6 @@ import {
 import toast from "react-hot-toast";
 import { Timestamp } from "firebase/firestore";
 import { useBusiness } from "@/contexts/BusinessContext";
-
-// --- CONSTANT FOR BUSINESS LIMIT ---
-const MAX_BUSINESS_LIMIT = 2; // User cannot have more than 2 businesses
 
 // Helper: normalize Timestamp / JS Date
 const toDate = (val: any): Date | null => {
@@ -444,7 +440,6 @@ const ManageBusiness = () => {
   } = useBusiness();
   const [currentBusiness, setCurrentBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
-  const [limitReached, setLimitReached] = useState(false);
 
   // Fetch the selected business
   useEffect(() => {
@@ -456,15 +451,6 @@ const ManageBusiness = () => {
     const fetchSelectedBusiness = async () => {
       setLoading(true);
       try {
-        // Check limit
-        const verifiableBusinesses = businesses.filter(
-          (b) =>
-            b.status === BusinessStatus.APPROVED ||
-            b.status === BusinessStatus.REQUESTED ||
-            b.status === BusinessStatus.VERIFICATION
-        );
-        setLimitReached(verifiableBusinesses.length >= MAX_BUSINESS_LIMIT);
-
         // Fetch the selected business details
         if (selectedBusinessId) {
           const businessData = await getBusiness(selectedBusinessId);
@@ -529,29 +515,6 @@ const ManageBusiness = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Business Overview
-          </h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Analytics and details for {currentBusiness.businessName}
-          </p>
-        </div>
-
-        {/* Create Button */}
-        {!limitReached && (
-          <button
-            onClick={() => navigate("/business/register")}
-            className="inline-flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-          >
-            <Plus size={18} />
-            Register New Business
-          </button>
-        )}
-      </div>
-
       {/* Business Details */}
       <BusinessDetails business={currentBusiness} />
 
