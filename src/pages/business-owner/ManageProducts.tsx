@@ -830,7 +830,7 @@ const ManageProducts = () => {
             ) : (
               <Link
                 to="/manage-business/products/add"
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex-shrink-0 text-sm"
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 hover:text-white transition-colors flex-shrink-0 text-sm"
               >
                 <Plus size={18} />
                 <span>Product</span>

@@ -344,10 +344,10 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-8">
-      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-4 md:p-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <Package size={24} /> Edit Service
+    <div className="max-w-3xl mx-auto">
+      <div className="bg-white rounded-lg shadow-md border border-gray-200 p-4 md:p-5">
+        <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-5 flex items-center gap-2">
+          <Package className="w-5 h-5 md:w-6 md:h-6" /> Edit Service
         </h2>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -378,13 +378,13 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
             {/* 1. Existing Images */}
             {existingImageUrls.length > 0 && (
-              <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+              <div className="mt-2 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 md:gap-4">
                 {existingImageUrls.map((url) => (
                   <div key={url} className="relative group">
                     <img
                       src={url}
                       alt="Existing service"
-                      className="h-24 w-full object-cover rounded-md border border-gray-200"
+                      className="h-20 md:h-24 w-full object-cover rounded-md border border-gray-200"
                     />
                     <button
                       type="button"
@@ -401,32 +401,29 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
             {/* 2. New Image Upload Box */}
             <div
-              className={`mt-4 flex justify-center px-6 py-4 border-2 rounded-lg border-dashed ${
+              className={`mt-4 flex justify-center px-4 py-2.5 border-2 rounded-lg border-dashed cursor-pointer hover:border-blue-400 transition-colors ${
                 errors.images ? "border-red-500" : "border-gray-300"
               }`}
             >
-              <div className="space-y-1 text-center">
-                <UploadCloud className="mx-auto h-12 w-12 text-gray-400" />
-                <div className="flex text-sm text-gray-600 justify-center">
-                  <label
-                    htmlFor="images"
-                    className="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500"
-                  >
-                    <span>Upload new images</span>
-                    <input
-                      id="images"
-                      type="file"
-                      multiple
-                      {...register("images")}
-                      className="sr-only"
-                      accept="image/png, image/jpeg, image/jpg, image/webp"
-                    />
-                  </label>
+              <label
+                htmlFor="images"
+                className="w-full cursor-pointer"
+              >
+                <div className="flex items-center justify-center gap-1.5 text-xs md:text-sm text-gray-600">
+                  <UploadCloud className="h-4 w-4 md:h-5 md:w-5 text-gray-400 flex-shrink-0" />
+                  <span className="font-medium text-blue-600 hover:text-blue-500">Upload new images</span>
+                  <span className="text-gray-500 hidden sm:inline">• PNG, JPG, WEBP (5MB max)</span>
+                  <span className="text-gray-500 sm:hidden">• 5MB max</span>
                 </div>
-                <p className="text-xs text-gray-500">
-                  (Optional) PNG, JPG, WEBP up to 5MB each
-                </p>
-              </div>
+                <input
+                  id="images"
+                  type="file"
+                  multiple
+                  {...register("images")}
+                  className="sr-only"
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                />
+              </label>
             </div>
             {errors.images && (
               <p className="text-xs text-red-600 mt-1">
@@ -436,13 +433,13 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
 
             {/* 3. New Image Previews */}
             {newImagePreviews.length > 0 && (
-              <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+              <div className="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 md:gap-4">
                 {newImagePreviews.map((previewUrl, index) => (
                   <div key={index} className="relative group">
                     <img
                       src={previewUrl}
                       alt={`New preview ${index + 1}`}
-                      className="h-24 w-full object-cover rounded-md border border-gray-200"
+                      className="h-20 md:h-24 w-full object-cover rounded-md border border-gray-200"
                     />
                     <button
                       type="button"
@@ -467,7 +464,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
               rows={4}
               {...register("description")}
               placeholder="Describe your service... Use #hashtags for tags (e.g., #design #consulting #premium)"
-              className={`w-full px-3 py-2 border rounded-lg resize-none ${
+              className={`w-full px-3 py-2 md:py-2.5 border rounded-lg resize-none ${
                 errors.description ? "border-red-500" : "border-gray-300"
               }`}
             />
@@ -503,11 +500,11 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
               </button>
             </div>
             {showSpecExamples && (
-              <div className="mb-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-sm font-semibold text-blue-900 mb-3">
+              <div className="mb-3 p-3 md:p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm font-semibold text-blue-900 mb-2 md:mb-3">
                   Example for a Design Service:
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs md:text-sm">
                   <div className="flex items-start gap-2">
                     <span className="font-medium text-gray-700 min-w-[100px]">
                       Deliverables:
@@ -531,8 +528,8 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
             )}
             <div className="space-y-3">
               {fields.map((field, index) => (
-                <div key={field.id} className="flex items-start gap-2">
-                  <div className="grid grid-cols-2 gap-2 flex-1">
+                <div key={field.id} className="flex items-start gap-1.5 md:gap-2">
+                  <div className="grid grid-cols-2 gap-1.5 md:gap-2 flex-1">
                     <div className="w-full">
                       <input
                         {...register(`specification.${index}.key`)}
@@ -600,7 +597,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
               Categories <span className="text-red-600">*</span>
             </label>
             <div
-              className={`flex flex-wrap gap-2 p-3 border rounded-lg min-h-[42px] ${
+              className={`flex flex-wrap gap-2 p-2 md:p-3 border rounded-lg min-h-[42px] ${
                 errors.categories ? "border-red-500" : "border-gray-300"
               }`}
             >
@@ -612,7 +609,7 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
                       type="button"
                       key={category}
                       onClick={() => handleCategorySelect(category)}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border-2 ${
+                      className={`px-3 py-1.5 md:px-4 md:py-2 rounded-lg text-xs md:text-sm font-medium transition-all border ${
                         isSelected
                           ? "bg-blue-600 text-white border-blue-600"
                           : "bg-white text-gray-700 border-gray-300 hover:border-blue-400 hover:bg-blue-50"
@@ -646,17 +643,17 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
           </div>
 
           {/* Price Range */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2 md:gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Minimum Price (₹) <span className="text-red-600">*</span>
+                Min (₹) <span className="text-red-600">*</span>
               </label>
               <input
                 type="number"
                 {...register("priceRange.min", {
                   valueAsNumber: true,
                 })}
-                placeholder="e.g., 5000"
+                placeholder="5000"
                 min="0"
                 step="any"
                 className={`w-full px-3 py-2 border rounded-lg ${
@@ -671,14 +668,14 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Maximum Price (₹) (Optional)
+                Max (₹)
               </label>
               <input
                 type="number"
                 {...register("priceRange.max", {
                   setValueAs: (v) => (v === "" ? undefined : parseFloat(v)),
                 })}
-                placeholder="e.g., 8000"
+                placeholder="8000"
                 min="0"
                 step="any"
                 className={`w-full px-3 py-2 border rounded-lg ${
@@ -694,19 +691,19 @@ const EditServiceForm: React.FC<EditServiceFormProps> = ({ onSuccess }) => {
           </div>
 
           {/* Submit and Cancel Buttons */}
-          <div className="pt-4 flex gap-3">
+          <div className="pt-3 flex gap-3">
             <button
               type="button"
               onClick={() => navigate("/manage-business/services")}
               disabled={isSubmitting}
-              className="flex-1 flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50"
+              className="flex-1 flex justify-center items-center gap-2 px-4 py-2.5 md:px-6 md:py-3 rounded-lg text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!isValid || isSubmitting}
-              className="flex-1 flex justify-center items-center gap-2 px-6 py-3 rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+              className="flex-1 flex justify-center items-center gap-2 px-4 py-2.5 md:px-6 md:py-3 rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

@@ -11,9 +11,7 @@ const EditProduct = () => {
   };
 
   return (
-    <div className="py-8 px-4"> {/* Add padding around the form */}
-      <EditProductForm onSuccess={handleSuccess} />
-    </div>
+    <EditProductForm onSuccess={handleSuccess} />
   );
 };
 

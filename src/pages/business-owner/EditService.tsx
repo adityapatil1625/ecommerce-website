@@ -12,9 +12,7 @@ const EditService = () => {
   };
 
   return (
-    <div className="py-8 px-4"> {/* Add padding around the form */}
-      <EditServiceForm onSuccess={handleSuccess} />
-    </div>
+    <EditServiceForm onSuccess={handleSuccess} />
   );
 };
 

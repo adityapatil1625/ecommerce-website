@@ -10,10 +10,8 @@ const CreateProduct = () => {
     navigate('/manage-business/products');
   };
 
-  return (
-    <div className="py-8 px-4"> {/* Add padding around the form */}
-      <CreateProductForm onSuccess={handleSuccess} />
-    </div>
+  return (    
+    <CreateProductForm onSuccess={handleSuccess} />
   );
 };
 
