@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import CreateProductForm from '@components/products/CreateProductForm'; // Adjust path if needed
+import ProductForm from '@components/common/ProductForm';
 
 const CreateProduct = () => {
   const navigate = useNavigate();
@@ -11,7 +11,7 @@ const CreateProduct = () => {
   };
 
   return (    
-    <CreateProductForm onSuccess={handleSuccess} />
+    <ProductForm mode="create" onSuccess={handleSuccess} />
   );
 };
 

@@ -292,7 +292,7 @@ const About = () => {
         </section>
 
         {/* Call to Action */}
-        <section>
+        <section className="mb-16">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -326,6 +326,12 @@ const About = () => {
             </div>
           </motion.div>
         </section>
+
+        {/* Footer Note */}
+        <div className="text-center text-gray-500 text-sm mb-8">
+          <p>{t('about.footer.madeWith')}</p>
+          <p className="mt-1">{t('about.footer.platformBy')}</p>
+        </div>
       </div>
     </ContentLayout>
   );

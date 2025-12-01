@@ -25,10 +25,10 @@ const Footer = () => {
         {/* Made with Love - Top Center */}
         <div className="pb-4">
           <p className="text-xs text-gray-500 m-0 flex items-center justify-center gap-1.5">
-            <span>{t('footer.madeWithFor', { heart: '', city: '' }).split('{heart}')[0].trim()}</span>
+            <span>{t('footer.madeWithIn', { heart: '', city: '' }).split('{heart}')[0].trim()}</span>
             <Heart className="w-3 h-3 text-red-500 animate-[heartBeat_1.5s_ease-in-out_infinite] inline-block flex-shrink-0" />
             <span>
-              {t('footer.madeWithFor', { heart: '', city: '' }).split('{city}')[0].split('{heart}')[1].trim()}
+              {t('footer.madeWithIn', { heart: '', city: '' }).split('{city}')[0].split('{heart}')[1].trim()}
               {' '}{t('home.hero.cityName')}
             </span>
           </p>

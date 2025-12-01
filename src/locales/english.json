@@ -56,11 +56,12 @@
   },
   "footer": {
     "about": "About Humnabad",
-    "aboutDescription": "Community platform connecting local businesses, marketplace, events & news",
+    "aboutDescription": "Discover the rich heritage and vibrant culture of Humnabad, Karnataka",
     "quickLinks": "Quick Links",
-    "connect": "Get In Touch",
+    "connect": "Connect With Us",
     "copyright": "Humnabad City. All rights reserved.",
-    "madeWithFor": "Made with {heart} for {city}",
+    "builtWith": "Built with care for the people of Humnabad",
+    "madeWithIn": "Made with {heart} in {city}",
     "followSocialMedia": "Follow us on social media for updates",
     "location": "Humnabad, Karnataka",
     "email": "info@humnabad.com",
@@ -265,6 +266,7 @@
       "minutes": "minutes",
       "lessThanHour": "Less than an hour"
     },
+    "endMessage": "You've reached the end! No more posts to load.",
     "loadingMore": "Loading more posts...",
     "loading": "Loading posts..."
   },
@@ -436,6 +438,10 @@
       "subtitle": "Connect with neighbors, discover local businesses, and stay informed.",
       "joinCommunity": "Explore Community Feed",
       "browseMarketplace": "Browse Marketplace"
+    },
+    "footer": {
+      "madeWith": "Made with care for the people of Humnabad",
+      "platformBy": "A community platform connecting Humnabad taluk"
     }
   },
   "marketplace": {
@@ -471,6 +477,7 @@
     "clearAll": "Clear All",
     "noItemsFound": "No items found",
     "tryAdjustingFilters": "Try adjusting your search or filters",
+    "reachedEnd": "You have reached the end",
     "type": {
       "service": "Service",
       "product": "Product",

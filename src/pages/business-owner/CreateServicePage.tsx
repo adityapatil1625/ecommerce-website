@@ -1,16 +1,15 @@
-import CreateServiceForm from "@/components/service/CreateServiceForm"; // Adjust this import path if needed
-import {useNavigate } from "react-router-dom";
+import ServiceForm from "@/components/service/ServiceForm";
+import { useNavigate } from "react-router-dom";
 
 const CreateServicePage = () => {
   const navigate = useNavigate();
-
 
   const handleSuccess = () => {
     navigate("/manage-business/services");
   };
 
   return (
-    <CreateServiceForm onSuccess={handleSuccess} />
+    <ServiceForm mode="create" onSuccess={handleSuccess} />
   );
 };
 
