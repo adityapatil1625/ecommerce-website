@@ -1,5 +1,5 @@
 // Filename: EditService.tsx
-import EditServiceForm from '@/components/service/EditServiceForm';
+import ServiceForm from '@components/service/ServiceForm';
 import { useNavigate } from 'react-router-dom';
 
 const EditService = () => {
@@ -12,7 +12,7 @@ const EditService = () => {
   };
 
   return (
-    <EditServiceForm onSuccess={handleSuccess} />
+    <ServiceForm mode="edit" onSuccess={handleSuccess} />
   );
 };
 

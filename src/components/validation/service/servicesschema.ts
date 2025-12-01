@@ -10,7 +10,30 @@ const ACCEPTED_IMAGE_TYPES = [
       "image/webp",
 ];
 
-export const serviceSchema = z.object({
+// Reusable Image Schema
+const baseImagesSchema = z
+      .custom<FileList>(
+            (val) => val instanceof FileList,
+            "Please upload a valid file list."
+      )
+      .refine((files) => files?.length <= 5, "Maximum 5 images allowed.")
+      .refine(
+            (files) =>
+                  Array.from(files ?? []).every(
+                        (file) => file.size <= MAX_FILE_SIZE
+                  ),
+            "Each file size must be less than 5MB."
+      )
+      .refine(
+            (files) =>
+                  Array.from(files ?? []).every((file) =>
+                        ACCEPTED_IMAGE_TYPES.includes(file.type)
+                  ),
+            "Only .jpg, .jpeg, .png and .webp formats are accepted."
+      );
+
+// Base Schema Object (shared fields)
+const baseServiceSchema = z.object({
       businessId: z
             .string()
             .min(1, "Please select the business this service belongs to."),
@@ -64,11 +87,11 @@ export const serviceSchema = z.object({
       priceRange: z
             .object({
                   min: z
-                        .number("Min price must be a valid number.")
+                        .number({ message: "Min price must be a valid number." })
                         .min(0, "Minimum price cannot be negative."),
 
                   max: z
-                        .number("Max price must be a valid number.")
+                        .number({ message: "Max price must be a valid number." })
                         .min(0, "Maximum price cannot be negative.")
                         .nullable()
                         .optional()
@@ -78,28 +101,12 @@ export const serviceSchema = z.object({
                   message: "Maximum price must be greater than or equal to minimum price.",
                   path: ["max"],
             }),
-
-      images: z
-            .instanceof(FileList)
-            .refine(
-                  (files) => files?.length > 0,
-                  "At least one image is required."
-            )
-            .refine((files) => files?.length <= 5, "Maximum 5 images allowed.")
-            .refine(
-                  (files) =>
-                        Array.from(files).every(
-                              (file) => file.size <= MAX_FILE_SIZE
-                        ),
-                  "Each file size must be less than 5MB."
-            )
-            .refine(
-                  (files) =>
-                        Array.from(files).every((file) =>
-                              ACCEPTED_IMAGE_TYPES.includes(file.type)
-                        ),
-                  "Only .jpg, .jpeg, .png and .webp formats are accepted."
-            ),
 });
 
+// Single unified schema for both create and edit (images are optional)
+export const serviceSchema = baseServiceSchema.extend({
+      images: baseImagesSchema.optional(),
+});
+
+// Export types
 export type ServiceFormData = z.infer<typeof serviceSchema>;

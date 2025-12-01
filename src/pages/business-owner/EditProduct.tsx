@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import EditProductForm from '@components/products/EditProductForm'; // Adjust path if needed
+import ProductForm from '@components/common/ProductForm'; // Adjust path if needed
 
 const EditProduct = () => {
   const navigate = useNavigate();
@@ -11,7 +11,7 @@ const EditProduct = () => {
   };
 
   return (
-    <EditProductForm onSuccess={handleSuccess} />
+    <ProductForm mode="edit" onSuccess={handleSuccess} />
   );
 };
 

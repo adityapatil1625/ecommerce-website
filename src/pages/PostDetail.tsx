@@ -215,6 +215,15 @@ const PostDetail = () => {
 
         {/* Infinite Scroll Trigger */}
         {hasMore && <div ref={observerTarget} style={{ height: '20px' }} />}
+
+        {/* End of Posts Message */}
+        {!hasMore && feedPosts.length > 0 && (
+          <div className="flex items-center justify-center p-8">
+            <p className="text-sm text-gray-500">
+              {t('feeds.endMessage')}
+            </p>
+          </div>
+        )}
       </div>
     </ContentLayout>
   );
