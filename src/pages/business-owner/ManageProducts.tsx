@@ -608,7 +608,7 @@ const ManageProducts = () => {
           <thead className="bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
             <tr>
               <th
-                className="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
+                className="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 shadow-[6px_0_12px_0px_rgba(0,0,0,0.4)] w-40 sm:w-auto"
                 onClick={() => handleSort("name")}
               >
                 <div className="flex items-center gap-2">
@@ -677,7 +677,7 @@ const ManageProducts = () => {
                   }`}
                 >
                   <td
-                    className={`sticky left-0 z-10 px-4 py-3 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)] ${
+                    className={`sticky left-0 z-10 px-4 py-3 shadow-[6px_0_12px_0px_rgba(0,0,0,0.4)] w-40 sm:w-auto ${
                       !product.isEnabled ? "bg-gray-100" : "bg-white"
                     }`}
                   >
@@ -818,7 +818,7 @@ const ManageProducts = () => {
     <>
       <style>{accordionStyles}</style>
       <div className="w-full">
-        <div className="space-y-4 pb-4 w-full">
+        <div className="space-y-4 pb-4 pt-2 w-full">
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-2xl font-bold text-gray-900">Products</h1>
 

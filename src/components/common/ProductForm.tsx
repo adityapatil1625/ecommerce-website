@@ -7,12 +7,13 @@ import {
   productSchema,
   ProductFormData,
 } from "@/components/validation/product/productschema";
-import { createProduct, updateProduct, getProduct } from "@services/firebase/products";
-import { ProductCreateData, ProductUpdateData } from "@/types/product";
 import {
-  BusinessCategory,
-  getBusinessCategoryLabel,
-} from "@/types/enums";
+  createProduct,
+  updateProduct,
+  getProduct,
+} from "@services/firebase/products";
+import { ProductCreateData, ProductUpdateData } from "@/types/product";
+import { BusinessCategory, getBusinessCategoryLabel } from "@/types/enums";
 import { useBusiness } from "@/contexts/BusinessContext";
 import {
   Package,
@@ -32,14 +33,22 @@ interface ProductFormProps {
   productId?: string;
 }
 
-const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: propProductId }) => {
+const ProductForm: React.FC<ProductFormProps> = ({
+  mode,
+  onSuccess,
+  productId: propProductId,
+}) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const productIdFromQuery = searchParams.get("productId");
   const productId = propProductId || productIdFromQuery;
 
-  const { businesses, selectedBusinessId: contextSelectedBusinessId, loading: loadingBusinesses } = useBusiness();
+  const {
+    businesses,
+    selectedBusinessId: contextSelectedBusinessId,
+    loading: loadingBusinesses,
+  } = useBusiness();
 
   // State for images
   const [existingImageUrls, setExistingImageUrls] = useState<string[]>([]);
@@ -48,7 +57,9 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadingProduct, setLoadingProduct] = useState(mode === "edit");
-  const [availableCategories, setAvailableCategories] = useState<BusinessCategory[]>([]);
+  const [availableCategories, setAvailableCategories] = useState<
+    BusinessCategory[]
+  >([]);
   const [showSpecExamples, setShowSpecExamples] = useState(false);
 
   // Product state for edit mode
@@ -176,7 +187,9 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
   // Update available categories and auto-select first one
   useEffect(() => {
     if (selectedBusinessId) {
-      const selectedBusiness = businesses.find((b) => b.id === selectedBusinessId);
+      const selectedBusiness = businesses.find(
+        (b) => b.id === selectedBusinessId
+      );
 
       if (
         selectedBusiness &&
@@ -210,7 +223,13 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
       setAvailableCategories([]);
       setValue("categories", [], { shouldValidate: true });
     }
-  }, [selectedBusinessId, businesses, setValue, selectedCategories.length, mode]);
+  }, [
+    selectedBusinessId,
+    businesses,
+    setValue,
+    selectedCategories.length,
+    mode,
+  ]);
 
   // Price range validation
   useEffect(() => {
@@ -218,7 +237,8 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
     if (typeof min === "number" && typeof max === "number" && min > max) {
       setError("priceRange.max", {
         type: "manual",
-        message: "Maximum price must be greater than or equal to minimum price.",
+        message:
+          "Maximum price must be greater than or equal to minimum price.",
       });
     } else {
       clearErrors("priceRange.max");
@@ -263,8 +283,13 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
   const addSpecification = () => {
     const lastSpec = specificationArray[specificationArray.length - 1];
 
-    if (lastSpec && (lastSpec.key.trim() === "" || lastSpec.value.trim() === "")) {
-      toast.error("Please fill out the last specification before adding a new one.");
+    if (
+      lastSpec &&
+      (lastSpec.key.trim() === "" || lastSpec.value.trim() === "")
+    ) {
+      toast.error(
+        "Please fill out the last specification before adding a new one."
+      );
     } else {
       append({ key: "", value: "" });
     }
@@ -290,7 +315,10 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
       }
     } else {
       // Edit mode: check if there are existing or new images
-      if (existingImageUrls.length === 0 && (!data.images || data.images.length === 0)) {
+      if (
+        existingImageUrls.length === 0 &&
+        (!data.images || data.images.length === 0)
+      ) {
         toast.error("Product must have at least one image.");
         return;
       }
@@ -310,9 +338,8 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
       };
 
       // Compress images
-      const compressedImages = imageFiles.length > 0
-        ? await compressMultipleImages(imageFiles)
-        : [];
+      const compressedImages =
+        imageFiles.length > 0 ? await compressMultipleImages(imageFiles) : [];
 
       if (mode === "create") {
         const productData: ProductCreateData = {
@@ -351,7 +378,10 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
 
       onSuccess ? onSuccess() : navigate("/manage-business/products");
     } catch (error: any) {
-      console.error(`Error ${mode === "create" ? "creating" : "updating"} product:`, error);
+      console.error(
+        `Error ${mode === "create" ? "creating" : "updating"} product:`,
+        error
+      );
       toast.error(
         `Failed to ${mode === "create" ? "create" : "update"} product: ${
           error.message || "Unknown error"
@@ -377,13 +407,17 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
   return (
     <div className="max-w-3xl mx-auto p-4 md:p-5 bg-white rounded-lg shadow-md border border-gray-200">
       <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-5 flex items-center gap-2">
-        <Package className="w-5 h-5 md:w-6 md:h-6" /> {mode === "create" ? "Add New Product" : "Edit Product"}
+        <Package className="w-5 h-5 md:w-6 md:h-6" />{" "}
+        {mode === "create" ? "Add New Product" : "Edit Product"}
       </h2>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Product Name */}
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+          <label
+            htmlFor="name"
+            className="block text-sm font-medium text-gray-700 mb-2"
+          >
             Product Name <span className="text-red-500">*</span>
           </label>
           <input
@@ -403,23 +437,30 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
         {/* Image Upload */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Product Images (Up to 5) {mode === "create" && <span className="text-red-600">*</span>}
+            Product Images (Up to 5){" "}
+            {mode === "create" && <span className="text-red-600">*</span>}
           </label>
           <div
-            className={`mt-1 flex justify-center px-4 py-2.5 border-2 rounded-lg border-dashed cursor-pointer hover:border-blue-400 transition-colors ${
+            className={`mt-1 flex justify-center px-4 py-4 md:py-5 border-2 rounded-lg border-dashed cursor-pointer hover:border-blue-400 transition-colors ${
               errors.images ? "border-red-500" : "border-gray-300"
             } ${totalImages >= 5 ? "opacity-50 cursor-not-allowed" : ""}`}
           >
-            <label htmlFor="images" className={`w-full ${totalImages >= 5 ? "cursor-not-allowed" : "cursor-pointer"}`}>
-              <div className="flex items-center justify-center gap-1.5 text-xs md:text-sm text-gray-600">
-                <UploadCloud className="h-4 w-4 md:h-5 md:w-5 text-gray-400 flex-shrink-0" />
-                <span className="font-medium text-blue-600 hover:text-blue-500">
-                  Upload files
+            <label
+              htmlFor="images"
+              className={`w-full ${
+                totalImages >= 5 ? "cursor-not-allowed" : "cursor-pointer"
+              }`}
+            >
+              <div className="flex flex-col items-center justify-center gap-1 text-xs md:text-sm text-gray-600">
+                <div className="flex items-center gap-1.5">
+                  <UploadCloud className="h-4 w-4 md:h-5 md:w-5 text-gray-400 flex-shrink-0" />
+                  <span className="font-medium text-blue-600 hover:text-blue-500">
+                    Upload files
+                  </span>
+                </div>
+                <span className="text-gray-500 text-[10px] md:text-sm">
+                  PNG, JPG, WEBP (5MB max)
                 </span>
-                <span className="text-gray-500 hidden sm:inline">
-                  • PNG, JPG, WEBP (5MB max)
-                </span>
-                <span className="text-gray-500 sm:hidden">• 5MB max</span>
               </div>
               <input
                 id="images"
@@ -490,7 +531,10 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
 
         {/* Description */}
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+          <label
+            htmlFor="description"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Description <span className="text-red-600">*</span>
           </label>
           <textarea
@@ -503,10 +547,13 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
             }`}
           />
           <p className="text-xs text-gray-500 mt-1">
-            Tip: Use #hashtags in your description to automatically generate tags
+            Tip: Use #hashtags in your description to automatically generate
+            tags
           </p>
           {errors.description && (
-            <p className="text-red-600 text-xs mt-1">{errors.description.message}</p>
+            <p className="text-red-600 text-xs mt-1">
+              {errors.description.message}
+            </p>
           )}
         </div>
 
@@ -525,7 +572,9 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
               {showSpecExamples ? "Hide" : "Show"} Examples
               <ChevronDown
                 size={14}
-                className={`transition-transform ${showSpecExamples ? "rotate-180" : ""}`}
+                className={`transition-transform ${
+                  showSpecExamples ? "rotate-180" : ""
+                }`}
               />
             </button>
           </div>
@@ -545,26 +594,29 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
           {fields.length > 0 && (
             <div className="space-y-2 md:space-y-2.5 mb-3">
               {fields.map((field, index) => (
-                <div key={field.id} className="flex gap-2 md:gap-2.5 items-start">
+                <div
+                  key={field.id}
+                  className="flex gap-1.5 md:gap-2.5 items-start"
+                >
                   <input
                     type="text"
                     {...register(`specification.${index}.key`)}
-                    placeholder="e.g., Material"
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
+                    placeholder="Material"
+                    className="flex-1 px-2 md:px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-xs md:text-sm min-w-0"
                   />
                   <input
                     type="text"
                     {...register(`specification.${index}.value`)}
-                    placeholder="e.g., Pure Cotton"
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
+                    placeholder="Pure Cotton"
+                    className="flex-1 px-2 md:px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-xs md:text-sm min-w-0"
                   />
                   <button
                     type="button"
                     onClick={() => remove(index)}
-                    className="p-1.5 md:p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    className="p-1.5 md:p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
                     aria-label="Remove specification"
                   >
-                    <Trash2 className="h-4 w-4 md:h-5 md:w-5" />
+                    <Trash2 className="h-3.5 w-3.5 md:h-5 md:w-5" />
                   </button>
                 </div>
               ))}
@@ -581,7 +633,9 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
           </button>
 
           {errors.specification && (
-            <p className="text-red-500 text-sm mt-1">{errors.specification.message}</p>
+            <p className="text-red-500 text-sm mt-1">
+              {errors.specification.message}
+            </p>
           )}
         </div>
 
@@ -617,63 +671,63 @@ const ProductForm: React.FC<ProductFormProps> = ({ mode, onSuccess, productId: p
           )}
 
           {errors.categories && (
-            <p className="text-red-600 text-xs mt-1">{errors.categories.message}</p>
+            <p className="text-red-600 text-xs mt-1">
+              {errors.categories.message}
+            </p>
           )}
         </div>
 
         {/* Price Range */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Price Range (₹) <span className="text-red-600">*</span>
-          </label>
-          <div className="grid grid-cols-2 gap-2 md:gap-3">
-            <div>
-              <label htmlFor="priceMin" className="block text-xs text-gray-600 mb-1">
-                Minimum Price
-              </label>
-              <input
-                type="number"
-                id="priceMin"
-                {...register("priceRange.min", { valueAsNumber: true })}
-                placeholder="100"
-                min="0"
-                step="0.01"
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
-                  errors.priceRange?.min ? "border-red-600" : "border-gray-300"
-                }`}
-              />
-              {errors.priceRange?.min && (
-                <p className="text-red-600 text-xs mt-1">
-                  {errors.priceRange.min.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="priceMax" className="block text-xs text-gray-600 mb-1">
-                Maximum Price
-              </label>
-              <input
-                type="number"
-                id="priceMax"
-                {...register("priceRange.max", { valueAsNumber: true })}
-                placeholder="500"
-                min="0"
-                step="0.01"
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
-                  errors.priceRange?.max ? "border-red-600" : "border-gray-300"
-                }`}
-              />
-              {errors.priceRange?.max && (
-                <p className="text-red-600 text-xs mt-1">
-                  {errors.priceRange.max.message}
-                </p>
-              )}
-            </div>
+        <div className="grid grid-cols-2 gap-2 md:gap-3">
+          <div>
+            <label
+              htmlFor="priceMin"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Min Price (₹) <span className="text-red-600">*</span>
+            </label>
+            <input
+              type="number"
+              id="priceMin"
+              {...register("priceRange.min", { valueAsNumber: true })}
+              placeholder="100"
+              min="0"
+              step="0.01"
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                errors.priceRange?.min ? "border-red-600" : "border-gray-300"
+              }`}
+            />
+            {errors.priceRange?.min && (
+              <p className="text-red-600 text-xs mt-1">
+                {errors.priceRange.min.message}
+              </p>
+            )}
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Leave maximum price empty if there's no upper limit
-          </p>
+
+          <div>
+            <label
+              htmlFor="priceMax"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Max
+            </label>
+            <input
+              type="number"
+              id="priceMax"
+              {...register("priceRange.max", { valueAsNumber: true })}
+              placeholder="500"
+              min="0"
+              step="0.01"
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+                errors.priceRange?.max ? "border-red-600" : "border-gray-300"
+              }`}
+            />
+            {errors.priceRange?.max && (
+              <p className="text-red-600 text-xs mt-1">
+                {errors.priceRange.max.message}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Submit Button */}
