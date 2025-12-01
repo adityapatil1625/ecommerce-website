@@ -26,6 +26,7 @@ import {
   getBusinessStatusColor,
   getBusinessCategoryLabel,
   getBusinessStatusLabel,
+  BusinessStatus,
 } from "@/types/enums";
 import toast from "react-hot-toast";
 import { Timestamp } from "firebase/firestore";
@@ -114,21 +115,23 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
         <div className="relative bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-6 py-5 border-b border-gray-100">
           <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4 flex-1 min-w-0">
-              <div className="w-12 h-12 bg-white rounded-lg shadow-sm border border-gray-200 flex items-center justify-center flex-shrink-0">
-                <Store className="w-6 h-6 text-blue-600" />
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="hidden md:flex w-10 h-10 bg-white rounded-lg shadow-sm border border-gray-200 items-center justify-center flex-shrink-0">
+                <Store className="w-5 h-5 text-blue-600" />
               </div>
               <div className="flex-1 min-w-0">
-                <h1 className="text-xl font-semibold text-gray-900 truncate">
-                  {business.businessName}
-                </h1>
-                <p className="text-sm text-gray-500">
-                  {business.address.town}, {business.address.state}
-                </p>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl font-semibold text-gray-900 line-clamp-2">
+                    {business.businessName}
+                  </h1>
+                  {business.status === BusinessStatus.APPROVED && (
+                    <CheckCircle className="md:hidden w-5 h-5 text-green-600 flex-shrink-0" />
+                  )}
+                </div>
               </div>
             </div>
             <div
-              className={`px-3 py-1.5 rounded-md border text-xs font-medium flex-shrink-0 ${getBusinessStatusColor(
+              className={`hidden md:flex px-3 py-1.5 rounded-full text-xs font-medium flex-shrink-0 ${getBusinessStatusColor(
                 business.status
               )}`}
             >
@@ -520,40 +523,41 @@ const ManageBusiness = () => {
 
       {/* Support Contact Section */}
       <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mt-6">
-        <div className="flex items-start gap-3">
-          <div className="flex-shrink-0">
-            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-              <Info className="w-4 h-4 text-blue-600" />
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          {/* Icon + Text */}
+          <div className="flex items-start gap-3">
+            <div className="flex-shrink-0">
+              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                <Info className="w-4 h-4 text-blue-600" />
+              </div>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900">
+                Need Assistance?
+              </h3>
+              <p className="text-xs text-gray-600">
+                Contact our support team for queries, account changes, or
+                assistance.
+              </p>
             </div>
           </div>
-          <div className="flex-1">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h3 className="text-sm font-semibold text-gray-900">
-                  Need Assistance?
-                </h3>
-                <p className="text-xs text-gray-600">
-                  Contact our support team for queries, account changes, or
-                  assistance.
-                </p>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <a
-                  href="tel:+918660680888"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
-                >
-                  <Phone className="w-3.5 h-3.5 text-blue-600" />
-                  <span>+91 86606 80888</span>
-                </a>
-                <a
-                  href="mailto:support@humnabad.com"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5 text-blue-600" />
-                  <span>support@humnabad.com</span>
-                </a>
-              </div>
-            </div>
+
+          {/* Buttons - full width on mobile, fit-content on desktop */}
+          <div className="flex flex-row gap-2 md:flex-shrink-0">
+            <a
+              href="tel:+918660680888"
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-blue-600" />
+              <span>+91 86606 80888</span>
+            </a>
+            <a
+              href="mailto:support@humnabad.com"
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5 text-blue-600" />
+              <span>support@humnabad.com</span>
+            </a>
           </div>
         </div>
       </div>
