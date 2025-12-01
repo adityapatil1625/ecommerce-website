@@ -341,9 +341,14 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
         <div className="flex justify-between items-center h-12">
           <Link
             to="/"
-            className="text-xl font-bold text-blue-900 tracking-tight"
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            {t("home.hero.cityName")}
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg">
+              H
+            </div>
+            <span className="text-lg font-bold text-blue-900 tracking-tight">
+              {t("home.hero.cityName")}
+            </span>
           </Link>
 
           <div className="flex items-center gap-1">
