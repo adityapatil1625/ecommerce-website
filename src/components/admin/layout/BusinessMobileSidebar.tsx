@@ -97,7 +97,7 @@ const BusinessMobileSidebar = ({ isOpen, onToggle }: BusinessMobileSidebarProps)
             Manage Business
           </div>
 
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {navItems.map((item) => (
               <li key={item.to}>
                 <NavLink
@@ -119,7 +119,7 @@ const BusinessMobileSidebar = ({ isOpen, onToggle }: BusinessMobileSidebarProps)
 
           {/* Additional links */}
           <div className="mt-4 pt-4 border-t border-gray-100">
-            <ul className="space-y-0.5">
+            <ul className="space-y-1.5">
               <li>
                 <Link
                   to="/"

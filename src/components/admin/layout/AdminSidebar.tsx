@@ -75,7 +75,7 @@ const AdminSidebar = () => {
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-2 overflow-y-auto">
-        <ul className="space-y-0.5">
+        <ul className="space-y-1">
           {navItems.map((item) => (
             <li key={item.to}>
               <NavLink
