@@ -6,7 +6,7 @@ import { useAuth } from '@hooks/useAuth';
 import { isProfileComplete } from '@contexts/AuthContext';
 import LoginModal from '@components/auth/LoginModal';
 import FeedCard from '@components/feed/FeedCard';
-import EditPostModal from '@components/feed/EditPostModal';
+import { PostComposer } from '@components/feed/PostComposer';
 import { Pencil, FileText, Trash2, MoreVertical } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { PostStatus } from '@/types/post';
@@ -34,6 +34,7 @@ const Profile = () => {
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
+  const [showCreatePost, setShowCreatePost] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -357,7 +358,7 @@ const Profile = () => {
                   <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('profile.noPostsTitle')}</h3>
                   <p className="text-gray-500 mb-6">{t('profile.noPostsMessage')}</p>
                   <button
-                    onClick={() => window.location.href = '/'}
+                    onClick={() => setShowCreatePost(true)}
                     className="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-all shadow-md hover:shadow-lg"
                   >
                     {t('profile.createFirstPost')}
@@ -443,12 +444,24 @@ const Profile = () => {
       )}
 
       {editingPostId && (
-        <EditPostModal
-          postId={editingPostId}
+        <PostComposer
           isOpen={!!editingPostId}
           onClose={() => setEditingPostId(null)}
-          onSuccess={() => {
+          editMode={true}
+          postId={editingPostId}
+          onPostCreated={() => {
             setEditingPostId(null);
+            fetchUserPosts();
+          }}
+        />
+      )}
+
+      {showCreatePost && (
+        <PostComposer
+          isOpen={showCreatePost}
+          onClose={() => setShowCreatePost(false)}
+          onPostCreated={() => {
+            setShowCreatePost(false);
             fetchUserPosts();
           }}
         />

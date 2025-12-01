@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@hooks/useAuth';
 import { PostType, Language, UserRole } from '@/types/enums';
-import { createPost } from '@services/firebase/firestore';
+import { createPost, getPost, updatePost } from '@services/firebase/firestore';
 import { uploadPostImages, uploadPostVideo } from '@services/firebase/storage';
-import { CreatePostData } from '@/types/post';
+import { CreatePostData, UpdatePostData } from '@/types/post';
 import toast from 'react-hot-toast';
 import imageCompression from 'browser-image-compression';
 import { LocationSelector } from './LocationSelector';
@@ -24,6 +24,8 @@ interface PostComposerProps {
   onClose: () => void;
   postType?: PostType;
   onPostCreated?: () => void;
+  editMode?: boolean;
+  postId?: string;
 }
 
 interface DiscardConfirmProps {
@@ -191,6 +193,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   onClose,
   postType = PostType.POST,
   onPostCreated,
+  editMode = false,
+  postId,
 }) => {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
@@ -208,6 +212,9 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [showMediaSwitchConfirm, setShowMediaSwitchConfirm] = useState(false);
   const [pendingMediaType, setPendingMediaType] = useState<'photo' | 'video' | null>(null);
+  const [existingMedia, setExistingMedia] = useState<string[]>([]);
+  const [loadingPost, setLoadingPost] = useState(false);
+  const [originalPostType, setOriginalPostType] = useState<PostType>(PostType.POST);
 
   // New features state
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -266,6 +273,53 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       resetBodyOverflow();
     };
   }, [resetBodyOverflow]);
+
+  // Load post data when in edit mode
+  useEffect(() => {
+    const loadPostData = async () => {
+      if (isOpen && editMode && postId) {
+        setLoadingPost(true);
+        try {
+          const post = await getPost(postId);
+          if (post) {
+            setContent(post.content || '');
+            setTitle(post.title || '');
+            setLocationInput(post.location || '');
+            setOriginalPostType(post.type);
+
+            // Set existing media
+            if (post.media && post.media.length > 0) {
+              setExistingMedia(post.media);
+            }
+
+            // Set event details if it's an event
+            if (post.type === PostType.EVENT) {
+              if (post.eventStartDate) {
+                const startDate = post.eventStartDate.toDate();
+                setEventStartDate(startDate.toISOString().slice(0, 16));
+              }
+              if (post.eventEndDate) {
+                const endDate = post.eventEndDate.toDate();
+                setEventEndDate(endDate.toISOString().slice(0, 16));
+              }
+              setEventVenue(post.eventVenue || '');
+            }
+          } else {
+            toast.error('Post not found');
+            onClose();
+          }
+        } catch (error) {
+          console.error('Error loading post:', error);
+          toast.error('Failed to load post');
+          onClose();
+        } finally {
+          setLoadingPost(false);
+        }
+      }
+    };
+
+    loadPostData();
+  }, [isOpen, editMode, postId, onClose]);
 
   // Check OFFICIAL role for announcements
   useEffect(() => {
@@ -364,6 +418,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       setEventVenue('');
       setShowDiscardConfirm(false);
       setLocationInput('');
+      setExistingMedia([]);
+      setLoadingPost(false);
       closeAllPickers();
     }
   }, [isOpen, revokeObjectURLs, resetBodyOverflow]);
@@ -503,6 +559,12 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       const isValid = await validateVideo(video);
       if (!isValid) return;
 
+      // In edit mode, check if existing photos are present
+      if (editMode && existingMedia.length > 0) {
+        toast.error(t('composer.cannotAddVideoWithPhotos'));
+        return;
+      }
+
       // Check if photos exist - need confirmation
       if (mediaFiles.length > 0) {
         setPendingMediaType('video');
@@ -520,14 +582,17 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     } else {
       const imageFiles = files.filter(f => f.type.startsWith('image/')).slice(0, 4);
 
+      // Calculate total photos including existing media in edit mode
+      const totalExistingPhotos = editMode ? existingMedia.length + mediaFiles.length : mediaFiles.length;
+
       // Check if we already have 4 photos
-      if (mediaFiles.length >= 4) {
+      if (totalExistingPhotos >= 4) {
         toast.error(t('composer.maxImagesError') || 'Maximum 4 photos allowed');
         return;
       }
 
       // Check if adding these would exceed 4
-      if (imageFiles.length + mediaFiles.length > 4) {
+      if (imageFiles.length + totalExistingPhotos > 4) {
         toast.error(t('composer.maxImagesError') || 'Maximum 4 photos allowed');
         return;
       }
@@ -652,14 +717,20 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     if (!isPostEnabled()) return;
 
     setIsSubmitting(true);
-    const loadingToast = toast.loading(t('composer.creating'));
+    const loadingToast = toast.loading(editMode ? t('composer.updating') : t('composer.creating'));
 
     try {
       let mediaUrls: string[] = [];
       let videoUrl: string | null = null;
 
+      // In edit mode, combine existing media with new uploads
+      if (editMode) {
+        mediaUrls = [...existingMedia];
+      }
+
       if (mediaFiles.length > 0) {
-        mediaUrls = await uploadPostImages(user.uid, mediaFiles);
+        const newMediaUrls = await uploadPostImages(user.uid, mediaFiles);
+        mediaUrls = [...mediaUrls, ...newMediaUrls];
       }
 
       if (videoFile) {
@@ -673,35 +744,57 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
       const currentLanguage = i18n.language === Language.KANNADA ? Language.KANNADA : Language.ENGLISH;
 
-      const postData: CreatePostData = {
-        type: postType,
-        content: finalContent,
-        tags: extractedTags,
-        language: currentLanguage,
-        location: locationInput.trim() || '',
-      };
+      if (editMode && postId) {
+        // Update existing post
+        const updateData: Partial<Pick<UpdatePostData, 'content' | 'tags' | 'title' | 'eventStartDate' | 'eventEndDate' | 'eventVenue'>> & { media?: string[] } = {
+          content: finalContent,
+          tags: extractedTags,
+        };
 
-      if (postType === PostType.EVENT) {
-        postData.title = title;
-        postData.eventStartDate = new Date(eventStartDate);
-        postData.eventEndDate = new Date(eventEndDate);
-        postData.eventVenue = eventVenue || 'TBD';
-      } else if (postType === PostType.ANNOUNCEMENT) {
-        postData.title = title;
+        // Add title for events and announcements
+        if (originalPostType === PostType.EVENT || originalPostType === PostType.ANNOUNCEMENT) {updateData.title = title.trim() || undefined;}
+        // Add event-specific fields
+        if (originalPostType === PostType.EVENT) {
+          if (eventStartDate) { updateData.eventStartDate = new Date(eventStartDate);}
+          if (eventEndDate) { updateData.eventEndDate = new Date(eventEndDate);}
+          if (eventVenue) { updateData.eventVenue = eventVenue.trim();}
+        }
+
+        // Add media if there are any new uploads or existing media
+        if (mediaUrls.length > 0) { updateData.media = mediaUrls;}
+        await updatePost(postId, updateData);
+        toast.success(t('composer.updateSuccess'), { id: loadingToast });
+      } else {
+        // Create new post
+        const postData: CreatePostData = {
+          type: postType,
+          content: finalContent,
+          tags: extractedTags,
+          language: currentLanguage,
+          location: locationInput.trim() || '',
+        };
+
+        if (postType === PostType.EVENT) {
+          postData.title = title;
+          postData.eventStartDate = new Date(eventStartDate);
+          postData.eventEndDate = new Date(eventEndDate);
+          postData.eventVenue = eventVenue || 'TBD';
+        } else if (postType === PostType.ANNOUNCEMENT) {
+          postData.title = title;
+        }
+
+        await createPost(
+          user.uid,
+          user.name || null,
+          user.photoURL || null,
+          user.location || '',
+          postData,
+          mediaUrls,
+          videoUrl
+        );
+
+        toast.success(t('composer.success'), { id: loadingToast });
       }
-
-      await createPost(
-        user.uid,
-        user.name || 'Anonymous',
-        user.photoURL || null,
-        user.location || '',
-        postData,
-        mediaUrls,
-        videoUrl
-      );
-
-      toast.dismiss(loadingToast);
-      toast.success(t('composer.success'));
 
       revokeObjectURLs();
 
@@ -727,8 +820,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
   const getPlaceholder = () => {
     const firstName = getUserFirstName();
-    const postTypeKey = postType === PostType.EVENT ? 'event' : postType === PostType.ANNOUNCEMENT ? 'announcement' : 'post';
-    const basePlaceholder = t(`composer.placeholder.${postTypeKey}`);
+    const basePlaceholder = t(`composer.placeholder.${postType}`);
 
     // Add user's first name if available
     if (firstName && postType === PostType.POST) {
@@ -738,8 +830,17 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   };
 
   const getModalTitle = () => {
-    const postTypeKey = postType === PostType.EVENT ? 'event' : postType === PostType.ANNOUNCEMENT ? 'announcement' : 'post';
-    return t(`composer.title.${postTypeKey}`);
+    if (editMode) {
+      return t(`composer.editTitle.${originalPostType}`);
+    }
+    return t(`composer.title.${postType}`);
+  };
+
+  const getButtonText = () => {
+    if (editMode) {
+      return isSubmitting ? t('composer.updating') : t('composer.update');
+    }
+    return isSubmitting ? t('composer.posting') : t('composer.post');
   };
 
   const modalContent = (
@@ -794,22 +895,29 @@ export const PostComposer: React.FC<PostComposerProps> = ({
             </button>
           </div>
 
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto">
-            <div className="px-3">
+          {/* Content - Scrollable Area (includes everything below header) */}
+          <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ maxHeight: 'calc(100vh - 140px)', WebkitOverflowScrolling: 'touch' }}>
+            {loadingPost ? (
+              <div className="p-12 flex flex-col items-center justify-center">
+                <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+                <p className="text-gray-600 font-medium">{t('composer.loadingPost')}</p>
+              </div>
+            ) : (
+            <div className="flex flex-col h-full">
+            <div className="px-3 flex-1">
               {/* Title Field (Event & Announcement) */}
-              {(postType === PostType.EVENT || postType === PostType.ANNOUNCEMENT) && (
+              {(originalPostType === PostType.EVENT || originalPostType === PostType.ANNOUNCEMENT || postType === PostType.EVENT || postType === PostType.ANNOUNCEMENT) && (
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder={t(`composer.titlePlaceholder.${postType === PostType.EVENT ? 'event' : 'announcement'}`)}
+                  placeholder={t(`composer.titlePlaceholder.${postType}`)}
                   maxLength={100}
                   className="w-full py-2.5 px-3 border border-gray-300 rounded-md text-sm
                focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300
                mt-3"
                   disabled={isSubmitting}
-                  aria-label={t(`composer.titleLabel.${postType === PostType.EVENT ? 'event' : 'announcement'}`)}
+                  aria-label={t(`composer.titleLabel.${postType}`)}
                 />
               )}
 
@@ -817,7 +925,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
 
               {/* Event Date Fields */}
-              {postType === PostType.EVENT && (
+              {(originalPostType === PostType.EVENT || postType === PostType.EVENT) && (
                 <div className="space-y-3 mb-3 mt-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
@@ -897,30 +1005,59 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                 </div>
               )}
 
-              {/* Media Previews */}
-              {mediaPreviews.length > 0 && (
-                <div className="flex gap-2 mb-4 overflow-x-auto">
-                  {mediaPreviews.map((preview, index) => (
-                    <div
-                      key={index}
-                      className="relative group transition-transform duration-200 flex-shrink-0"
-                      style={{ width: mediaPreviews.length === 1 ? '200px' : '150px' }}
-                    >
-                      <img
-                        src={preview}
-                        alt={`${t('composer.media')} ${index + 1}`}
-                        className="w-full h-40 object-cover rounded-lg"
-                      />
-                      <button
-                        onClick={() => handleRemoveMedia(index)}
-                        className="absolute top-2 right-2 p-1.5 bg-gray-900/70 hover:bg-gray-900/90 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-white/50"
-                        disabled={isSubmitting}
-                        aria-label={`${t('composer.removeImage')} ${index + 1}`}
+              {/* Existing Images in Edit Mode */}
+              {editMode && existingMedia.length > 0 && (
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {t('composer.existingImages')}
+                  </label>
+                  <div className="flex gap-2 overflow-x-auto">
+                    {existingMedia.map((url, index) => (
+                      <div
+                        key={`existing-${index}`}
+                        className="relative transition-transform duration-200 flex-shrink-0"
+                        style={{ width: existingMedia.length === 1 ? '200px' : '150px' }}
                       >
-                        <X className="h-4 w-4 text-white" />
-                      </button>
-                    </div>
-                  ))}
+                        <img
+                          src={url}
+                          alt={`${t('composer.existingImage')} ${index + 1}`}
+                          className="w-full h-40 object-cover rounded-lg border-2 border-gray-200"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* New Media Previews */}
+              {mediaPreviews.length > 0 && (
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {editMode ? t('composer.newImages') : t('composer.selectedImages')}
+                  </label>
+                  <div className="flex gap-2 overflow-x-auto">
+                    {mediaPreviews.map((preview, index) => (
+                      <div
+                        key={`new-${index}`}
+                        className="relative transition-transform duration-200 flex-shrink-0"
+                        style={{ width: mediaPreviews.length === 1 ? '200px' : '150px' }}
+                      >
+                        <img
+                          src={preview}
+                          alt={`${t('composer.media')} ${index + 1}`}
+                          className="w-full h-40 object-cover rounded-lg border-2 border-green-200"
+                        />
+                        <button
+                          onClick={() => handleRemoveMedia(index)}
+                          className="absolute top-2 right-2 p-1.5 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+                          aria-label={t('composer.removeImage') || 'Remove image'}
+                          title={t('composer.removeImage') || 'Remove image'}
+                        >
+                          <X className="h-4 w-4 text-white" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
@@ -964,21 +1101,25 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                           {t('map.selectedLocation') || 'Selected location'}
                         </p>
                       </div>
-                      <button
-                        onClick={() => setLocationInput('')}
-                        className="p-1.5 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
-                        aria-label={t('common.close') || 'Remove location'}
-                      >
-                        <X className="h-4 w-4 text-gray-600" />
-                      </button>
+                      {!editMode && (
+                        <button
+                          onClick={() => setLocationInput('')}
+                          className="p-1.5 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                          aria-label={t('common.close') || 'Remove location'}
+                        >
+                          <X className="h-4 w-4 text-gray-600" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Add to Post Options */}
-            <div className="mx-3 mb-3 md:mb-3 border border-gray-200 rounded-lg p-0.2 pl-2">
+          {/* Add to Post Options - Inside scrollable area */}
+          {!loadingPost && (
+            <div className="border-t bg-white shrink-0">
+            <div className="mx-3 mt-3 mb-3 md:mb-3 border border-gray-200 rounded-lg p-0.2 pl-2">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-medium text-gray-700">{t('composer.addToPost')}</p>
                 <div className="flex items-center gap-0.5">
@@ -1001,13 +1142,17 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                   <div className="relative">
                     <button
                       onClick={() => {
+                        if (editMode) {
+                          toast.error(t('composer.locationCannotChange') || 'Location cannot be changed while editing');
+                          return;
+                        }
                         closeAllPickers();
                         setShowLocationSelector(true);
                       }}
-                      className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className={`p-1.5 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 ${editMode ? 'opacity-50 cursor-not-allowed' : ''}`}
                       disabled={isSubmitting}
                       aria-label={t('composer.addLocation') || 'Add location'}
-                      title={t('composer.addLocation') || 'Add location'}
+                      title={editMode ? t('composer.locationCannotChange') || 'Location cannot be changed' : t('composer.addLocation') || 'Add location'}
                     >
                       <MapPin className={`h-6 w-6 ${locationInput.trim() ? 'text-blue-600' : 'text-gray-600'} transition-colors`} />
                     </button>
@@ -1070,14 +1215,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                   }`}
                 aria-label={isSubmitting ? t('composer.posting') : t('composer.post')}
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>{t('composer.posting')}</span>
-                  </>
-                ) : (
-                  t('composer.post')
-                )}
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>{getButtonText()}</span>
               </button>
             </div>
 
@@ -1092,9 +1231,11 @@ export const PostComposer: React.FC<PostComposerProps> = ({
               disabled={isSubmitting}
               aria-hidden="true"
             />
-          </div>
+            </div>
+            )}
 
           {/* Footer - Desktop Only */}
+          {!loadingPost && (
           <div className="hidden md:block p-3 border-t bg-white shrink-0">
             {/* Post Button - Desktop */}
             <button
@@ -1104,35 +1245,30 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                 ? 'bg-primary hover:bg-primary-dark text-white active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-primary/30'
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                 }`}
-              aria-label={isSubmitting ? t('composer.posting') : t('composer.post')}
+              aria-label={getButtonText()}
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{t('composer.posting')}</span>
-                </>
-              ) : (
-                t('composer.post')
-              )}
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>{getButtonText()}</span>
             </button>
           </div>
+          )}
+          </div>
+          )}
+          </div>
+          {/* End of scrollable area */}
           </div>
           {/* End of Main Content */}
 
-          {/* Location Selector - slides in from right */}
-          <div
-            className={`absolute inset-0 w-full h-full flex flex-col bg-white ${
-              showLocationSelector ? 'translate-x-0' : 'translate-x-full'
-            }`}
-          >
-            {showLocationSelector && (
+          {/* Location Selector - Absolute Overlay */}
+          {showLocationSelector && (
+            <div className="absolute inset-0 w-full h-full flex flex-col bg-white z-50">
               <LocationSelector
                 isOpen={showLocationSelector}
                 onClose={() => setShowLocationSelector(false)}
                 onSelect={handleLocationSelect}
               />
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </>

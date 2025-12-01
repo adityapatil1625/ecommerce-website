@@ -162,7 +162,7 @@ export const deleteUser = async (uid: string, adminUid: string): Promise<void> =
 
 export const createPost = async (
   authorId: string,
-  authorName: string,
+  authorName: string | null,
   authorPhoto: string | null,
   village: string,
   postData: CreatePostData,
