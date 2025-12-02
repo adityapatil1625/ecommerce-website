@@ -16,11 +16,18 @@ import {
   serverTimestamp,
   increment,
   writeBatch,
+  getCountFromServer,
 } from "firebase/firestore";
 import { db } from "@config/firebase";
 import { User, CreateUserData, UpdateUserData } from "@/types/user";
 import { Post, CreatePostData, UpdatePostData } from "@/types/post";
-import { BusinessStatus, PostStatus, UserRole, UserStatus } from "@/types/enums";
+import {
+  BusinessStatus,
+  PostStatus,
+  PostType,
+  UserRole,
+  UserStatus,
+} from "@/types/enums";
 import { SharePlatform } from "@/types/feed";
 
 // ========== HELPER FUNCTIONS ==========
@@ -30,7 +37,11 @@ import { SharePlatform } from "@/types/feed";
  */
 const getTimeInMillis = (timestamp: any): number => {
   if (!timestamp) return 0;
-  if (typeof timestamp === 'object' && 'toMillis' in timestamp && typeof timestamp.toMillis === 'function') {
+  if (
+    typeof timestamp === "object" &&
+    "toMillis" in timestamp &&
+    typeof timestamp.toMillis === "function"
+  ) {
     return timestamp.toMillis();
   }
   if (timestamp instanceof Date) {
@@ -144,7 +155,10 @@ export const updateLastActive = async (uid: string): Promise<void> => {
   });
 };
 
-export const deleteUser = async (uid: string, adminUid: string): Promise<void> => {
+export const deleteUser = async (
+  uid: string,
+  adminUid: string
+): Promise<void> => {
   if (!adminUid) {
     throw new Error("Admin user ID is required to delete a user");
   }
@@ -386,9 +400,7 @@ export const updatePost = async (
   await updateDoc(postRef, updateData);
 };
 
-export const deletePost = async (
-  postId: string
-): Promise<void> => {
+export const deletePost = async (postId: string): Promise<void> => {
   const postRef = doc(db, "posts", postId);
   await deleteDoc(postRef);
 };
@@ -428,7 +440,6 @@ export const rejectPost = async (
 
   await updateDoc(postRef, updateData);
 };
-
 
 // ========== LIKE/SHARE OPERATIONS ==========
 
@@ -543,6 +554,99 @@ export const getPendingPosts = async (
   return getPostsByStatus(PostStatus.PENDING, limitCount);
 };
 
+// Get count of posts by status (optimized for stats)
+export const getPostsCountByStatus = async (
+  status: PostStatus
+): Promise<number> => {
+  const postsRef = collection(db, "posts");
+  const q = query(postsRef, where("status", "==", status));
+
+  try {
+    const snapshot = await getCountFromServer(q);
+    return snapshot.data().count;
+  } catch (error) {
+    console.error("Error getting posts count:", error);
+    return 0;
+  }
+};
+
+// Get count of posts by type (optimized for stats)
+export const getPostsCountByType = async (type: PostType): Promise<number> => {
+  const postsRef = collection(db, "posts");
+  const q = query(
+    postsRef,
+    where("type", "==", type),
+    where("active", "==", true)
+  );
+
+  try {
+    const snapshot = await getCountFromServer(q);
+    return snapshot.data().count;
+  } catch (error) {
+    console.error("Error getting posts count by type:", error);
+    return 0;
+  }
+};
+
+// Get total count of active posts (optimized for stats)
+export const getActivePostsCount = async (): Promise<number> => {
+  const postsRef = collection(db, "posts");
+  const q = query(postsRef, where("active", "==", true));
+
+  try {
+    const snapshot = await getCountFromServer(q);
+    return snapshot.data().count;
+  } catch (error) {
+    console.error("Error getting active posts count:", error);
+    return 0;
+  }
+};
+
+// Get counts of all post types efficiently (handles missing active field)
+export const getPostCountsByType = async (): Promise<{
+  total: number;
+  posts: number;
+  events: number;
+  announcements: number;
+}> => {
+  const postsRef = collection(db, "posts");
+
+  try {
+    const snapshot = await getDocs(postsRef);
+
+    let total = 0;
+    let posts = 0;
+    let events = 0;
+    let announcements = 0;
+
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      // Consider post as active if active field is missing or explicitly true
+      const isActive = data.active !== false;
+
+      if (isActive) {
+        total++;
+
+        switch (data.type) {
+          case PostType.POST:
+            posts++;
+            break;
+          case PostType.EVENT:
+            events++;
+            break;
+          case PostType.ANNOUNCEMENT:
+            announcements++;
+            break;
+        }
+      }
+    });
+
+    return { total, posts, events, announcements };
+  } catch (error) {
+    console.error("Error getting post type counts:", error);
+    return { total: 0, posts: 0, events: 0, announcements: 0 };
+  }
+};
 
 // Get all users with pagination
 export const getUsers = async (
@@ -618,7 +722,9 @@ export const addUserRole = async (
 
   // Security: Business owner role should only be added via business verification
   if (roleToAdd === UserRole.BUSINESS_OWNER) {
-    throw new Error("Business owner role can only be added through business verification process");
+    throw new Error(
+      "Business owner role can only be added through business verification process"
+    );
   }
 
   // Add the new role to the array
@@ -680,11 +786,15 @@ export const removeUserRole = async (
 
   // Security: Business owner role should only be removed via business deletion
   if (roleToRemove === UserRole.BUSINESS_OWNER) {
-    throw new Error("Business owner role can only be removed through business deletion process");
+    throw new Error(
+      "Business owner role can only be removed through business deletion process"
+    );
   }
 
   // Remove the role from the array
-  const updatedRoles = currentRoles.filter((role: UserRole) => role !== roleToRemove);
+  const updatedRoles = currentRoles.filter(
+    (role: UserRole) => role !== roleToRemove
+  );
 
   // Ensure at least USER role remains
   if (updatedRoles.length === 0) {
@@ -732,16 +842,20 @@ export const updateUserRole = async (
   const adminRoles = adminData.roles || [];
 
   // Security: Only admins can modify other admins
-  if (targetUserRoles.includes(UserRole.ADMIN) && !adminRoles.includes(UserRole.ADMIN)) {
+  if (
+    targetUserRoles.includes(UserRole.ADMIN) &&
+    !adminRoles.includes(UserRole.ADMIN)
+  ) {
     throw new Error("Only admins can modify another admin's role");
   }
 
   // Convert legacy single role to roles array
-  const roles: UserRole[] = role === UserRole.ADMIN
-    ? [UserRole.USER, UserRole.ADMIN]
-    : role === UserRole.BUSINESS_OWNER
-    ? [UserRole.USER, UserRole.BUSINESS_OWNER]
-    : [UserRole.USER];
+  const roles: UserRole[] =
+    role === UserRole.ADMIN
+      ? [UserRole.USER, UserRole.ADMIN]
+      : role === UserRole.BUSINESS_OWNER
+      ? [UserRole.USER, UserRole.BUSINESS_OWNER]
+      : [UserRole.USER];
 
   await updateDoc(userRef, {
     roles,
@@ -1233,10 +1347,10 @@ export const trackPostShare = async (
   platform: SharePlatform
 ): Promise<boolean> => {
   try {
-    const postRef = doc(db, 'posts', postId);
+    const postRef = doc(db, "posts", postId);
     // Use compound key: {userId}_{platform} to allow tracking shares per platform
     const shareDocId = `${userId}_${platform}`;
-    const shareRef = doc(db, 'posts', postId, 'shares', shareDocId);
+    const shareRef = doc(db, "posts", postId, "shares", shareDocId);
     const shareDoc = await getDoc(shareRef);
 
     if (shareDoc.exists()) {
@@ -1261,8 +1375,7 @@ export const trackPostShare = async (
 
     return true;
   } catch (error) {
-    console.error('Error tracking post share:', error);
+    console.error("Error tracking post share:", error);
     return false;
   }
 };
-

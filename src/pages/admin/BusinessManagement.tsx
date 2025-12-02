@@ -8,6 +8,9 @@ import {
   Mail,
   Filter,
   ChevronDown,
+  CheckCircle,
+  Eye,
+  MessageSquare,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import {
@@ -115,7 +118,7 @@ const BusinessManagement = () => {
 
   // Calculate stats (TERMINATED businesses already excluded by backend)
   const stats = {
-    all: allBusinesses.length,
+    total: allBusinesses.length,
     pending: allBusinesses.filter(
       (b) =>
         b.status === BusinessStatus.REQUESTED ||
@@ -123,8 +126,14 @@ const BusinessManagement = () => {
     ).length,
     approved: allBusinesses.filter((b) => b.status === BusinessStatus.APPROVED)
       .length,
-    rejected: allBusinesses.filter((b) => b.status === BusinessStatus.REJECTED)
-      .length,
+    views: allBusinesses.reduce(
+      (sum, b) => sum + (b.analytics?.totalViews || 0),
+      0
+    ),
+    inquiries: allBusinesses.reduce(
+      (sum, b) => sum + (b.analytics?.totalContacts || 0),
+      0
+    ),
   };
 
   return (
@@ -135,9 +144,6 @@ const BusinessManagement = () => {
           <h1 className="text-2xl font-bold text-gray-900">
             Business Management
           </h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Review and manage business registrations
-          </p>
         </div>
         {stats.pending > 0 && (
           <div className="flex items-center gap-2 px-4 py-2 bg-orange-50 border border-orange-200 rounded-lg">
@@ -147,6 +153,40 @@ const BusinessManagement = () => {
             </span>
           </div>
         )}
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <Store className="w-4 h-4 text-gray-600" />
+            <p className="text-xs text-gray-600">Total</p>
+          </div>
+          <p className="text-3xl font-bold text-gray-900">{stats.total}</p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <CheckCircle className="w-4 h-4 text-green-600" />
+            <p className="text-xs text-gray-600">Approved</p>
+          </div>
+          <p className="text-3xl font-bold text-green-600">{stats.approved}</p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <Eye className="w-4 h-4 text-blue-600" />
+            <p className="text-xs text-gray-600">Views</p>
+          </div>
+          <p className="text-3xl font-bold text-blue-600">{stats.views}</p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <MessageSquare className="w-4 h-4 text-purple-600" />
+            <p className="text-xs text-gray-600">Inquiries</p>
+          </div>
+          <p className="text-3xl font-bold text-purple-600">
+            {stats.inquiries}
+          </p>
+        </div>
       </div>
 
       {/* Search and Filter Bar */}
@@ -179,10 +219,20 @@ const BusinessManagement = () => {
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               className="w-full pl-10 pr-10 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none bg-white cursor-pointer"
             >
-              <option value="all">All Businesses ({stats.all})</option>
+              <option value="all">
+                All Businesses ({allBusinesses.length})
+              </option>
               <option value="pending">Pending ({stats.pending})</option>
               <option value="approved">Approved ({stats.approved})</option>
-              <option value="rejected">Rejected ({stats.rejected})</option>
+              <option value="rejected">
+                Rejected (
+                {
+                  allBusinesses.filter(
+                    (b) => b.status === BusinessStatus.REJECTED
+                  ).length
+                }
+                )
+              </option>
             </select>
           </div>
           <div className="relative min-w-[200px]">

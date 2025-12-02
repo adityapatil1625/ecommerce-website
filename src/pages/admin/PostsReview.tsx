@@ -5,12 +5,16 @@ import {
   X,
   Eye,
   MoreVertical,
+  FileText,
+  Megaphone,
+  Calendar,
 } from "lucide-react";
 import { Post, PostStatus } from "@/types/post";
 import {
   getPostsByStatus,
   approvePost,
   rejectPost,
+  getPostCountsByType,
 } from "@services/firebase/firestore";
 import { useAuth } from "@hooks/useAuth";
 import toast from "react-hot-toast";
@@ -26,6 +30,12 @@ const PostsReview = () => {
   const [activeFilter, setActiveFilter] = useState<PostStatus>(
     (searchParams.get("status") as PostStatus) || PostStatus.APPROVED
   );
+  const [stats, setStats] = useState({
+    total: 0,
+    posts: 0,
+    events: 0,
+    announcements: 0,
+  });
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [openMenuPostId, setOpenMenuPostId] = useState<string | null>(null);
@@ -52,6 +62,7 @@ const PostsReview = () => {
 
   useEffect(() => {
     fetchPosts();
+    fetchStats();
   }, [activeFilter]);
 
   // Close menu on outside click
@@ -76,6 +87,15 @@ const PostsReview = () => {
       toast.error("Failed to load posts");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchStats = async () => {
+    try {
+      const counts = await getPostCountsByType();
+      setStats(counts);
+    } catch (error) {
+      console.error("Error fetching stats:", error);
     }
   };
 
@@ -154,17 +174,13 @@ const PostsReview = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header with Filter Tabs */}
+    <div className="space-y-4">
+      {/* Header with Status Tabs */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Posts Review</h1>
-          <p className="text-gray-600 mt-1">
-            Review and moderate community posts
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">Posts</h1>
         </div>
-
-        {/* Filter Tabs - Moved to Top Right */}
+        {/* Filter Tabs */}
         <div className="bg-white rounded-lg border border-gray-200 p-1 flex gap-1">
           {filters.map((filter) => (
             <button
@@ -179,6 +195,38 @@ const PostsReview = () => {
               {filter.label}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <FileText className="w-4 h-4 text-gray-600" />
+            <p className="text-xs text-gray-600">Total</p>
+          </div>
+          <p className="text-3xl font-bold text-gray-900">{stats.total}</p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <FileText className="w-4 h-4 text-blue-600" />
+            <p className="text-xs text-gray-600">Posts</p>
+          </div>
+          <p className="text-3xl font-bold text-blue-600">{stats.posts}</p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <Calendar className="w-4 h-4 text-amber-600" />
+            <p className="text-xs text-gray-600">Events</p>
+          </div>
+          <p className="text-3xl font-bold text-amber-600">{stats.events}</p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <Megaphone className="w-4 h-4 text-red-600" />
+            <p className="text-xs text-gray-600">Announcements</p>
+          </div>
+          <p className="text-3xl font-bold text-red-600">{stats.announcements}</p>
         </div>
       </div>
 

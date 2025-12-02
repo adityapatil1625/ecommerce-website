@@ -12,6 +12,7 @@ import {
   ChevronRight,
   ChevronLeft,
   Loader2,
+  MessageSquare,
 } from "lucide-react";
 import {
   getAdminServices,
@@ -352,7 +353,7 @@ const ServicesManagement = () => {
             <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
               <div className="flex items-center gap-2 mb-1">
                 <Eye className="w-4 h-4 text-orange-600" />
-                <p className="text-xs text-gray-600">Total Views</p>
+                <p className="text-xs text-gray-600">Views</p>
               </div>
               <p className="text-3xl font-bold text-orange-600">
                 {analytics.totalViews || 0}
@@ -361,8 +362,8 @@ const ServicesManagement = () => {
 
             <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
               <div className="flex items-center gap-2 mb-1">
-                <ChevronRight className="w-4 h-4 text-indigo-600" />
-                <p className="text-xs text-gray-600">Total Inquiries</p>
+                <MessageSquare className="w-4 h-4 text-indigo-600" />
+                <p className="text-xs text-gray-600">Inquiries</p>
               </div>
               <p className="text-3xl font-bold text-indigo-600">
                 {analytics.totalInquiries}
