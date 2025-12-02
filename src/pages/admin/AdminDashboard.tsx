@@ -93,8 +93,21 @@ const AdminDashboard = () => {
 
       {/* Compact KPI Cards */}
       <div className="flex flex-wrap gap-3">
-        {/* Total Posts with Events & Announcements */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[180px]">
+        {/* Total Users */}
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
+          <div className="flex items-center justify-between mb-2">
+            <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+              <Users className="w-4 h-4 text-green-600" />
+            </div>
+            <p className="text-3xl font-bold text-gray-900">
+              {stats.totalUsers}
+            </p>
+          </div>
+          <p className="text-xs text-gray-600">Users</p>
+        </div>
+
+        {/* Total Posts */}
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
           <div className="flex items-center justify-between mb-2">
             <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
               <FileText className="w-4 h-4 text-blue-600" />
@@ -103,22 +116,7 @@ const AdminDashboard = () => {
               {stats.totalPosts}
             </p>
           </div>
-          <p className="text-xs text-gray-600 mb-2">Posts</p>
-          {/* Mini breakdown as flex */}
-          <div className="flex items-center gap-1.5 text-xs">
-            <div className="flex items-center gap-1 px-1.5 py-0.5 bg-purple-50 rounded flex-1 justify-center">
-              <Calendar className="w-3 h-3 text-purple-600" />
-              <span className="font-medium text-purple-700">
-                {stats.totalEvents}
-              </span>
-            </div>
-            <div className="flex items-center gap-1 px-1.5 py-0.5 bg-orange-50 rounded flex-1 justify-center">
-              <Megaphone className="w-3 h-3 text-orange-600" />
-              <span className="font-medium text-orange-700">
-                {stats.totalAnnouncements}
-              </span>
-            </div>
-          </div>
+          <p className="text-xs text-gray-600">Posts</p>
         </div>
 
         {/* Total Registered Businesses */}
@@ -132,19 +130,6 @@ const AdminDashboard = () => {
             </p>
           </div>
           <p className="text-xs text-gray-600">Businesses</p>
-        </div>
-
-        {/* Total Users */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all flex-1 min-w-[140px]">
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Users className="w-4 h-4 text-green-600" />
-            </div>
-            <p className="text-3xl font-bold text-gray-900">
-              {stats.totalUsers}
-            </p>
-          </div>
-          <p className="text-xs text-gray-600">Users</p>
         </div>
 
         {/* Total Products */}
