@@ -170,6 +170,8 @@ const ManageServices = () => {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"name" | "createdAt">("createdAt");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menuPosition, setMenuPosition] = useState<{
     top: number;
@@ -318,6 +320,17 @@ const ManageServices = () => {
     setFilteredServices(servicesToFilter);
   }, [enrichedServices, selectedBusinessId, searchQuery, sortBy, sortOrder]);
 
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedBusinessId, searchQuery, itemsPerPage]);
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredServices.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedServices = filteredServices.slice(startIndex, endIndex);
+
   // Handle click outside for actions menu
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -447,9 +460,7 @@ const ManageServices = () => {
                       </div>
                       <div className="bg-white rounded-lg p-3 shadow-sm">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-600">
-                            Views
-                          </span>
+                          <span className="text-xs text-gray-600">Views</span>
                           <span className="text-lg font-bold text-green-600">
                             {service.views?.length || 0}
                           </span>
@@ -636,7 +647,7 @@ const ManageServices = () => {
           <thead className="bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
             <tr>
               <th
-                className="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 shadow-[6px_0_12px_0px_rgba(0,0,0,0.4)] w-40 sm:w-auto"
+                className="sticky left-0 z-10 bg-gray-50 px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 shadow-[6px_0_12px_0px_rgba(0,0,0,0.4)] w-40 sm:w-auto"
                 onClick={() => handleSort("name")}
               >
                 <div className="flex items-center gap-2">
@@ -659,14 +670,14 @@ const ManageServices = () => {
                   </div>
                 </div>
               </th>
-              <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Category
               </th>
-              <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
+              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Price Range (₹)
               </th>
               <th
-                className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
                 onClick={() => handleSort("createdAt")}
               >
                 <div className="flex items-center gap-2">
@@ -689,14 +700,14 @@ const ManageServices = () => {
                   </div>
                 </div>
               </th>
-              <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-20">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
                 Actions
               </th>
-              <th className="px-4 py-3 w-16"></th>
+              <th className="px-6 py-3 w-16"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {filteredServices.map((service) => (
+            {paginatedServices.map((service) => (
               <Fragment key={service.id}>
                 {/* Main Row */}
                 <tr
@@ -837,6 +848,94 @@ const ManageServices = () => {
               </div>
             );
           })()}
+
+        {/* Pagination */}
+        {filteredServices.length > 10 && (
+          <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50">
+            <div className="flex items-center gap-2">
+              <select
+                value={itemsPerPage}
+                onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white cursor-pointer"
+              >
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+              <span className="text-sm text-gray-600">
+                <span className="font-medium text-gray-900">
+                  {startIndex + 1}-{Math.min(endIndex, filteredServices.length)}
+                </span>{" "}
+                of{" "}
+                <span className="font-medium text-gray-900">
+                  {filteredServices.length}
+                </span>
+              </span>
+            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(1, prev - 1))
+                  }
+                  disabled={currentPage === 1}
+                  className="inline-flex items-center px-2 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (page) => {
+                      // Show first page, last page, current page, and pages around current
+                      const showPage =
+                        page === 1 ||
+                        page === totalPages ||
+                        Math.abs(page - currentPage) <= 1;
+                      const showEllipsis =
+                        (page === 2 && currentPage > 3) ||
+                        (page === totalPages - 1 &&
+                          currentPage < totalPages - 2);
+
+                      if (showEllipsis) {
+                        return (
+                          <span key={page} className="px-2 text-gray-400">
+                            ...
+                          </span>
+                        );
+                      }
+
+                      if (!showPage) return null;
+
+                      return (
+                        <button
+                          key={page}
+                          onClick={() => setCurrentPage(page)}
+                          className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                            currentPage === page
+                              ? "bg-blue-600 text-white font-medium"
+                              : "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50"
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      );
+                    }
+                  )}
+                </div>
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                  }
+                  disabled={currentPage === totalPages}
+                  className="inline-flex items-center px-2 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </>
     );
   };
@@ -883,7 +982,7 @@ const ManageServices = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 w-full overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 w-full">
           <div className="overflow-x-auto">{renderServiceList()}</div>
         </div>
       </div>

@@ -84,6 +84,7 @@ const ProductsManagement = () => {
   >("createdAt");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(25);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [menuPosition, setMenuPosition] = useState<"top" | "bottom">("bottom");
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -103,6 +104,17 @@ const ProductsManagement = () => {
     return () => clearTimeout(debounceTimer);
   }, [searchInput]);
 
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    selectedBusiness,
+    selectedCategory,
+    selectedStatus,
+    searchTerm,
+    itemsPerPage,
+  ]);
+
   useEffect(() => {
     fetchProducts();
   }, [
@@ -113,6 +125,7 @@ const ProductsManagement = () => {
     selectedCategory,
     selectedStatus,
     searchTerm,
+    itemsPerPage,
   ]);
 
   // Close menu on outside click
@@ -165,7 +178,7 @@ const ProductsManagement = () => {
     try {
       const options: AdminProductsQueryOptions = {
         page: currentPage,
-        pageSize: 25,
+        pageSize: itemsPerPage,
         sortBy,
         sortOrder,
         ...(selectedBusiness && { businessId: selectedBusiness }),
@@ -327,21 +340,21 @@ const ProductsManagement = () => {
 
             <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
               <div className="flex items-center gap-2 mb-1">
-                <Eye className="w-4 h-4 text-orange-600" />
-                <p className="text-xs text-gray-600">Total Views</p>
-              </div>
-              <p className="text-3xl font-bold text-orange-600">
-                {analytics.totalViews || 0}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2 mb-1">
                 <Package className="w-4 h-4 text-purple-600" />
                 <p className="text-xs text-gray-600">Categories</p>
               </div>
               <p className="text-3xl font-bold text-purple-600">
                 {analytics.categoriesCount}
+              </p>
+            </div>
+
+            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+              <div className="flex items-center gap-2 mb-1">
+                <Eye className="w-4 h-4 text-orange-600" />
+                <p className="text-xs text-gray-600">Total Views</p>
+              </div>
+              <p className="text-3xl font-bold text-orange-600">
+                {analytics.totalViews || 0}
               </p>
             </div>
 
@@ -456,7 +469,7 @@ const ProductsManagement = () => {
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th
-                      className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
                       onClick={() => handleSort("name")}
                     >
                       <div className="flex items-center gap-2">
@@ -479,14 +492,14 @@ const ProductsManagement = () => {
                         </div>
                       </div>
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[18%]">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[18%]">
                       Category
                     </th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700 w-[16%]">
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-[16%]">
                       Price Range (₹)
                     </th>
                     <th
-                      className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 w-[15%]"
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-[15%]"
                       onClick={() => handleSort("createdAt")}
                     >
                       <div className="flex items-center gap-2">
@@ -509,10 +522,10 @@ const ProductsManagement = () => {
                         </div>
                       </div>
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-[12%]">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[12%]">
                       Actions
                     </th>
-                    <th className="px-4 py-3 w-12"></th>
+                    <th className="px-6 py-3 w-12"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -958,55 +971,104 @@ const ProductsManagement = () => {
                   ))}
                 </tbody>
               </table>
+
+              {/* Pagination */}
+              {productsData.total > 10 && (
+                <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50">
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={itemsPerPage}
+                      onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                      className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white cursor-pointer"
+                    >
+                      <option value={10}>10</option>
+                      <option value={25}>25</option>
+                      <option value={50}>50</option>
+                      <option value={100}>100</option>
+                    </select>
+                    <span className="text-sm text-gray-600">
+                      <span className="font-medium text-gray-900">
+                        {(currentPage - 1) * itemsPerPage + 1}-
+                        {Math.min(
+                          currentPage * itemsPerPage,
+                          productsData.total
+                        )}
+                      </span>{" "}
+                      of{" "}
+                      <span className="font-medium text-gray-900">
+                        {productsData.total}
+                      </span>
+                    </span>
+                  </div>
+                  {productsData.totalPages > 1 && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() =>
+                          setCurrentPage((prev) => Math.max(1, prev - 1))
+                        }
+                        disabled={currentPage === 1}
+                        className="inline-flex items-center px-2 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <div className="flex items-center gap-1">
+                        {Array.from(
+                          { length: productsData.totalPages },
+                          (_, i) => i + 1
+                        ).map((page) => {
+                          // Show first page, last page, current page, and pages around current
+                          const showPage =
+                            page === 1 ||
+                            page === productsData.totalPages ||
+                            Math.abs(page - currentPage) <= 1;
+                          const showEllipsis =
+                            (page === 2 && currentPage > 3) ||
+                            (page === productsData.totalPages - 1 &&
+                              currentPage < productsData.totalPages - 2);
+
+                          if (showEllipsis) {
+                            return (
+                              <span key={page} className="px-2 text-gray-400">
+                                ...
+                              </span>
+                            );
+                          }
+
+                          if (!showPage) return null;
+
+                          return (
+                            <button
+                              key={page}
+                              onClick={() => setCurrentPage(page)}
+                              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                                currentPage === page
+                                  ? "bg-blue-600 text-white font-medium"
+                                  : "text-gray-700 bg-white border border-gray-300 hover:bg-gray-50"
+                              }`}
+                            >
+                              {page}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <button
+                        onClick={() =>
+                          setCurrentPage((prev) =>
+                            Math.min(productsData.totalPages, prev + 1)
+                          )
+                        }
+                        disabled={currentPage === productsData.totalPages}
+                        className="inline-flex items-center px-2 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
-
-        {/* Compact Pagination */}
-        {productsData.totalPages > 1 && (
-          <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 px-3 py-2">
-            <p className="text-xs text-gray-600">
-              {(currentPage - 1) * 25 + 1}-
-              {Math.min(currentPage * 25, productsData.total)} of{" "}
-              {productsData.total}
-            </p>
-            <div className="flex gap-1">
-              <button
-                onClick={() => setCurrentPage(currentPage - 1)}
-                disabled={currentPage === 1}
-                className="px-3 py-1 border border-gray-300 rounded text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Prev
-              </button>
-              {Array.from(
-                { length: Math.min(5, productsData.totalPages) },
-                (_, i) => {
-                  const page = i + 1;
-                  return (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`px-2.5 py-1 rounded text-xs font-medium ${
-                        currentPage === page
-                          ? "bg-blue-900 text-white"
-                          : "border border-gray-300 text-gray-700 hover:bg-gray-50"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  );
-                }
-              )}
-              <button
-                onClick={() => setCurrentPage(currentPage + 1)}
-                disabled={currentPage === productsData.totalPages}
-                className="px-3 py-1 border border-gray-300 rounded text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </>
   );

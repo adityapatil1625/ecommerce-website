@@ -432,9 +432,7 @@ const ManageProducts = () => {
                       </div>
                       <div className="bg-white rounded-lg p-3 shadow-sm">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-600">
-                            Views
-                          </span>
+                          <span className="text-xs text-gray-600">Views</span>
                           <span className="text-lg font-bold text-green-600">
                             {product.views?.length || 0}
                           </span>
@@ -618,7 +616,7 @@ const ManageProducts = () => {
           <thead className="bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
             <tr>
               <th
-                className="sticky left-0 z-10 bg-gray-50 px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 shadow-[6px_0_12px_0px_rgba(0,0,0,0.4)] w-40 sm:w-auto"
+                className="sticky left-0 z-10 bg-gray-50 px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 shadow-[6px_0_12px_0px_rgba(0,0,0,0.4)] w-40 sm:w-auto"
                 onClick={() => handleSort("name")}
               >
                 <div className="flex items-center gap-2">
@@ -641,14 +639,14 @@ const ManageProducts = () => {
                   </div>
                 </div>
               </th>
-              <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Category
               </th>
-              <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">
+              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Price Range (₹)
               </th>
               <th
-                className="px-4 py-3 text-left text-sm font-semibold text-gray-700 cursor-pointer hover:bg-gray-100"
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
                 onClick={() => handleSort("createdAt")}
               >
                 <div className="flex items-center gap-2">
@@ -671,10 +669,10 @@ const ManageProducts = () => {
                   </div>
                 </div>
               </th>
-              <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 w-20">
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
                 Actions
               </th>
-              <th className="px-4 py-3 w-16"></th>
+              <th className="px-6 py-3 w-16"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">

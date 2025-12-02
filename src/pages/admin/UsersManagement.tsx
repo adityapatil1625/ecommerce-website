@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, X, MoreVertical, Eye, Users, Briefcase, Trash2, Shield, Info } from 'lucide-react';
+import { Search, X, MoreVertical, Eye, Users, Briefcase, Trash2, Shield, Info, ChevronLeft, ChevronRight } from 'lucide-react';
 import { User } from '@/types/user';
 import { UserRole, getRoleBadgeColor, hasRole } from '@/types/enums';
 import { getUsers, addUserRole, removeUserRole, deleteUser } from '@services/firebase/firestore';
@@ -283,6 +283,8 @@ const UsersManagement = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'business_owner' | 'regular'>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [openMenuUserId, setOpenMenuUserId] = useState<string | null>(null);
   const [menuPosition, setMenuPosition] = useState<'top' | 'bottom'>('bottom');
@@ -523,6 +525,17 @@ const UsersManagement = () => {
       return bDate - aDate;
     });
 
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterRole, searchQuery, itemsPerPage]);
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
+
   return (
     <div className="space-y-6">
       {/* Confirmation Modal */}
@@ -587,7 +600,7 @@ const UsersManagement = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
           <div className="flex items-center gap-2 mb-1">
             <Users className="w-4 h-4 text-gray-600" />
@@ -602,6 +615,15 @@ const UsersManagement = () => {
           </div>
           <p className="text-3xl font-bold text-red-600">
             {users.filter(u => hasRole(u.roles, UserRole.ADMIN)).length}
+          </p>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
+          <div className="flex items-center gap-2 mb-1">
+            <Shield className="w-4 h-4 text-cyan-600" />
+            <p className="text-xs text-gray-600">Officials</p>
+          </div>
+          <p className="text-3xl font-bold text-cyan-600">
+            {users.filter(u => hasRole(u.roles, UserRole.OFFICIAL)).length}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
@@ -663,7 +685,7 @@ const UsersManagement = () => {
           <>
             {/* Mobile Card View */}
             <div className="md:hidden divide-y divide-gray-200">
-              {filteredUsers.map((user) => (
+              {paginatedUsers.map((user) => (
                 <UserCard
                   key={user.uid}
                   user={user}
@@ -704,14 +726,14 @@ const UsersManagement = () => {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Roles</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Roles</th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {filteredUsers.map((user) => {
+                  {paginatedUsers.map((user) => {
                     const userRoles = user.roles || [UserRole.USER];
                     const displayRoles = getDisplayRoles(userRoles);
                     const isAdmin = hasRole(userRoles, UserRole.ADMIN);
@@ -720,7 +742,11 @@ const UsersManagement = () => {
 
                     return (
                       <tr key={user.uid} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-4 py-3">
+                        <td
+                          className="px-4 py-3 cursor-pointer"
+                          onClick={() => setSelectedUser(user)}
+                          title="Click to view user details"
+                        >
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm flex-shrink-0">
                               {user.photoURL ? (
@@ -730,7 +756,7 @@ const UsersManagement = () => {
                               )}
                             </div>
                             <div>
-                              <p className="font-medium text-gray-900">{user.name}</p>
+                              <p className="font-medium text-gray-900 hover:text-blue-600 transition-colors">{user.name}</p>
                               <p className="text-xs text-gray-500">{user.email || user.phoneNumber || 'No contact'}</p>
                             </div>
                           </div>
@@ -886,6 +912,74 @@ const UsersManagement = () => {
                 </tbody>
               </table>
             </div>
+
+            {/* Pagination */}
+            {filteredUsers.length > 10 && (
+              <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50">
+                <div className="flex items-center gap-2">
+                  <select
+                    value={itemsPerPage}
+                    onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                    className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white cursor-pointer"
+                  >
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                  </select>
+                  <span className="text-sm text-gray-600">
+                    <span className="font-medium text-gray-900">{startIndex + 1}-{Math.min(endIndex, filteredUsers.length)}</span>
+                    {' '}of{' '}
+                    <span className="font-medium text-gray-900">{filteredUsers.length}</span>
+                  </span>
+                </div>
+                {totalPages > 1 && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                      disabled={currentPage === 1}
+                      className="inline-flex items-center px-2 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                        // Show first page, last page, current page, and pages around current
+                        const showPage = page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1;
+                        const showEllipsis = (page === 2 && currentPage > 3) || (page === totalPages - 1 && currentPage < totalPages - 2);
+
+                        if (showEllipsis) {
+                          return <span key={page} className="px-2 text-gray-400">...</span>;
+                        }
+
+                        if (!showPage) return null;
+
+                        return (
+                          <button
+                            key={page}
+                            onClick={() => setCurrentPage(page)}
+                            className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                              currentPage === page
+                                ? 'bg-blue-600 text-white font-medium'
+                                : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button
+                      onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                      disabled={currentPage === totalPages}
+                      className="inline-flex items-center px-2 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>

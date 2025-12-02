@@ -13,6 +13,7 @@ import {
   Activity,
   ChevronDown,
   Wrench,
+  Shield,
 } from 'lucide-react';
 import { getAnalyticsData } from '@services/firebase/analytics';
 import StackedBarChart from '@/components/analytics/StackedBarChart';
@@ -701,9 +702,9 @@ const Analytics = () => {
             />
             <MetricCard
               title="Officials"
-              icon={<Users className="w-5 h-5 text-blue-600" />}
+              icon={<Shield className="w-5 h-5 text-cyan-600" />}
               metric={analyticsData.users.officials}
-              color="blue"
+              color="cyan"
             />
           </div>
         </div>
@@ -797,7 +798,7 @@ interface MetricCardProps {
   title: string;
   icon: React.ReactNode;
   metric: AnalyticsMetric;
-  color: 'blue' | 'indigo' | 'purple' | 'orange' | 'green' | 'red' | 'amber';
+  color: 'blue' | 'indigo' | 'purple' | 'orange' | 'green' | 'red' | 'amber' | 'cyan';
   large?: boolean;
 }
 
@@ -822,6 +823,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ title, icon, metric, color, lar
     green: 'bg-green-50/30 border-green-100/50',
     red: 'bg-red-50/30 border-red-100/50',
     amber: 'bg-amber-50/30 border-amber-100/50',
+    cyan: 'bg-cyan-50/30 border-cyan-100/50',
   };
 
   return (

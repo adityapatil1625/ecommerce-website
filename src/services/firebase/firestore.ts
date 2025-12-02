@@ -794,6 +794,7 @@ export const getAdminAnalytics = async (): Promise<{
   totalEvents: number;
   totalAnnouncements: number;
   totalUsers: number;
+  totalOfficials: number;
   totalBusinesses: number;
   pendingBusinesses: number;
   totalProducts: number;
@@ -805,6 +806,7 @@ export const getAdminAnalytics = async (): Promise<{
   const [
     allPostsSnapshot,
     allUsersSnapshot,
+    officialsSnapshot,
     allBusinessesSnapshot,
     pendingBusinessesSnapshot,
     activeProductsSnapshot,
@@ -812,6 +814,12 @@ export const getAdminAnalytics = async (): Promise<{
   ] = await Promise.all([
     getDocs(collection(db, "posts")),
     getDocs(collection(db, "users")),
+    getDocs(
+      query(
+        collection(db, "users"),
+        where("roles", "array-contains", UserRole.OFFICIAL)
+      )
+    ),
     getDocs(collection(db, "businesses")),
     getDocs(
       query(
@@ -837,6 +845,7 @@ export const getAdminAnalytics = async (): Promise<{
     totalEvents,
     totalAnnouncements,
     totalUsers: allUsersSnapshot.size,
+    totalOfficials: officialsSnapshot.size,
     totalBusinesses: allBusinessesSnapshot.size,
     pendingBusinesses: pendingBusinessesSnapshot.size,
     totalProducts: activeProductsSnapshot.size,
