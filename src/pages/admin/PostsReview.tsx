@@ -21,6 +21,7 @@ import toast from "react-hot-toast";
 import ViewPostModal from "@/components/admin/ViewPostModal";
 import RejectPostModal from "@/components/admin/RejectPostModal";
 import Pagination from "@/components/common/Pagination";
+import StatCard from "@/components/common/StatCard";
 
 const PostsReview = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -200,34 +201,37 @@ const PostsReview = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <FileText className="w-4 h-4 text-gray-600" />
-            <p className="text-xs text-gray-600">Total</p>
-          </div>
-          <p className="text-3xl font-bold text-gray-900">{stats.total}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <FileText className="w-4 h-4 text-blue-600" />
-            <p className="text-xs text-gray-600">Posts</p>
-          </div>
-          <p className="text-3xl font-bold text-blue-600">{stats.posts}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Calendar className="w-4 h-4 text-amber-600" />
-            <p className="text-xs text-gray-600">Events</p>
-          </div>
-          <p className="text-3xl font-bold text-amber-600">{stats.events}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Megaphone className="w-4 h-4 text-red-600" />
-            <p className="text-xs text-gray-600">Announcements</p>
-          </div>
-          <p className="text-3xl font-bold text-red-600">{stats.announcements}</p>
-        </div>
+        <StatCard
+          icon={FileText}
+          iconColor="text-gray-600"
+          iconBgColor="bg-gray-100"
+          value={stats.total}
+          label="Total"
+        />
+        <StatCard
+          icon={FileText}
+          iconColor="text-blue-600"
+          iconBgColor="bg-blue-100"
+          value={stats.posts}
+          valueColor="text-blue-600"
+          label="Posts"
+        />
+        <StatCard
+          icon={Calendar}
+          iconColor="text-amber-600"
+          iconBgColor="bg-amber-100"
+          value={stats.events}
+          valueColor="text-amber-600"
+          label="Events"
+        />
+        <StatCard
+          icon={Megaphone}
+          iconColor="text-red-600"
+          iconBgColor="bg-red-100"
+          value={stats.announcements}
+          valueColor="text-red-600"
+          label="Announcements"
+        />
       </div>
 
       {/* Posts Table */}

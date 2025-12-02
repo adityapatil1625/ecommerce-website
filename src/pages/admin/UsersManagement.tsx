@@ -21,6 +21,7 @@ import {
 import { useAuth } from "@hooks/useAuth";
 import toast from "react-hot-toast";
 import Pagination from "@/components/common/Pagination";
+import StatCard from "@/components/common/StatCard";
 
 // Confirmation Modal Component
 const ConfirmationModal = ({
@@ -313,7 +314,7 @@ const UsersManagement = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterRole, setFilterRole] = useState<
-    "all" | "admin" | "business_owner" | "regular"
+    "all" | "admin" | "business_owner" | "official" | "user"
   >("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -597,7 +598,8 @@ const UsersManagement = () => {
         (filterRole === "admin" && hasRole(userRoles, UserRole.ADMIN)) ||
         (filterRole === "business_owner" &&
           hasRole(userRoles, UserRole.BUSINESS_OWNER)) ||
-        (filterRole === "regular" &&
+        (filterRole === "official" && hasRole(userRoles, UserRole.OFFICIAL)) ||
+        (filterRole === "user" &&
           userRoles.length === 1 &&
           hasRole(userRoles, UserRole.USER));
 
@@ -696,43 +698,40 @@ const UsersManagement = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Users className="w-4 h-4 text-gray-600" />
-            <p className="text-xs text-gray-600">Total Users</p>
-          </div>
-          <p className="text-3xl font-bold text-gray-900">{users.length}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Shield className="w-4 h-4 text-red-600" />
-            <p className="text-xs text-gray-600">Admins</p>
-          </div>
-          <p className="text-3xl font-bold text-red-600">
-            {users.filter((u) => hasRole(u.roles, UserRole.ADMIN)).length}
-          </p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Shield className="w-4 h-4 text-cyan-600" />
-            <p className="text-xs text-gray-600">Officials</p>
-          </div>
-          <p className="text-3xl font-bold text-cyan-600">
-            {users.filter((u) => hasRole(u.roles, UserRole.OFFICIAL)).length}
-          </p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Briefcase className="w-4 h-4 text-blue-600" />
-            <p className="text-xs text-gray-600">Business Owners</p>
-          </div>
-          <p className="text-3xl font-bold text-blue-600">
-            {
-              users.filter((u) => hasRole(u.roles, UserRole.BUSINESS_OWNER))
-                .length
-            }
-          </p>
-        </div>
+        <StatCard
+          icon={Users}
+          iconColor="text-gray-600"
+          iconBgColor="bg-gray-100"
+          value={users.length}
+          label="Total Users"
+        />
+        <StatCard
+          icon={Shield}
+          iconColor="text-red-600"
+          iconBgColor="bg-red-100"
+          value={users.filter((u) => hasRole(u.roles, UserRole.ADMIN)).length}
+          valueColor="text-red-600"
+          label="Admins"
+        />
+        <StatCard
+          icon={Shield}
+          iconColor="text-cyan-600"
+          iconBgColor="bg-cyan-100"
+          value={users.filter((u) => hasRole(u.roles, UserRole.OFFICIAL)).length}
+          valueColor="text-cyan-600"
+          label="Officials"
+        />
+        <StatCard
+          icon={Briefcase}
+          iconColor="text-blue-600"
+          iconBgColor="bg-blue-100"
+          value={
+            users.filter((u) => hasRole(u.roles, UserRole.BUSINESS_OWNER))
+              .length
+          }
+          valueColor="text-blue-600"
+          label="Business Owners"
+        />
       </div>
 
       {/* Filters */}
@@ -752,7 +751,7 @@ const UsersManagement = () => {
           </div>
 
           <div className="flex gap-2 flex-wrap">
-            {["all", "admin", "business_owner", "regular"].map((role) => (
+            {["all", "admin", "business_owner", "official", "user"].map((role) => (
               <button
                 key={role}
                 onClick={() => setFilterRole(role as typeof filterRole)}

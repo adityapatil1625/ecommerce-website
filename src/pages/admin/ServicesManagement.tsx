@@ -26,6 +26,7 @@ import { getAllBusinesses } from "@services/firebase/business";
 import { Business } from "@/types/business";
 import toast from "react-hot-toast";
 import Pagination from "@/components/common/Pagination";
+import StatCard from "@/components/common/StatCard";
 
 // Add keyframe animation styles
 const accordionStyles = `
@@ -320,55 +321,45 @@ const ServicesManagement = () => {
 
           {/* Metrics - Match Users Page Styling */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2 mb-1">
-                <Package className="w-4 h-4 text-blue-600" />
-                <p className="text-xs text-gray-600">Total Services</p>
-              </div>
-              <p className="text-3xl font-bold text-gray-900">
-                {analytics.totalServices}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2 mb-1">
-                <Eye className="w-4 h-4 text-green-600" />
-                <p className="text-xs text-gray-600">Active</p>
-              </div>
-              <p className="text-3xl font-bold text-green-600">
-                {analytics.activeServices}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2 mb-1">
-                <Package className="w-4 h-4 text-purple-600" />
-                <p className="text-xs text-gray-600">Categories</p>
-              </div>
-              <p className="text-3xl font-bold text-purple-600">
-                {analytics.categoriesCount}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2 mb-1">
-                <Eye className="w-4 h-4 text-orange-600" />
-                <p className="text-xs text-gray-600">Views</p>
-              </div>
-              <p className="text-3xl font-bold text-orange-600">
-                {analytics.totalViews || 0}
-              </p>
-            </div>
-
-            <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-              <div className="flex items-center gap-2 mb-1">
-                <MessageSquare className="w-4 h-4 text-indigo-600" />
-                <p className="text-xs text-gray-600">Inquiries</p>
-              </div>
-              <p className="text-3xl font-bold text-indigo-600">
-                {analytics.totalInquiries}
-              </p>
-            </div>
+            <StatCard
+              icon={Package}
+              iconColor="text-blue-600"
+              iconBgColor="bg-blue-100"
+              value={analytics.totalServices}
+              label="Total Services"
+            />
+            <StatCard
+              icon={Eye}
+              iconColor="text-green-600"
+              iconBgColor="bg-green-100"
+              value={analytics.activeServices}
+              valueColor="text-green-600"
+              label="Active"
+            />
+            <StatCard
+              icon={Package}
+              iconColor="text-purple-600"
+              iconBgColor="bg-purple-100"
+              value={analytics.categoriesCount}
+              valueColor="text-purple-600"
+              label="Categories"
+            />
+            <StatCard
+              icon={Eye}
+              iconColor="text-orange-600"
+              iconBgColor="bg-orange-100"
+              value={analytics.totalViews || 0}
+              valueColor="text-orange-600"
+              label="Views"
+            />
+            <StatCard
+              icon={MessageSquare}
+              iconColor="text-indigo-600"
+              iconBgColor="bg-indigo-100"
+              value={analytics.totalInquiries}
+              valueColor="text-indigo-600"
+              label="Inquiries"
+            />
           </div>
         </div>
 

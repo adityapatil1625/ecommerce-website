@@ -27,6 +27,7 @@ import {
   getBusinessStatusLabel,
 } from "@/types/enums";
 import Pagination from "@/components/common/Pagination";
+import StatCard from "@/components/common/StatCard";
 
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
 
@@ -157,36 +158,37 @@ const BusinessManagement = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Store className="w-4 h-4 text-gray-600" />
-            <p className="text-xs text-gray-600">Total</p>
-          </div>
-          <p className="text-3xl font-bold text-gray-900">{stats.total}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <CheckCircle className="w-4 h-4 text-green-600" />
-            <p className="text-xs text-gray-600">Approved</p>
-          </div>
-          <p className="text-3xl font-bold text-green-600">{stats.approved}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <Eye className="w-4 h-4 text-blue-600" />
-            <p className="text-xs text-gray-600">Views</p>
-          </div>
-          <p className="text-3xl font-bold text-blue-600">{stats.views}</p>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
-          <div className="flex items-center gap-2 mb-1">
-            <MessageSquare className="w-4 h-4 text-purple-600" />
-            <p className="text-xs text-gray-600">Inquiries</p>
-          </div>
-          <p className="text-3xl font-bold text-purple-600">
-            {stats.inquiries}
-          </p>
-        </div>
+        <StatCard
+          icon={Store}
+          iconColor="text-gray-600"
+          iconBgColor="bg-gray-100"
+          value={stats.total}
+          label="Total"
+        />
+        <StatCard
+          icon={CheckCircle}
+          iconColor="text-green-600"
+          iconBgColor="bg-green-100"
+          value={stats.approved}
+          valueColor="text-green-600"
+          label="Approved"
+        />
+        <StatCard
+          icon={Eye}
+          iconColor="text-blue-600"
+          iconBgColor="bg-blue-100"
+          value={stats.views}
+          valueColor="text-blue-600"
+          label="Views"
+        />
+        <StatCard
+          icon={MessageSquare}
+          iconColor="text-purple-600"
+          iconBgColor="bg-purple-100"
+          value={stats.inquiries}
+          valueColor="text-purple-600"
+          label="Inquiries"
+        />
       </div>
 
       {/* Search and Filter Bar */}
