@@ -1,10 +1,26 @@
-import { useState, useEffect } from 'react';
-import { Search, X, MoreVertical, Eye, Users, Briefcase, Trash2, Shield, Info, ChevronLeft, ChevronRight } from 'lucide-react';
-import { User } from '@/types/user';
-import { UserRole, getRoleBadgeColor, hasRole } from '@/types/enums';
-import { getUsers, addUserRole, removeUserRole, deleteUser } from '@services/firebase/firestore';
-import { useAuth } from '@hooks/useAuth';
-import toast from 'react-hot-toast';
+import { useState, useEffect } from "react";
+import {
+  Search,
+  X,
+  MoreVertical,
+  Eye,
+  Users,
+  Briefcase,
+  Trash2,
+  Shield,
+  Info,
+} from "lucide-react";
+import { User } from "@/types/user";
+import { UserRole, getRoleBadgeColor, hasRole } from "@/types/enums";
+import {
+  getUsers,
+  addUserRole,
+  removeUserRole,
+  deleteUser,
+} from "@services/firebase/firestore";
+import { useAuth } from "@hooks/useAuth";
+import toast from "react-hot-toast";
+import Pagination from "@/components/common/Pagination";
 
 // Confirmation Modal Component
 const ConfirmationModal = ({
@@ -13,16 +29,16 @@ const ConfirmationModal = ({
   onConfirm,
   title,
   message,
-  type = 'warning',
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  type = "warning",
+  confirmText = "Confirm",
+  cancelText = "Cancel",
 }: {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
   title: string;
   message: string | React.ReactNode;
-  type?: 'warning' | 'danger';
+  type?: "warning" | "danger";
   confirmText?: string;
   cancelText?: string;
 }) => {
@@ -46,9 +62,9 @@ const ConfirmationModal = ({
               onClose();
             }}
             className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${
-              type === 'danger'
-                ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-orange-600 hover:bg-orange-700'
+              type === "danger"
+                ? "bg-red-600 hover:bg-red-700"
+                : "bg-orange-600 hover:bg-orange-700"
             }`}
           >
             {confirmText}
@@ -74,16 +90,20 @@ const RoleBadge = ({
   infoMessage?: string;
 }) => {
   const roleLabels: Record<UserRole, string> = {
-    [UserRole.ADMIN]: 'Administrator',
-    [UserRole.BUSINESS_OWNER]: 'Business Owner',
-    [UserRole.BUSINESS_MANAGER]: 'Business Manager',
-    [UserRole.USER]: 'User',
-    [UserRole.OFFICIAL]: 'Official',
+    [UserRole.ADMIN]: "Administrator",
+    [UserRole.BUSINESS_OWNER]: "Business Owner",
+    [UserRole.BUSINESS_MANAGER]: "Business Manager",
+    [UserRole.USER]: "User",
+    [UserRole.OFFICIAL]: "Official",
   };
 
   return (
     <div className="group relative inline-flex items-center">
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${getRoleBadgeColor(role)}`}>
+      <span
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${getRoleBadgeColor(
+          role
+        )}`}
+      >
         {roleLabels[role]}
         {isRemovable && onRemove && (
           <button
@@ -97,9 +117,7 @@ const RoleBadge = ({
             <X className="w-3 h-3" />
           </button>
         )}
-        {showInfo && (
-          <Info className="w-3 h-3" />
-        )}
+        {showInfo && <Info className="w-3 h-3" />}
       </span>
       {showInfo && infoMessage && (
         <div className="absolute bottom-full left-0 mb-2 hidden group-hover:block z-10">
@@ -120,7 +138,7 @@ const getDisplayRoles = (roles: UserRole[]): UserRole[] => {
   // If user has only USER role, show it
   if (roles.length === 1 && roles[0] === UserRole.USER) return roles;
   // If user has multiple roles, filter out USER role
-  return roles.filter(role => role !== UserRole.USER);
+  return roles.filter((role) => role !== UserRole.USER);
 };
 
 // UserCard Component - Reusable mobile card view
@@ -140,7 +158,7 @@ const UserCard = ({
   user: User;
   currentUserId?: string;
   isMenuOpen: boolean;
-  menuPosition: 'top' | 'bottom';
+  menuPosition: "top" | "bottom";
   onToggleMenu: (event: React.MouseEvent<HTMLButtonElement>) => void;
   onViewDetails: () => void;
   onGrantAdmin: () => void;
@@ -161,14 +179,20 @@ const UserCard = ({
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm flex-shrink-0">
             {user.photoURL ? (
-              <img src={user.photoURL} alt={user.name} className="w-10 h-10 rounded-full object-cover" />
+              <img
+                src={user.photoURL}
+                alt={user.name}
+                className="w-10 h-10 rounded-full object-cover"
+              />
             ) : (
-              user.name?.charAt(0)?.toUpperCase() || 'U'
+              user.name?.charAt(0)?.toUpperCase() || "U"
             )}
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-medium text-gray-900 truncate">{user.name}</p>
-            <p className="text-xs text-gray-500 truncate">{user.email || user.phoneNumber || 'No contact'}</p>
+            <p className="text-xs text-gray-500 truncate">
+              {user.email || user.phoneNumber || "No contact"}
+            </p>
           </div>
         </div>
         <div className="relative ml-2" onClick={(e) => e.stopPropagation()}>
@@ -182,9 +206,11 @@ const UserCard = ({
             <MoreVertical className="w-5 h-5 text-gray-600" />
           </button>
           {isMenuOpen && (
-            <div className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
-              menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
-            }`}>
+            <div
+              className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
+                menuPosition === "top" ? "bottom-full mb-1" : "top-full mt-1"
+              }`}
+            >
               <div className="py-1">
                 <button
                   onClick={onViewDetails}
@@ -198,7 +224,9 @@ const UserCard = ({
 
                 {/* Role Management Section */}
                 <div className="px-4 py-2 bg-gray-50">
-                  <p className="text-xs font-medium text-gray-700 mb-2 text-left">Manage Roles</p>
+                  <p className="text-xs font-medium text-gray-700 mb-2 text-left">
+                    Manage Roles
+                  </p>
                   {!isSelf && (
                     <div className="space-y-2">
                       {!isAdmin && (
@@ -240,7 +268,9 @@ const UserCard = ({
                     </div>
                   )}
                   {isSelf && (
-                    <p className="text-xs text-gray-500 italic text-left">You cannot modify your own roles</p>
+                    <p className="text-xs text-gray-500 italic text-left">
+                      You cannot modify your own roles
+                    </p>
                   )}
                 </div>
 
@@ -250,8 +280,8 @@ const UserCard = ({
                   disabled={isSelf}
                   className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
                     isSelf
-                      ? 'text-gray-400 cursor-not-allowed'
-                      : 'text-red-600 hover:bg-red-50'
+                      ? "text-gray-400 cursor-not-allowed"
+                      : "text-red-600 hover:bg-red-50"
                   }`}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -272,7 +302,7 @@ const UserCard = ({
 
       {/* Location */}
       <div className="text-xs text-gray-600">
-        <span>{user.location || 'No location'}</span>
+        <span>{user.location || "No location"}</span>
       </div>
     </div>
   );
@@ -281,31 +311,36 @@ const UserCard = ({
 const UsersManagement = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'business_owner' | 'regular'>('all');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterRole, setFilterRole] = useState<
+    "all" | "admin" | "business_owner" | "regular"
+  >("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [openMenuUserId, setOpenMenuUserId] = useState<string | null>(null);
-  const [menuPosition, setMenuPosition] = useState<'top' | 'bottom'>('bottom');
+  const [menuPosition, setMenuPosition] = useState<"top" | "bottom">("bottom");
   const [showPolicyInfo, setShowPolicyInfo] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
     title: string;
     message: string | React.ReactNode;
     onConfirm: () => void;
-    type?: 'warning' | 'danger';
+    type?: "warning" | "danger";
     confirmText?: string;
   }>({
     isOpen: false,
-    title: '',
-    message: '',
+    title: "",
+    message: "",
     onConfirm: () => {},
   });
 
   const { user: currentUser } = useAuth();
 
-  const handleMenuToggle = (userId: string, event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleMenuToggle = (
+    userId: string,
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
     if (openMenuUserId === userId) {
       setOpenMenuUserId(null);
       return;
@@ -320,9 +355,9 @@ const UsersManagement = () => {
 
     // Open upward if more space above, otherwise open downward
     if (spaceAbove > spaceBelow && spaceAbove >= menuHeight) {
-      setMenuPosition('top');
+      setMenuPosition("top");
     } else {
-      setMenuPosition('bottom');
+      setMenuPosition("bottom");
     }
 
     setOpenMenuUserId(userId);
@@ -338,8 +373,8 @@ const UsersManagement = () => {
       const { users: fetchedUsers } = await getUsers(100);
       setUsers(fetchedUsers);
     } catch (error) {
-      console.error('Error fetching users:', error);
-      toast.error('Failed to load users');
+      console.error("Error fetching users:", error);
+      toast.error("Failed to load users");
     } finally {
       setLoading(false);
     }
@@ -350,10 +385,13 @@ const UsersManagement = () => {
 
     setConfirmModal({
       isOpen: true,
-      title: '⚠️ Grant Admin Access',
+      title: "⚠️ Grant Admin Access",
       message: (
         <div>
-          <p className="mb-3">You are about to grant admin privileges to <strong>{userName}</strong>.</p>
+          <p className="mb-3">
+            You are about to grant admin privileges to{" "}
+            <strong>{userName}</strong>.
+          </p>
           <p className="mb-2">Admins can:</p>
           <ul className="list-disc list-inside space-y-1 text-xs">
             <li>Access the admin portal</li>
@@ -361,7 +399,9 @@ const UsersManagement = () => {
             <li>Manage posts, listings, and content</li>
             <li>Promote/demote other admins</li>
           </ul>
-          <p className="mt-3 text-orange-600 font-medium">Are you sure you want to proceed?</p>
+          <p className="mt-3 text-orange-600 font-medium">
+            Are you sure you want to proceed?
+          </p>
         </div>
       ),
       onConfirm: async () => {
@@ -370,12 +410,16 @@ const UsersManagement = () => {
           toast.success(`Successfully granted admin access to ${userName}`);
           fetchUsers();
         } catch (error) {
-          console.error('Error granting admin:', error);
-          toast.error(error instanceof Error ? error.message : 'Failed to grant admin access');
+          console.error("Error granting admin:", error);
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Failed to grant admin access"
+          );
         }
       },
-      type: 'warning',
-      confirmText: 'Grant Admin Access',
+      type: "warning",
+      confirmText: "Grant Admin Access",
     });
   };
 
@@ -384,10 +428,13 @@ const UsersManagement = () => {
 
     setConfirmModal({
       isOpen: true,
-      title: '⚠️ Revoke Admin Access',
+      title: "⚠️ Revoke Admin Access",
       message: (
         <div>
-          <p className="mb-3">You are about to remove admin privileges from <strong>{userName}</strong>.</p>
+          <p className="mb-3">
+            You are about to remove admin privileges from{" "}
+            <strong>{userName}</strong>.
+          </p>
           <p className="mb-2">They will lose access to:</p>
           <ul className="list-disc list-inside space-y-1 text-xs">
             <li>Admin portal</li>
@@ -395,7 +442,9 @@ const UsersManagement = () => {
             <li>Content moderation</li>
             <li>System analytics</li>
           </ul>
-          <p className="mt-3 text-orange-600 font-medium">Are you sure you want to proceed?</p>
+          <p className="mt-3 text-orange-600 font-medium">
+            Are you sure you want to proceed?
+          </p>
         </div>
       ),
       onConfirm: async () => {
@@ -404,12 +453,16 @@ const UsersManagement = () => {
           toast.success(`Successfully revoked admin access from ${userName}`);
           fetchUsers();
         } catch (error) {
-          console.error('Error revoking admin:', error);
-          toast.error(error instanceof Error ? error.message : 'Failed to revoke admin access');
+          console.error("Error revoking admin:", error);
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Failed to revoke admin access"
+          );
         }
       },
-      type: 'danger',
-      confirmText: 'Revoke Admin Access',
+      type: "danger",
+      confirmText: "Revoke Admin Access",
     });
   };
 
@@ -418,16 +471,21 @@ const UsersManagement = () => {
 
     setConfirmModal({
       isOpen: true,
-      title: '⚠️ Grant Official Status',
+      title: "⚠️ Grant Official Status",
       message: (
         <div>
-          <p className="mb-3">You are about to grant official status to <strong>{userName}</strong>.</p>
+          <p className="mb-3">
+            You are about to grant official status to{" "}
+            <strong>{userName}</strong>.
+          </p>
           <p className="mb-2">Official users can:</p>
           <ul className="list-disc list-inside space-y-1 text-xs">
             <li>Create announcements</li>
             <li>Post official community updates</li>
           </ul>
-          <p className="mt-3 text-blue-600 font-medium">Are you sure you want to proceed?</p>
+          <p className="mt-3 text-blue-600 font-medium">
+            Are you sure you want to proceed?
+          </p>
         </div>
       ),
       onConfirm: async () => {
@@ -436,12 +494,16 @@ const UsersManagement = () => {
           toast.success(`Successfully granted official status to ${userName}`);
           fetchUsers();
         } catch (error) {
-          console.error('Error granting official status:', error);
-          toast.error(error instanceof Error ? error.message : 'Failed to grant official status');
+          console.error("Error granting official status:", error);
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Failed to grant official status"
+          );
         }
       },
-      type: 'warning',
-      confirmText: 'Grant Official Status',
+      type: "warning",
+      confirmText: "Grant Official Status",
     });
   };
 
@@ -450,61 +512,80 @@ const UsersManagement = () => {
 
     setConfirmModal({
       isOpen: true,
-      title: '⚠️ Revoke Official Status',
+      title: "⚠️ Revoke Official Status",
       message: (
         <div>
-          <p className="mb-3">You are about to remove official status from <strong>{userName}</strong>.</p>
+          <p className="mb-3">
+            You are about to remove official status from{" "}
+            <strong>{userName}</strong>.
+          </p>
           <p className="mb-2">They will no longer be able to:</p>
           <ul className="list-disc list-inside space-y-1 text-xs">
             <li>Create announcements</li>
             <li>Post as an official user</li>
           </ul>
-          <p className="mt-3 text-orange-600 font-medium">Are you sure you want to proceed?</p>
+          <p className="mt-3 text-orange-600 font-medium">
+            Are you sure you want to proceed?
+          </p>
         </div>
       ),
       onConfirm: async () => {
         try {
           await removeUserRole(userId, UserRole.OFFICIAL, currentUser.uid);
-          toast.success(`Successfully revoked official status from ${userName}`);
+          toast.success(
+            `Successfully revoked official status from ${userName}`
+          );
           fetchUsers();
         } catch (error) {
-          console.error('Error revoking official status:', error);
-          toast.error(error instanceof Error ? error.message : 'Failed to revoke official status');
+          console.error("Error revoking official status:", error);
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Failed to revoke official status"
+          );
         }
       },
-      type: 'danger',
-      confirmText: 'Revoke Official Status',
+      type: "danger",
+      confirmText: "Revoke Official Status",
     });
   };
 
   const handleDeleteUser = async (userId: string, userName: string) => {
     if (!currentUser) return;
 
-    if (!confirm(`Are you sure you want to delete "${userName}"? This action cannot be undone.`)) return;
+    if (
+      !confirm(
+        `Are you sure you want to delete "${userName}"? This action cannot be undone.`
+      )
+    )
+      return;
 
     try {
       await deleteUser(userId, currentUser.uid);
       toast.success(`Successfully deleted ${userName}`);
       fetchUsers();
     } catch (error) {
-      console.error('Error deleting user:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to delete user');
+      console.error("Error deleting user:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete user"
+      );
     }
   };
 
   const formatDate = (timestamp: any) => {
-    if (!timestamp) return 'N/A';
+    if (!timestamp) return "N/A";
     const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
   const filteredUsers = users
     .filter((user) => {
-      const matchesSearch = searchQuery === '' ||
+      const matchesSearch =
+        searchQuery === "" ||
         user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         user.phoneNumber?.includes(searchQuery) ||
         user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -512,10 +593,13 @@ const UsersManagement = () => {
 
       const userRoles = user.roles || [UserRole.USER];
       const matchesRole =
-        filterRole === 'all' ||
-        (filterRole === 'admin' && hasRole(userRoles, UserRole.ADMIN)) ||
-        (filterRole === 'business_owner' && hasRole(userRoles, UserRole.BUSINESS_OWNER)) ||
-        (filterRole === 'regular' && userRoles.length === 1 && hasRole(userRoles, UserRole.USER));
+        filterRole === "all" ||
+        (filterRole === "admin" && hasRole(userRoles, UserRole.ADMIN)) ||
+        (filterRole === "business_owner" &&
+          hasRole(userRoles, UserRole.BUSINESS_OWNER)) ||
+        (filterRole === "regular" &&
+          userRoles.length === 1 &&
+          hasRole(userRoles, UserRole.USER));
 
       return matchesSearch && matchesRole;
     })
@@ -576,20 +660,31 @@ const UsersManagement = () => {
                 <div className="p-4">
                   <div className="flex items-start gap-2 mb-3">
                     <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                    <h3 className="font-semibold text-gray-900">Role Management Policy</h3>
+                    <h3 className="font-semibold text-gray-900">
+                      Role Management Policy
+                    </h3>
                   </div>
                   <ul className="space-y-2 text-sm text-gray-700">
                     <li className="flex gap-2">
                       <span className="text-gray-400">•</span>
-                      <span><strong>User role:</strong> Base role assigned to all users (cannot be removed)</span>
+                      <span>
+                        <strong>User role:</strong> Base role assigned to all
+                        users (cannot be removed)
+                      </span>
                     </li>
                     <li className="flex gap-2">
                       <span className="text-gray-400">•</span>
-                      <span><strong>Business Owner role:</strong> Automatically added via business verification process</span>
+                      <span>
+                        <strong>Business Owner role:</strong> Automatically
+                        added via business verification process
+                      </span>
                     </li>
                     <li className="flex gap-2">
                       <span className="text-gray-400">•</span>
-                      <span><strong>Admin role:</strong> Only role you can manually grant or revoke</span>
+                      <span>
+                        <strong>Admin role:</strong> Only role you can manually
+                        grant or revoke
+                      </span>
                     </li>
                   </ul>
                 </div>
@@ -614,7 +709,7 @@ const UsersManagement = () => {
             <p className="text-xs text-gray-600">Admins</p>
           </div>
           <p className="text-3xl font-bold text-red-600">
-            {users.filter(u => hasRole(u.roles, UserRole.ADMIN)).length}
+            {users.filter((u) => hasRole(u.roles, UserRole.ADMIN)).length}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
@@ -623,7 +718,7 @@ const UsersManagement = () => {
             <p className="text-xs text-gray-600">Officials</p>
           </div>
           <p className="text-3xl font-bold text-cyan-600">
-            {users.filter(u => hasRole(u.roles, UserRole.OFFICIAL)).length}
+            {users.filter((u) => hasRole(u.roles, UserRole.OFFICIAL)).length}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
@@ -632,7 +727,10 @@ const UsersManagement = () => {
             <p className="text-xs text-gray-600">Business Owners</p>
           </div>
           <p className="text-3xl font-bold text-blue-600">
-            {users.filter(u => hasRole(u.roles, UserRole.BUSINESS_OWNER)).length}
+            {
+              users.filter((u) => hasRole(u.roles, UserRole.BUSINESS_OWNER))
+                .length
+            }
           </p>
         </div>
       </div>
@@ -654,17 +752,17 @@ const UsersManagement = () => {
           </div>
 
           <div className="flex gap-2 flex-wrap">
-            {['all', 'admin', 'business_owner', 'regular'].map((role) => (
+            {["all", "admin", "business_owner", "regular"].map((role) => (
               <button
                 key={role}
                 onClick={() => setFilterRole(role as typeof filterRole)}
                 className={
                   filterRole === role
-                    ? 'px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize bg-blue-900 text-white hover:bg-blue-800'
-                    : 'px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? "px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize bg-blue-900 text-white hover:bg-blue-800"
+                    : "px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize bg-gray-100 text-gray-700 hover:bg-gray-200"
                 }
               >
-                {role === 'business_owner' ? 'Business' : role}
+                {role === "business_owner" ? "Business" : role}
               </button>
             ))}
           </div>
@@ -726,10 +824,18 @@ const UsersManagement = () => {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Roles</th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      User
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Location
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Roles
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -741,7 +847,10 @@ const UsersManagement = () => {
                     const isSelf = user.uid === currentUser?.uid;
 
                     return (
-                      <tr key={user.uid} className="hover:bg-gray-50 transition-colors">
+                      <tr
+                        key={user.uid}
+                        className="hover:bg-gray-50 transition-colors"
+                      >
                         <td
                           className="px-4 py-3 cursor-pointer"
                           onClick={() => setSelectedUser(user)}
@@ -750,19 +859,29 @@ const UsersManagement = () => {
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm flex-shrink-0">
                               {user.photoURL ? (
-                                <img src={user.photoURL} alt={user.name} className="w-10 h-10 rounded-full object-cover" />
+                                <img
+                                  src={user.photoURL}
+                                  alt={user.name}
+                                  className="w-10 h-10 rounded-full object-cover"
+                                />
                               ) : (
-                                user.name?.charAt(0)?.toUpperCase() || 'U'
+                                user.name?.charAt(0)?.toUpperCase() || "U"
                               )}
                             </div>
                             <div>
-                              <p className="font-medium text-gray-900 hover:text-blue-600 transition-colors">{user.name}</p>
-                              <p className="text-xs text-gray-500">{user.email || user.phoneNumber || 'No contact'}</p>
+                              <p className="font-medium text-gray-900 hover:text-blue-600 transition-colors">
+                                {user.name}
+                              </p>
+                              <p className="text-xs text-gray-500">
+                                {user.email || user.phoneNumber || "No contact"}
+                              </p>
                             </div>
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <p className="text-sm text-gray-700">{user.location || 'N/A'}</p>
+                          <p className="text-sm text-gray-700">
+                            {user.location || "N/A"}
+                          </p>
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap gap-1.5">
@@ -773,8 +892,8 @@ const UsersManagement = () => {
                                 showInfo={role !== UserRole.ADMIN}
                                 infoMessage={
                                   role === UserRole.USER
-                                    ? 'Base role - assigned to all users'
-                                    : 'Managed via business verification'
+                                    ? "Base role - assigned to all users"
+                                    : "Managed via business verification"
                                 }
                               />
                             ))}
@@ -801,9 +920,13 @@ const UsersManagement = () => {
                                 />
 
                                 {/* Menu - absolute positioned relative to button */}
-                                <div className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
-                                  menuPosition === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
-                                }`}>
+                                <div
+                                  className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
+                                    menuPosition === "top"
+                                      ? "bottom-full mb-1"
+                                      : "top-full mt-1"
+                                  }`}
+                                >
                                   <div className="py-1">
                                     <button
                                       onClick={() => {
@@ -820,14 +943,19 @@ const UsersManagement = () => {
 
                                     {/* Role Management */}
                                     <div className="px-4 py-2 bg-gray-50">
-                                      <p className="text-xs font-medium text-gray-700 mb-2 text-left">Manage Roles</p>
+                                      <p className="text-xs font-medium text-gray-700 mb-2 text-left">
+                                        Manage Roles
+                                      </p>
 
                                       {!isSelf && (
                                         <div className="space-y-2">
                                           {!isAdmin && (
                                             <button
                                               onClick={() => {
-                                                handleGrantAdmin(user.uid, user.name);
+                                                handleGrantAdmin(
+                                                  user.uid,
+                                                  user.name
+                                                );
                                                 setOpenMenuUserId(null);
                                               }}
                                               className="w-full px-3 py-1.5 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded hover:bg-orange-100 transition-colors flex items-center gap-1.5"
@@ -840,7 +968,10 @@ const UsersManagement = () => {
                                           {isAdmin && (
                                             <button
                                               onClick={() => {
-                                                handleRevokeAdmin(user.uid, user.name);
+                                                handleRevokeAdmin(
+                                                  user.uid,
+                                                  user.name
+                                                );
                                                 setOpenMenuUserId(null);
                                               }}
                                               className="w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
@@ -853,7 +984,10 @@ const UsersManagement = () => {
                                           {!isOfficial && (
                                             <button
                                               onClick={() => {
-                                                handleGrantOfficial(user.uid, user.name);
+                                                handleGrantOfficial(
+                                                  user.uid,
+                                                  user.name
+                                                );
                                                 setOpenMenuUserId(null);
                                               }}
                                               className="w-full px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded hover:bg-blue-100 transition-colors flex items-center gap-1.5"
@@ -866,7 +1000,10 @@ const UsersManagement = () => {
                                           {isOfficial && (
                                             <button
                                               onClick={() => {
-                                                handleRevokeOfficial(user.uid, user.name);
+                                                handleRevokeOfficial(
+                                                  user.uid,
+                                                  user.name
+                                                );
                                                 setOpenMenuUserId(null);
                                               }}
                                               className="w-full px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100 transition-colors flex items-center gap-1.5"
@@ -879,7 +1016,9 @@ const UsersManagement = () => {
                                       )}
 
                                       {isSelf && (
-                                        <p className="text-xs text-gray-500 italic text-left">You cannot modify your own roles</p>
+                                        <p className="text-xs text-gray-500 italic text-left">
+                                          You cannot modify your own roles
+                                        </p>
                                       )}
                                     </div>
 
@@ -893,8 +1032,8 @@ const UsersManagement = () => {
                                       disabled={isSelf}
                                       className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 ${
                                         isSelf
-                                          ? 'text-gray-400 cursor-not-allowed'
-                                          : 'text-red-600 hover:bg-red-50'
+                                          ? "text-gray-400 cursor-not-allowed"
+                                          : "text-red-600 hover:bg-red-50"
                                       }`}
                                     >
                                       <Trash2 className="w-4 h-4" />
@@ -915,70 +1054,14 @@ const UsersManagement = () => {
 
             {/* Pagination */}
             {filteredUsers.length > 10 && (
-              <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50">
-                <div className="flex items-center gap-2">
-                  <select
-                    value={itemsPerPage}
-                    onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                    className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white cursor-pointer"
-                  >
-                    <option value={10}>10</option>
-                    <option value={25}>25</option>
-                    <option value={50}>50</option>
-                    <option value={100}>100</option>
-                  </select>
-                  <span className="text-sm text-gray-600">
-                    <span className="font-medium text-gray-900">{startIndex + 1}-{Math.min(endIndex, filteredUsers.length)}</span>
-                    {' '}of{' '}
-                    <span className="font-medium text-gray-900">{filteredUsers.length}</span>
-                  </span>
-                </div>
-                {totalPages > 1 && (
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                      disabled={currentPage === 1}
-                      className="inline-flex items-center px-2 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
-                        // Show first page, last page, current page, and pages around current
-                        const showPage = page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1;
-                        const showEllipsis = (page === 2 && currentPage > 3) || (page === totalPages - 1 && currentPage < totalPages - 2);
-
-                        if (showEllipsis) {
-                          return <span key={page} className="px-2 text-gray-400">...</span>;
-                        }
-
-                        if (!showPage) return null;
-
-                        return (
-                          <button
-                            key={page}
-                            onClick={() => setCurrentPage(page)}
-                            className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                              currentPage === page
-                                ? 'bg-blue-600 text-white font-medium'
-                                : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
-                            }`}
-                          >
-                            {page}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <button
-                      onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                      disabled={currentPage === totalPages}
-                      className="inline-flex items-center px-2 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-              </div>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredUsers.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+                onItemsPerPageChange={setItemsPerPage}
+              />
             )}
           </>
         )}
@@ -1001,25 +1084,37 @@ const UsersManagement = () => {
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-xl">
                   {selectedUser.photoURL ? (
-                    <img src={selectedUser.photoURL} alt={selectedUser.name} className="w-16 h-16 rounded-full object-cover" />
+                    <img
+                      src={selectedUser.photoURL}
+                      alt={selectedUser.name}
+                      className="w-16 h-16 rounded-full object-cover"
+                    />
                   ) : (
-                    selectedUser.name?.charAt(0)?.toUpperCase() || 'U'
+                    selectedUser.name?.charAt(0)?.toUpperCase() || "U"
                   )}
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{selectedUser.name}</h3>
-                  <p className="text-sm text-gray-600">{selectedUser.email || selectedUser.phoneNumber}</p>
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {selectedUser.name}
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    {selectedUser.email || selectedUser.phoneNumber}
+                  </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-sm font-medium text-gray-500">Location</p>
-                  <p className="text-sm text-gray-900">{selectedUser.location || 'N/A'}</p>
+                  <p className="text-sm text-gray-900">
+                    {selectedUser.location || "N/A"}
+                  </p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">Gender</p>
-                  <p className="text-sm text-gray-900 capitalize">{selectedUser.gender || 'N/A'}</p>
+                  <p className="text-sm text-gray-900 capitalize">
+                    {selectedUser.gender || "N/A"}
+                  </p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">Roles</p>
@@ -1031,7 +1126,9 @@ const UsersManagement = () => {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">Joined</p>
-                  <p className="text-sm text-gray-900">{formatDate(selectedUser.createdAt)}</p>
+                  <p className="text-sm text-gray-900">
+                    {formatDate(selectedUser.createdAt)}
+                  </p>
                 </div>
               </div>
             </div>
