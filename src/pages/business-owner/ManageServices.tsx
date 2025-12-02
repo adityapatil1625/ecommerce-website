@@ -445,6 +445,16 @@ const ManageServices = () => {
                           </span>
                         </div>
                       </div>
+                      <div className="bg-white rounded-lg p-3 shadow-sm">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-gray-600">
+                            Views
+                          </span>
+                          <span className="text-lg font-bold text-green-600">
+                            {service.views?.length || 0}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 

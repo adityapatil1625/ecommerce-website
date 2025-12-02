@@ -372,6 +372,60 @@ export const recordInquiry = async (
 };
 
 /**
+ * Record a view when user views product/service details
+ * Ignores duplicate views from the same user within 1 hour
+ */
+export const recordProductServiceView = async (
+  itemId: string,
+  itemType: 'product' | 'service',
+  userId: string
+): Promise<void> => {
+  try {
+    const collectionName = itemType === 'product' ? PRODUCTS_COLLECTION : SERVICES_COLLECTION;
+    const itemRef = doc(db, collectionName, itemId);
+
+    // Get current item data
+    const itemDoc = await getDoc(itemRef);
+    if (!itemDoc.exists()) {
+      throw new Error('Item not found');
+    }
+
+    const itemData = itemDoc.data();
+    const existingViews = itemData.views || [];
+
+    // Check if user has viewed within the last hour
+    const oneHourAgo = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000);
+    const recentView = existingViews.find((view: any) =>
+      view.userId === userId &&
+      view.timestamp &&
+      view.timestamp.toMillis() > oneHourAgo.toMillis()
+    );
+
+    // If user has viewed within the last hour, ignore this view
+    if (recentView) {
+      return;
+    }
+
+    // Add new view
+    const newView = {
+      userId,
+      timestamp: Timestamp.now(),
+    };
+
+    const updatedViews = [...existingViews, newView];
+
+    // Update document with new view
+    await updateDoc(itemRef, {
+      views: updatedViews,
+    });
+
+  } catch (error) {
+    console.error('Error recording view:', error);
+    // Non-critical, so we don't throw
+  }
+};
+
+/**
  * Get all unique categories from products, services, and businesses
  * OPTIMIZED VERSION with indexed queries and parallel fetching
  */

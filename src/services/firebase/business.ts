@@ -563,23 +563,6 @@ export const incrementBusinessViews = async (
 };
 
 /**
- * Increment business contact count
- */
-export const incrementBusinessContacts = async (
-  businessId: string
-): Promise<void> => {
-  try {
-    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
-    await updateDoc(businessRef, {
-      "analytics.totalContacts": increment(1),
-      "analytics.lastUpdated": Timestamp.now(),
-    });
-  } catch (error) {
-    console.error("Error incrementing contacts:", error);
-  }
-};
-
-/**
  * Increment product view count
  */
 export const incrementProductViews = async (
@@ -841,9 +824,7 @@ const ONE_HOUR_MS = 1 * 60 * 60 * 1000;
 
 /**
  * Increment business contact count and add user to inquiries list,
- * restricting new entries to one per user per 24 hours.
- * * NOTE: This function assumes the Business interface has been updated
- * to include a field: `inquiries: InquiryType[]`.
+ * restricting new entries to one per user per hour.
  */
 export const incrementBusinessInquiry = async (
   businessId: string,
@@ -876,6 +857,8 @@ export const incrementBusinessInquiry = async (
         // Allow adding if the last inquiry was outside the 1-hour window
         if (now - lastInquiryTime >= ONE_HOUR_MS) {
           shouldAddInquiry = true;
+        } else {
+          return; // Exit early if within 1-hour window
         }
       } else {
         // Allow adding if the user has never inquired before
@@ -884,30 +867,25 @@ export const incrementBusinessInquiry = async (
     }
 
     // --- Step 3: Prepare the update payload ---
-    const updateData: {
-      "analytics.totalContacts": any;
-      "analytics.lastUpdated": any;
-      inquiries?: any;
-    } = {
-      // Always increment the aggregate contact counter
-      "analytics.totalContacts": increment(1),
-      "analytics.lastUpdated": Timestamp.now(),
-    };
-
-    // Only add the user to the array if the 1-hour check passes
+    let updatedInquiries = existingInquiries;
+    
+    // Add new inquiry if conditions are met
     if (shouldAddInquiry && userId) {
       const newInquiry: InquiryType = {
         userId: userId,
         timestamp: Timestamp.now(),
       };
-      updateData.inquiries = arrayUnion(newInquiry);
+      updatedInquiries = [...existingInquiries, newInquiry];
     }
 
-    // --- Step 4: Commit the update ---
-    await updateDoc(businessRef, updateData);
+    // Always update inquiries array to ensure field exists
+    await updateDoc(businessRef, {
+      inquiries: updatedInquiries,
+      "analytics.totalContacts": increment(1),
+      "analytics.lastUpdated": Timestamp.now(),
+    });
   } catch (error) {
     console.error("Error incrementing business inquiry:", error);
-    // Non-critical, so we don't throw
     throw error;
   }
 };
@@ -1030,14 +1008,17 @@ export const recordBusinessView = async (
       return;
     }
 
-    // Add new view
+    // Add new view by manually updating the array
     const newView: ViewType = {
       userId,
       timestamp: Timestamp.now(),
     };
 
+    const updatedViews = [...existingViews, newView];
+
     await updateDoc(businessRef, {
-      views: arrayUnion(newView),
+      views: updatedViews,
+      "analytics.lastUpdated": Timestamp.now(),
     });
 
   } catch (error) {
