@@ -331,7 +331,7 @@ const ProductsManagement = () => {
                 <p className="text-xs text-gray-600">Total Views</p>
               </div>
               <p className="text-3xl font-bold text-orange-600">
-                {analytics.totalViews}
+                {analytics.totalViews || 0}
               </p>
             </div>
 
@@ -770,7 +770,7 @@ const ProductsManagement = () => {
                                       )}
 
                                       {/* Quick Stats */}
-                                      <div className="mt-4">
+                                      <div className="mt-4 space-y-2">
                                         <div className="bg-white rounded-lg p-3 shadow-sm">
                                           <div className="flex items-center justify-between">
                                             <span className="text-xs text-gray-600">
@@ -778,6 +778,16 @@ const ProductsManagement = () => {
                                             </span>
                                             <span className="text-lg font-bold text-indigo-600">
                                               {product.inquiries?.length || 0}
+                                            </span>
+                                          </div>
+                                        </div>
+                                        <div className="bg-white rounded-lg p-3 shadow-sm">
+                                          <div className="flex items-center justify-between">
+                                            <span className="text-xs text-gray-600">
+                                              Views
+                                            </span>
+                                            <span className="text-lg font-bold text-green-600">
+                                              {product.views?.length || 0}
                                             </span>
                                           </div>
                                         </div>

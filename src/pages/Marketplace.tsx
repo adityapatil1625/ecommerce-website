@@ -24,11 +24,13 @@ import {
   getUnifiedMarketplaceItems,
   MarketplaceItem,
   recordInquiry,
+  recordProductServiceView,
   getAllAvailableCategories,
 } from "@services/firebase/marketplace";
 import {
   getBusiness,
   getBusinessesByOwnerId,
+  incrementBusinessInquiry,
 } from "@services/firebase/business";
 import { UserRole, hasRole } from "@/types/enums";
 import { useAuth } from "@hooks/useAuth";
@@ -325,7 +327,10 @@ const Marketplace = () => {
         }
       }
 
-      // For businesses, contact details are in originalData, no need to fetch
+      // For businesses, increment contact count
+      if (item.type === "business") {
+        await incrementBusinessInquiry(item.id, user!.uid);
+      }
 
       // Mark as viewing
       setViewingContacts((prev) => new Set(prev).add(item.id));
@@ -335,7 +340,7 @@ const Marketplace = () => {
     }
   };
 
-  const handleItemClick = (item: MarketplaceItem) => {
+  const handleItemClick = async (item: MarketplaceItem) => {
     if (!user) {
       openLoginModal();
       return;
@@ -343,6 +348,13 @@ const Marketplace = () => {
 
     // Only open drawer for products and services
     if (item.type === "product" || item.type === "service") {
+      // Record view when opening item details
+      try {
+        await recordProductServiceView(item.id, item.type, user.uid);
+      } catch (error) {
+        console.error('Error recording view:', error);
+      }
+
       setSelectedItem(item);
       setDrawerOpen(true);
       setDrawerViewingContact(false);
@@ -352,13 +364,6 @@ const Marketplace = () => {
       newParams.set('itemId', item.id);
       newParams.set('itemType', item.type);
       setSearchParams(newParams, { replace: true });
-    }
-  };
-
-  const handleBusinessCardClick = (e: React.MouseEvent) => {
-    if (!user) {
-      e.preventDefault();
-      openLoginModal();
     }
   };
 
@@ -733,7 +738,6 @@ const Marketplace = () => {
                           <Link
                             to={`/business/${item.id}`}
                             className={styles.imageContainer}
-                            onClick={handleBusinessCardClick}
                           >
                             {item.images.length > 0 ? (
                               <img
@@ -755,7 +759,6 @@ const Marketplace = () => {
                               <Link
                                 to={`/business/${item.id}`}
                                 className={styles.businessTitleLink}
-                                onClick={handleBusinessCardClick}
                               >
                                 <h3 className={styles.title} title={item.name}>
                                   {getTruncatedBusinessName(item.name)}{" "}
@@ -778,7 +781,6 @@ const Marketplace = () => {
                               <Link
                                 to={`/business/${item.id}`}
                                 className={styles.externalLinkIcon}
-                                onClick={handleBusinessCardClick}
                               >
                                 <ExternalLink size={16} />
                               </Link>

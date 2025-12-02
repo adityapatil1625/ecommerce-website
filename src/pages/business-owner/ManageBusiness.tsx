@@ -153,7 +153,7 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
               <p className="text-xs text-gray-500">Views</p>
             </div>
             <p className="text-xl font-semibold text-gray-900">
-              {business.analytics.totalViews?.toLocaleString() || 0}
+              {(business.views?.length || 0).toLocaleString()}
             </p>
           </div>
           <div className="px-5 py-3.5">
@@ -162,7 +162,7 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
               <p className="text-xs text-gray-500">Inquiries</p>
             </div>
             <p className="text-xl font-semibold text-gray-900">
-              {business.analytics.totalContacts?.toLocaleString() || 0}
+              {(business.inquiries?.length || 0).toLocaleString()}
             </p>
           </div>
           <div className="px-5 py-3.5">

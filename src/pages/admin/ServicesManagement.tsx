@@ -292,7 +292,7 @@ const ServicesManagement = () => {
               <Eye className="w-4 h-4 text-orange-600" />
               <p className="text-xs text-gray-600">Total Views</p>
             </div>
-            <p className="text-3xl font-bold text-orange-600">{analytics.totalViews}</p>
+            <p className="text-3xl font-bold text-orange-600">{analytics.totalViews || 0}</p>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-sm transition-all">
@@ -631,11 +631,17 @@ const ServicesManagement = () => {
                                     )}
 
                                     {/* Quick Stats */}
-                                    <div className="mt-4">
+                                    <div className="mt-4 space-y-2">
                                       <div className="bg-white rounded-lg p-3 shadow-sm">
                                         <div className="flex items-center justify-between">
                                           <span className="text-xs text-gray-600">Inquiries</span>
                                           <span className="text-lg font-bold text-indigo-600">{service.inquiries?.length || 0}</span>
+                                        </div>
+                                      </div>
+                                      <div className="bg-white rounded-lg p-3 shadow-sm">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-xs text-gray-600">Views</span>
+                                          <span className="text-lg font-bold text-green-600">{service.views?.length || 0}</span>
                                         </div>
                                       </div>
                                     </div>

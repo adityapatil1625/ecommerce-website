@@ -3,7 +3,7 @@ import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next';
 import { MapPin, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, CheckCircle, Star, Tag, Edit2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { getBusiness, addOrUpdateBusinessRating, recordBusinessView } from '@services/firebase/business';
+import { getBusiness, addOrUpdateBusinessRating, recordBusinessView, incrementBusinessInquiry } from '@services/firebase/business';
 import { getUnifiedMarketplaceItems, MarketplaceItem } from '@services/firebase/marketplace';
 import { Business } from '@/types/business';
 import { useAuth } from '@hooks/useAuth';
@@ -38,6 +38,7 @@ const BusinessProfile = () => {
   const [showRatingPopover, setShowRatingPopover] = useState(false);
   const ratingButtonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const viewRecordedRef = useRef(false);
 
 
   useEffect(() => {
@@ -64,7 +65,8 @@ const BusinessProfile = () => {
   // Record business view when page loads
   useEffect(() => {
     const recordView = async () => {
-      if (businessId && user) {
+      if (businessId && user && !viewRecordedRef.current) {
+        viewRecordedRef.current = true;
         try {
           await recordBusinessView(businessId, user.uid);
         } catch (error) {
@@ -164,9 +166,22 @@ const BusinessProfile = () => {
     }
   };
 
-  const handleContactClick = () => {
+  const handleContactClick = async () => {
+    if (!businessId || !user) {
+      setShowContactDetails(!showContactDetails);
+      return;
+    }
+
+    // Record inquiry when opening contact details
+    if (!showContactDetails) {
+      try {
+        await incrementBusinessInquiry(businessId, user.uid);
+      } catch (error) {
+        console.error("Error recording inquiry:", error);
+      }
+    }
+
     setShowContactDetails(!showContactDetails);
-    // TODO: Record enquiry
   };
 
   const handleRatingChange = async (rate: number) => {
