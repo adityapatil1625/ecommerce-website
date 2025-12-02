@@ -85,9 +85,6 @@ const AdminDashboard = () => {
           <h1 className="text-xl font-bold text-gray-900">
             Dashboard Overview
           </h1>
-          <p className="text-sm text-gray-600 mt-0.5">
-            Welcome back! Here's what's happening today.
-          </p>
         </div>
       </div>
 

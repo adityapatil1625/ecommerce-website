@@ -253,7 +253,6 @@ const Analytics = () => {
             </div>
             Analytics Dashboard
           </h1>
-          <p className="text-sm text-gray-600 mt-1">Track platform growth and user engagement metrics</p>
         </div>
 
         {/* Date Range Selector */}
