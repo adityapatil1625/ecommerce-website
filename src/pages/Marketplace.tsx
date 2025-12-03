@@ -138,8 +138,8 @@ const Marketplace = () => {
       if (item) {
         // Check if user is logged in
         if (!user) {
-          // Redirect to login with return URL
-          navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+          // Show login modal instead of redirecting
+          openLoginModal();
           return;
         }
 
@@ -735,9 +735,16 @@ const Marketplace = () => {
                       {item.type === "business" ? (
                         <>
                           {/* Image - Clickable for business */}
-                          <Link
-                            to={`/business/${item.id}`}
+                          <div
+                            onClick={() => {
+                              if (!user) {
+                                openLoginModal();
+                                return;
+                              }
+                              navigate(`/business/${item.id}`);
+                            }}
                             className={styles.imageContainer}
+                            style={{ cursor: "pointer" }}
                           >
                             {item.images.length > 0 ? (
                               <img
@@ -750,15 +757,22 @@ const Marketplace = () => {
                                 {getBusinessInitials(item.name)}
                               </div>
                             )}
-                          </Link>
+                          </div>
 
                           {/* Content */}
                           <div className={styles.content}>
                             {/* Business Card - Clickable title */}
                             <div className={styles.titleRow}>
-                              <Link
-                                to={`/business/${item.id}`}
+                              <div
+                                onClick={() => {
+                                  if (!user) {
+                                    openLoginModal();
+                                    return;
+                                  }
+                                  navigate(`/business/${item.id}`);
+                                }}
                                 className={styles.businessTitleLink}
+                                style={{ cursor: "pointer" }}
                               >
                                 <h3 className={styles.title} title={item.name}>
                                   {getTruncatedBusinessName(item.name)}{" "}
@@ -777,13 +791,19 @@ const Marketplace = () => {
                                     />
                                   </svg>
                                 </h3>
-                              </Link>
-                              <Link
-                                to={`/business/${item.id}`}
+                              </div>
+                              <button
+                                onClick={() => {
+                                  if (!user) {
+                                    openLoginModal();
+                                    return;
+                                  }
+                                  navigate(`/business/${item.id}`);
+                                }}
                                 className={styles.externalLinkIcon}
                               >
                                 <ExternalLink size={16} />
-                              </Link>
+                              </button>
                             </div>
 
                             <div className={styles.footer}>
