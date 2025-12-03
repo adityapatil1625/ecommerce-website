@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, CheckCircle, Star, Tag, Edit2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +7,7 @@ import { getBusiness, addOrUpdateBusinessRating, recordBusinessView, incrementBu
 import { getUnifiedMarketplaceItems, MarketplaceItem } from '@services/firebase/marketplace';
 import { Business } from '@/types/business';
 import { useAuth } from '@hooks/useAuth';
+import { useLoginModal } from '@contexts/LoginModalContext';
 import ContentLayout from '@components/common/ContentLayout';
 import StarRating from '@components/common/StarRating';
 import ItemDetailDrawer from '@components/marketplace/ItemDetailDrawer';
@@ -20,8 +21,15 @@ const BusinessProfile = () => {
   const { businessId } = useParams<{ businessId: string }>();
   const { t } = useTranslation();
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const { openLoginModal } = useLoginModal();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Show login modal if not authenticated
+  useEffect(() => {
+    if (!user) {
+      openLoginModal();
+    }
+  }, [user, openLoginModal]);
   const [business, setBusiness] = useState<Business | null>(null);
   const [products, setProducts] = useState<MarketplaceItem[]>([]);
   const [services, setServices] = useState<MarketplaceItem[]>([]);
@@ -120,8 +128,8 @@ const BusinessProfile = () => {
       if (item) {
         // Check if user is logged in
         if (!user) {
-          // Redirect to login with return URL
-          navigate(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+          // Show login modal instead of redirecting
+          openLoginModal();
           return;
         }
 
@@ -130,7 +138,7 @@ const BusinessProfile = () => {
         setDrawerOpen(true);
       }
     }
-  }, [searchParams, products, services, loading, user, navigate, drawerOpen]);
+  }, [searchParams, products, services, loading, user, openLoginModal, drawerOpen]);
 
   const fetchBusinessData = async () => {
     try {

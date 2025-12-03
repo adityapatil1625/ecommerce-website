@@ -1,8 +1,10 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SideNav from './SideNav';
 import { PostComposer } from '@components/feed/PostComposer';
 import { paramToPostType } from '@/types/enums';
+import { useAuth } from '@hooks/useAuth';
+import { useLoginModal } from '@contexts/LoginModalContext';
 
 interface ContentLayoutProps {
   children: ReactNode;
@@ -11,6 +13,8 @@ interface ContentLayoutProps {
 
 const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
+  const { openLoginModal } = useLoginModal();
 
   // Get composer state from URL params
   const postTypeParam = searchParams.get('postType');
@@ -18,6 +22,18 @@ const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => 
 
   // Convert URL param to PostType enum
   const currentPostType = paramToPostType(postTypeParam);
+
+  // Check if user tries to open composer without being logged in
+  useEffect(() => {
+    if (isComposerOpen && !user) {
+      // Show login modal
+      openLoginModal();
+      // Remove postType param from URL
+      const params = new URLSearchParams(searchParams);
+      params.delete('postType');
+      setSearchParams(params, { replace: true });
+    }
+  }, [isComposerOpen, user, openLoginModal, searchParams, setSearchParams]);
 
   // Handle composer close
   const handleCloseComposer = () => {
@@ -47,9 +63,9 @@ const ContentLayout = ({ children, showSideNav = true }: ContentLayoutProps) => 
         </div>
       </div>
 
-      {/* Post Composer Modal */}
+      {/* Post Composer Modal - Only show if user is authenticated */}
       <PostComposer
-        isOpen={isComposerOpen}
+        isOpen={isComposerOpen && !!user}
         onClose={handleCloseComposer}
         postType={currentPostType}
         onPostCreated={handleCloseComposer}

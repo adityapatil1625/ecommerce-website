@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@hooks/useAuth';
+import { useLoginModal } from '@contexts/LoginModalContext';
 import { isProfileComplete } from '@contexts/AuthContext';
 import LoginModal from '@components/auth/LoginModal';
 import FeedCard from '@components/feed/FeedCard';
@@ -24,6 +25,7 @@ import UpdateProfileForm from '@components/auth/UpdateProfileForm';
 const Profile = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { openLoginModal } = useLoginModal();
   const location = useLocation();
   const navigate = useNavigate();
   const [showEditForm, setShowEditForm] = useState(false);
@@ -35,6 +37,13 @@ const Profile = () => {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
   const [showCreatePost, setShowCreatePost] = useState(false);
+
+  // Show login modal if not authenticated
+  useEffect(() => {
+    if (!user) {
+      openLoginModal();
+    }
+  }, [user, openLoginModal]);
 
   useEffect(() => {
     if (user) {
@@ -198,13 +207,8 @@ const Profile = () => {
 
 
   if (!user) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="text-center">
-          <h1 className="text-2xl font-semibold text-gray-900">Please log in</h1>
-        </div>
-      </div>
-    );
+    // Login modal will be shown by the useEffect above
+    return null;
   }
 
   const profileComplete = isProfileComplete(user);
