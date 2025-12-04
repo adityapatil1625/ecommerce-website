@@ -296,7 +296,7 @@ const ImageCarousel = ({
       onTouchStart={resetHideTimer}
     >
       {/* Image/Video Container */}
-      <AnimatePresence initial={false} custom={direction} mode="wait">
+      <AnimatePresence initial={false} custom={direction}>
         <motion.div
           key={currentIndex}
           custom={direction}
@@ -307,10 +307,10 @@ const ImageCarousel = ({
           transition={{
             x: {
               type: 'tween',
-              duration: 0.25,
-              ease: [0.32, 0.72, 0, 1],
+              duration: 0.3,
+              ease: [0.2, 0.5, 0, 1],
             },
-            opacity: { duration: 0.25 },
+            opacity: { duration: 0.2 },
           }}
           drag={media.length > 1 ? 'x' : false}
           dragConstraints={{ left: 0, right: 0 }}
