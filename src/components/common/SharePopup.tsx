@@ -71,46 +71,83 @@ const SharePopup = ({ isOpen, onClose, shareUrl, title = 'Check this out', onSha
   };
 
   const handleShareToInstagram = async () => {
-    try {
-      // Try to open Instagram app using deep link
-      const instagramUrl = `instagram://story-camera`;
+  const text = `${title}: ${shareUrl}`;
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
-      // Copy link to clipboard for user to paste
-      await navigator.clipboard.writeText(shareUrl);
+  // Copy to clipboard
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:absolute;left:-9999px;';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
 
-      // Try to open Instagram app
-      const opened = window.open(instagramUrl, '_blank');
+  // Open Instagram Direct
+  isMobile
+    ? (window.location.href = 'instagram://direct-inbox')
+    : window.open('https://www.instagram.com/direct/inbox/', '_blank');
 
-      if (!opened || opened.closed || typeof opened.closed === 'undefined') {
-        // If deep link fails, show instructions
-        toast.success('Link copied! Open Instagram and paste in your story or post', { duration: 4000 });
-      } else {
-        toast.success('Link copied! Paste in Instagram to share', { duration: 3000 });
-      }
+  onShare(SharePlatform.INSTAGRAM);
+};
 
-      // Track the share
-      onShare(SharePlatform.INSTAGRAM);
-    } catch (error) {
-      toast.error('Failed to copy link');
-    }
-  };
+  const handleShareToFacebook = async () => {
+  const text = `${title}: ${shareUrl}`;
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
-  const handleShareToFacebook = () => {
-    const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-    window.open(facebookShareUrl, '_blank', 'width=600,height=400');
-    onShare(SharePlatform.FACEBOOK);
-  };
+  // Copy to clipboard
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:absolute;left:-9999px;';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+
+  // Open Facebook Messenger (immediately)
+  if (isMobile) {
+    // Try opening Messenger app
+    window.location.href = 'fb-messenger://';
+
+    // Fallback to web in case app is not installed
+    setTimeout(() => {
+      window.open('https://www.facebook.com/messages/', '_blank');
+    }, 600); // short delay for app to catch
+  } else {
+    window.open('https://www.facebook.com/messages/', '_blank');
+  }
+
+  onShare(SharePlatform.FACEBOOK);
+};
 
   const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      toast.success('Link copied to clipboard!');
-      onShare(SharePlatform.COPY);
-    } catch (error) {
-      console.error('Error copying link:', error);
-      toast.error('Failed to copy link');
-    }
+  const fallbackCopy = (text: string) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
   };
+
+  try {
+    await navigator.clipboard?.writeText(shareUrl).catch(() => fallbackCopy(shareUrl));
+  } catch {
+    fallbackCopy(shareUrl);
+  }
+
+  toast.success('Link copied to clipboard!');
+  onShare(SharePlatform.COPY);
+};
 
   const shareOptions: ShareOption[] = [
     {
