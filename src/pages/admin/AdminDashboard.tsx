@@ -22,15 +22,11 @@ import {
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
     totalPosts: 0,
-    totalEvents: 0,
-    totalAnnouncements: 0,
     totalUsers: 0,
     totalBusinesses: 0,
     pendingBusinesses: 0,
     totalProducts: 0,
-    activeProducts: 0,
     totalServices: 0,
-    activeServices: 0,
   });
   const [recentActivity, setRecentActivity] = useState({
     posts: { total: 0, events: 0, announcements: 0, regular: 0 },

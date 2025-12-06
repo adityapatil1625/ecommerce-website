@@ -203,9 +203,7 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
                 <div className="flex items-center justify-between p-3 border rounded-lg">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-green-600" />
-                    <span className="text-sm font-medium">
-                      Enabled
-                    </span>
+                    <span className="text-sm font-medium">Enabled</span>
                   </div>
                   <span className="text-2xl font-bold text-green-700">
                     {enabledProducts}
@@ -237,9 +235,7 @@ const BusinessDetails: React.FC<{ business: Business }> = ({ business }) => {
                 <div className="flex items-center justify-between p-3 border rounded-lg">
                   <div className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-green-600" />
-                    <span className="text-sm font-medium">
-                      Enabled
-                    </span>
+                    <span className="text-sm font-medium">Enabled</span>
                   </div>
                   <span className="text-2xl font-bold text-green-700">
                     {enabledServices}
@@ -555,7 +551,9 @@ const ManageBusiness = () => {
             <div className="relative group flex-shrink-0">
               <Info className="w-4 h-4 text-gray-400 cursor-help hover:text-blue-600 transition-colors" />
               <div className="absolute right-0 top-full mt-2 w-56 md:w-60 bg-slate-900 border border-slate-700 text-white text-xs md:text-sm rounded-lg p-3 md:p-3.5 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-                <p className="leading-snug text-white tracking-tight">You can register up to 2 businesses maximum per account.</p>
+                <p className="leading-snug text-white tracking-tight">
+                  You can register up to 2 businesses maximum per account.
+                </p>
                 <div className="absolute -top-1.5 right-3 w-3 h-3 bg-slate-900 border-l border-t border-slate-700 transform rotate-45"></div>
               </div>
             </div>
@@ -582,24 +580,34 @@ const ManageBusiness = () => {
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-3">
                 <User className="w-4 h-4 text-gray-500" />
-                <h3 className="text-sm font-semibold text-gray-900">Owner Details</h3>
+                <h3 className="text-sm font-semibold text-gray-900">
+                  Owner Details
+                </h3>
               </div>
               <div className="flex flex-col md:flex-row md:flex-wrap gap-4 pl-6">
                 <div className="md:flex-1 md:min-w-[200px]">
                   <p className="text-xs text-gray-500">Name</p>
-                  <p className="text-sm font-medium text-gray-900">{currentBusiness.ownerName}</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    {currentBusiness.ownerName}
+                  </p>
                 </div>
                 <div className="md:flex-1 md:min-w-[200px]">
                   <p className="text-xs text-gray-500">Phone</p>
-                  <p className="text-sm font-medium text-gray-900">{currentBusiness.ownerPhone}</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    {currentBusiness.ownerPhone}
+                  </p>
                 </div>
                 <div className="md:flex-1 md:min-w-[200px]">
                   <p className="text-xs text-gray-500">Email</p>
-                  <p className="text-sm font-medium text-gray-900">{currentBusiness.ownerEmail}</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    {currentBusiness.ownerEmail}
+                  </p>
                 </div>
                 <div className="md:flex-1 md:min-w-[200px]">
                   <p className="text-xs text-gray-500">Aadhar Number</p>
-                  <p className="text-sm font-medium text-gray-900">{currentBusiness.ownerAadhar.number}</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    {currentBusiness.ownerAadhar.number}
+                  </p>
                 </div>
               </div>
             </div>
@@ -608,20 +616,26 @@ const ManageBusiness = () => {
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-3">
                 <MapPin className="w-4 h-4 text-gray-500" />
-                <h3 className="text-sm font-semibold text-gray-900">Business Address</h3>
+                <h3 className="text-sm font-semibold text-gray-900">
+                  Business Address
+                </h3>
               </div>
               <div className="pl-6">
                 <p className="text-sm text-gray-900">
                   {currentBusiness.address.street}
-                  {currentBusiness.address.area && `, ${currentBusiness.address.area}`}
+                  {currentBusiness.address.area &&
+                    `, ${currentBusiness.address.area}`}
                   <br />
                   {currentBusiness.address.town}, {currentBusiness.address.city}
                   <br />
-                  {currentBusiness.address.state} - {currentBusiness.address.pincode}
+                  {currentBusiness.address.state} -{" "}
+                  {currentBusiness.address.pincode}
                   {currentBusiness.address.landmark && (
                     <>
                       <br />
-                      <span className="text-xs text-gray-500">Landmark: {currentBusiness.address.landmark}</span>
+                      <span className="text-xs text-gray-500">
+                        Landmark: {currentBusiness.address.landmark}
+                      </span>
                     </>
                   )}
                 </p>
@@ -634,11 +648,15 @@ const ManageBusiness = () => {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <FileText className="w-4 h-4 text-gray-500" />
-                <h3 className="text-sm font-semibold text-gray-900">GST Details</h3>
+                <h3 className="text-sm font-semibold text-gray-900">
+                  GST Details
+                </h3>
               </div>
               <div className="pl-6">
                 <p className="text-xs text-gray-500">GST Number</p>
-                <p className="text-sm font-medium text-gray-900">{currentBusiness.gstNumber}</p>
+                <p className="text-sm font-medium text-gray-900">
+                  {currentBusiness.gstNumber}
+                </p>
               </div>
             </div>
           )}
@@ -667,20 +685,22 @@ const ManageBusiness = () => {
           </div>
 
           {/* Buttons - full width on mobile, fit-content on desktop */}
-          <div className="flex flex-row gap-2 md:flex-shrink-0">
+          <div className="flex flex-row gap-1.5 md:gap-2 md:flex-shrink-0">
             <a
               href="tel:+918660680888"
-              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1 md:gap-1.5 px-2 md:px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors whitespace-nowrap"
             >
-              <Phone className="w-3.5 h-3.5 text-blue-600" />
-              <span>+91 86606 80888</span>
+              <Phone className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+              <span className="text-[11px] md:text-xs">+91 86606 80888</span>
             </a>
             <a
               href="mailto:support@humnabad.com"
-              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors"
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1 md:gap-1.5 px-2 md:px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-blue-50 hover:border-blue-300 transition-colors whitespace-nowrap"
             >
-              <Mail className="w-3.5 h-3.5 text-blue-600" />
-              <span>support@humnabad.com</span>
+              <Mail className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+              <span className="text-[11px] md:text-xs">
+                support@humnabad.com
+              </span>
             </a>
           </div>
         </div>

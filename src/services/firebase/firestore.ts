@@ -905,67 +905,63 @@ export const toggleUserVerified = async (
 // Get admin analytics/stats
 export const getAdminAnalytics = async (): Promise<{
   totalPosts: number;
-  totalEvents: number;
-  totalAnnouncements: number;
   totalUsers: number;
-  totalOfficials: number;
   totalBusinesses: number;
   pendingBusinesses: number;
   totalProducts: number;
-  activeProducts: number;
   totalServices: number;
-  activeServices: number;
 }> => {
   // Get counts for all collections
   const [
     allPostsSnapshot,
     allUsersSnapshot,
-    officialsSnapshot,
     allBusinessesSnapshot,
     pendingBusinessesSnapshot,
     activeProductsSnapshot,
     activeServicesSnapshot,
   ] = await Promise.all([
+    // Posts - all posts (will filter by active field in code for data migration compatibility)
     getDocs(collection(db, "posts")),
+    // Users - all users (for data migration compatibility - old users may not have status field)
     getDocs(collection(db, "users")),
+    // Businesses - only approved and active
     getDocs(
       query(
-        collection(db, "users"),
-        where("roles", "array-contains", UserRole.OFFICIAL)
+        collection(db, "businesses"),
+        where("status", "==", BusinessStatus.APPROVED),
+        where("active", "==", true)
       )
     ),
-    getDocs(collection(db, "businesses")),
     getDocs(
       query(
         collection(db, "businesses"),
         where("status", "==", BusinessStatus.REQUESTED)
       )
     ),
+    // Products - all active (including both enabled and disabled)
     getDocs(query(collection(db, "products"), where("active", "==", true))),
+    // Services - all active (including both enabled and disabled)
     getDocs(query(collection(db, "services"), where("active", "==", true))),
   ]);
 
-  // Count posts by type
-  let totalEvents = 0;
-  let totalAnnouncements = 0;
+  // Count only active posts (matching getPostCountsByType logic)
+  let totalPosts = 0;
   allPostsSnapshot.forEach((doc) => {
     const post = doc.data();
-    if (post.type === "event") totalEvents++;
-    else if (post.type === "announcement") totalAnnouncements++;
+    // Consider post as active if active field is missing or explicitly true
+    const isActive = post.active !== false;
+    if (isActive) {
+      totalPosts++;
+    }
   });
 
   return {
-    totalPosts: allPostsSnapshot.size,
-    totalEvents,
-    totalAnnouncements,
+    totalPosts,
     totalUsers: allUsersSnapshot.size,
-    totalOfficials: officialsSnapshot.size,
     totalBusinesses: allBusinessesSnapshot.size,
     pendingBusinesses: pendingBusinessesSnapshot.size,
     totalProducts: activeProductsSnapshot.size,
-    activeProducts: activeProductsSnapshot.size,
     totalServices: activeServicesSnapshot.size,
-    activeServices: activeServicesSnapshot.size,
   };
 };
 

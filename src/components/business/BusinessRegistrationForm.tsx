@@ -1,17 +1,17 @@
-import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { X, Upload, CheckCircle, AlertCircle, Search } from 'lucide-react';
-import { useAuth } from '@hooks/useAuth';
-import { BusinessCategory, getBusinessCategoryLabel } from '@/types/enums';
-import { createBusinessRegistration } from '@services/firebase/business';
-import type { BusinessRegistrationData } from '@/types/business';
+import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { X, Upload, CheckCircle, AlertCircle, Search } from "lucide-react";
+import { useAuth } from "@hooks/useAuth";
+import { BusinessCategory, getBusinessCategoryLabel } from "@/types/enums";
+import { createBusinessRegistration } from "@services/firebase/business";
+import type { BusinessRegistrationData } from "@/types/business";
 
-import { useForm, Controller, FormProvider, Path } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm, Controller, FormProvider, Path } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   businessRegistrationSchema,
   type BusinessFormData,
-} from '../validation/business/businessRegistrationSchema'
+} from "../validation/business/businessRegistrationSchema";
 
 interface Props {
   isOpen: boolean;
@@ -25,9 +25,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [submissionError, setSubmissionError] = useState('');
+  const [submissionError, setSubmissionError] = useState("");
   const [step, setStep] = useState(1);
-  const [categorySearch, setCategorySearch] = useState('');
+  const [categorySearch, setCategorySearch] = useState("");
 
   const gstFileRef = useRef<HTMLInputElement>(null);
   const registrationFileRef = useRef<HTMLInputElement>(null);
@@ -36,49 +36,48 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   // Prevent background scrolling when modal is open
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     }
 
     // Cleanup function to restore scroll on unmount
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     };
   }, [isOpen]);
 
-
   const formatPhoneNumber = (phone: string | undefined | null) => {
-    if (!phone) return '';
+    if (!phone) return "";
     // Remove any non-digit characters first, then take last 10
-    const digits = phone.replace(/\D/g, '');
+    const digits = phone.replace(/\D/g, "");
     return digits.slice(-10);
   };
 
-  // --- React Hook Form Setup --- 
+  // --- React Hook Form Setup ---
   const methods = useForm<BusinessFormData>({
     resolver: zodResolver(businessRegistrationSchema),
-    mode: 'onChange', // Validate on change for better UX 
+    mode: "onChange", // Validate on change for better UX
     defaultValues: {
-      businessName: '',
+      businessName: "",
       address: {
-        street: '',
-        area: '',
+        street: "",
+        area: "",
         town: "Humnabad",
-        city: 'Bidar',
-        state: 'Karnataka',
-        pincode: '',
+        city: "Bidar",
+        state: "Karnataka",
+        pincode: "",
       },
-      contactPhone: formatPhoneNumber(user?.phoneNumber) || '',
-      contactWhatsApp: '',
+      contactPhone: formatPhoneNumber(user?.phoneNumber) || "",
+      contactWhatsApp: "",
       categories: [],
-      gstNumber: '',
+      gstNumber: "",
       gstDocument: null,
       registrationDocument: null,
-      aadharNumber: '',
-      aadharName: '',
-      aadharAddress: '',
-      aadharDocument: undefined, // RHF uses undefined for empty file 
+      aadharNumber: "",
+      aadharName: "",
+      aadharAddress: "",
+      aadharDocument: undefined, // RHF uses undefined for empty file
     },
   });
 
@@ -90,35 +89,39 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
     formState: { errors },
   } = methods;
 
-
   const validateFile = (file: File): string | null => {
     if (file.size > MAX_FILE_SIZE) {
-      return 'File size must be less than 4MB';
+      return "File size must be less than 4MB";
     }
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+    const validTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "application/pdf",
+    ];
     if (!validTypes.includes(file.type)) {
-      return 'Only JPG, PNG, and PDF files are allowed';
+      return "Only JPG, PNG, and PDF files are allowed";
     }
     return null;
   };
 
   const stepFields: Path<BusinessFormData>[][] = [
-    // Step 1 
+    // Step 1
     [
-      'businessName',
-      'address.street',
-      'address.area',
-      'address.pincode',
-      'address.town',
-      'contactPhone',
-      'contactWhatsApp',
+      "businessName",
+      "address.street",
+      "address.area",
+      "address.pincode",
+      "address.town",
+      "contactPhone",
+      "contactWhatsApp",
     ],
-    // Step 2 
-    ['categories'],
-    // Step 3 
-    ['gstNumber', 'gstDocument', 'registrationDocument'],
-    // Step 4 
-    ['aadharNumber', 'aadharName', 'aadharAddress', 'aadharDocument'],
+    // Step 2
+    ["categories"],
+    // Step 3
+    ["gstNumber", "gstDocument", "registrationDocument"],
+    // Step 4
+    ["aadharNumber", "aadharName", "aadharAddress", "aadharDocument"],
   ];
 
   const handleNumericInput = (
@@ -126,13 +129,11 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
     maxLength: number,
     onChange: (value: string) => void
   ) => {
-    const numericValue = value.replace(/[^0-9]/g, '');
+    const numericValue = value.replace(/[^0-9]/g, "");
     if (numericValue.length <= maxLength) {
       onChange(numericValue);
     }
   };
-
-
 
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -143,33 +144,33 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       const error = validateFile(file);
       if (error) {
         setSubmissionError(error);
-        e.target.value = '';
+        e.target.value = "";
         return;
       }
       onChange(file);
-      setSubmissionError('');
+      setSubmissionError("");
     } else {
       onChange(null);
     }
-  }
+  };
 
-  // --- Form Submission --- 
+  // --- Form Submission ---
   const onFormSubmit = async (data: BusinessFormData) => {
     if (!user) return;
     setLoading(true);
-    setSubmissionError('');
+    setSubmissionError("");
 
     try {
       const registrationData: BusinessRegistrationData = {
         ownerName: user.name,
         ownerPhone: user.phoneNumber || data.contactPhone,
-        ownerEmail: user.email || '',
+        ownerEmail: user.email || "",
         businessName: data.businessName,
         address: data.address,
         contact: {
           phone: data.contactPhone,
           whatsapp: data.contactWhatsApp || "",
-          email: user.email || '',
+          email: user.email || "",
         },
         categories: data.categories,
         gstNumber: data.gstNumber || undefined,
@@ -188,20 +189,20 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       if (onSuccess) {
         onSuccess();
       } else {
-        navigate('/profile');
+        navigate("/profile");
       }
       onClose();
     } catch (err) {
-      console.error('Business registration error:', err);
+      console.error("Business registration error:", err);
       setSubmissionError(
-        err instanceof Error ? err.message : 'Failed to submit registration'
+        err instanceof Error ? err.message : "Failed to submit registration"
       );
     } finally {
       setLoading(false);
     }
   };
 
-  // --- Step Navigation --- 
+  // --- Step Navigation ---
   const nextStep = async () => {
     const fieldsToValidate = stepFields[step - 1];
     const isValid = await trigger(fieldsToValidate); // 'any' handles nested paths
@@ -214,8 +215,8 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   const prevStep = () => setStep((s) => s - 1);
 
   const renderStep1 = () => (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">
+    <div className="space-y-3 sm:space-y-4">
+      <h3 className="text-base sm:text-lg font-semibold text-gray-900">
         Business Information
       </h3>
 
@@ -226,9 +227,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         </label>
         <input
           type="text"
-          {...register('businessName')}
-          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.businessName ? 'border-red-500' : 'border-gray-300'
-            }`}
+          {...register("businessName")}
+          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+            errors.businessName ? "border-red-500" : "border-gray-300"
+          }`}
           placeholder="Enter your business name"
         />
         {errors.businessName && (
@@ -245,9 +247,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         </label>
         <input
           type="text"
-          {...register('address.street')}
-          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.address?.street ? 'border-red-500' : 'border-gray-300'
-            }`}
+          {...register("address.street")}
+          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+            errors.address?.street ? "border-red-500" : "border-gray-300"
+          }`}
           placeholder="Shop/Building address"
         />
         {errors.address?.street && (
@@ -265,9 +268,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           </label>
           <input
             type="text"
-            {...register('address.area')}
-            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.address?.area ? 'border-red-500' : 'border-gray-300'
-              }`}
+            {...register("address.area")}
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              errors.address?.area ? "border-red-500" : "border-gray-300"
+            }`}
           />
           {errors.address?.area && (
             <p className="text-xs text-red-600 mt-1">
@@ -291,8 +295,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                 onChange={(e) =>
                   handleNumericInput(e.target.value, 6, field.onChange)
                 }
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.address?.pincode ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  errors.address?.pincode ? "border-red-500" : "border-gray-300"
+                }`}
                 maxLength={6}
                 inputMode="numeric"
                 placeholder="XXXXXX"
@@ -321,8 +326,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                 type="tel"
                 {...field}
                 // Use field.value directly (pre-filled via defaultValues)
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.contactPhone ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  errors.contactPhone ? "border-red-500" : "border-gray-300"
+                }`}
                 maxLength={10}
                 inputMode="numeric"
                 placeholder="Business phone"
@@ -352,8 +358,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                 onChange={(e) =>
                   handleNumericInput(e.target.value, 10, field.onChange)
                 }
-                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.contactWhatsApp ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  errors.contactWhatsApp ? "border-red-500" : "border-gray-300"
+                }`}
                 maxLength={10}
                 inputMode="numeric"
                 placeholder="WhatsApp number"
@@ -367,39 +374,40 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           )}
         </div>
       </div>
-
-      <div className="flex justify-end">
-        <button
-          type="button" // Prevent form submission
-          onClick={nextStep}
-          className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Next
-        </button>
-      </div>
     </div>
   );
 
-
   const renderStep2 = () => {
     // Filter categories based on search
-    const filteredCategories = Object.values(BusinessCategory).filter((category) => {
-      if (!categorySearch.trim()) return true;
-      const searchRegex = new RegExp(categorySearch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-      const label = getBusinessCategoryLabel(category);
-      return searchRegex.test(label) || searchRegex.test(category);
-    });
+    const filteredCategories = Object.values(BusinessCategory).filter(
+      (category) => {
+        if (!categorySearch.trim()) return true;
+        const searchRegex = new RegExp(
+          categorySearch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          "i"
+        );
+        const label = getBusinessCategoryLabel(category);
+        return searchRegex.test(label) || searchRegex.test(category);
+      }
+    );
 
     return (
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-900">Business Categories</h3>
-        <p className="text-sm text-gray-600">
-          Select up to 10 categories for your business
-        </p>
+      <div className="space-y-3 sm:space-y-4">
+        <div>
+          <h3 className="text-base sm:text-lg font-semibold text-gray-900">
+            Business Categories
+          </h3>
+          <p className="text-xs sm:text-sm text-gray-600 mt-0.5 sm:mt-1">
+            Select up to 10 categories for your business
+          </p>
+        </div>
 
         {/* Search Bar */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            size={20}
+          />
           <input
             type="text"
             value={categorySearch}
@@ -410,7 +418,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           {categorySearch && (
             <button
               type="button"
-              onClick={() => setCategorySearch('')}
+              onClick={() => setCategorySearch("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
               aria-label="Clear search"
             >
@@ -430,41 +438,42 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                   <p>No categories found matching "{categorySearch}"</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-96 overflow-y-auto p-2">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3 max-h-80 sm:max-h-96 overflow-y-auto p-1 sm:p-2">
                   {filteredCategories.map((category) => {
-              const isSelected = field.value.includes(category);
-              return (
-                <button
-                  type="button"
-                  key={category}
-                  onClick={() => {
-                    const newValue = isSelected
-                      ? field.value.filter((c) => c !== category)
-                      : [...field.value, category];
+                    const isSelected = field.value.includes(category);
+                    return (
+                      <button
+                        type="button"
+                        key={category}
+                        onClick={() => {
+                          const newValue = isSelected
+                            ? field.value.filter((c) => c !== category)
+                            : [...field.value, category];
 
-                    if (newValue.length > 10) {
-                      setSubmissionError('Maximum 10 categories allowed');
-                    } else {
-                      field.onChange(newValue);
-                      setSubmissionError('');
-                    }
-                  }}
-                  className={`px-4 py-3 rounded-lg border-2 transition-all text-left ${isSelected
-                    ? 'border-blue-900 bg-blue-50 text-blue-900'
-                    : 'border-gray-200 hover:border-blue-300'
-                    }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">
-                      {getBusinessCategoryLabel(category)}
-                    </span>
-                    {isSelected && (
-                      <CheckCircle className="text-blue-900 text-xl" />
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+                          if (newValue.length > 10) {
+                            setSubmissionError("Maximum 10 categories allowed");
+                          } else {
+                            field.onChange(newValue);
+                            setSubmissionError("");
+                          }
+                        }}
+                        className={`px-4 py-3 rounded-lg border-2 transition-all text-left ${
+                          isSelected
+                            ? "border-blue-900 bg-blue-50 text-blue-900"
+                            : "border-gray-200 hover:border-blue-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">
+                            {getBusinessCategoryLabel(category)}
+                          </span>
+                          {isSelected && (
+                            <CheckCircle className="text-blue-900 text-xl" />
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </>
@@ -475,36 +484,20 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
             {errors.categories.message}
           </p>
         )}
-
-        <div className="flex justify-between">
-        <button
-          type="button"
-          onClick={prevStep}
-          className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={nextStep}
-          className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Next
-        </button>
-        </div>
       </div>
     );
   };
 
-
   const renderStep3 = () => (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">Documents</h3>
+    <div className="space-y-3 sm:space-y-4">
+      <h3 className="text-base sm:text-lg font-semibold text-gray-900">
+        Documents
+      </h3>
 
       {/* GST Number (Using Controller for toUpperCase) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          GST Number 
+          GST Number
         </label>
         <Controller
           name="gstNumber"
@@ -514,8 +507,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
               type="text"
               {...field}
               onChange={(e) => field.onChange(e.target.value.toUpperCase())}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.gstNumber ? 'border-red-500' : 'border-gray-300'
-                }`}
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                errors.gstNumber ? "border-red-500" : "border-gray-300"
+              }`}
               placeholder="22AAAAA0000A1Z5"
               maxLength={15}
             />
@@ -531,7 +525,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       {/* GST Certificate (Using Controller) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          GST Certificate 
+          GST Certificate
         </label>
         <Controller
           name="gstDocument"
@@ -575,7 +569,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       {/* Registration Document (Using Controller) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Registration/License 
+          Registration/License
         </label>
         <Controller
           name="registrationDocument"
@@ -615,31 +609,19 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           </p>
         )}
       </div>
-
-      <div className="flex justify-between">
-        <button
-          type="button"
-          onClick={prevStep}
-          className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={nextStep}
-          className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors"
-        >
-          Next
-        </button>
-      </div>
     </div>
   );
 
-
   const renderStep4 = () => (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">Owner Aadhar Details</h3>
-      <p className="text-sm text-gray-600">Required for verification</p>
+    <div className="space-y-3 sm:space-y-4">
+      <div>
+        <h3 className="text-base sm:text-lg font-semibold text-gray-900">
+          Owner Aadhar Details
+        </h3>
+        <p className="text-xs sm:text-sm text-gray-600 mt-0.5 sm:mt-1">
+          Required for verification
+        </p>
+      </div>
 
       {/* Aadhar Number (Using Controller) */}
       <div>
@@ -653,9 +635,12 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
             <input
               type="tel"
               {...field}
-              onChange={(e) => handleNumericInput(e.target.value, 12, field.onChange)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.aadharNumber ? 'border-red-500' : 'border-gray-300'
-                }`}
+              onChange={(e) =>
+                handleNumericInput(e.target.value, 12, field.onChange)
+              }
+              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                errors.aadharNumber ? "border-red-500" : "border-gray-300"
+              }`}
               placeholder="XXXX XXXX XXXX"
               maxLength={12}
               inputMode="numeric"
@@ -676,9 +661,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         </label>
         <input
           type="text"
-          {...register('aadharName')}
-          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.aadharName ? 'border-red-500' : 'border-gray-300'
-            }`}
+          {...register("aadharName")}
+          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+            errors.aadharName ? "border-red-500" : "border-gray-300"
+          }`}
           placeholder="Full name as on Aadhar"
         />
         {errors.aadharName && (
@@ -694,9 +680,10 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           Address on Aadhar
         </label>
         <textarea
-          {...register('aadharAddress')}
-          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.aadharAddress ? 'border-red-500' : 'border-gray-300'
-            }`}
+          {...register("aadharAddress")}
+          className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+            errors.aadharAddress ? "border-red-500" : "border-gray-300"
+          }`}
           placeholder="Full address as on Aadhar"
           rows={3}
         />
@@ -727,8 +714,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
               <button
                 type="button"
                 onClick={() => aadharFileRef.current?.click()}
-                className={`w-full px-4 py-3 border-2 border-dashed rounded-lg hover:border-blue-500 transition-colors flex items-center justify-center gap-2 ${errors.aadharDocument ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                className={`w-full px-4 py-3 border-2 border-dashed rounded-lg hover:border-blue-500 transition-colors flex items-center justify-center gap-2 ${
+                  errors.aadharDocument ? "border-red-500" : "border-gray-300"
+                }`}
               >
                 <Upload className="text-xl" />
                 {value ? (
@@ -737,7 +725,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                     {value.name}
                   </span>
                 ) : (
-                  <span className="text-sm text-gray-600">Upload Aadhar Card</span>
+                  <span className="text-sm text-gray-600">
+                    Upload Aadhar Card
+                  </span>
                 )}
               </button>
             </>
@@ -749,96 +739,128 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           </p>
         )}
       </div>
-
-      <div className="flex justify-between">
-        <button
-          type="button"
-          onClick={prevStep}
-          className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          Back
-        </button>
-
-        {/* --- Final Submit Button --- */}
-        <button
-          type="button"
-          onClick={handleSubmit(onFormSubmit)} // RHF's handleSubmit
-          disabled={loading}
-          className="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-        >
-          {loading ? (
-            <>
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              Submitting...
-            </>
-          ) : (
-            'Submit Application'
-          )}
-        </button>
-        {/* ------------------------- */}
-      </div>
     </div>
   );
-
 
   if (!isOpen) return null;
 
   return (
     <FormProvider {...methods}>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
-        <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-          {/* Header */}
-          <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black bg-opacity-50">
+        <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+          {/* Header - Fixed */}
+          <div className="flex-shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 Register Your Business
               </h2>
-              <p className="text-sm text-gray-600 mt-1">Step {step} of 4</p>
+              <p className="text-xs sm:text-sm text-gray-600 mt-0.5 sm:mt-1">
+                Step {step} of 4
+              </p>
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
               disabled={loading}
             >
-              <X className="text-2xl text-gray-500" />
+              <X className="w-5 h-5 sm:w-6 sm:h-6 text-gray-500" />
             </button>
           </div>
 
-          {/* Progress Bar */}
-          <div className="px-6 py-2 border-b border-gray-200">
-            <div className="flex gap-2">
+          {/* Progress Bar - Fixed */}
+          <div className="flex-shrink-0 px-4 sm:px-6 py-2 border-b border-gray-200">
+            <div className="flex gap-1.5 sm:gap-2">
               {[1, 2, 3, 4].map((s) => (
                 <div
                   key={s}
-                  className={`flex-1 h-2 rounded-full transition-colors ${s <= step ? 'bg-blue-900' : 'bg-gray-200'
-                    }`}
+                  className={`flex-1 h-1.5 sm:h-2 rounded-full transition-colors ${
+                    s <= step ? "bg-blue-900" : "bg-gray-200"
+                  }`}
                 />
               ))}
             </div>
           </div>
 
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto px-6 py-4">
+          {/* Content - Scrollable */}
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-3 sm:py-4 min-h-0">
             {submissionError && (
-              <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-                <AlertCircle className="text-red-600 text-xl flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-red-800">{submissionError}</p>
+              <div className="mb-3 sm:mb-4 p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2 sm:gap-3">
+                <AlertCircle className="text-red-600 w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 mt-0.5" />
+                <p className="text-xs sm:text-sm text-red-800">
+                  {submissionError}
+                </p>
               </div>
             )}
 
-            {/* We don't need an explicit <form> tag here because
-              handleSubmit(onFormSubmit) is attached to the final
-              submit button's onClick handler.
-          */}
             {step === 1 && renderStep1()}
             {step === 2 && renderStep2()}
             {step === 3 && renderStep3()}
             {step === 4 && renderStep4()}
           </div>
+
+          {/* Footer - Fixed */}
+          <div className="flex-shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-200 bg-gray-50">
+            <div className="flex justify-between gap-2 sm:gap-3">
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={prevStep}
+                  disabled={loading}
+                  className="px-4 sm:px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base font-medium"
+                >
+                  Back
+                </button>
+              )}
+              {step < 4 ? (
+                <button
+                  type="button"
+                  onClick={nextStep}
+                  disabled={loading}
+                  className="ml-auto px-4 sm:px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base font-medium"
+                >
+                  Next
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSubmit(onFormSubmit)}
+                  disabled={loading}
+                  className="ml-auto px-4 sm:px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm sm:text-base font-medium"
+                >
+                  {loading ? (
+                    <>
+                      <svg
+                        className="animate-spin h-4 w-4 text-white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
+                      </svg>
+                      Submitting...
+                    </>
+                  ) : (
+                    "Submit"
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </FormProvider>
   );
-}
+};
 export default BusinessRegistrationForm;
-
