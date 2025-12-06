@@ -9,7 +9,7 @@ import styles from './ShareTarget.module.scss';
  */
 const ShareTarget = () => {
   const navigate = useNavigate();
-  const [sharedContent, setSharedContent] = useState<{
+  const [, setSharedContent] = useState<{
     title?: string;
     text?: string;
     url?: string;

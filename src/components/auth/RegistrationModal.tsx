@@ -1,5 +1,5 @@
 // src/components/auth/RegistrationModal.tsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {

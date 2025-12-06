@@ -524,7 +524,7 @@ const BusinessProfile = () => {
                         if (business.contact?.phone) phones.add(business.contact.phone);
                         if (business.contact?.whatsapp) phones.add(business.contact.whatsapp);
                         const phoneList = Array.from(phones);
-                        return phoneList.map((phone, index) => (
+                        return phoneList.map((phone) => (
                           <div key={phone}>
                             <a href={`tel:${phone}`}>{phone}</a>
                           </div>

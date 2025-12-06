@@ -1,4 +1,4 @@
-import { Wifi, WifiOff } from 'lucide-react';
+import { Wifi } from 'lucide-react';
 import styles from './OfflineIndicator.module.scss';
 
 interface OfflineIndicatorProps {

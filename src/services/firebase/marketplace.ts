@@ -323,7 +323,7 @@ export const recordInquiry = async (
   itemId: string,
   itemType: 'product' | 'service',
   userId: string,
-  userName: string
+  _userName: string
 ): Promise<void> => {
   try {
     const collectionName = itemType === 'product' ? PRODUCTS_COLLECTION : SERVICES_COLLECTION;

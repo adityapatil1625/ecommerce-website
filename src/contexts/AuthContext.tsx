@@ -1,12 +1,6 @@
 import { createContext, useState, useEffect, ReactNode } from 'react';
-import {
-  ConfirmationResult,
-  User as FirebaseUser,
-  updateEmail,
-  sendEmailVerification,
-} from 'firebase/auth';
+import { User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import toast from 'react-hot-toast';
 import { auth, db } from '@config/firebase';
 import { UserRole, UserStatus, VerificationType, hasAdminAccess } from '@/types/enums';
 

@@ -44,7 +44,7 @@ const AreaChart: React.FC<AreaChartProps> = ({
 }) => {
   const chartData = {
     labels,
-    datasets: datasets.map((dataset, index) => ({
+    datasets: datasets.map((dataset) => ({
       label: dataset.label,
       data: dataset.data,
       borderColor: dataset.color,

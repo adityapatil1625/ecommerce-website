@@ -44,20 +44,16 @@ service cloud.firestore {
     }
 
     // ========== USERS COLLECTION ==========
-    // Split into public profile and private data
+    // Users can read/write their own profile, admins can access all
     match /users/{userId} {
-      // PUBLIC PROFILE: Only displayName and photoURL are public
-      // Anyone can read basic profile info for displaying post authors, etc.
-      // Full profile requires authentication
-      allow read: if isAuthenticated() ||
-                     isOwner(userId) ||
-                     isAdmin();
+      // Authenticated users can read any profile (for viewing post authors, etc.)
+      allow read: if isAuthenticated();
 
-      // Users can create their own profile with validation
+      // Users can create their own profile
+      // Validation: uid must match the document ID
       allow create: if isAuthenticated() &&
                        request.auth.uid == userId &&
-                       request.resource.data.uid == userId &&
-                       isValidString(request.resource.data.displayName, 2, 100);
+                       request.resource.data.uid == userId;
 
       // Users can update their own profile, admins can update any
       // Prevent changing uid or roles (unless admin)
@@ -83,24 +79,64 @@ service cloud.firestore {
     // ========== POSTS COLLECTION ==========
     // Public read for approved posts, authenticated write
     match /posts/{postId} {
-      // Anyone can read approved posts
+      // Anyone can read approved posts (for feed)
       // Owners can read their own posts (any status)
-      // Admins can read all posts
+      // Admins can read all posts (for moderation)
       allow read: if resource.data.status == 'approved' ||
-                     isOwner(resource.data.authorId) ||
+                     (isAuthenticated() && resource.data.authorId == request.auth.uid) ||
                      isAdmin();
 
-      // Authenticated users can create posts (must be pending)
+      // Authenticated users can create posts
+      // authorId must match the authenticated user
       allow create: if isAuthenticated() &&
-                       request.resource.data.authorId == request.auth.uid &&
-                       request.resource.data.status == 'pending';
+                       request.resource.data.authorId == request.auth.uid;
 
-      // Authors can update their pending posts, admins can update any
-      allow update: if (isOwner(resource.data.authorId) && resource.data.status == 'pending') ||
-                       isAdmin();
+      // Authors can update their own posts, admins can update any
+      // Authenticated users can update engagement fields (likes, shares, rsvp)
+      allow update: if isOwner(resource.data.authorId) ||
+                       isAdmin() ||
+                       (isAuthenticated() &&
+                        request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['likes', 'shares', 'rsvpGoing', 'rsvpInterested', 'updatedAt']));
 
       // Authors and admins can delete
       allow delete: if isOwner(resource.data.authorId) || isAdmin();
+
+      // ========== LIKES SUBCOLLECTION ==========
+      match /likes/{odoc} {
+        // Anyone authenticated can read likes (for like status check)
+        allow read: if isAuthenticated();
+
+        // Users can add their own like (document ID = userId)
+        allow create: if isAuthenticated() && request.auth.uid == odoc;
+
+        // Users can remove their own like
+        allow delete: if isAuthenticated() && request.auth.uid == odoc;
+
+        // No updates needed
+        allow update: if false;
+      }
+
+      // ========== RSVPS SUBCOLLECTION ==========
+      match /rsvps/{odoc} {
+        // Anyone authenticated can read RSVPs
+        allow read: if isAuthenticated();
+
+        // Users can manage their own RSVP (document ID = userId)
+        allow create, update, delete: if isAuthenticated() && request.auth.uid == odoc;
+      }
+
+      // ========== SHARES SUBCOLLECTION ==========
+      match /shares/{shareDoc} {
+        // Anyone authenticated can read shares
+        allow read: if isAuthenticated();
+
+        // Users can track their own shares
+        allow create, update: if isAuthenticated();
+
+        // No deletes needed
+        allow delete: if false;
+      }
     }
 
     // ========== BUSINESSES COLLECTION ==========

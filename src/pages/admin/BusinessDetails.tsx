@@ -5,10 +5,6 @@ import {
   ArrowLeft,
   Store,
   MapPin,
-  Phone,
-  Mail,
-  Globe,
-  User,
   Calendar,
   FileText,
   CheckCircle,
@@ -38,7 +34,7 @@ import { getBusiness, verifyBusiness, rejectBusiness, terminateBusinessByAdmin, 
 import { getUserById } from '@/services/firebase/users';
 import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory, BusinessStatus } from '@/types/enums';
-import { getBusinessCategoryLabel, getBusinessStatusLabel, getBusinessStatusColor } from '@/types/enums';
+import { getBusinessCategoryLabel } from '@/types/enums';
 import TerminateBusinessModal from '@/components/admin/TerminateBusinessModal';
 import { Timestamp } from 'firebase/firestore';
 

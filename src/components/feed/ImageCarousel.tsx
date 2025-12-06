@@ -37,8 +37,8 @@ const ImageCarousel = ({
   const [isMobile, setIsMobile] = useState(false);
   const [direction, setDirection] = useState(0);
   const [containerHeight, setContainerHeight] = useState<number | null>(null);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set());
+  const [, setImageLoaded] = useState(false);
+  const [, setLoadedImages] = useState<Set<string>>(new Set());
   const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 

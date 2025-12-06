@@ -38,7 +38,7 @@ const Search = () => {
       content: post.content,
       author: {
         id: post.authorId,
-        name: post.authorName,
+        name: post.authorName || 'Unknown',
         avatar: post.authorPhoto || undefined,
       },
       media: post.media?.map((url) => ({

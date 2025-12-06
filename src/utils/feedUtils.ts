@@ -47,7 +47,7 @@ export const convertPostToFeed = (post: Post): FeedPost => {
     content: post.content,
     author: {
       id: post.authorId,
-      name: post.authorName,
+      name: post.authorName || 'Unknown',
       avatar: post.authorPhoto || undefined,
     },
     media: mediaArray.length > 0 ? mediaArray : undefined,
