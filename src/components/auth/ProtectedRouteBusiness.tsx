@@ -2,7 +2,6 @@ import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@hooks/useAuth';
 import { UserRole, hasRole, getRoleLabelsString } from '@/types/enums';
-import LoginModal from './LoginModal'; // Assuming LoginModal is in the same directory
 import Loading from '@components/common/Loading';
 
 interface ProtectedRouteBusinessProps {
@@ -29,16 +28,7 @@ const ProtectedRouteBusiness = ({
 
   // 2. Handle Not Authenticated State
   if (!isAuthenticated) {
-    return (
-      <>
-        <LoginModal
-          isOpen={true}
-          onClose={() => {}}
-          onSuccess={() => {}}
-        />
-        <Navigate to={redirectTo} replace />
-      </>
-    );
+    return <Navigate to={redirectTo} replace />;
   }
 
   // 3. Handle Role-Based Access Check - using roles array
