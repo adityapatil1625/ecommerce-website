@@ -677,6 +677,81 @@ export const getUsers = async (
   return { users, lastDoc: lastVisible };
 };
 
+// Get users with search, role filter, and pagination
+export const getUsersWithFilters = async (params: {
+  searchQuery?: string;
+  roleFilter?: UserRole | "all";
+  page?: number;
+  limit?: number;
+}): Promise<{ users: User[]; totalCount: number; totalPages: number }> => {
+  const {
+    searchQuery = "",
+    roleFilter = "all",
+    page = 1,
+    limit: limitCount = 25,
+  } = params;
+
+  const usersRef = collection(db, "users");
+
+  // Build base query with role filter if specified
+  let baseQuery = query(usersRef);
+
+  // Apply role filter if not "all"
+  if (roleFilter !== "all") {
+    baseQuery = query(usersRef, where("roles", "array-contains", roleFilter));
+  }
+
+  // For search, we need to fetch all matching users and filter client-side
+  // Firestore doesn't support case-insensitive partial string matching
+  // For production, consider using Algolia or similar search service
+  const querySnapshot = await getDocs(baseQuery);
+
+  let allUsers: User[] = [];
+  querySnapshot.forEach((doc) => {
+    allUsers.push({ ...doc.data(), uid: doc.id } as User);
+  });
+
+  // Apply search filter (client-side for now)
+  // Search only by name, phone, and location (email excluded)
+  if (searchQuery) {
+    const lowerQuery = searchQuery.toLowerCase();
+    allUsers = allUsers.filter((user) => {
+      return (
+        user.name?.toLowerCase().includes(lowerQuery) ||
+        user.phoneNumber?.includes(searchQuery) ||
+        user.location?.toLowerCase().includes(lowerQuery)
+      );
+    });
+  }
+
+  // Filter for "user" role (only users with single USER role)
+  if (roleFilter === UserRole.USER) {
+    allUsers = allUsers.filter(
+      (user) => user.roles?.length === 1 && user.roles[0] === UserRole.USER
+    );
+  }
+
+  // Sort by creation date (newest first)
+  allUsers.sort((a, b) => {
+    const aDate = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+    const bDate = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+    return bDate - aDate;
+  });
+
+  // Calculate pagination
+  const totalCount = allUsers.length;
+  const totalPages = Math.ceil(totalCount / limitCount);
+  const startIndex = (page - 1) * limitCount;
+  const endIndex = startIndex + limitCount;
+  const paginatedUsers = allUsers.slice(startIndex, endIndex);
+
+  return {
+    users: paginatedUsers,
+    totalCount,
+    totalPages,
+  };
+};
+
 // Add role to user (NEW - roles array support)
 export const addUserRole = async (
   userId: string,

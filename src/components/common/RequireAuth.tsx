@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { LogIn, ShieldAlert, Briefcase } from 'lucide-react';
+import { useLoginModal } from '@contexts/LoginModalContext';
 import styles from './RequireAuth.module.scss';
 
 interface RequireAuthProps {
@@ -9,6 +10,7 @@ interface RequireAuthProps {
 
 const RequireAuth = ({ type }: RequireAuthProps) => {
   const { t } = useTranslation();
+  const { openLoginModal } = useLoginModal();
 
   const Icon = type === 'login' ? LogIn : Briefcase;
 
@@ -32,12 +34,21 @@ const RequireAuth = ({ type }: RequireAuthProps) => {
 
         {/* Action Buttons */}
         <div className={styles.actions}>
-          <Link
-            to={type === 'login' ? '/login' : '/business/register'}
-            className={styles.primaryButton}
-          >
-            {t(`auth.requireAuth.${type === 'login' ? 'login' : 'businessOwner'}.buttonText`)}
-          </Link>
+          {type === 'login' ? (
+            <button
+              onClick={openLoginModal}
+              className={styles.primaryButton}
+            >
+              {t('auth.requireAuth.login.buttonText')}
+            </button>
+          ) : (
+            <Link
+              to="/business/register"
+              className={styles.primaryButton}
+            >
+              {t('auth.requireAuth.businessOwner.buttonText')}
+            </Link>
+          )}
 
           <Link to="/marketplace" className={styles.secondaryButton}>
             {t('nav.browseMarketplace')}

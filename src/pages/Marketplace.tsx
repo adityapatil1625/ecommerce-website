@@ -472,10 +472,13 @@ const Marketplace = () => {
                 </div>
                 <p>{t("marketplace.cta.description2")}</p>
               </div>
-              <Link to="/business/register" className={styles.ctaButton}>
+              <button
+                onClick={openLoginModal}
+                className={styles.ctaButton}
+              >
                 <span>{t("marketplace.getStarted")}</span>
                 <ArrowRight size={20} />
-              </Link>
+              </button>
             </div>
           </motion.div>
         )}

@@ -13,7 +13,7 @@ import {
 import { User } from "@/types/user";
 import { UserRole, getRoleBadgeColor, hasRole } from "@/types/enums";
 import {
-  getUsers,
+  getUsersWithFilters,
   addUserRole,
   removeUserRole,
   deleteUser,
@@ -312,12 +312,15 @@ const UserCard = ({
 const UsersManagement = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState(""); // Immediate input value
+  const [searchQuery, setSearchQuery] = useState(""); // Debounced search query
   const [filterRole, setFilterRole] = useState<
     "all" | "admin" | "business_owner" | "official" | "user"
   >("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(25);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [openMenuUserId, setOpenMenuUserId] = useState<string | null>(null);
   const [menuPosition, setMenuPosition] = useState<"top" | "bottom">("bottom");
@@ -337,6 +340,15 @@ const UsersManagement = () => {
   });
 
   const { user: currentUser } = useAuth();
+
+  // Debounce search input (2 seconds)
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setSearchQuery(searchInput);
+    }, 2000);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchInput]);
 
   const handleMenuToggle = (
     userId: string,
@@ -366,13 +378,20 @@ const UsersManagement = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [currentPage, itemsPerPage, searchQuery, filterRole]);
 
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const { users: fetchedUsers } = await getUsers(100);
+      const { users: fetchedUsers, totalCount: count, totalPages: pages } = await getUsersWithFilters({
+        searchQuery,
+        roleFilter: filterRole as UserRole | "all",
+        page: currentPage,
+        limit: itemsPerPage,
+      });
       setUsers(fetchedUsers);
+      setTotalCount(count);
+      setTotalPages(pages);
     } catch (error) {
       console.error("Error fetching users:", error);
       toast.error("Failed to load users");
@@ -583,44 +602,10 @@ const UsersManagement = () => {
     });
   };
 
-  const filteredUsers = users
-    .filter((user) => {
-      const matchesSearch =
-        searchQuery === "" ||
-        user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.phoneNumber?.includes(searchQuery) ||
-        user.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.location?.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const userRoles = user.roles || [UserRole.USER];
-      const matchesRole =
-        filterRole === "all" ||
-        (filterRole === "admin" && hasRole(userRoles, UserRole.ADMIN)) ||
-        (filterRole === "business_owner" &&
-          hasRole(userRoles, UserRole.BUSINESS_OWNER)) ||
-        (filterRole === "official" && hasRole(userRoles, UserRole.OFFICIAL)) ||
-        (filterRole === "user" &&
-          userRoles.length === 1 &&
-          hasRole(userRoles, UserRole.USER));
-
-      return matchesSearch && matchesRole;
-    })
-    .sort((a, b) => {
-      const aDate = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
-      const bDate = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
-      return bDate - aDate;
-    });
-
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [filterRole, searchQuery, itemsPerPage]);
-
-  // Calculate pagination
-  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
 
   return (
     <div className="space-y-6">
@@ -702,8 +687,8 @@ const UsersManagement = () => {
           icon={Users}
           iconColor="text-gray-600"
           iconBgColor="bg-gray-100"
-          value={users.length}
-          label="Total Users"
+          value={totalCount}
+          label={filterRole === "all" && !searchQuery ? "Total Users" : "Matching Users"}
         />
         <StatCard
           icon={Shield}
@@ -711,7 +696,7 @@ const UsersManagement = () => {
           iconBgColor="bg-red-100"
           value={users.filter((u) => hasRole(u.roles, UserRole.ADMIN)).length}
           valueColor="text-red-600"
-          label="Admins"
+          label="Admins (Page)"
         />
         <StatCard
           icon={Shield}
@@ -719,7 +704,7 @@ const UsersManagement = () => {
           iconBgColor="bg-cyan-100"
           value={users.filter((u) => hasRole(u.roles, UserRole.OFFICIAL)).length}
           valueColor="text-cyan-600"
-          label="Officials"
+          label="Officials (Page)"
         />
         <StatCard
           icon={Briefcase}
@@ -730,7 +715,7 @@ const UsersManagement = () => {
               .length
           }
           valueColor="text-blue-600"
-          label="Business Owners"
+          label="Business Owners (Page)"
         />
       </div>
 
@@ -742,9 +727,9 @@ const UsersManagement = () => {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search by name, phone, email, or location..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by name, phone, or location..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               />
             </div>
@@ -774,7 +759,7 @@ const UsersManagement = () => {
           <div className="text-center py-12">
             <p className="text-gray-500">Loading users...</p>
           </div>
-        ) : filteredUsers.length === 0 ? (
+        ) : users.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-gray-500">No users found</p>
           </div>
@@ -782,7 +767,7 @@ const UsersManagement = () => {
           <>
             {/* Mobile Card View */}
             <div className="md:hidden divide-y divide-gray-200">
-              {paginatedUsers.map((user) => (
+              {users.map((user) => (
                 <UserCard
                   key={user.uid}
                   user={user}
@@ -838,7 +823,7 @@ const UsersManagement = () => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {paginatedUsers.map((user) => {
+                  {users.map((user) => {
                     const userRoles = user.roles || [UserRole.USER];
                     const displayRoles = getDisplayRoles(userRoles);
                     const isAdmin = hasRole(userRoles, UserRole.ADMIN);
@@ -1052,11 +1037,11 @@ const UsersManagement = () => {
             </div>
 
             {/* Pagination */}
-            {filteredUsers.length > 10 && (
+            {totalCount > 10 && (
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}
-                totalItems={filteredUsers.length}
+                totalItems={totalCount}
                 itemsPerPage={itemsPerPage}
                 onPageChange={setCurrentPage}
                 onItemsPerPageChange={setItemsPerPage}
