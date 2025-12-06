@@ -9,6 +9,7 @@ import {
   Camera,
   X,
   Phone,
+  Pencil,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useForm, Controller } from "react-hook-form";
@@ -20,6 +21,7 @@ import {
 import { UpdateUserData } from "@/types/user";
 import SearchableDropdown from "../common/SearchableDropdown";
 import CustomSelectDropdown from "../common/CustomSelectDropdown";
+import ConfirmDialog, { ConfirmDialogVariant } from "../common/ConfirmDialog";
 
 interface UpdateProfileFormProps {
   isOpen: boolean;
@@ -41,19 +43,26 @@ const UpdateProfileForm = ({
   const [otp, setOtp] = useState('');
   const [pendingPhoneNumber, setPendingPhoneNumber] = useState<string | null>(null);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
+  const [pendingFormData, setPendingFormData] = useState<RegistrationFormValues | null>(null);
 
-  // Disable body scroll when modal is open
+  // Disable body scroll when modal is open and reset photo states on close
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      // Reset photo states when opening
+      setProfileImage(null);
+      setPreview(user?.photoURL || null);
+      setRemovePhoto(false);
     } else {
       document.body.style.overflow = 'unset';
     }
-    
+
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [isOpen]);
+  }, [isOpen, user?.photoURL]);
 
   const formatDate = (value: any) => {
     if (!value) return "";
@@ -109,6 +118,7 @@ const UpdateProfileForm = ({
   const [preview, setPreview] = useState<string | null>(
     user?.photoURL || null
   );
+  const [removePhoto, setRemovePhoto] = useState(false);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -121,11 +131,13 @@ const UpdateProfileForm = ({
 
     setProfileImage(file);
     setPreview(URL.createObjectURL(file));
+    setRemovePhoto(false); // Reset remove flag when selecting new image
   };
 
   const removeImage = () => {
     setProfileImage(null);
-    setPreview(user?.photoURL || null);
+    setPreview(null);
+    setRemovePhoto(true); // Flag that user wants to remove photo
   };
 
   const handlePhoneOTPSend = async (phoneNumber: string) => {
@@ -186,11 +198,15 @@ const UpdateProfileForm = ({
     if (!user) return;
 
     const formData = data || watch();
-    
-    try {
-      let photoURL = user?.photoURL || null;
 
-      if (profileImage && user) {
+    try {
+      let photoURL = user?.photoURL || undefined;
+
+      // Handle photo removal
+      if (removePhoto) {
+        photoURL = undefined;
+      } else if (profileImage && user) {
+        // Upload new photo if selected
         photoURL = await uploadProfilePhoto(user.uid, profileImage);
       }
 
@@ -210,7 +226,8 @@ const UpdateProfileForm = ({
       }
       // If phone was changed, it's already been updated via OTP verification
 
-      if (photoURL) payload.photoURL = photoURL;
+      // Always include photoURL in payload (even if undefined for removal)
+      payload.photoURL = photoURL || undefined;
       if (formData.dateOfBirth)
         payload.dateOfBirth = new Date(formData.dateOfBirth);
 
@@ -233,25 +250,39 @@ const UpdateProfileForm = ({
   };
 
   const onSubmit = async (data: RegistrationFormValues) => {
+    // Store the form data and show confirmation dialog
+    setPendingFormData(data);
+    setShowSubmitConfirm(true);
+  };
+
+  const handleConfirmSubmit = async () => {
+    if (!pendingFormData) return;
+
+    setShowSubmitConfirm(false);
+    const data = pendingFormData;
+
     // Check if user is adding an email for the first time
     if (!user?.email && data.email) {
         const emailExists = await checkUserExists.mutateAsync({ email: data.email });
         if (emailExists) {
             toast.error("This email address is already in use by another account.");
+            setPendingFormData(null);
             return;
         }
     } else if (user?.email && data.email && data.email.toLowerCase() !== user.email.toLowerCase()) {
       // This is the existing logic that prevents email change.
       toast.error("Email address cannot be changed as it's linked with authentication.");
+      setPendingFormData(null);
       return;
     }
 
     // Compare phone numbers (both formatted for display - 10 digits only)
     const currentPhoneDisplay = formatPhoneForDisplay(user?.phoneNumber);
     const newPhoneDisplay = data.phoneNumber || '';
-    
+
     if (user?.phoneNumber && newPhoneDisplay && newPhoneDisplay !== currentPhoneDisplay) {
       toast.error("Phone number cannot be changed as it's linked with authentication.");
+      setPendingFormData(null);
       return;
     }
 
@@ -263,6 +294,17 @@ const UpdateProfileForm = ({
       // No phone change or addition, proceed with normal update
       await completeProfileUpdate(data);
     }
+
+    setPendingFormData(null);
+  };
+
+  const handleCancelClick = () => {
+    setShowCancelConfirm(true);
+  };
+
+  const handleConfirmCancel = () => {
+    setShowCancelConfirm(false);
+    onClose();
   };
 
   // Cleanup reCAPTCHA on unmount
@@ -275,32 +317,20 @@ const UpdateProfileForm = ({
     };
   }, []);
 
-  // Disable body scroll when modal is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen]);
-
   if (!isOpen || !user) return null;
 
   return (
+    <>
     <div
       className="fixed inset-0 z-[1000] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm p-4"
-      onClick={onClose}
+      onClick={handleCancelClick}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-2xl w-full max-w-md max-h-[75vh] shadow-2xl flex flex-col overflow-hidden relative transform transition-all duration-300 hover:shadow-[0_20px_60px_-15px_rgba(30,58,138,0.3)]"
       >
         <button
-          onClick={onClose}
+          onClick={handleCancelClick}
           className="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200 hover:text-gray-700 transition-all duration-200 z-10"
         >
           <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -312,9 +342,6 @@ const UpdateProfileForm = ({
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 font-heading">
               Update Profile
             </h2>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1.5">
-              Update your personal details
-            </p>
           </div>
         </div>
 
@@ -329,36 +356,41 @@ const UpdateProfileForm = ({
           <form id="profile-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3 sm:gap-4">
             {/* Profile Image */}
             <div className="flex flex-col items-center gap-2 sm:gap-3">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden relative ring-4 ring-gray-100">
-                {preview ? (
-                  <>
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24">
+                <div className="w-full h-full rounded-full overflow-hidden ring-4 ring-gray-100">
+                  {preview ? (
                     <img
                       src={preview}
                       className="w-full h-full object-cover"
                       alt="Profile"
                     />
-                    {profileImage && (
-                      <button
-                        type="button"
-                        onClick={removeImage}
-                        className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center transition-colors duration-200"
-                      >
-                        <X size={12} className="sm:w-3.5 sm:h-3.5" />
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  <div className="bg-gradient-to-br from-gray-100 to-gray-200 w-full h-full flex items-center justify-center">
-                    <Camera size={28} className="sm:w-8 sm:h-8 text-gray-400" />
-                  </div>
+                  ) : (
+                    <div className="bg-gradient-to-br from-gray-100 to-gray-200 w-full h-full flex items-center justify-center">
+                      <Camera size={28} className="sm:w-8 sm:h-8 text-gray-400" />
+                    </div>
+                  )}
+                </div>
+
+                {/* Edit Pencil Icon Overlay */}
+                <label className="absolute bottom-0 right-0 w-7 h-7 sm:w-8 sm:h-8 bg-primary hover:bg-primary-dark text-white rounded-full flex items-center justify-center cursor-pointer shadow-lg transition-colors duration-200">
+                  <Pencil size={14} className="sm:w-4 sm:h-4" />
+                  <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
+                </label>
+
+                {/* Remove Icon - Show if there's a new image selected OR if there's an existing photo */}
+                {(profileImage || (preview && !removePhoto)) && (
+                  <button
+                    type="button"
+                    onClick={removeImage}
+                    className="absolute -top-1 -right-1 bg-red-500 hover:bg-red-600 text-white w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors duration-200 shadow-lg"
+                    title="Remove photo"
+                  >
+                    <X size={14} className="sm:w-4 sm:h-4" />
+                  </button>
                 )}
               </div>
 
-              <label className="text-primary hover:text-primary-light flex items-center gap-2 cursor-pointer font-medium text-sm transition-colors duration-200">
-                <Camera size={16} className="sm:w-[18px] sm:h-[18px]" />
-                Upload Photo
-                <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
-              </label>
+              <span className="text-gray-600 text-xs sm:text-sm">Upload Photo</span>
             </div>
 
             {/* Name */}
@@ -620,6 +652,31 @@ const UpdateProfileForm = ({
         </div>
       </div>
     </div>
+
+    {/* Confirmation Dialogs */}
+    <ConfirmDialog
+      isOpen={showCancelConfirm}
+      onClose={() => setShowCancelConfirm(false)}
+      onConfirm={handleConfirmCancel}
+      title="Discard Changes?"
+      message="Are you sure you want to discard your changes? All unsaved information will be lost."
+      confirmText="Discard"
+      cancelText="Keep Editing"
+      variant={ConfirmDialogVariant.WARNING}
+    />
+
+    <ConfirmDialog
+      isOpen={showSubmitConfirm}
+      onClose={() => setShowSubmitConfirm(false)}
+      onConfirm={handleConfirmSubmit}
+      title="Save Changes?"
+      message="Are you sure you want to save these changes to your profile?"
+      confirmText="Save Changes"
+      cancelText="Cancel"
+      variant={ConfirmDialogVariant.INFO}
+      isLoading={updateProfile.isPending}
+    />
+    </>
   );
 };
 
