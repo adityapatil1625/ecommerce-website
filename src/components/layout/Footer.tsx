@@ -82,7 +82,7 @@ const Footer = () => {
               {/* Social Media */}
               <div className="flex flex-col items-center md:items-start gap-2">
                 <h4 className="text-sm font-semibold text-gray-900">
-                  Follow Us
+                  {t('footer.followUs')}
                 </h4>
                 <div className="flex gap-4 items-center justify-center md:justify-start">
                   {socialLinks.map((social) => {

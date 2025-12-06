@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/config/firebase';
@@ -13,6 +14,7 @@ import { useAuth } from '@hooks/useAuth';
 import { useLoginModal } from '@contexts/LoginModalContext';
 
 const UserProfile = () => {
+  const { t } = useTranslation();
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
@@ -191,7 +193,7 @@ const UserProfile = () => {
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-900 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading profile...</p>
+            <p className="text-gray-600">{t('profile.loadingProfile')}</p>
           </div>
         </div>
       </ContentLayout>
@@ -273,20 +275,20 @@ const UserProfile = () => {
         {/* User Feeds Section */}
         <div className="mb-6">
           <h2 className="text-lg md:text-xl font-bold text-gray-900 mb-4 px-4 md:px-0">
-            Feeds
+            {t('profile.feeds')}
           </h2>
 
           {loadingPosts && (
             <div className="bg-white rounded-2xl p-8 text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-900 mx-auto mb-3"></div>
-              <p className="text-gray-600">Loading posts...</p>
+              <p className="text-gray-600">{t('profile.loadingPosts')}</p>
             </div>
           )}
 
           {!loadingPosts && posts.length === 0 && (
             <div className="bg-white rounded-2xl p-8 text-center">
-              <p className="text-gray-600">No feeds yet</p>
-              <p className="text-sm text-gray-500 mt-1">This user hasn't posted anything</p>
+              <p className="text-gray-600">{t('profile.noFeedsYet')}</p>
+              <p className="text-sm text-gray-500 mt-1">{t('profile.userHasntPosted')}</p>
             </div>
           )}
 
