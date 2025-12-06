@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useSearchParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Briefcase, Package, ArrowLeft, User, Phone, Mail, ChevronDown, ChevronUp, CheckCircle, Star, Tag, Edit2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -19,10 +19,12 @@ type OfferingsTab = 'products' | 'services';
 
 const BusinessProfile = () => {
   const { businessId } = useParams<{ businessId: string }>();
+  const location = useLocation();
   const { t } = useTranslation();
   const { user } = useAuth();
   const { openLoginModal } = useLoginModal();
   const [searchParams, setSearchParams] = useSearchParams();
+  const businessNameFromState = (location.state as { businessName?: string })?.businessName;
 
   // Show login modal if not authenticated
   useEffect(() => {
@@ -143,6 +145,7 @@ const BusinessProfile = () => {
   const fetchBusinessData = async () => {
     try {
       setLoading(true);
+      const startTime = Date.now();
 
       // Fetch business details
       const businessData = await getBusiness(businessId!);
@@ -167,6 +170,13 @@ const BusinessProfile = () => {
         item => item.businessId === businessId
       );
       setServices(businessServices);
+
+      // Ensure minimum loading time of 2 seconds for smooth animation
+      const elapsedTime = Date.now() - startTime;
+      const minLoadingTime = 2000;
+      if (elapsedTime < minLoadingTime) {
+        await new Promise(resolve => setTimeout(resolve, minLoadingTime - elapsedTime));
+      }
     } catch (error) {
       console.error('Error fetching business data:', error);
     } finally {
@@ -300,15 +310,20 @@ const BusinessProfile = () => {
   };
 
   if (loading) {
+    const businessName = businessNameFromState || 'Business';
     return (
       <ContentLayout>
         <div className={styles.loadingState}>
           <div className={styles.businessLoadingAnimation}>
-            <div className={styles.loadingInitials}>
-              {businessId && getBusinessInitials(businessId.toUpperCase())}
-            </div>
-            <div className={styles.loadingText}>
-              {t('marketplace.createListingForm.loadingBusiness')}
+            <div className={styles.loadingCard}>
+              <div className={styles.loadingContent}>
+                <div className={styles.loadingBrand} data-text={businessName}>
+                  {businessName}
+                </div>
+                <div className={styles.loadingSubtext}>
+                  {t('marketplace.createListingForm.loadingBusiness')}
+                </div>
+              </div>
             </div>
           </div>
         </div>

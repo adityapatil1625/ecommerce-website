@@ -124,8 +124,8 @@ const Marketplace = () => {
     checkUserBusiness();
   }, [user?.uid, user?.roles]);
 
+  // Fetch categories on mount only
   useEffect(() => {
-    fetchItems(true);
     fetchCategories();
   }, []);
 
@@ -741,7 +741,7 @@ const Marketplace = () => {
                                 openLoginModal();
                                 return;
                               }
-                              navigate(`/business/${item.id}`);
+                              navigate(`/business/${item.id}`, { state: { businessName: item.name } });
                             }}
                             className={styles.imageContainer}
                             style={{ cursor: "pointer" }}
@@ -769,7 +769,7 @@ const Marketplace = () => {
                                     openLoginModal();
                                     return;
                                   }
-                                  navigate(`/business/${item.id}`);
+                                  navigate(`/business/${item.id}`, { state: { businessName: item.name } });
                                 }}
                                 className={styles.businessTitleLink}
                                 style={{ cursor: "pointer" }}
@@ -798,7 +798,7 @@ const Marketplace = () => {
                                     openLoginModal();
                                     return;
                                   }
-                                  navigate(`/business/${item.id}`);
+                                  navigate(`/business/${item.id}`, { state: { businessName: item.name } });
                                 }}
                                 className={styles.externalLinkIcon}
                               >

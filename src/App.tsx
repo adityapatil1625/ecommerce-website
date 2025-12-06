@@ -6,6 +6,7 @@ import ProtectedRoute from '@components/auth/ProtectedRoute';
 import Loading from '@components/common/Loading';
 import AuthLoader from '@components/common/AuthLoader';
 import FloatingActionButton from '@components/common/FloatingActionButton';
+import ScrollToTop from '@components/common/ScrollToTop';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LoginModalProvider } from '@/contexts/LoginModalContext';
 import { BusinessProvider } from '@/contexts/BusinessContext';
@@ -63,6 +64,9 @@ function AppContent() {
 
   return (
     <>
+      {/* Scroll to top on route change */}
+      <ScrollToTop />
+
       {/* PWA UI Components */}
       <OfflineIndicator isOnline={pwaState.isOnline} />
       <UpdateBanner
