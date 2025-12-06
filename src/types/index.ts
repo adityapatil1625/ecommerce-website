@@ -99,50 +99,10 @@ export interface PopularPlace {
   featured?: boolean;
 }
 
-export interface Event {
-  id: string;
-  title: string;
-  description: string;
-  date: string;
-  endDate?: string;
-  location: string;
-  category: 'festival' | 'cultural' | 'religious' | 'social' | 'sports' | 'other';
-  status: 'upcoming' | 'ongoing' | 'past';
-  image?: string;
-  organizer?: string;
-}
-
-export interface NewsItem {
-  id: string;
-  title: string;
-  summary: string;
-  content?: string;
-  date: string;
-  category: 'news' | 'announcement' | 'update' | 'event';
-  image?: string;
-  source?: string;
-}
-
-export interface ContactForm {
-  name: string;
-  email?: string;
-  phone?: string;
-  message: string;
-  requestType: 'event' | 'campaign' | 'advertisement' | 'general' | 'other';
-  otherDetails?: string;
-}
-
 export interface NavigationItem {
   label: string;
   labelKn: string; // Kannada translation
   labelHi?: string; // Hindi translation (optional)
   path: string;
   children?: NavigationItem[];
-}
-
-// i18n types
-export type Language = 'en' | 'kn' | 'hi';
-
-export interface TranslationKeys {
-  [key: string]: string | TranslationKeys;
 }

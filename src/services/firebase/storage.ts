@@ -94,20 +94,6 @@ export const uploadPostImages = async (
 };
 
 /**
- * Upload marketplace listing images
- * @param userId - Seller ID
- * @param files - Image files
- * @returns Array of download URLs
- */
-export const uploadListingImages = async (
-  userId: string,
-  files: File[]
-): Promise<string[]> => {
-  const basePath = `marketplace/${userId}`;
-  return uploadMultipleImages(files, basePath);
-};
-
-/**
  * Upload profile photo
  * @param userId - User ID
  * @param file - Image file

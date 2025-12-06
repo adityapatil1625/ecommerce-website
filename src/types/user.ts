@@ -17,7 +17,6 @@ export interface User {
 
   // Activity Stats (optional)
   totalPosts?: number;
-  totalListings?: number;
 
   // Metadata
   createdAt: Timestamp;

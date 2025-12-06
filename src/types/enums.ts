@@ -126,29 +126,6 @@ export enum SharePlatform {
   COPY = 'copy',
 }
 
-/**
- * Listing Status - Marketplace moderation
- */
-export enum ListingStatus {
-  PENDING = 'pending',
-  APPROVED = 'approved',
-  REJECTED = 'rejected',
-  SOLD = 'sold',
-  EXPIRED = 'expired',
-}
-
-/**
- * Listing Category - Product/Service classification
- */
-export enum ListingCategory {
-  PRODUCTS = 'products',
-  SERVICES = 'services',
-  LOCAL_GOODS = 'local-goods',
-  RENTALS = 'rentals',
-  JOBS = 'jobs',
-  OTHER = 'other',
-}
-
 // ============= BUSINESS/MERCHANT ENUMS =============
 
 /**
@@ -331,21 +308,6 @@ export enum PricingType {
 // ============= ADMIN ENUMS =============
 
 /**
- * Admin Action Type - Audit log categorization
- */
-export enum AdminActionType {
-  APPROVE_POST = 'approve_post',
-  REJECT_POST = 'reject_post',
-  APPROVE_LISTING = 'approve_listing',
-  REJECT_LISTING = 'reject_listing',
-  BAN_USER = 'ban_user',
-  UNBAN_USER = 'unban_user',
-  CHANGE_USER_ROLE = 'change_user_role',
-  VERIFY_USER = 'verify_user',
-  DELETE_CONTENT = 'delete_content',
-}
-
-/**
  * Permission - Granular access control for managers
  */
 export enum Permission {
@@ -353,12 +315,6 @@ export enum Permission {
   VIEW_ALL_POSTS = 'view_all_posts',
   APPROVE_POSTS = 'approve_posts',
   DELETE_POSTS = 'delete_posts',
-
-  // Listing permissions
-  VIEW_ALL_LISTINGS = 'view_all_listings',
-  APPROVE_LISTINGS = 'approve_listings',
-  DELETE_LISTINGS = 'delete_listings',
-  MANAGE_OWN_LISTINGS = 'manage_own_listings',
 
   // User permissions
   VIEW_USERS = 'view_users',
@@ -372,23 +328,6 @@ export enum Permission {
   // System permissions
   MANAGE_SETTINGS = 'manage_settings',
   VIEW_AUDIT_LOGS = 'view_audit_logs',
-}
-
-// ============= NOTIFICATION ENUMS =============
-
-/**
- * Notification Type - Categorization for user notifications
- */
-export enum NotificationType {
-  POST_APPROVED = 'post_approved',
-  POST_REJECTED = 'post_rejected',
-  LISTING_APPROVED = 'listing_approved',
-  LISTING_REJECTED = 'listing_rejected',
-  NEW_FOLLOWER = 'new_follower',
-  POST_LIKED = 'post_liked',
-  POST_COMMENTED = 'post_commented',
-  INQUIRY_RECEIVED = 'inquiry_received',
-  SYSTEM_ANNOUNCEMENT = 'system_announcement',
 }
 
 // ============= VIDEO ENUMS =============
@@ -517,14 +456,12 @@ const getSingleRolePermissions = (role: UserRole): Permission[] => {
     case UserRole.BUSINESS_OWNER:
       // Business owners have limited permissions for their own business
       return [
-        Permission.MANAGE_OWN_LISTINGS,
         Permission.VIEW_OWN_ANALYTICS,
       ];
 
     case UserRole.BUSINESS_MANAGER:
       // Business managers have similar permissions to business owners
       return [
-        Permission.MANAGE_OWN_LISTINGS,
         Permission.VIEW_OWN_ANALYTICS,
       ];
 

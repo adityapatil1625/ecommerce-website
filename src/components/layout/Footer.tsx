@@ -35,7 +35,7 @@ const Footer = () => {
         </div>
 
         {/* Decorative Divider */}
-        <div className="h-0.5 bg-gradient-to-r from-transparent via-blue-600 to-transparent opacity-60" />
+        <div className="h-[2px] bg-blue-600" />
 
         {/* Main Footer Content */}
         <div className="py-8">
@@ -116,7 +116,7 @@ const Footer = () => {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-gray-200 opacity-30" />
+        <div className="border-t-2 border-gray-300" />
 
         {/* Copyright - Bottom Center */}
         <div className="py-4 text-center">

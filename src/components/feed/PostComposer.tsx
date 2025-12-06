@@ -395,7 +395,9 @@ export const PostComposer: React.FC<PostComposerProps> = ({
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       const minHeight = locationInput.trim() ? 80 : 140;
-      const newHeight = Math.max(minHeight, Math.min(textareaRef.current.scrollHeight, 300));
+      // Limit max height to 200px for better mobile experience
+      const maxHeight = 200;
+      const newHeight = Math.max(minHeight, Math.min(textareaRef.current.scrollHeight, maxHeight));
       textareaRef.current.style.height = `${newHeight}px`;
     }
   }, [content, locationInput]);
@@ -856,17 +858,17 @@ export const PostComposer: React.FC<PostComposerProps> = ({
 
       {/* Modal container */}
       <div
-        className="fixed inset-0 z-50 flex items-start justify-center md:items-center p-0 md:p-4 md:pt-0 pb-8 md:pb-0"
+        className="fixed inset-0 z-50 flex items-start md:items-center justify-center p-0 md:p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="composer-title"
       >
         <div
           ref={modalRef}
-          className={`bg-white w-full h-full md:h-auto md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col max-h-full md:max-h-[90vh] transition-all duration-300 relative overflow-hidden ${
+          className={`bg-white w-full min-h-[calc(100dvh+3rem)] md:h-auto md:max-h-[90vh] md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col transition-all duration-300 relative overflow-hidden ${
             isDragging ? 'ring-4 ring-primary/30' : ''
           } ${
-            postType === PostType.EVENT ? 'border-[2px] border-gray-500' : ''
+            postType === PostType.EVENT ? 'border-[2px] border-gray-200' : ''
           }`}
           onClick={(e) => e.stopPropagation()}
           onDragOver={handleDragOver}
@@ -896,7 +898,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
           </div>
 
           {/* Content - Scrollable Area (includes everything below header) */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ maxHeight: 'calc(100vh - 140px)', WebkitOverflowScrolling: 'touch' }}>
+          <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
             {loadingPost ? (
               <div className="p-12 flex flex-col items-center justify-center">
                 <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
@@ -981,7 +983,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                   onChange={(e) => setContent(e.target.value)}
                   placeholder={getPlaceholder()}
                   maxLength={2000}
-                  className={`w-full ${locationInput.trim() ? 'min-h-[80px]' : 'min-h-[140px]'} max-h-[300px] resize-none focus:outline-none text-base leading-relaxed text-gray-900 placeholder-gray-400 p-3 mt-1`}
+                  className={`w-full ${locationInput.trim() ? 'min-h-[80px]' : 'min-h-[140px]'} max-h-[200px] resize-none overflow-y-auto focus:outline-none text-base leading-relaxed text-gray-900 placeholder-gray-400 p-3 mt-1`}
                   disabled={isSubmitting}
                   aria-label={t('composer.contentLabel')}
                   style={{ height: 'auto' }}
