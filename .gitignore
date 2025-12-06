@@ -28,8 +28,11 @@ dist-ssr
 firebase-debug.log
 .firebaserc
 
-# Environment variables
+# Environment variables (NEVER commit these!)
 .env
 .env.local
-.env.production
+.env.development
+.env.staging
+.env.prod
+.env.*.local
 dev-dist/

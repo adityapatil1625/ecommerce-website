@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Environment files (secrets should be in Secret Manager)
+.env
+.env.local
+.env.*
+
+# Build artifacts
+lib/
+
+# Logs
+*.log

@@ -26,22 +26,58 @@ service cloud.firestore {
              get(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
     }
 
-    // ========== USERS COLLECTION ==========
-    // Public read for MVP, users can create/update own profile
-    match /users/{userId} {
-      // Anyone can read user profiles (public for MVP)
-      allow read: if true;
+    // ========== DATA VALIDATION HELPERS ==========
 
-      // Users can create their own profile
+    // Validate string field
+    function isValidString(field, minLen, maxLen) {
+      return field is string && field.size() >= minLen && field.size() <= maxLen;
+    }
+
+    // Validate phone number (Indian format)
+    function isValidPhone(phone) {
+      return phone is string && phone.matches('^[6-9][0-9]{9}$');
+    }
+
+    // Validate email
+    function isValidEmail(email) {
+      return email is string && email.matches('^[^@]+@[^@]+\\.[^@]+$');
+    }
+
+    // ========== USERS COLLECTION ==========
+    // Split into public profile and private data
+    match /users/{userId} {
+      // PUBLIC PROFILE: Only displayName and photoURL are public
+      // Anyone can read basic profile info for displaying post authors, etc.
+      // Full profile requires authentication
+      allow read: if isAuthenticated() ||
+                     isOwner(userId) ||
+                     isAdmin();
+
+      // Users can create their own profile with validation
       allow create: if isAuthenticated() &&
                        request.auth.uid == userId &&
-                       request.resource.data.uid == userId;
+                       request.resource.data.uid == userId &&
+                       isValidString(request.resource.data.displayName, 2, 100);
 
       // Users can update their own profile, admins can update any
-      allow update: if isOwner(userId) || isAdmin();
+      // Prevent changing uid or roles (unless admin)
+      allow update: if (isOwner(userId) &&
+                        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'roles'])) ||
+                       isAdmin();
 
       // Only admins can delete users
       allow delete: if isAdmin();
+    }
+
+    // ========== USER PUBLIC PROFILES (for unauthenticated access) ==========
+    // Minimal public info: only name and photo
+    match /userProfiles/{userId} {
+      // Anyone can read public profiles
+      allow read: if true;
+
+      // Only the system (via Cloud Functions) or owner can write
+      // This ensures public profile stays in sync with main user doc
+      allow write: if isOwner(userId) || isAdmin();
     }
 
     // ========== POSTS COLLECTION ==========
@@ -150,14 +186,17 @@ service cloud.firestore {
     }
 
     // ========== LIKES COLLECTION ==========
-    // Public read, authenticated write for own likes
+    // Authenticated read/write for own likes
     match /likes/{likeId} {
-      // Anyone can read likes (for post like counts)
-      allow read: if true;
+      // Authenticated users can read likes (for displaying like status)
+      // This prevents scraping of user activity
+      allow read: if isAuthenticated();
 
       // Authenticated users can create likes for themselves
+      // Validate required fields
       allow create: if isAuthenticated() &&
-                       request.resource.data.userId == request.auth.uid;
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.keys().hasAll(['userId', 'postId', 'createdAt']);
 
       // Users can delete their own likes only
       allow delete: if isOwner(resource.data.userId);
@@ -166,10 +205,44 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // ========== COMMENTS COLLECTION (if needed) ==========
+    match /comments/{commentId} {
+      // Authenticated users can read comments on approved posts
+      allow read: if isAuthenticated();
+
+      // Authenticated users can create comments
+      allow create: if isAuthenticated() &&
+                       request.resource.data.authorId == request.auth.uid &&
+                       isValidString(request.resource.data.content, 1, 2000);
+
+      // Authors can update/delete their own comments
+      allow update: if isOwner(resource.data.authorId);
+      allow delete: if isOwner(resource.data.authorId) || isAdmin();
+    }
+
     // ========== DEFAULT DENY ==========
     // Explicitly deny all other collections (security best practice)
+    // This ensures new collections are secure by default
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }
+
+// =============================================================================
+// ARCHITECTURE NOTE: Public vs Private User Data
+// =============================================================================
+//
+// To show user names/photos on posts without requiring login, we use TWO collections:
+//
+// 1. `users/{userId}` - FULL profile (requires authentication)
+//    - Contains: phone, email, address, roles, settings, etc.
+//    - Only readable by authenticated users
+//
+// 2. `userProfiles/{userId}` - PUBLIC profile (minimal info)
+//    - Contains: displayName, photoURL, uid only
+//    - Readable by anyone (for post author display)
+//
+// When a user updates their profile, your app should also update userProfiles
+// to keep them in sync. Consider using a Cloud Function trigger for this.
+// =============================================================================
