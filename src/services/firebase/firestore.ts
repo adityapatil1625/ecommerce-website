@@ -648,35 +648,6 @@ export const getPostCountsByType = async (): Promise<{
   }
 };
 
-// Get all users with pagination
-export const getUsers = async (
-  limitCount: number = 50,
-  lastDoc?: DocumentSnapshot
-): Promise<{ users: User[]; lastDoc: DocumentSnapshot | null }> => {
-  const usersRef = collection(db, "users");
-  let q = query(usersRef, orderBy("createdAt", "desc"), limit(limitCount));
-
-  if (lastDoc) {
-    q = query(
-      usersRef,
-      orderBy("createdAt", "desc"),
-      startAfter(lastDoc),
-      limit(limitCount)
-    );
-  }
-
-  const querySnapshot = await getDocs(q);
-  const users: User[] = [];
-
-  querySnapshot.forEach((doc) => {
-    users.push({ ...doc.data(), uid: doc.id } as User);
-  });
-
-  const lastVisible = querySnapshot.docs[querySnapshot.docs.length - 1] || null;
-
-  return { users, lastDoc: lastVisible };
-};
-
 // Get users with search, role filter, and pagination
 export const getUsersWithFilters = async (params: {
   searchQuery?: string;

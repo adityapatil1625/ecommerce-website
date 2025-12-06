@@ -1,49 +1,7 @@
-import { collection, getDocs, query, where, limit, orderBy, doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, limit, doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
 import { UserRole, UserStatus } from '@/types/enums';
-
-/**
- * Get all users from Firestore
- * @param maxResults Maximum number of users to fetch
- * @returns Array of users
- */
-export const getUsers = async (maxResults: number = 100): Promise<User[]> => {
-  try {
-    const usersRef = collection(db, 'users');
-    const q = query(usersRef, orderBy('createdAt', 'desc'), limit(maxResults));
-    const querySnapshot = await getDocs(q);
-
-    const users: User[] = [];
-    querySnapshot.forEach((doc) => {
-      const data = doc.data();
-      users.push({
-        uid: doc.id,
-        name: data.name || 'Unknown User',
-        email: data.email || null,
-        phoneNumber: data.phoneNumber || null,
-        photoURL: data.photoURL || null,
-        location: data.location || '',
-        dateOfBirth: data.dateOfBirth || null,
-        gender: data.gender || null,
-
-        // Role-based access control
-        roles: data.roles || [UserRole.USER],
-        status: data.status || UserStatus.ACTIVE,
-
-        // Metadata
-        createdAt: data.createdAt || null,
-        lastActive: data.lastActive || null,
-        updatedAt: data.updatedAt || null,
-      });
-    });
-
-    return users;
-  } catch (error) {
-    console.error('Error fetching users:', error);
-    return [];
-  }
-};
 
 /**
  * Get a single user by UID
