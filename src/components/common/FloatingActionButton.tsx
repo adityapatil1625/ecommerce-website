@@ -1,13 +1,25 @@
-import { useState, useEffect, useRef } from 'react';
-import { Plus, X, FileText, Calendar, Megaphone, Briefcase } from 'lucide-react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { useAuth } from '@hooks/useAuth';
-import { useBusiness } from '@contexts/BusinessContext';
-import LoginModal from '@components/auth/LoginModal';
-import RegistrationModal from '@components/auth/RegistrationModal';
-import styles from './FloatingActionButton.module.scss';
-import { PostType, postTypeToParam, getPostTypeTranslationKey, UserRole } from '@/types/enums';
+import { useState, useEffect, useRef } from "react";
+import {
+  Plus,
+  X,
+  FileText,
+  Calendar,
+  Megaphone,
+  Briefcase,
+} from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "@hooks/useAuth";
+import { useBusiness } from "@contexts/BusinessContext";
+import LoginModal from "@components/auth/LoginModal";
+import RegistrationModal from "@components/auth/RegistrationModal";
+import styles from "./FloatingActionButton.module.scss";
+import {
+  PostType,
+  postTypeToParam,
+  getPostTypeTranslationKey,
+  UserRole,
+} from "@/types/enums";
 
 const FloatingActionButton = () => {
   const { t } = useTranslation();
@@ -20,48 +32,61 @@ const FloatingActionButton = () => {
   const [pendingPostType, setPendingPostType] = useState<PostType | null>(null);
   const fabRef = useRef<HTMLDivElement>(null);
 
-  const [modalView, setModalView] = useState<"none" | "login" | "register">("none");
+  const [modalView, setModalView] = useState<"none" | "login" | "register">(
+    "none"
+  );
 
   // Check if on marketplace page
-  const isMarketplace = location.pathname.startsWith('/marketplace');
+  const isMarketplace = location.pathname.startsWith("/marketplace");
   const hasBusinesses = businesses.length > 0;
 
   // Show FAB only on specific routes: '/', '/marketplace', '/about', '/create-post', '/profile', and '/post/:id'
-  const allowedRoutes = ['/', '/marketplace', '/about', '/create-post', '/profile'];
-  const isAllowedRoute = allowedRoutes.some(route => {
-    if (route === '/marketplace') {
-      return location.pathname.startsWith('/marketplace');
-    }
-    return location.pathname === route;
-  }) || location.pathname.startsWith('/post/');
+  const allowedRoutes = [
+    "/",
+    "/marketplace",
+    "/about",
+    "/create-post",
+    "/profile",
+  ];
+  const isAllowedRoute =
+    allowedRoutes.some((route) => {
+      if (route === "/marketplace") {
+        return location.pathname.startsWith("/marketplace");
+      }
+      return location.pathname === route;
+    }) || location.pathname.startsWith("/post/");
 
   // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (isMenuOpen && fabRef.current && !fabRef.current.contains(event.target as Node)) {
+      if (
+        isMenuOpen &&
+        fabRef.current &&
+        !fabRef.current.contains(event.target as Node)
+      ) {
         setIsMenuOpen(false);
       }
     };
 
     if (isMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isMenuOpen]);
 
   // Prevent body scroll when menu is open
   useEffect(() => {
     if (!isMarketplace && isMenuOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     }
 
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     };
   }, [isMenuOpen, isMarketplace]);
 
@@ -72,14 +97,14 @@ const FloatingActionButton = () => {
   // Handle business navigation on marketplace
   const handleBusinessClick = () => {
     if (!isAuthenticated) {
-      setModalView('login');
+      setModalView("login");
       return;
     }
 
     if (hasBusinesses) {
-      navigate('/manage-business');
+      navigate("/manage-business");
     } else {
-      navigate('/register-business');
+      navigate("/business/register");
     }
   };
 
@@ -98,13 +123,15 @@ const FloatingActionButton = () => {
       if (!isAuthenticated) {
         // Show login modal instead of navigating away
         setPendingPostType(postType);
-        setModalView('login');
+        setModalView("login");
       } else {
         // Stay on current page and open composer with postType param
         const currentPath = location.pathname;
         const searchParams = new URLSearchParams(location.search);
-        searchParams.set('postType', postTypeToParam(postType));
-        navigate(`${currentPath}?${searchParams.toString()}`, { replace: currentPath === '/' });
+        searchParams.set("postType", postTypeToParam(postType));
+        navigate(`${currentPath}?${searchParams.toString()}`, {
+          replace: currentPath === "/",
+        });
       }
       setIsMenuOpen(false);
       setIsMerging(false);
@@ -112,19 +139,21 @@ const FloatingActionButton = () => {
   };
 
   const handleLoginSuccess = () => {
-    setModalView('none');
+    setModalView("none");
     if (pendingPostType) {
       // Stay on current page and open composer
       const currentPath = location.pathname;
       const searchParams = new URLSearchParams(location.search);
-      searchParams.set('postType', postTypeToParam(pendingPostType));
-      navigate(`${currentPath}?${searchParams.toString()}`, { replace: currentPath === '/' });
+      searchParams.set("postType", postTypeToParam(pendingPostType));
+      navigate(`${currentPath}?${searchParams.toString()}`, {
+        replace: currentPath === "/",
+      });
       setPendingPostType(null);
     }
   };
 
   const handleLoginClose = () => {
-    setModalView('none');
+    setModalView("none");
     setPendingPostType(null);
   };
 
@@ -153,8 +182,8 @@ const FloatingActionButton = () => {
   ];
 
   // Filter menu items - only show announcement option to official users
-  const menuItems = allMenuItems.filter(item =>
-    item.type !== PostType.ANNOUNCEMENT || isOfficial
+  const menuItems = allMenuItems.filter(
+    (item) => item.type !== PostType.ANNOUNCEMENT || isOfficial
   );
 
   // Determine FAB icon and label based on context
@@ -162,14 +191,14 @@ const FloatingActionButton = () => {
     if (isMarketplace) {
       return {
         icon: Briefcase,
-        label: hasBusinesses ? 'Manage Business' : 'Create Business',
-        ariaLabel: hasBusinesses ? 'Manage Business' : 'Create Business'
+        label: hasBusinesses ? "Manage Business" : "Create Business",
+        ariaLabel: hasBusinesses ? "Manage Business" : "Create Business",
       };
     }
     return {
       icon: isMenuOpen ? X : Plus,
-      label: t('nav.createPost'),
-      ariaLabel: t('nav.createPost')
+      label: t("nav.createPost"),
+      ariaLabel: t("nav.createPost"),
     };
   };
 
@@ -192,12 +221,16 @@ const FloatingActionButton = () => {
           <div className="fixed bottom-[94px] right-6 flex flex-col gap-3 z-[999] md:bottom-[94px] md:right-8 max-md:bottom-[138px] max-md:right-5">
             {menuItems.map((item, index) => {
               const Icon = item.icon;
-              const delay = isMerging ? (menuItems.length - 1 - index) * 0.08 : index * 0.08;
+              const delay = isMerging
+                ? (menuItems.length - 1 - index) * 0.08
+                : index * 0.08;
 
               return (
                 <div
                   key={item.type}
-                  className={`flex items-center justify-end gap-4 relative cursor-pointer ${styles.fabMenuItem} ${isMerging ? styles.merging : ''}`}
+                  className={`flex items-center justify-end gap-4 relative cursor-pointer ${
+                    styles.fabMenuItem
+                  } ${isMerging ? styles.merging : ""}`}
                   style={{ animationDelay: `${delay}s` }}
                 >
                   <span className="text-sm font-semibold whitespace-nowrap text-white leading-none max-md:text-xs">
@@ -209,7 +242,11 @@ const FloatingActionButton = () => {
                     aria-label={item.label}
                     title={item.label}
                   >
-                    <Icon size={20} strokeWidth={2.5} className="max-md:w-[18px] max-md:h-[18px]" />
+                    <Icon
+                      size={20}
+                      strokeWidth={2.5}
+                      className="max-md:w-[18px] max-md:h-[18px]"
+                    />
                   </button>
                 </div>
               );
@@ -219,13 +256,18 @@ const FloatingActionButton = () => {
 
         {/* Main FAB */}
         <button
-          className={`fixed bottom-6 right-6 w-[60px] h-[60px] rounded-full bg-gradient-to-br from-blue-900 to-blue-800 text-white border-0 cursor-pointer flex items-center justify-center shadow-lg z-[999] transition-all duration-300 hover:scale-110 active:scale-95 max-md:w-[52px] max-md:h-[52px] max-md:bottom-[76px] max-md:right-4 ${!isMarketplace && isMenuOpen ? 'rotate-180' : ''
-            }`}
+          className={`fixed bottom-6 right-6 w-[60px] h-[60px] rounded-full bg-gradient-to-br from-blue-900 to-blue-800 text-white border-0 cursor-pointer flex items-center justify-center shadow-lg z-[999] transition-all duration-300 hover:scale-110 active:scale-95 max-md:w-[52px] max-md:h-[52px] max-md:bottom-[76px] max-md:right-4 ${
+            !isMarketplace && isMenuOpen ? "rotate-180" : ""
+          }`}
           onClick={handleMainClick}
           aria-label={fabContent.ariaLabel}
           title={fabContent.label}
         >
-          <FabIcon size={28} strokeWidth={2.5} className="max-md:w-[22px] max-md:h-[22px]" />
+          <FabIcon
+            size={28}
+            strokeWidth={2.5}
+            className="max-md:w-[22px] max-md:h-[22px]"
+          />
         </button>
       </div>
 
