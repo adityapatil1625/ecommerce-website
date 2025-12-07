@@ -569,18 +569,22 @@
   @media (max-width: 768px) {
     .searchRow {
       gap: 0.5rem;
+      flex-wrap: wrap;
 
       .searchBar {
-        flex: 1;
+        flex: 1 1 100%;
         min-width: 0;
       }
 
       .filterActions {
-        display: contents;
+        display: flex;
+        flex: 1 1 100%;
+        min-width: 0;
+        gap: 0.5rem;
 
         .sortDropdownWrapper {
-          flex: 0 0 auto;
-          width: 120px;
+          flex: 1 1 0;
+          min-width: 0;
 
           .sortButton {
             width: 100%;
@@ -603,7 +607,7 @@
         }
 
         .categoryDropdownWrapper {
-          flex: 1 1 100%;
+          flex: 1 1 0;
           min-width: 0;
 
           .categoryButton {

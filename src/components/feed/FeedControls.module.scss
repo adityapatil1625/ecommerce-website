@@ -6,18 +6,19 @@
   align-items: center;
   justify-content: space-between;
   gap: $spacing-md;
-  padding: $spacing-md $spacing-lg;
+  padding: $spacing-sm;
   background: $color-bg-primary;
   border-radius: $radius-lg;
   box-shadow: $shadow-sm;
-  margin-bottom: $spacing-md;
+  margin-bottom: $spacing-sm;
   flex-wrap: wrap;
 
   @include respond-to('mobile') {
     flex-direction: row;
     align-items: center;
-    gap: $spacing-sm;
-    padding: $spacing-sm $spacing-md;
+    gap: $spacing-xs;
+    padding: $spacing-xs;
+    flex-wrap: nowrap;
   }
 }
 
@@ -28,9 +29,11 @@
   gap: $spacing-md;
   flex: 1;
 
-  @include respond-to('mobile') {
-    flex-direction: column;
-    align-items: stretch;
+  &.desktop {
+    @include respond-to('mobile') {
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 }
 
@@ -121,10 +124,6 @@
   display: flex;
   align-items: center;
   gap: $spacing-sm;
-
-  @include respond-to('mobile') {
-    width: 100%;
-  }
 }
 
 .sortLabel {
@@ -186,7 +185,10 @@
 
   @include respond-to('mobile') {
     display: flex;
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 50%;
+    gap: 0;
   }
 }
 
@@ -194,6 +196,7 @@
 .dropdownWrapper {
   position: relative;
   flex: 1;
+  min-width: 0;
 }
 
 .dropdownButton {
@@ -201,6 +204,7 @@
   align-items: center;
   gap: $spacing-xs;
   width: 100%;
+  min-width: 0;
   padding: $spacing-xs $spacing-sm;
   background: $color-bg-primary;
   border: 1.5px solid $color-gray;
@@ -217,6 +221,7 @@
 
   span {
     flex: 1;
+    min-width: 0;
     text-align: left;
     white-space: nowrap;
     overflow: hidden;

@@ -18,6 +18,8 @@ import {
   SortAsc,
   ExternalLink,
   Star,
+  Info,
+  AlertCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -32,7 +34,8 @@ import {
   getBusinessesByOwnerId,
   incrementBusinessInquiry,
 } from "@services/firebase/business";
-import { UserRole, hasRole } from "@/types/enums";
+import { BusinessStatus, UserRole, hasRole } from "@/types/enums";
+import { Business } from "@/types/business";
 import { useAuth } from "@hooks/useAuth";
 import { useLoginModal } from "@contexts/LoginModalContext";
 import ContentLayout from "@components/common/ContentLayout";
@@ -51,7 +54,10 @@ const Marketplace = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabFromUrl = searchParams.get("tab") as TypeFilter | null;
   const itemIdFromUrl = searchParams.get("itemId");
-  const itemTypeFromUrl = searchParams.get("itemType") as "product" | "service" | null;
+  const itemTypeFromUrl = searchParams.get("itemType") as
+    | "product"
+    | "service"
+    | null;
   const [items, setItems] = useState<MarketplaceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -75,6 +81,8 @@ const Marketplace = () => {
     {}
   );
   const [userHasBusiness, setUserHasBusiness] = useState(false);
+  const [pendingBusinesses, setPendingBusinesses] = useState<Business[]>([]);
+  const [businessCheckComplete, setBusinessCheckComplete] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MarketplaceItem | null>(
     null
   );
@@ -105,24 +113,40 @@ const Marketplace = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Check if user has a business
+  // Check if user has a business and get pending businesses
   useEffect(() => {
+    // Reset state when user changes
+    setBusinessCheckComplete(false);
+
     const checkUserBusiness = async () => {
       if (user?.uid) {
         try {
           const businesses = await getBusinessesByOwnerId(user.uid);
           setUserHasBusiness(businesses.length > 0);
+
+          // Filter businesses that are pending or in verification
+          const pending = businesses.filter((business) =>
+            [BusinessStatus.REQUESTED, BusinessStatus.VERIFICATION].includes(
+              business.status
+            )
+          );
+          setPendingBusinesses(pending);
         } catch (error) {
           console.error("Error checking user business:", error);
           setUserHasBusiness(false);
+          setPendingBusinesses([]);
+        } finally {
+          setBusinessCheckComplete(true);
         }
       } else {
         setUserHasBusiness(false);
+        setPendingBusinesses([]);
+        setBusinessCheckComplete(true);
       }
     };
 
     checkUserBusiness();
-  }, [user?.uid, user?.roles]);
+  }, [user?.uid]);
 
   // Fetch categories on mount only
   useEffect(() => {
@@ -131,9 +155,17 @@ const Marketplace = () => {
 
   // Handle opening item from URL parameters
   useEffect(() => {
-    if (itemIdFromUrl && itemTypeFromUrl && items.length > 0 && !loading && !drawerOpen) {
+    if (
+      itemIdFromUrl &&
+      itemTypeFromUrl &&
+      items.length > 0 &&
+      !loading &&
+      !drawerOpen
+    ) {
       // Find the item in the loaded items
-      const item = items.find(i => i.id === itemIdFromUrl && i.type === itemTypeFromUrl);
+      const item = items.find(
+        (i) => i.id === itemIdFromUrl && i.type === itemTypeFromUrl
+      );
 
       if (item) {
         // Check if user is logged in
@@ -148,7 +180,15 @@ const Marketplace = () => {
         setDrawerOpen(true);
       }
     }
-  }, [itemIdFromUrl, itemTypeFromUrl, items, loading, user, navigate, drawerOpen]);
+  }, [
+    itemIdFromUrl,
+    itemTypeFromUrl,
+    items,
+    loading,
+    user,
+    navigate,
+    drawerOpen,
+  ]);
 
   const fetchCategories = async () => {
     const allCategories = await getAllAvailableCategories();
@@ -277,7 +317,10 @@ const Marketplace = () => {
   };
 
   // Truncate business name to fit card width with checkmark
-  const getTruncatedBusinessName = (businessName: string, maxLength: number = 35) => {
+  const getTruncatedBusinessName = (
+    businessName: string,
+    maxLength: number = 35
+  ) => {
     if (businessName.length <= maxLength) {
       return businessName;
     }
@@ -352,7 +395,7 @@ const Marketplace = () => {
       try {
         await recordProductServiceView(item.id, item.type, user.uid);
       } catch (error) {
-        console.error('Error recording view:', error);
+        console.error("Error recording view:", error);
       }
 
       setSelectedItem(item);
@@ -361,8 +404,8 @@ const Marketplace = () => {
 
       // Update URL with item parameters for sharing
       const newParams = new URLSearchParams(searchParams);
-      newParams.set('itemId', item.id);
-      newParams.set('itemType', item.type);
+      newParams.set("itemId", item.id);
+      newParams.set("itemType", item.type);
       setSearchParams(newParams, { replace: true });
     }
   };
@@ -373,8 +416,8 @@ const Marketplace = () => {
 
     // Remove item parameters from URL
     const newParams = new URLSearchParams(searchParams);
-    newParams.delete('itemId');
-    newParams.delete('itemType');
+    newParams.delete("itemId");
+    newParams.delete("itemType");
     setSearchParams(newParams, { replace: true });
 
     // Reset selected item after animation completes
@@ -427,33 +470,117 @@ const Marketplace = () => {
     }
   };
 
+  // Get status message and timeline based on business status
+  const getStatusInfo = (status: string) => {
+    if (status === "requested") {
+      return {
+        icon: <AlertCircle size={20} />,
+        title: t("marketplace.businessStatus.requested.title"),
+        message: t("marketplace.businessStatus.requested.message"),
+        timeline: t("marketplace.businessStatus.requested.timeline"),
+        bgColor: "bg-blue-50",
+        borderColor: "border-blue-200",
+        textColor: "text-blue-900",
+        iconColor: "text-blue-600",
+      };
+    } else if (status === "verification") {
+      return {
+        icon: <Info size={20} />,
+        title: t("marketplace.businessStatus.verification.title"),
+        message: t("marketplace.businessStatus.verification.message"),
+        timeline: t("marketplace.businessStatus.verification.timeline"),
+        bgColor: "bg-amber-50",
+        borderColor: "border-amber-200",
+        textColor: "text-amber-900",
+        iconColor: "text-amber-600",
+      };
+    }
+    return null;
+  };
+
   return (
     <ContentLayout>
       <div className={styles.container}>
-        {/* Business Registration CTA - Show for users without business_owner role and no registered business */}
-        {user && !hasRole(user?.roles || [], UserRole.BUSINESS_OWNER) && !userHasBusiness && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={styles.businessCTA}
-          >
-            <div className={styles.ctaContent}>
-              <div className={styles.ctaText}>
-                <div className={styles.ctaHeader}>
-                  <div className={styles.ctaIcon}>
-                    <Briefcase size={28} />
+        {/* Pending Business Status Banners */}
+        {user && pendingBusinesses.length > 0 && (
+          <div className="mb-4 space-y-3">
+            {pendingBusinesses.map((business) => {
+              const statusInfo = getStatusInfo(business.status);
+              if (!statusInfo) return null;
+
+              return (
+                <motion.div
+                  key={business.id}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`${statusInfo.bgColor} border ${statusInfo.borderColor} rounded-xl p-4 md:p-5`}
+                >
+                  {/* Heading Row with Icon and Badge */}
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div className="flex items-start gap-2 md:gap-3 flex-1">
+                      <div className={`${statusInfo.iconColor} flex-shrink-0 mt-0.5`}>
+                        {statusInfo.icon}
+                      </div>
+                      <div className="flex-1">
+                        <h3 className={`font-semibold ${statusInfo.textColor} text-sm md:text-base mb-1`}>
+                          {business.businessName}
+                        </h3>
+                        <p className={`text-xs md:text-sm ${statusInfo.textColor} font-medium`}>
+                          {statusInfo.title}
+                        </p>
+                      </div>
+                    </div>
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusInfo.bgColor} ${statusInfo.textColor} border ${statusInfo.borderColor} whitespace-nowrap`}>
+                      {business.status === "requested" ? "Requested" : "Verification"}
+                    </span>
                   </div>
-                  <h3>{t("marketplace.cta.heading1")}</h3>
-                </div>
-                <p>{t("marketplace.cta.description1")}</p>
-              </div>
-              <Link to="/business/register" className={styles.ctaButton}>
-                <span>{t("marketplace.getStarted")}</span>
-                <ArrowRight size={20} />
-              </Link>
-            </div>
-          </motion.div>
+
+                  {/* Description - Full Width */}
+                  <p className={`${statusInfo.textColor} opacity-90 text-xs md:text-sm mb-3`}>
+                    {statusInfo.message}
+                  </p>
+
+                  {/* Timeline - Full Width */}
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <Clock size={14} className={statusInfo.iconColor} />
+                    <span className={`${statusInfo.textColor} opacity-75`}>
+                      {statusInfo.timeline}
+                    </span>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         )}
+
+        {/* Business Registration CTA - Show for users without business_owner role and no registered business */}
+        {user &&
+          businessCheckComplete &&
+          !hasRole(user?.roles, UserRole.BUSINESS_OWNER) &&
+          !userHasBusiness &&
+          pendingBusinesses.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={styles.businessCTA}
+            >
+              <div className={styles.ctaContent}>
+                <div className={styles.ctaText}>
+                  <div className={styles.ctaHeader}>
+                    <div className={styles.ctaIcon}>
+                      <Briefcase size={28} />
+                    </div>
+                    <h3>{t("marketplace.cta.heading1")}</h3>
+                  </div>
+                  <p>{t("marketplace.cta.description1")}</p>
+                </div>
+                <Link to="/business/register" className={styles.ctaButton}>
+                  <span>{t("marketplace.getStarted")}</span>
+                  <ArrowRight size={20} />
+                </Link>
+              </div>
+            </motion.div>
+          )}
 
         {/* Not logged in - Show login CTA */}
         {!user && (
@@ -472,10 +599,7 @@ const Marketplace = () => {
                 </div>
                 <p>{t("marketplace.cta.description2")}</p>
               </div>
-              <button
-                onClick={openLoginModal}
-                className={styles.ctaButton}
-              >
+              <button onClick={openLoginModal} className={styles.ctaButton}>
                 <span>{t("marketplace.getStarted")}</span>
                 <ArrowRight size={20} />
               </button>
@@ -497,8 +621,9 @@ const Marketplace = () => {
                 setSelectedType("business");
                 navigate("/marketplace?tab=business", { replace: true });
               }}
-              className={`${styles.typeTab} ${selectedType === "business" ? styles.active : ""
-                }`}
+              className={`${styles.typeTab} ${
+                selectedType === "business" ? styles.active : ""
+              }`}
               title={t("marketplace.businesses")}
             >
               <Briefcase size={16} />
@@ -511,8 +636,9 @@ const Marketplace = () => {
                 setSelectedType("product");
                 navigate("/marketplace?tab=product", { replace: true });
               }}
-              className={`${styles.typeTab} ${selectedType === "product" ? styles.active : ""
-                }`}
+              className={`${styles.typeTab} ${
+                selectedType === "product" ? styles.active : ""
+              }`}
               title={t("marketplace.products")}
             >
               <Package size={16} />
@@ -525,8 +651,9 @@ const Marketplace = () => {
                 setSelectedType("service");
                 navigate("/marketplace?tab=service", { replace: true });
               }}
-              className={`${styles.typeTab} ${selectedType === "service" ? styles.active : ""
-                }`}
+              className={`${styles.typeTab} ${
+                selectedType === "service" ? styles.active : ""
+              }`}
               title={t("marketplace.services")}
             >
               <Tag size={16} />
@@ -545,7 +672,7 @@ const Marketplace = () => {
               <Search
                 className={styles.searchIcon}
                 size={18}
-                style={{ cursor: user ? 'default' : 'pointer' }}
+                style={{ cursor: user ? "default" : "pointer" }}
               />
               <input
                 type="text"
@@ -556,7 +683,7 @@ const Marketplace = () => {
                     openLoginModal();
                   }
                 }}
-                onChange={(e) => setSearchQuery(e.target.value)}      
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className={styles.searchInput}
               />
               {searchQuery && (
@@ -579,7 +706,9 @@ const Marketplace = () => {
                   ref={categoryDropdownRef}
                 >
                   <button
-                    onClick={() => { setShowCategoryDropdown(!showCategoryDropdown);}}
+                    onClick={() => {
+                      setShowCategoryDropdown(!showCategoryDropdown);
+                    }}
                     className={styles.categoryButton}
                   >
                     <SlidersHorizontal size={16} />
@@ -587,8 +716,8 @@ const Marketplace = () => {
                       {selectedCategories.length === 0
                         ? t("marketplace.allCategories")
                         : `${selectedCategories.length} ${t(
-                          "marketplace.selected"
-                        )}`}
+                            "marketplace.selected"
+                          )}`}
                     </span>
                     <ChevronDown size={16} />
                   </button>
@@ -636,7 +765,9 @@ const Marketplace = () => {
               {/* Sort Dropdown */}
               <div className={styles.sortDropdownWrapper} ref={sortDropdownRef}>
                 <button
-                  onClick={() => { setShowSortDropdown(!showSortDropdown);}}
+                  onClick={() => {
+                    setShowSortDropdown(!showSortDropdown);
+                  }}
                   className={styles.sortButton}
                 >
                   <SortAsc size={16} />
@@ -652,8 +783,9 @@ const Marketplace = () => {
                           setSortBy("latest");
                           setShowSortDropdown(false);
                         }}
-                        className={`${styles.sortOption} ${sortBy === "latest" ? styles.active : ""
-                          }`}
+                        className={`${styles.sortOption} ${
+                          sortBy === "latest" ? styles.active : ""
+                        }`}
                       >
                         <Clock size={16} />
                         <span>{t("marketplace.sort.latest")}</span>
@@ -663,8 +795,9 @@ const Marketplace = () => {
                           setSortBy("popular");
                           setShowSortDropdown(false);
                         }}
-                        className={`${styles.sortOption} ${sortBy === "popular" ? styles.active : ""
-                          }`}
+                        className={`${styles.sortOption} ${
+                          sortBy === "popular" ? styles.active : ""
+                        }`}
                       >
                         <TrendingUp size={16} />
                         <span>{t("marketplace.sort.popular")}</span>
@@ -674,8 +807,9 @@ const Marketplace = () => {
                           setSortBy("alphabetical");
                           setShowSortDropdown(false);
                         }}
-                        className={`${styles.sortOption} ${sortBy === "alphabetical" ? styles.active : ""
-                          }`}
+                        className={`${styles.sortOption} ${
+                          sortBy === "alphabetical" ? styles.active : ""
+                        }`}
                       >
                         <SortAsc size={16} />
                         <span>{t("marketplace.sort.alphabetical")}</span>
@@ -726,9 +860,11 @@ const Marketplace = () => {
                       {/* Share Button - Top Right */}
                       <div className="absolute top-2 right-2 z-10">
                         <ShareButton
-                          shareUrl={item.type === 'business'
-                            ? `${window.location.origin}/business/${item.id}`
-                            : `${window.location.origin}/marketplace?tab=${item.type}&itemId=${item.id}&itemType=${item.type}`}
+                          shareUrl={
+                            item.type === "business"
+                              ? `${window.location.origin}/business/${item.id}`
+                              : `${window.location.origin}/marketplace?tab=${item.type}&itemId=${item.id}&itemType=${item.type}`
+                          }
                           title={item.name}
                           iconSize={18}
                           className="!bg-white/90 !backdrop-blur-sm shadow-md"
@@ -744,7 +880,9 @@ const Marketplace = () => {
                                 openLoginModal();
                                 return;
                               }
-                              navigate(`/business/${item.id}`, { state: { businessName: item.name } });
+                              navigate(`/business/${item.id}`, {
+                                state: { businessName: item.name },
+                              });
                             }}
                             className={styles.imageContainer}
                             style={{ cursor: "pointer" }}
@@ -772,7 +910,9 @@ const Marketplace = () => {
                                     openLoginModal();
                                     return;
                                   }
-                                  navigate(`/business/${item.id}`, { state: { businessName: item.name } });
+                                  navigate(`/business/${item.id}`, {
+                                    state: { businessName: item.name },
+                                  });
                                 }}
                                 className={styles.businessTitleLink}
                                 style={{ cursor: "pointer" }}
@@ -801,7 +941,9 @@ const Marketplace = () => {
                                     openLoginModal();
                                     return;
                                   }
-                                  navigate(`/business/${item.id}`, { state: { businessName: item.name } });
+                                  navigate(`/business/${item.id}`, {
+                                    state: { businessName: item.name },
+                                  });
                                 }}
                                 className={styles.externalLinkIcon}
                               >
@@ -813,25 +955,35 @@ const Marketplace = () => {
                               {/* Contact Button for Business */}
                               <button
                                 onClick={(e) => handleViewContact(item, e)}
-                                className={`${styles.viewContactButton} ${viewingContacts.has(item.id) ? styles.active : ""
-                                  }`}
+                                className={`${styles.viewContactButton} ${
+                                  viewingContacts.has(item.id)
+                                    ? styles.active
+                                    : ""
+                                }`}
                               >
                                 <Phone size={16} />
                                 <span>Contact</span>
                               </button>
 
                               {/* Rating on right side for Business */}
-                              {item.originalData?.customerRating?.average > 0 && (
+                              {item.originalData?.customerRating?.average >
+                                0 && (
                                 <div className={styles.ratingRow}>
                                   <div className={styles.ratingBadge}>
                                     {item.originalData.customerRating.average.toFixed(
                                       1
                                     )}
-                                    <Star size={10} fill="white" strokeWidth={0} />
+                                    <Star
+                                      size={10}
+                                      fill="white"
+                                      strokeWidth={0}
+                                    />
                                   </div>
                                   <span className={styles.ratingCount}>
-                                    ({item.originalData.customerRating.ratings
-                                      ?.length || 0})
+                                    (
+                                    {item.originalData.customerRating.ratings
+                                      ?.length || 0}
+                                    )
                                   </span>
                                 </div>
                               )}
@@ -879,26 +1031,37 @@ const Marketplace = () => {
                               {/* Rating on right side opposite to price */}
                               {item.originalData?.customerRating?.average >
                                 0 && (
-                                  <div className={styles.ratingRow}>
-                                    <div className={styles.ratingBadge}>
-                                      {item.originalData.customerRating.average.toFixed(
-                                        1
-                                      )}
-                                      <Star size={10} fill="white" strokeWidth={0} />
-                                    </div>
-                                    <span className={styles.ratingCount}>
-                                      ({item.originalData.customerRating.ratings
-                                        ?.length || 0})
-                                    </span>
+                                <div className={styles.ratingRow}>
+                                  <div className={styles.ratingBadge}>
+                                    {item.originalData.customerRating.average.toFixed(
+                                      1
+                                    )}
+                                    <Star
+                                      size={10}
+                                      fill="white"
+                                      strokeWidth={0}
+                                    />
                                   </div>
-                                )}
+                                  <span className={styles.ratingCount}>
+                                    (
+                                    {item.originalData.customerRating.ratings
+                                      ?.length || 0}
+                                    )
+                                  </span>
+                                </div>
+                              )}
                             </div>
 
                             {/* Full-width Contact Button */}
                             <button
                               onClick={(e) => handleViewContact(item, e)}
-                              className={`${styles.viewContactButton} ${styles.fullWidth} ${viewingContacts.has(item.id) ? styles.active : ""
-                                }`}
+                              className={`${styles.viewContactButton} ${
+                                styles.fullWidth
+                              } ${
+                                viewingContacts.has(item.id)
+                                  ? styles.active
+                                  : ""
+                              }`}
                             >
                               <Phone size={16} />
                               <span>Contact</span>
@@ -930,15 +1093,15 @@ const Marketplace = () => {
                               className={styles.contactDetails}
                               initial={{
                                 scale: 0.95,
-                                opacity: 0
+                                opacity: 0,
                               }}
                               animate={{
                                 scale: 1,
-                                opacity: 1
+                                opacity: 1,
                               }}
                               exit={{
                                 scale: 0.95,
-                                opacity: 0
+                                opacity: 0,
                               }}
                               transition={{
                                 duration: 0.2,
@@ -993,13 +1156,16 @@ const Marketplace = () => {
                                             if (business.ownerPhone)
                                               phones.add(business.ownerPhone);
                                             if (business.contact?.phone)
-                                              phones.add(business.contact.phone);
+                                              phones.add(
+                                                business.contact.phone
+                                              );
                                             if (business.contact?.whatsapp)
                                               phones.add(
                                                 business.contact.whatsapp
                                               );
 
-                                            const phoneList = Array.from(phones);
+                                            const phoneList =
+                                              Array.from(phones);
 
                                             return phoneList.map(
                                               (phone, index) => (
@@ -1007,7 +1173,8 @@ const Marketplace = () => {
                                                   <a href={`tel:${phone}`}>
                                                     {phone}
                                                   </a>
-                                                  {index < phoneList.length - 1 &&
+                                                  {index <
+                                                    phoneList.length - 1 &&
                                                     ", "}
                                                 </span>
                                               )
@@ -1016,7 +1183,6 @@ const Marketplace = () => {
                                         </span>
                                       </div>
                                     </div>
-
                                   </div>
                                 )}
 
@@ -1074,13 +1240,16 @@ const Marketplace = () => {
                                             if (business.ownerPhone)
                                               phones.add(business.ownerPhone);
                                             if (business.contact.phone)
-                                              phones.add(business.contact.phone);
+                                              phones.add(
+                                                business.contact.phone
+                                              );
                                             if (business.contact.whatsapp)
                                               phones.add(
                                                 business.contact.whatsapp
                                               );
 
-                                            const phoneList = Array.from(phones);
+                                            const phoneList =
+                                              Array.from(phones);
 
                                             return phoneList.map(
                                               (phone, index) => (
@@ -1088,7 +1257,8 @@ const Marketplace = () => {
                                                   <a href={`tel:${phone}`}>
                                                     {phone}
                                                   </a>
-                                                  {index < phoneList.length - 1 &&
+                                                  {index <
+                                                    phoneList.length - 1 &&
                                                     ", "}
                                                 </span>
                                               )
@@ -1097,7 +1267,6 @@ const Marketplace = () => {
                                         </span>
                                       </div>
                                     </div>
-
                                   </div>
                                 )}
                             </motion.div>

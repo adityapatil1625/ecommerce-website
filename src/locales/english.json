@@ -531,6 +531,18 @@
       "deleteListingConfirm": "Are you sure you want to delete this listing?",
       "deleteListingFailed": "Failed to delete listing"
     },
+    "businessStatus": {
+      "requested": {
+        "title": "Business Request Submitted",
+        "message": "Your business registration request has been submitted successfully. Our team is reviewing your application.",
+        "timeline": "Expected response time: 48-72 hours"
+      },
+      "verification": {
+        "title": "Verification in Progress",
+        "message": "Your business is currently being verified by our team. An executive will reach out to you shortly if any additional information is needed.",
+        "timeline": "Verification typically completes within 48-72 hours"
+      }
+    },
     "categories": {
       "products": "Products",
       "services": "Services",
