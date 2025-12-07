@@ -554,7 +554,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
               className="cursor-pointer transition-colors hover:opacity-70"
               title={t('profile.postOptions')}
             >
-              <MoreVertical size={22} className="text-gray-600" />
+              <MoreVertical size={20} className="text-gray-600" />
             </button>
           </div>
         )}
