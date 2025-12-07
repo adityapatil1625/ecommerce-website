@@ -244,7 +244,7 @@ const Profile = () => {
               {/* Avatar and Info Section */}
               <div className="flex items-start gap-[0.5rem] md:gap-[1rem] -mt-12 md:-mt-16">
                 {/* Avatar */}
-                <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-white p-2 shadow-lg flex-shrink-0">
+                <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-white p-1 shadow-lg flex-shrink-0">
                   <div className="w-full h-full rounded-full bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white font-bold text-3xl md:text-4xl overflow-hidden">
                     {user.photoURL ? (
                       <img
