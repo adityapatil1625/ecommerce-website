@@ -41,6 +41,8 @@
     "signIn": "Sign In",
     "searchPeople": "Search people...",
     "myProfile": "My Profile",
+    "viewProfile": "View Profile",
+    "editProfile": "Edit Profile",
     "businessDashboard": "Manage Business",
     "adminPanel": "Admin Panel",
     "logout": "Logout",
@@ -59,6 +61,7 @@
     "aboutDescription": "Discover the rich heritage and vibrant culture of Humnabad, Karnataka",
     "quickLinks": "Quick Links",
     "connect": "Connect With Us",
+    "followUs": "Follow Us",
     "copyright": "Humnabad City. All rights reserved.",
     "builtWith": "Built with care for the people of Humnabad",
     "madeWithIn": "Made with {heart} in {city}",
@@ -319,7 +322,15 @@
       "otpPlaceholder": "Enter 6-digit OTP",
       "verifyOTP": "Verify OTP",
       "verifying": "Verifying...",
-      "changeNumber": "Change Number"
+      "changeNumber": "Change Number",
+      "successfullySignedIn": "Successfully signed in",
+      "invalidPhone": "Enter a valid 10-digit phone number",
+      "userNotExist": "User does not exist. Please register first.",
+      "recaptchaNotReady": "reCAPTCHA not ready. Try again.",
+      "otpSendFailed": "Failed to send OTP",
+      "noOtpRequest": "No OTP request found.",
+      "enterOtp": "Enter the 6-digit OTP",
+      "invalidOtp": "Invalid OTP"
     },
     "registration": {
       "title": "Complete Your Profile",
@@ -339,7 +350,20 @@
       "continue": "Continue",
       "saving": "Saving...",
       "requiredFieldsNote": "* Required fields • You can update this information later from your profile",
-      "imageError": "Image size should be less than 5MB"
+      "imageError": "Image size should be less than 5MB",
+      "recaptchaLoading": "Please wait, reCAPTCHA is loading...",
+      "userExists": "User already exists with this phone number.",
+      "otpSent": "OTP sent to {{phone}}",
+      "otpVerificationFailed": "OTP verification failed",
+      "authExpired": "Auth expired. Login again.",
+      "registrationCompleted": "Registration completed",
+      "registrationFailed": "Failed to register",
+      "fileTooLarge": "File too large (max 5MB)",
+      "otpSentToPhone": "OTP sent to your phone number",
+      "failedToUpdateProfile": "Failed to update profile",
+      "emailInUse": "This email address is already in use by another account.",
+      "emailCannotChange": "Email address cannot be changed as it's linked with authentication.",
+      "phoneCannotChange": "Phone number cannot be changed as it's linked with authentication."
     },
     "protectedRoute": {
       "accessDenied": "Access Denied",
@@ -369,6 +393,8 @@
     "businesses": "Businesses",
     "location": "Location",
     "editProfile": "Edit Profile",
+    "updateProfile": "Update Profile",
+    "manageBusiness": "Manage Business",
     "completeProfileTitle": "Complete Your Profile",
     "completeProfileMessage": "Please complete your profile to start creating posts and connecting with the community.",
     "completeNow": "Complete Now",
@@ -387,7 +413,12 @@
     "postDeletedError": "Failed to delete post",
     "marketplaceComingSoon": "Marketplace Coming Soon",
     "marketplaceDescription": "List your products and services to reach your community.",
-    "postOptions": "Post options"
+    "postOptions": "Post options",
+    "noFeedsYet": "No feeds yet",
+    "userHasntPosted": "This user hasn't posted anything",
+    "feeds": "Feeds",
+    "loadingProfile": "Loading profile...",
+    "profileUpdatedSuccess": "Profile updated successfully"
   },
   "about": {
     "hero": {

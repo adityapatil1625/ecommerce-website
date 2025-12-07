@@ -519,7 +519,7 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
                 className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 <Eye className="w-4 h-4" />
-                <span className="font-medium">View Profile</span>
+                <span className="font-medium">{t("nav.viewProfile")}</span>
               </button>
 
               {/* Manage Business - Only show if user has businesses */}
@@ -532,7 +532,7 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
                   className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   <Briefcase className="w-4 h-4" />
-                  <span className="font-medium">Manage Business</span>
+                  <span className="font-medium">{t("nav.businessDashboard")}</span>
                 </button>
               )}
 
@@ -545,7 +545,7 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
                 className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 <Edit className="w-4 h-4" />
-                <span className="font-medium">Edit Profile</span>
+                <span className="font-medium">{t("nav.editProfile")}</span>
               </button>
 
               {/* Divider */}
@@ -560,7 +560,7 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
                 className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors"
               >
                 <LogOut className="w-4 h-4" />
-                <span className="font-medium">Logout</span>
+                <span className="font-medium">{t("nav.logout")}</span>
               </button>
             </div>
           )}

@@ -172,7 +172,7 @@ const Profile = () => {
   const handleDeletePost = async (postId: string) => {
     if (!user) return;
 
-    if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+    if (!confirm(t('profile.deleteConfirmation'))) {
       return;
     }
 
@@ -180,12 +180,12 @@ const Profile = () => {
 
     try {
       await deletePost(postId);
-      toast.success('Post deleted successfully');
+      toast.success(t('profile.postDeletedSuccess'));
       // Remove from local state
       setUserPosts(prev => prev.filter(post => post.id !== postId));
     } catch (error) {
       console.error('Error deleting post:', error);
-      toast.error('Failed to delete post');
+      toast.error(t('profile.postDeletedError'));
     }
   };
 
@@ -294,15 +294,15 @@ const Profile = () => {
                     <button
                       onClick={() => navigate('/manage-business')}
                       className="inline-flex items-center justify-center h-8 md:h-9 px-3 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg"
-                      title="Manage Business"
+                      title={t('profile.manageBusiness')}
                     >
-                      <span className="text-xs font-semibold">Manage Business</span>
+                      <span className="text-xs font-semibold">{t('profile.manageBusiness')}</span>
                     </button>
                   )}
                   <button
                     onClick={() => setShowEditForm(true)}
                     className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg"
-                    title="Edit Profile"
+                    title={t('profile.editProfile')}
                   >
                     <Pencil size={14} className="md:w-4 md:h-4" />
                   </button>
@@ -385,7 +385,7 @@ const Profile = () => {
                         setOpenMenuId(openMenuId === post.id ? null : post.id);
                       }}
                       className="p-2 bg-white/95 backdrop-blur-sm rounded-full shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all border border-gray-200"
-                      title="Post options"
+                      title={t('profile.postOptions')}
                     >
                       <MoreVertical className="w-4 h-4 text-gray-700" />
                     </button>
