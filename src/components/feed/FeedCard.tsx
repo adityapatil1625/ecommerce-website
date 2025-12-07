@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +9,9 @@ import {
   MapPin,
   Calendar,
   Megaphone,
+  MoreVertical,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import type { FeedPost, SharePlatform } from '@/types/feed';
 import { togglePostLike, isPostLiked, getLatestLikersWithPhotos, toggleEventRSVP, getUserRSVPStatus, trackPostShare } from '@services/firebase/firestore';
@@ -31,9 +35,12 @@ interface FeedCardProps {
   onLike?: (feedId: string, increment: boolean) => void;
   index?: number;
   disableAnimation?: boolean;
+  showMenu?: boolean;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
-const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimation = false }: FeedCardProps) => {
+const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimation = false, showMenu = false, onEdit, onDelete }: FeedCardProps) => {
   const { user } = useAuth();
   const { openLoginModal } = useLoginModal();
   const { t } = useTranslation();
@@ -52,8 +59,11 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [showSharePopup, setShowSharePopup] = useState(false);
   const [shareCount, setShareCount] = useState(feed.shares || 0);
   const shareButtonRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [avatarError, setAvatarError] = useState(false);
   const [triggerLikeAnimation, setTriggerLikeAnimation] = useState(false);
+  const [showMenuDropdown, setShowMenuDropdown] = useState(false);
+  const [menuPosition, setMenuPosition] = useState<{ top: number; right: number } | null>(null);
 
   // RSVP states for events
   const [rsvpStatus, setRsvpStatus] = useState<'going' | 'interested' | null>(null);
@@ -393,13 +403,10 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
             <div className={styles.postMeta}>
               <span className={styles.timestamp}>{formatTime(feed.createdAt)}</span>
               {feed.location && (
-                <>
-                  <span className={styles.separator}>•</span>
-                  <span className={styles.location}>
-                    <MapPin size={12} />
-                    {feed.location}
-                  </span>
-                </>
+                <span className={styles.location}>
+                  <MapPin size={10} />
+                  <span>{feed.location}</span>
+                </span>
               )}
             </div>
           </div>
@@ -447,7 +454,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
           onLikeAnimationTrigger={handleLikeButtonAnimation}
           isAuthorized={!!user}
         >
-          <div className="my-4">
+          <div className="my-2">
             <ImageCarousel
               media={feed.media}
               currentIndex={currentImageIndex}
@@ -509,7 +516,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
             )}
           </div>
 
-          <div className="flex items-center ml-3">
+          <div className="flex items-center">
             <div className="relative" ref={shareButtonRef}>
               <ShareButton
                 shareCount={shareCount}
@@ -527,7 +534,77 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
             </div>
           </div>
         </div>
+
+        {/* 3-Dot Menu */}
+        {showMenu && (
+          <div className={styles.actionsRight}>
+            <button
+              ref={menuButtonRef}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!showMenuDropdown && menuButtonRef.current) {
+                  const rect = menuButtonRef.current.getBoundingClientRect();
+                  setMenuPosition({
+                    top: rect.top - 100, // Position above the button
+                    right: window.innerWidth - rect.right
+                  });
+                }
+                setShowMenuDropdown(!showMenuDropdown);
+              }}
+              className="cursor-pointer transition-colors hover:opacity-70"
+              title={t('profile.postOptions')}
+            >
+              <MoreVertical size={22} className="text-gray-600" />
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Dropdown Menu Portal */}
+      {showMenuDropdown && menuPosition && createPortal(
+        <>
+          {/* Backdrop to close menu */}
+          <div
+            className="fixed inset-0 z-[1000]"
+            onClick={() => setShowMenuDropdown(false)}
+          />
+          {/* Menu dropdown */}
+          <div
+            style={{
+              position: 'fixed',
+              top: `${menuPosition.top}px`,
+              right: `${menuPosition.right}px`,
+            }}
+            className="z-[1001] bg-white rounded-lg shadow-2xl border border-gray-200 py-1.5 min-w-[160px] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowMenuDropdown(false);
+                onEdit?.();
+              }}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
+            >
+              <Pencil className="w-4 h-4 flex-shrink-0" />
+              <span className="font-medium">{t('profile.editPost')}</span>
+            </button>
+            <div className="h-px bg-gray-200 my-0.5"></div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowMenuDropdown(false);
+                onDelete?.();
+              }}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
+            >
+              <Trash2 className="w-4 h-4 flex-shrink-0" />
+              <span className="font-medium">{t('profile.deletePost')}</span>
+            </button>
+          </div>
+        </>,
+        document.body
+      )}
 
       {/* Likes Modal */}
       <LikesModal

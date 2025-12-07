@@ -1,5 +1,5 @@
 import { Filter, ArrowUpDown, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FeedCategory } from '@/types/feed';
 import styles from './FeedControls.module.scss';
@@ -22,6 +22,25 @@ const FeedControls = ({
   const { t } = useTranslation();
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [showSortDropdown, setShowSortDropdown] = useState(false);
+  const filterDropdownRef = useRef<HTMLDivElement>(null);
+  const sortDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (filterDropdownRef.current && !filterDropdownRef.current.contains(event.target as Node)) {
+        setShowFilterDropdown(false);
+      }
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
+        setShowSortDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const categories: Array<{ value: 'all' | FeedCategory; labelKey: string }> = [
     { value: 'all', labelKey: 'feeds.categories.all' },
@@ -81,7 +100,7 @@ const FeedControls = ({
 
       {/* Mobile: Filter Dropdown */}
       <div className={`${styles.filterSection} ${styles.mobile}`}>
-        <div className={styles.dropdownWrapper}>
+        <div className={styles.dropdownWrapper} ref={filterDropdownRef}>
           <button
             className={styles.dropdownButton}
             onClick={() => {
@@ -132,7 +151,7 @@ const FeedControls = ({
 
       {/* Mobile: Sort Dropdown */}
       <div className={`${styles.sortSection} ${styles.mobile}`}>
-        <div className={styles.dropdownWrapper}>
+        <div className={styles.dropdownWrapper} ref={sortDropdownRef}>
           <button
             className={styles.dropdownButton}
             onClick={() => {

@@ -164,10 +164,17 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  max-width: 150px;
 
   svg {
     width: 12px;
     height: 12px;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -376,6 +383,7 @@
   align-items: center;
   gap: $spacing-xs;
   padding: $spacing-sm $spacing-lg $spacing-md;
+  justify-content: space-between;
 
   @include respond-to('mobile') {
     padding: $spacing-xs $spacing-md $spacing-sm;

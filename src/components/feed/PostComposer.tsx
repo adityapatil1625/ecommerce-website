@@ -19,6 +19,8 @@ import { CreatePostData, UpdatePostData } from '@/types/post';
 import toast from 'react-hot-toast';
 import imageCompression from 'browser-image-compression';
 import { LocationSelector } from './LocationSelector';
+import ConfirmDialog, { ConfirmDialogVariant } from '@/components/common/ConfirmDialog';
+
 interface PostComposerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -28,69 +30,7 @@ interface PostComposerProps {
   postId?: string;
 }
 
-interface DiscardConfirmProps {
-  isOpen: boolean;
-  onDiscard: () => void;
-  onKeepEditing: () => void;
-}
-
-interface MediaSwitchConfirmProps {
-  isOpen: boolean;
-  mediaType: 'photo' | 'video';
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
 import { EMOJI_LIST } from '@/constants/emojis';
-
-// Media Switch Confirmation Dialog
-const MediaSwitchConfirmDialog: React.FC<MediaSwitchConfirmProps> = ({
-  isOpen,
-  mediaType,
-  onConfirm,
-  onCancel
-}) => {
-  const { t } = useTranslation();
-
-  if (!isOpen) return null;
-
-  const message = mediaType === 'photo'
-    ? t('composer.removeVideoToAddPhotos') || 'Remove the video to add photos?'
-    : t('composer.removePhotosToAddVideo') || 'Remove photos to add a video?';
-
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/25" onClick={onCancel} />
-      <div
-        className="relative bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full animate-in zoom-in-95 duration-200"
-        role="alertdialog"
-        aria-labelledby="media-switch-title"
-        aria-describedby="media-switch-desc"
-      >
-        <h3 id="media-switch-title" className="text-lg font-semibold text-gray-900 mb-2">
-          {t('composer.switchMedia') || 'Switch Media Type'}
-        </h3>
-        <p id="media-switch-desc" className="text-sm text-gray-600 mb-6">
-          {message}
-        </p>
-        <div className="flex gap-3">
-          <button
-            onClick={onCancel}
-            className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
-          >
-            {t('common.cancel') || 'Cancel'}
-          </button>
-          <button
-            onClick={onConfirm}
-            className="flex-1 px-4 py-2.5 bg-primary hover:bg-primary-dark rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
-          >
-            {t('common.confirm') || 'Confirm'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 // Photo/Video Icon with Animation
 interface PhotoVideoIconProps {
@@ -145,45 +85,6 @@ const PhotoVideoIcon: React.FC<PhotoVideoIconProps> = ({
           <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-gray-900" />
         </div>
       )}
-    </div>
-  );
-};
-
-const DiscardConfirmDialog: React.FC<DiscardConfirmProps> = ({ isOpen, onDiscard, onKeepEditing }) => {
-  const { t } = useTranslation();
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/25" onClick={onKeepEditing} />
-      <div
-        className="relative bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full animate-in zoom-in-95 duration-200"
-        role="alertdialog"
-        aria-labelledby="discard-title"
-        aria-describedby="discard-desc"
-      >
-        <h3 id="discard-title" className="text-lg font-semibold text-gray-900 mb-2">
-          {t('composer.discardTitle')}
-        </h3>
-        <p id="discard-desc" className="text-sm text-gray-600 mb-6">
-          {t('composer.discardMessage')}
-        </p>
-        <div className="flex gap-3">
-          <button
-            onClick={onKeepEditing}
-            className="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
-          >
-            {t('composer.keepEditing')}
-          </button>
-          <button
-            onClick={onDiscard}
-            className="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-red-500/30"
-          >
-            {t('composer.discard')}
-          </button>
-        </div>
-      </div>
     </div>
   );
 };
@@ -865,7 +766,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       >
         <div
           ref={modalRef}
-          className={`bg-white w-full min-h-[calc(100dvh+3rem)] md:h-auto md:max-h-[90vh] md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col transition-all duration-300 relative overflow-hidden ${
+          className={`bg-white w-full min-h-[calc(100dvh+3rem)] md:min-h-0 md:h-auto md:max-h-[90vh] md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col transition-all duration-300 relative overflow-hidden ${
             isDragging ? 'ring-4 ring-primary/30' : ''
           } ${
             postType === PostType.EVENT ? 'border-[2px] border-gray-200' : ''
@@ -905,8 +806,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                 <p className="text-gray-600 font-medium">{t('composer.loadingPost')}</p>
               </div>
             ) : (
-            <div className="flex flex-col h-full">
-            <div className="px-3 flex-1">
+            <div className="flex flex-col">
+            <div className="px-3">
               {/* Title Field (Event & Announcement) */}
               {(originalPostType === PostType.EVENT || originalPostType === PostType.ANNOUNCEMENT || postType === PostType.EVENT || postType === PostType.ANNOUNCEMENT) && (
                 <input
@@ -1007,18 +908,19 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                 </div>
               )}
 
-              {/* Existing Images in Edit Mode */}
-              {editMode && existingMedia.length > 0 && (
+              {/* Media Previews - Combined for Edit Mode */}
+              {(editMode && (existingMedia.length > 0 || mediaPreviews.length > 0)) ? (
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('composer.existingImages')}
+                    {t('composer.selectedImages')}
                   </label>
                   <div className="flex gap-2 overflow-x-auto">
+                    {/* Existing Images */}
                     {existingMedia.map((url, index) => (
                       <div
                         key={`existing-${index}`}
                         className="relative transition-transform duration-200 flex-shrink-0"
-                        style={{ width: existingMedia.length === 1 ? '200px' : '150px' }}
+                        style={{ width: (existingMedia.length + mediaPreviews.length) === 1 ? '200px' : '150px' }}
                       >
                         <img
                           src={url}
@@ -1027,22 +929,12 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                         />
                       </div>
                     ))}
-                  </div>
-                </div>
-              )}
-
-              {/* New Media Previews */}
-              {mediaPreviews.length > 0 && (
-                <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {editMode ? t('composer.newImages') : t('composer.selectedImages')}
-                  </label>
-                  <div className="flex gap-2 overflow-x-auto">
+                    {/* New Media Previews */}
                     {mediaPreviews.map((preview, index) => (
                       <div
                         key={`new-${index}`}
                         className="relative transition-transform duration-200 flex-shrink-0"
-                        style={{ width: mediaPreviews.length === 1 ? '200px' : '150px' }}
+                        style={{ width: (existingMedia.length + mediaPreviews.length) === 1 ? '200px' : '150px' }}
                       >
                         <img
                           src={preview}
@@ -1061,6 +953,38 @@ export const PostComposer: React.FC<PostComposerProps> = ({
                     ))}
                   </div>
                 </div>
+              ) : (
+                /* New Media Previews - Create Mode */
+                mediaPreviews.length > 0 && (
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      {t('composer.selectedImages')}
+                    </label>
+                    <div className="flex gap-2 overflow-x-auto">
+                      {mediaPreviews.map((preview, index) => (
+                        <div
+                          key={`new-${index}`}
+                          className="relative transition-transform duration-200 flex-shrink-0"
+                          style={{ width: mediaPreviews.length === 1 ? '200px' : '150px' }}
+                        >
+                          <img
+                            src={preview}
+                            alt={`${t('composer.media')} ${index + 1}`}
+                            className="w-full h-40 object-cover rounded-lg border-2 border-green-200"
+                          />
+                          <button
+                            onClick={() => handleRemoveMedia(index)}
+                            className="absolute top-2 right-2 p-1.5 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+                            aria-label={t('composer.removeImage') || 'Remove image'}
+                            title={t('composer.removeImage') || 'Remove image'}
+                          >
+                            <X className="h-4 w-4 text-white" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
               )}
 
               {/* Video Preview */}
@@ -1279,16 +1203,33 @@ export const PostComposer: React.FC<PostComposerProps> = ({
   return createPortal(
     <>
       {modalContent}
-      <DiscardConfirmDialog
+
+      {/* Discard Changes Confirmation */}
+      <ConfirmDialog
         isOpen={showDiscardConfirm}
-        onDiscard={handleDiscard}
-        onKeepEditing={() => setShowDiscardConfirm(false)}
+        onClose={() => setShowDiscardConfirm(false)}
+        onConfirm={handleDiscard}
+        title={t('composer.discardTitle')}
+        message={t('composer.discardMessage')}
+        confirmText={t('composer.discard')}
+        cancelText={t('composer.keepEditing')}
+        variant={ConfirmDialogVariant.WARNING}
       />
-      <MediaSwitchConfirmDialog
+
+      {/* Media Switch Confirmation */}
+      <ConfirmDialog
         isOpen={showMediaSwitchConfirm}
-        mediaType={pendingMediaType || 'photo'}
+        onClose={handleMediaSwitchCancel}
         onConfirm={handleMediaSwitchConfirm}
-        onCancel={handleMediaSwitchCancel}
+        title={t('composer.switchMedia') || 'Switch Media Type'}
+        message={
+          pendingMediaType === 'photo'
+            ? t('composer.removeVideoToAddPhotos') || 'Remove the video to add photos?'
+            : t('composer.removePhotosToAddVideo') || 'Remove photos to add a video?'
+        }
+        confirmText={t('common.confirm') || 'Confirm'}
+        cancelText={t('common.cancel') || 'Cancel'}
+        variant={ConfirmDialogVariant.INFO}
       />
     </>,
     document.body

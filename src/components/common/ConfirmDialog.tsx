@@ -146,18 +146,18 @@ const ConfirmDialog = ({
         </div>
 
         {/* Actions */}
-        <div className="flex flex-row gap-3 p-6 pt-2 bg-gray-50 border-t border-gray-100">
+        <div className="flex flex-row gap-3 px-6 py-4 bg-gray-50 border-t border-gray-100">
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="flex-1 px-3 py-2.5 sm:px-4 sm:py-3 border-2 border-gray-300 rounded-xl text-gray-700 font-semibold hover:bg-gray-100 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+            className="flex-1 px-3 py-2 sm:px-3.5 sm:py-2.5 border-2 border-gray-300 rounded-xl text-gray-700 font-semibold hover:bg-gray-100 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
           >
             {displayCancelText}
           </button>
           <button
             onClick={onConfirm}
             disabled={isLoading}
-            className={`flex-1 px-3 py-2.5 sm:px-4 sm:py-3 ${style.button} text-white rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base`}
+            className={`flex-1 px-3 py-2 sm:px-3.5 sm:py-2.5 ${style.button} text-white rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base`}
           >
             {isLoading ? (
               <>

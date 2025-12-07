@@ -8,9 +8,10 @@ import { isProfileComplete } from '@contexts/AuthContext';
 import LoginModal from '@components/auth/LoginModal';
 import FeedCard from '@components/feed/FeedCard';
 import { PostComposer } from '@components/feed/PostComposer';
-import { Pencil, FileText, Trash2, MoreVertical } from 'lucide-react';
+import { Pencil, FileText } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { PostStatus } from '@/types/post';
+import ConfirmDialog, { ConfirmDialogVariant } from '@/components/common/ConfirmDialog';
 import { getBusinessesByOwnerId } from '@services/firebase/business';
 import { Business } from '@/types/business';
 import { Post } from '@/types/post';
@@ -34,9 +35,10 @@ const Profile = () => {
   const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(null);
   const [showCreatePost, setShowCreatePost] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [postIdToDelete, setPostIdToDelete] = useState<string | null>(null);
 
   // Show login modal if not authenticated
   useEffect(() => {
@@ -76,20 +78,6 @@ const Profile = () => {
       navigate(location.pathname, { replace: true, state: {} });
     }
   }, [location.state, user, navigate, location.pathname]);
-
-  // Close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (_event: MouseEvent) => {
-      if (openMenuId) {
-        setOpenMenuId(null);
-      }
-    };
-
-    if (openMenuId) {
-      document.addEventListener('click', handleClickOutside);
-      return () => document.removeEventListener('click', handleClickOutside);
-    }
-  }, [openMenuId]);
 
   const fetchUserPosts = async () => {
     if (!user) return;
@@ -169,28 +157,31 @@ const Profile = () => {
     return feedPost;
   };
 
-  const handleDeletePost = async (postId: string) => {
+  const handleDeletePost = (postId: string) => {
     if (!user) return;
+    setPostIdToDelete(postId);
+    setShowDeleteConfirm(true);
+  };
 
-    if (!confirm(t('profile.deleteConfirmation'))) {
-      return;
-    }
+  const confirmDeletePost = async () => {
+    if (!user || !postIdToDelete) return;
 
-    setOpenMenuId(null);
+    setShowDeleteConfirm(false);
 
     try {
-      await deletePost(postId);
+      await deletePost(postIdToDelete);
       toast.success(t('profile.postDeletedSuccess'));
       // Remove from local state
-      setUserPosts(prev => prev.filter(post => post.id !== postId));
+      setUserPosts(prev => prev.filter(post => post.id !== postIdToDelete));
     } catch (error) {
       console.error('Error deleting post:', error);
       toast.error(t('profile.postDeletedError'));
+    } finally {
+      setPostIdToDelete(null);
     }
   };
 
   const handleEditPost = (postId: string) => {
-    setOpenMenuId(null);
     setEditingPostId(postId);
   };
 
@@ -373,61 +364,16 @@ const Profile = () => {
               userPosts.map((post, index) => (
                 <div
                   key={post.id}
-                  className="relative bg-white rounded-2xl border border-gray-200 shadow-sm overflow-visible group hover:shadow-md transition-shadow"
+                  className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <FeedCard feed={post} index={index} disableAnimation={true} />
-
-                  {/* 3-Dot Menu - Shows on hover */}
-                  <div className="absolute top-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setOpenMenuId(openMenuId === post.id ? null : post.id);
-                      }}
-                      className="p-2 bg-white/95 backdrop-blur-sm rounded-full shadow-lg hover:bg-gray-100 hover:shadow-xl transition-all border border-gray-200"
-                      title={t('profile.postOptions')}
-                    >
-                      <MoreVertical className="w-4 h-4 text-gray-700" />
-                    </button>
-
-                    {/* Dropdown Menu */}
-                    {openMenuId === post.id && (
-                      <>
-                        {/* Backdrop to close menu */}
-                        <div
-                          className="fixed inset-0 z-30"
-                          onClick={() => setOpenMenuId(null)}
-                        />
-                        {/* Menu dropdown */}
-                        <div
-                          className="absolute top-10 right-0 z-40 bg-white rounded-lg shadow-2xl border border-gray-200 py-1.5 min-w-[160px] overflow-hidden"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEditPost(post.id);
-                            }}
-                            className="flex items-center gap-2.5 px-3 py-2 text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors w-full text-left"
-                          >
-                            <Pencil className="w-4 h-4 flex-shrink-0" />
-                            <span className="font-medium">{t('profile.editPost')}</span>
-                          </button>
-                          <div className="h-px bg-gray-200 my-0.5"></div>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeletePost(post.id);
-                            }}
-                            className="flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors w-full text-left"
-                          >
-                            <Trash2 className="w-4 h-4 flex-shrink-0" />
-                            <span className="font-medium">{t('profile.deletePost')}</span>
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
+                  <FeedCard
+                    feed={post}
+                    index={index}
+                    disableAnimation={true}
+                    showMenu={true}
+                    onEdit={() => handleEditPost(post.id)}
+                    onDelete={() => handleDeletePost(post.id)}
+                  />
                 </div>
               ))
             )}
@@ -475,6 +421,19 @@ const Profile = () => {
         isOpen={showLogin}
         onClose={() => setShowLogin(false)}
         onSuccess={handleLoginSuccess}
+      />
+
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        onClose={() => {
+          setShowDeleteConfirm(false);
+          setPostIdToDelete(null);
+        }}
+        onConfirm={confirmDeletePost}
+        message={t('profile.deleteConfirmation')}
+        confirmText={t('common.delete')}
+        cancelText={t('common.cancel')}
+        variant={ConfirmDialogVariant.DANGER}
       />
     </>
   );
