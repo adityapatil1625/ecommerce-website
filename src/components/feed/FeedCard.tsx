@@ -491,7 +491,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
       <div className={styles.actions}>
         <div className={styles.actionsLeft}>
           {/* Like Button */}
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
             <div className={styles.likeIconWrapper}>
               <Heart
                 size={22}
@@ -507,7 +507,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
             </div>
             {likeCount > 0 && latestLikers.length > 0 && (
               <span
-                className="text-sm text-gray-600 cursor-pointer font-medium hover:text-gray-900 transition-colors px-2 py-1 rounded-md"
+                className="text-sm text-gray-600 cursor-pointer font-medium hover:text-gray-900 transition-colors rounded-md"
                 onClick={openLikesPopup}
               >
                 {user && latestLikers[0]?.uid === user.uid ? 'You' : (latestLikers[0]?.name || '')}
