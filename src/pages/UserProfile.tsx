@@ -240,7 +240,7 @@ const UserProfile = () => {
           {/* Profile Info */}
           <div className="px-4 md:px-6 pb-6">
             {/* Avatar and Name Section */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 md:gap-6 -mt-12 md:-mt-16">
+            <div className="flex items-start gap-[0.5rem] md:gap-[1rem] -mt-12 md:-mt-16">
               {/* Avatar */}
               <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-white p-2 shadow-lg flex-shrink-0">
                 <div className="w-full h-full rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-3xl md:text-4xl overflow-hidden">
@@ -257,8 +257,8 @@ const UserProfile = () => {
               </div>
 
               {/* Name and Info */}
-              <div className="flex-1 sm:pt-8 md:pt-0">
-                <h1 className="text-xl md:text-2xl font-bold text-gray-800 md:text-white mb-1 md:mb-2">
+              <div className="flex-1 pt-[1rem] md:pt-[1.8rem] flex flex-col gap-[0.5rem] md:gap-[0.6rem]">
+                <h1 className="text-xl md:text-2xl font-bold text-white">
                   {user.name}
                 </h1>
                 {user.location && (

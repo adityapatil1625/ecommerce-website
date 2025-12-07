@@ -105,7 +105,7 @@ const AdminTopbar = () => {
                         setShowUserDropdown(false);
                         handleSignOut();
                       }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors rounded-b-xl"
                     >
                       <LogOut className="text-base" />
                       <span>Log Out</span>

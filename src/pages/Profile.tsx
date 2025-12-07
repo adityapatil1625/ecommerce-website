@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,7 +8,7 @@ import { isProfileComplete } from '@contexts/AuthContext';
 import LoginModal from '@components/auth/LoginModal';
 import FeedCard from '@components/feed/FeedCard';
 import { PostComposer } from '@components/feed/PostComposer';
-import { Pencil, FileText } from 'lucide-react';
+import { Pencil, MoreVertical, LogOut, MapPin, FileText } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { PostStatus } from '@/types/post';
 import ConfirmDialog, { ConfirmDialogVariant } from '@/components/common/ConfirmDialog';
@@ -25,7 +25,7 @@ import UpdateProfileForm from '@components/auth/UpdateProfileForm';
 
 const Profile = () => {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { openLoginModal } = useLoginModal();
   const location = useLocation();
   const navigate = useNavigate();
@@ -39,6 +39,22 @@ const Profile = () => {
   const [showCreatePost, setShowCreatePost] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [postIdToDelete, setPostIdToDelete] = useState<string | null>(null);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  // Close profile menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setShowProfileMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   // Show login modal if not authenticated
   useEffect(() => {
@@ -195,6 +211,16 @@ const Profile = () => {
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      await signOut.mutateAsync();
+      navigate('/');
+    } catch (error) {
+      console.error('Error logging out:', error);
+      toast.error(t('profile.logoutError') || 'Failed to logout');
+    }
+  };
+
 
 
   if (!user) {
@@ -207,96 +233,111 @@ const Profile = () => {
   return (
     <>
       <ContentLayout showSideNav={true}>
-        {/* Cover Banner - Compact */}
-        <div className="relative -mx-4 md:-mx-6">
-          <div
-            className="h-32 md:h-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 relative overflow-hidden"
-            style={{
-              backgroundImage: 'linear-gradient(135deg, #667eea Info%, #764ba2 100%)'
-            }}
-          >
-            {/* Overlay pattern for visual depth */}
-            <div className="absolute inset-0 bg-black/10"></div>
-          </div>
+        <div className="max-w-3xl mx-auto">
+          {/* Profile Card */}
+          <div className="bg-white rounded-2xl shadow-sm mb-6" style={{ overflow: 'visible' }}>
+            {/* Gradient Header Section */}
+            <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 h-24 md:h-32 rounded-t-2xl"></div>
 
-          {/* Profile Container - Compact */}
-          <div className="max-w-5xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
-            <div className="relative">
-              {/* Profile Section - Compact */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-start -mt-10 md:-mt-12 pb-6 md:pb-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm rounded-t-2xl shadow-lg relative">
-                <div className="flex flex-row items-center gap-3 md:gap-4 px-2 md:px-4 pt-4 md:pt-4 pb-4 md:pb-3 sm:pb-0 flex-1">
-                  {/* Avatar - Leftmost */}
-                  <div className="relative flex-shrink-0">
+            {/* White Hero Section with Avatar and Info */}
+            <div className="px-4 md:px-6 pb-2 md:pb-4 relative rounded-b-2xl">
+              {/* Avatar and Info Section */}
+              <div className="flex items-start gap-[0.5rem] md:gap-[1rem] -mt-12 md:-mt-16">
+                {/* Avatar */}
+                <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-white p-2 shadow-lg flex-shrink-0">
+                  <div className="w-full h-full rounded-full bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white font-bold text-3xl md:text-4xl overflow-hidden">
                     {user.photoURL ? (
                       <img
                         src={user.photoURL}
                         alt={user.name}
-                        className="w-20 h-20 md:w-24 md:h-24 rounded-full border-3 md:border-4 border-white shadow-lg object-cover bg-white"
+                        className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-20 h-20 md:w-24 md:h-24 rounded-full border-3 md:border-4 border-white shadow-lg bg-gradient-to-br from-blue-900 to-blue-700 text-white flex items-center justify-center text-2xl md:text-3xl font-bold">
-                        {user.name?.charAt(0)?.toUpperCase() || 'U'}
-                      </div>
+                      user.name?.charAt(0)?.toUpperCase() || 'U'
                     )}
-                  </div>
-
-                  {/* Profile Info - Left Aligned */}
-                  <div className="text-left min-w-0">
-                    {/* Name and Badge */}
-                    <div className="flex flex-row items-center gap-1.5 md:gap-2 mb-2 md:mb-2">
-                      <h1 className="text-lg md:text-xl lg:text-2xl font-bold text-gray-900 truncate">
-                        {user.name || 'No name set'}
-                      </h1>
-                      {(() => {
-                        if (user.roles?.includes(UserRole.ADMIN)) {
-                          return (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white">
-                              {t('profile.admin')}
-                            </span>
-                          );
-                        }
-                        return null;
-                      })()}
-                    </div>
-
-                    {/* Stats - Left Aligned */}
-                    <div className="flex items-center justify-start gap-3 md:gap-4 text-xs md:text-sm">
-                      <div className="flex items-baseline gap-1">
-                        <span className="font-bold text-gray-900">{userPosts.length || 0}</span>
-                        <span className="text-gray-600">{t('profile.posts')}</span>
-                      </div>
-                    </div>
                   </div>
                 </div>
 
-                {/* Location - Top Right Absolute */}
-                {user.location && (
-                  <div className="flex items-center gap-1 text-gray-600 absolute right-2 md:right-4 top-2 md:top-4">
-                    <svg className="w-3 h-3 md:w-3.5 md:h-3.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                    </svg>
-                    <span className="text-xs md:text-sm">{user.location}</span>
+                {/* Name and Stats - Right of Avatar */}
+                <div className="flex-1 pt-[1rem] md:pt-[1.6rem] flex flex-col gap-[0.8rem] md:gap-[1.2rem]">
+                  {/* Name and Badge */}
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-xl md:text-2xl font-bold text-white">
+                      {user.name || 'No name set'}
+                    </h1>
+                    {user.roles?.includes(UserRole.ADMIN) && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white">
+                        {t('profile.admin')}
+                      </span>
+                    )}
                   </div>
+
+                  {/* Location and Posts Count */}
+                  <div className="flex items-center gap-3">
+                    {/* Location */}
+                    {user.location && (
+                      <p className="text-gray-600 flex items-center gap-1 text-sm">
+                        <MapPin size={14} className="flex-shrink-0" />
+                        <span>{user.location}</span>
+                      </p>
+                    )}
+
+                    {/* Total Posts Count */}
+                    <div className="flex items-center gap-1 text-sm">
+                      <span className="text-gray-600"><span className="font-bold">{userPosts.length || 0}</span> <span className="text-xs">Posts</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Actions - Manage Business and 3-dot menu */}
+              <div className="flex items-center justify-end gap-2 mr-[-0.5rem]">
+                {/* Manage Business Button */}
+                {user.roles.includes(UserRole.BUSINESS_OWNER) && userBusinesses.length > 0 && (
+                  <button
+                    onClick={() => navigate('/manage-business')}
+                    className="inline-flex items-center justify-center px-2.5 py-1 md:px-3 md:py-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-all text-[11px] md:text-xs font-semibold"
+                    style={{ border: '1px solid #2563eb' }}
+                    title={t('profile.manageBusiness')}
+                  >
+                    {t('profile.manageBusiness')}
+                  </button>
                 )}
 
-                {/* Action Buttons - Bottom Right Absolute */}
-                <div className="flex items-center gap-2 absolute right-2 md:right-4 bottom-3 md:bottom-4">
-                  {(user.roles.includes(UserRole.BUSINESS_OWNER)) && userBusinesses.length > 0 && (
-                    <button
-                      onClick={() => navigate('/manage-business')}
-                      className="inline-flex items-center justify-center h-8 md:h-9 px-3 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg"
-                      title={t('profile.manageBusiness')}
-                    >
-                      <span className="text-xs font-semibold">{t('profile.manageBusiness')}</span>
-                    </button>
-                  )}
+                {/* 3-dot menu */}
+                <div className="relative" ref={profileMenuRef}>
                   <button
-                    onClick={() => setShowEditForm(true)}
-                    className="inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 rounded-full transition-all shadow-lg"
-                    title={t('profile.editProfile')}
+                    onClick={() => setShowProfileMenu(!showProfileMenu)}
+                    className="p-2 rounded-full transition-all"
+                    aria-label="Profile menu"
                   >
-                    <Pencil size={14} className="md:w-4 md:h-4" />
+                    <MoreVertical size={20} className="text-gray-700" />
                   </button>
+
+                  {showProfileMenu && (
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-2xl border border-gray-200 py-1.5 z-[1000]">
+                      <button
+                        onClick={() => {
+                          setShowEditForm(true);
+                          setShowProfileMenu(false);
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors"
+                      >
+                        <Pencil size={16} />
+                        <span>{t('nav.editProfile')}</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          handleLogout();
+                          setShowProfileMenu(false);
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                      >
+                        <LogOut size={16} />
+                        <span>{t('nav.logout')}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -329,7 +370,7 @@ const Profile = () => {
         )}
 
         {/* Content */}
-        <div className="max-w-5xl mx-auto px-0 sm:px-4 lg:px-6 py-8">
+        <div className="max-w-5xl mx-auto px-0 sm:px-4 lg:px-6 pb-4 md:pb-8">
           <AnimatePresence mode="wait">
             <motion.div
               key="posts"

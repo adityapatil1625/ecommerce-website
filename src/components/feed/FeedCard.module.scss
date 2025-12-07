@@ -394,7 +394,7 @@
 .actionsRight {
   display: flex;
   align-items: center;
-  gap: $spacing-xs;
+  gap: $spacing-md * 0.8;
 }
 
 .actionBtn {

@@ -545,7 +545,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
                 if (!showMenuDropdown && menuButtonRef.current) {
                   const rect = menuButtonRef.current.getBoundingClientRect();
                   setMenuPosition({
-                    top: rect.top - 100, // Position above the button
+                    top: rect.bottom + 8, // Position below the button
                     right: window.innerWidth - rect.right
                   });
                 }

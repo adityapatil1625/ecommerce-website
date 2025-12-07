@@ -11,8 +11,6 @@ import {
   Briefcase,
   Shield,
   Sparkles,
-  Edit,
-  Eye,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@hooks/useAuth";
@@ -43,10 +41,8 @@ const Header = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-  const [showMobileProfilePopover, setShowMobileProfilePopover] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
-  const mobileProfileRef = useRef<HTMLDivElement>(null);
 const [showRegistrationModal, setShowRegistrationModal] = useState(false);
 
 
@@ -77,11 +73,6 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
     // Close profile dropdown if clicking outside (works for both)
     if (profileRef.current && !profileRef.current.contains(target)) {
       setShowProfileDropdown(false);
-    }
-
-    // Close mobile profile popover if clicking outside
-    if (mobileProfileRef.current && !mobileProfileRef.current.contains(target)) {
-      setShowMobileProfilePopover(false);
     }
   };
 
@@ -246,7 +237,7 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
 
                 {/* Dropdown Menu */}
                 {showProfileDropdown && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50">
+                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-200 z-50">
                     {/* User Info Section */}
                     <div className="px-4 py-3 border-b border-gray-200">
                       <div className="flex items-center gap-3">
@@ -307,11 +298,11 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
                       </button>
                     )}
 
-                    <div className="border-t border-gray-200 my-2"></div>
+                    <div className="border-t border-gray-200"></div>
 
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors rounded-b-xl"
                     >
                       <LogOut className="text-lg" />
                       <span>{t("nav.logout")}</span>
@@ -482,89 +473,29 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
           <span className="text-xs font-medium mt-0.5">{t("nav.why")}</span>
         </Link>
 
-        {/* Profile Menu - Shows popover when authenticated */}
-        <div ref={mobileProfileRef} className="relative">
-          <button
+        {/* Profile - Direct link to profile page */}
+        {isAuthenticated ? (
+          <Link
+            to="/profile"
             className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-              isActive("/profile") || showMobileProfilePopover ? "text-blue-900" : "text-gray-600"
+              isActive("/profile") ? "text-blue-900" : "text-gray-600"
             }`}
-            onClick={() => {
-              if (isAuthenticated) {
-                setShowMobileProfilePopover(!showMobileProfilePopover);
-              } else {
-                openLoginModal();
-              }
-            }}
           >
             {isActive("/profile") && (
               <div className="absolute -top-[9px] left-1/2 -translate-x-1/2 w-[52px] h-0.5 bg-blue-900" />
             )}
-            {isActive("/profile") || showMobileProfilePopover ? (
-              <User className="text-2xl" />
-            ) : (
-              <User className="text-2xl" />
-            )}
+            <User className="text-2xl" />
+            <span className="text-xs font-medium mt-0.5">{t("nav.profile")}</span>
+          </Link>
+        ) : (
+          <button
+            className="relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all text-gray-600"
+            onClick={openLoginModal}
+          >
+            <User className="text-2xl" />
             <span className="text-xs font-medium mt-0.5">{t("nav.profile")}</span>
           </button>
-
-          {/* Mobile Profile Popover */}
-          {isAuthenticated && showMobileProfilePopover && (
-            <div className="absolute bottom-full right-0 mb-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-[1000]">
-              {/* View Profile */}
-              <button
-                onClick={() => {
-                  navigate("/profile");
-                  setShowMobileProfilePopover(false);
-                }}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <Eye className="w-4 h-4" />
-                <span className="font-medium">{t("nav.viewProfile")}</span>
-              </button>
-
-              {/* Manage Business - Only show if user has businesses */}
-              {businesses.length > 0 && (
-                <button
-                  onClick={() => {
-                    navigate("/manage-business");
-                    setShowMobileProfilePopover(false);
-                  }}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  <Briefcase className="w-4 h-4" />
-                  <span className="font-medium">{t("nav.businessDashboard")}</span>
-                </button>
-              )}
-
-              {/* Edit Profile */}
-              <button
-                onClick={() => {
-                  setShowRegistration(true);
-                  setShowMobileProfilePopover(false);
-                }}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <Edit className="w-4 h-4" />
-                <span className="font-medium">{t("nav.editProfile")}</span>
-              </button>
-
-              {/* Divider */}
-              <div className="border-t border-gray-200 my-1"></div>
-
-              {/* Logout */}
-              <button
-                onClick={() => {
-                  handleLogout();
-                  setShowMobileProfilePopover(false);
-                }}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="font-medium">{t("nav.logout")}</span>
-              </button>
-            </div>
-          )}
-        </div>
+        )}
       </nav>
 
       {/* ========================================
