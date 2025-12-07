@@ -104,8 +104,8 @@ service cloud.firestore {
 
       // ========== LIKES SUBCOLLECTION ==========
       match /likes/{odoc} {
-        // Anyone authenticated can read likes (for like status check)
-        allow read: if isAuthenticated();
+        // Anyone can read likes (for displaying likers on posts - public info)
+        allow read: if true;
 
         // Users can add their own like (document ID = userId)
         allow create: if isAuthenticated() && request.auth.uid == odoc;
@@ -142,10 +142,11 @@ service cloud.firestore {
     // ========== BUSINESSES COLLECTION ==========
     // Public read for approved businesses, owners manage their own
     match /businesses/{businessId} {
-      // Anyone can read approved businesses (for marketplace)
+      // Anyone can read active businesses (for marketplace)
+      // Note: Application logic ensures only approved businesses are marked active
       // Owners can read their own business (any status)
       // Admins can read all businesses
-      allow read: if resource.data.status == 'approved' ||
+      allow read: if resource.data.active == true ||
                      isOwner(resource.data.ownerId) ||
                      isAdmin();
 
@@ -168,11 +169,11 @@ service cloud.firestore {
     // ========== PRODUCTS COLLECTION ==========
     // Public read for active products, business owners manage their own
     match /products/{productId} {
-      // Anyone can read active products from approved businesses (for marketplace)
+      // Anyone can read active products (for marketplace)
+      // Note: Application logic ensures only approved business products are marked active
       // Business owners can read their own products (any status)
       // Admins can read all products
-      allow read: if (resource.data.active == true &&
-                      get(/databases/$(database)/documents/businesses/$(resource.data.businessId)).data.status == 'approved') ||
+      allow read: if resource.data.active == true ||
                      (isAuthenticated() && isBusinessOwner(resource.data.businessId)) ||
                      isAdmin();
 
@@ -196,11 +197,11 @@ service cloud.firestore {
     // ========== SERVICES COLLECTION ==========
     // Public read for active services, business owners manage their own
     match /services/{serviceId} {
-      // Anyone can read active services from approved businesses (for marketplace)
+      // Anyone can read active services (for marketplace)
+      // Note: Application logic ensures only approved business services are marked active
       // Business owners can read their own services (any status)
       // Admins can read all services
-      allow read: if (resource.data.active == true &&
-                      get(/databases/$(database)/documents/businesses/$(resource.data.businessId)).data.status == 'approved') ||
+      allow read: if resource.data.active == true ||
                      (isAuthenticated() && isBusinessOwner(resource.data.businessId)) ||
                      isAdmin();
 
