@@ -92,20 +92,32 @@ export const searchUsersByName = async (searchTerm: string, maxResults: number =
   }
 };
 
-export const userExistsPhoneOnly = async (phoneNumber: string): Promise<boolean> => {
+/**
+ * Normalize phone number to get the last 10 digits
+ */
+const normalizePhoneNumber = (phone: string): string => {
+  // Remove all non-digit characters
+  const digits = phone.replace(/\D/g, '');
+  // Take last 10 digits (handles both "1234567890" and "911234567890")
+  return digits.slice(-10);
+};
+
+export const userExistsPhoneOnly = async (phoneNumber: string, excludeUid?: string): Promise<boolean> => {
   if (!phoneNumber) return false;
 
-  const phoneNumbersToCheck: string[] = [];
+  // Normalize to last 10 digits
+  const normalized = normalizePhoneNumber(phoneNumber);
 
-  if (phoneNumber.startsWith('+91')) {
-    phoneNumbersToCheck.push(phoneNumber);
-    phoneNumbersToCheck.push(phoneNumber.substring(3));
-  } else if (phoneNumber.startsWith('+')) {
-    phoneNumbersToCheck.push(phoneNumber);
-  } else {
-    phoneNumbersToCheck.push(phoneNumber);
-    phoneNumbersToCheck.push(`+91${phoneNumber}`);
+  if (normalized.length !== 10) {
+    return false; // Invalid phone number
   }
+
+  // Query all possible formats this phone could be stored as
+  const phoneNumbersToCheck: string[] = [
+    normalized,              // "1234567890"
+    `+91${normalized}`,      // "+911234567890"
+    `91${normalized}`,       // "911234567890" (without +)
+  ];
 
   const uniquePhoneNumbers = [...new Set(phoneNumbersToCheck)];
 
@@ -116,6 +128,13 @@ export const userExistsPhoneOnly = async (phoneNumber: string): Promise<boolean>
     );
 
     const snapshot = await getDocs(q);
+
+    // If excludeUid is provided, filter out the current user
+    if (excludeUid && !snapshot.empty) {
+      const otherUsers = snapshot.docs.filter(doc => doc.id !== excludeUid);
+      return otherUsers.length > 0;
+    }
+
     return !snapshot.empty;
   } catch (err) {
     console.error('Error checking phone:', err);

@@ -1185,6 +1185,7 @@ export const getLatestLikers = async (postId: string): Promise<string[]> => {
 /**
  * Helper: Fetch liker profiles with their photos
  * @private
+ * Falls back to like document data if user profile fetch fails (e.g., when not authenticated)
  */
 const fetchLikerProfiles = async (
   likeDocs: any[],
@@ -1192,28 +1193,29 @@ const fetchLikerProfiles = async (
 ) => {
   const likerPromises = likeDocs.map(async (likeDoc) => {
     const likeData = likeDoc.data();
+    const profile: any = {
+      uid: likeDoc.id,
+      name: likeData.userName || "Unknown User",
+      photoURL: null,
+    };
+
+    // Try to get full profile from users collection (requires auth)
     try {
       const userDoc = await getDoc(doc(db, "users", likeDoc.id));
       if (userDoc.exists()) {
         const userData = userDoc.data();
-        const profile: any = {
-          uid: likeDoc.id,
-          name: userData.name || likeData.userName || "Unknown User",
-          photoURL: userData.photoURL || null,
-        };
-        if (includeTimestamp) profile.likedAt = likeData.createdAt;
-        return profile;
+        profile.name = userData.name || profile.name;
+        profile.photoURL = userData.photoURL || null;
       }
-    } catch (error) {
-      console.error(`Error fetching user ${likeDoc.id}:`, error);
+    } catch {
+      // Silently fail - use like document data as fallback (user not authenticated)
     }
-    return null;
+
+    if (includeTimestamp) profile.likedAt = likeData.createdAt;
+    return profile;
   });
 
-  const results = await Promise.all(likerPromises);
-  return results.filter(
-    (liker): liker is NonNullable<typeof liker> => liker !== null
-  );
+  return Promise.all(likerPromises);
 };
 
 /**

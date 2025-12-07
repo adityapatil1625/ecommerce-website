@@ -11,10 +11,7 @@ import { useAuth } from "@hooks/useAuth";
 import toast from "react-hot-toast";
 import { auth } from "@/config/firebase";
 import { villages } from "@data/villages";
-import {
-    customCreateOrUpdateUser,
-    userExistsPhoneOnly,
-} from "@/services/firebase/users";
+import { customCreateOrUpdateUser } from "@/services/firebase/users";
 import SearchableDropdown from "@/components/common/SearchableDropdown";
 import CustomSelectDropdown from "@/components/common/CustomSelectDropdown";
 
@@ -117,6 +114,10 @@ export default function RegistrationModal({
     if (!isOpen) return null;
 
     // ---------------- STEP A — SEND OTP ----------------
+    // Note: We don't check if user exists before sending OTP because:
+    // 1. User is not authenticated yet, so can't read users collection
+    // 2. Firebase Auth handles phone uniqueness at auth level
+    // 3. If phone is already registered, user will just sign in to existing account
     const onContinue = async (data: RegistrationFormValues) => {
         if (!recaptchaVerifier) {
             toast.error("Please wait, reCAPTCHA is loading...");
@@ -126,15 +127,7 @@ export default function RegistrationModal({
 
         setLoading(true);
         try {
-
             const phoneToSend = data.phoneNumber;
-
-            // Check if user exists
-            const exists = await userExistsPhoneOnly(phoneToSend);
-            if (exists) {
-                toast.error("User already exists with this phone number.");
-                return;
-            }
 
             const result = await sendOTP.mutateAsync({
                 phoneNumber: phoneToSend,

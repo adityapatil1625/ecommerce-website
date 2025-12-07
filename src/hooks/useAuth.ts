@@ -94,29 +94,37 @@ interface CheckUserParams {
 /**
  * Checks if a user exists in the system via Phone (Firestore) or Email (Firestore + Auth Provider).
  */
- const checkUserDocumentExists = async ({ 
-  phoneNumber, 
-  email 
+ const checkUserDocumentExists = async ({
+  phoneNumber,
+  email
 }: CheckUserParams): Promise<boolean> => {
   try {
     // --- 1. PHONE NUMBER CHECK ---
     // In your app, phone users are strictly tied to Firestore documents.
     if (phoneNumber) {
-      // Ensure +91 prefix if missing (matching your logic in users.ts)
-      const formattedPhone = phoneNumber.startsWith("+") 
-        ? phoneNumber 
-        : `+91${phoneNumber}`;
-      
-      const phoneQuery = query(
-        collection(db, "users"),
-        where("phoneNumber", "==", formattedPhone)
-      );
-      
-      const phoneSnapshot = await getDocs(phoneQuery);
-      
-      if (!phoneSnapshot.empty) {
-        console.log("User found in Firestore via Phone.");
-        return true;
+      // Normalize phone number to last 10 digits
+      const digits = phoneNumber.replace(/\D/g, '');
+      const normalized = digits.slice(-10);
+
+      if (normalized.length === 10) {
+        // Check all possible formats
+        const phoneFormats = [
+          normalized,              // "1234567890"
+          `+91${normalized}`,      // "+911234567890"
+          `91${normalized}`,       // "911234567890"
+        ];
+
+        const phoneQuery = query(
+          collection(db, "users"),
+          where("phoneNumber", "in", phoneFormats)
+        );
+
+        const phoneSnapshot = await getDocs(phoneQuery);
+
+        if (!phoneSnapshot.empty) {
+          console.log("User found in Firestore via Phone.");
+          return true;
+        }
       }
     }
 
@@ -217,8 +225,8 @@ interface CheckUserParams {
         
         if (normalizedNewPhone && normalizedNewPhone !== normalizedCurrentPhone) {
           // Phone number is actually changing
-          // Check if phone is already in use
-          const phoneExists = await userExistsPhoneOnly(data.phoneNumber);
+          // Check if phone is already in use (exclude current user from check)
+          const phoneExists = await userExistsPhoneOnly(data.phoneNumber, context.user?.uid);
           if (phoneExists) {
             throw new Error("This phone number is already registered to another account");
           }
@@ -318,9 +326,9 @@ interface CheckUserParams {
     }
 
     const formattedPhone = phoneNumber.startsWith("+") ? phoneNumber : `+91${phoneNumber}`;
-    
-    // Check if phone is already in use
-    const phoneExists = await userExistsPhoneOnly(formattedPhone);
+
+    // Check if phone is already in use (exclude current user from check)
+    const phoneExists = await userExistsPhoneOnly(formattedPhone, auth.currentUser?.uid);
     if (phoneExists) {
       throw new Error("This phone number is already registered to another account");
     }

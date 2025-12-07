@@ -3,8 +3,6 @@ import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { useAuth } from "@hooks/useAuth";
-import toast from "react-hot-toast";
-import { userExistsPhoneOnly } from "@/services/firebase/users";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -70,7 +68,7 @@ export default function LoginModal({
   }, [isOpen]);
 
   /* ----------------------------------------------------------
-      STEP 1 — Check userExists → Then send OTP
+      STEP 1 — Send OTP (existence check happens after verification)
   ----------------------------------------------------------- */
   const handleSendOTP = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,13 +78,6 @@ export default function LoginModal({
 
     if (cleanPhone.length !== 10) {
       setErrorMsg("Enter a valid 10-digit phone number");
-      return;
-    }
-
-    // Check if user exists
-    const exists = await userExistsPhoneOnly(cleanPhone);
-    if (!exists) {
-      toast.error("User does not exist. Please register first.");
       return;
     }
 
