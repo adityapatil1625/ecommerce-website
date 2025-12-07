@@ -2,7 +2,6 @@ import { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@hooks/useAuth';
 import { UserRole, hasRole, hasAnyRole, hasAllRoles, getRoleLabelsString } from '@/types/enums';
-import LoginModal from './LoginModal';
 import Loading from '@components/common/Loading';
 
 interface ProtectedRouteProps {
@@ -29,16 +28,7 @@ const ProtectedRoute = ({
   }
 
   if (!isAuthenticated) {
-    return (
-      <>
-        <LoginModal
-          isOpen={true}
-          onClose={() => {}}
-          onSuccess={() => {}}
-        />
-        <Navigate to={redirectTo} replace />
-      </>
-    );
+    return <Navigate to={redirectTo} replace />;
   }
 
   // Check role-based access using roles array
