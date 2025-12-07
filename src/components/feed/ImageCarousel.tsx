@@ -318,7 +318,7 @@ const ImageCarousel = ({
           dragDirectionLock={true}
           dragTransition={{ bounceStiffness: 300, bounceDamping: 30 }}
           onDragEnd={handleDragEnd}
-          className="absolute inset-0 flex items-center justify-center cursor-grab active:cursor-grabbing"
+          className="absolute inset-0 flex items-center justify-center cursor-pointer"
           style={{ touchAction: 'pan-y', willChange: 'transform' }}
         >
           {isVideo ? (

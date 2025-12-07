@@ -22,6 +22,7 @@ import LikesModal from './LikesModal';
 import ShareButton from './ShareButton';
 import SharePopup from '@components/common/SharePopup';
 import ImageCarousel from './ImageCarousel';
+import DoubleTapLike from '@components/ui/DoubleTapLike';
 import styles from './FeedCard.module.scss';
 
 interface FeedCardProps {
@@ -52,6 +53,7 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
   const [shareCount, setShareCount] = useState(feed.shares || 0);
   const shareButtonRef = useRef<HTMLDivElement>(null);
   const [avatarError, setAvatarError] = useState(false);
+  const [triggerLikeAnimation, setTriggerLikeAnimation] = useState(false);
 
   // RSVP states for events
   const [rsvpStatus, setRsvpStatus] = useState<'going' | 'interested' | null>(null);
@@ -283,6 +285,12 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
     }
   };
 
+  const handleLikeButtonAnimation = () => {
+    // Always trigger animation on double-tap, even if already liked (Instagram behavior)
+    setTriggerLikeAnimation(true);
+    setTimeout(() => setTriggerLikeAnimation(false), 300);
+  };
+
   const handleProfileClick = (
     e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>
   ) => {
@@ -433,19 +441,26 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
 
       {/* Media Carousel */}
       {feed.media && feed.media.length > 0 && (
-        <div className="my-4">
-          <ImageCarousel
-            media={feed.media}
-            currentIndex={currentImageIndex}
-            onIndexChange={setCurrentImageIndex}
-            videoRef={isCurrentMediaVideo ? videoRef : undefined}
-            videoControls={true}
-            videoMuted={VIDEO_AUTOPLAY_CONFIG.MUTED}
-            videoLoop={VIDEO_AUTOPLAY_CONFIG.LOOP}
-            videoPlaysInline={VIDEO_AUTOPLAY_CONFIG.PLAYS_INLINE}
-            videoPoster={feed.media[currentImageIndex].thumbnail}
-          />
-        </div>
+        <DoubleTapLike
+          onDoubleTap={toggleLikeStatus}
+          isLiked={liked}
+          onLikeAnimationTrigger={handleLikeButtonAnimation}
+          isAuthorized={!!user}
+        >
+          <div className="my-4">
+            <ImageCarousel
+              media={feed.media}
+              currentIndex={currentImageIndex}
+              onIndexChange={setCurrentImageIndex}
+              videoRef={isCurrentMediaVideo ? videoRef : undefined}
+              videoControls={true}
+              videoMuted={VIDEO_AUTOPLAY_CONFIG.MUTED}
+              videoLoop={VIDEO_AUTOPLAY_CONFIG.LOOP}
+              videoPlaysInline={VIDEO_AUTOPLAY_CONFIG.PLAYS_INLINE}
+              videoPoster={feed.media[currentImageIndex].thumbnail}
+            />
+          </div>
+        </DoubleTapLike>
       )}
 
       {/* Tags */}
@@ -470,14 +485,19 @@ const FeedCard = ({ feed, layout = 'default', onLike, index = 0, disableAnimatio
         <div className={styles.actionsLeft}>
           {/* Like Button */}
           <div className="flex items-center">
-            <Heart
-              size={22}
-              className={`${liked ? 'text-red-600 fill-current' : 'text-gray-600'} cursor-pointer transition-all duration-100 active:scale-75`}
-              onClick={toggleLikeStatus}
-              style={{
-                animation: liked ? 'likeHeartBounce 0.5s ease-in-out' : 'none'
-              }}
-            />
+            <div className={styles.likeIconWrapper}>
+              <Heart
+                size={22}
+                className={`${liked ? 'text-red-600' : 'text-gray-600'} cursor-pointer`}
+                fill={liked ? 'currentColor' : 'none'}
+                onClick={toggleLikeStatus}
+                style={{
+                  animation: triggerLikeAnimation
+                    ? 'likeHeartBounce 300ms ease-in-out'
+                    : 'none'
+                }}
+              />
+            </div>
             {likeCount > 0 && latestLikers.length > 0 && (
               <span
                 className="text-sm text-gray-600 cursor-pointer font-medium hover:text-gray-900 transition-colors px-2 py-1 rounded-md"
