@@ -357,6 +357,36 @@ export const VIDEO_AUTOPLAY_CONFIG = {
   PLAYS_INLINE: true,
 } as const;
 
+// ============= DOUBLE TAP LIKE ENUMS =============
+
+/**
+ * Double Tap Like Configuration - Instagram-style interaction timing
+ */
+export enum DoubleTapTiming {
+  /** Maximum time between taps to register as double-tap (ms) */
+  DOUBLE_TAP_DELAY = 300,
+  /** Duration of heart animation (ms) */
+  HEART_ANIMATION_DURATION = 1000,
+}
+
+/**
+ * Double Tap Like Video Configuration - Video seeking amounts
+ */
+export enum DoubleTapVideoConfig {
+  /** Seconds to seek forward/backward on desktop double-tap */
+  SEEK_AMOUNT = 10,
+}
+
+/**
+ * Double Tap Like UI Configuration - Size and styling constants
+ */
+export enum DoubleTapUIConfig {
+  /** Mobile breakpoint width (px) */
+  MOBILE_BREAKPOINT = 768,
+  /** Heart icon size (px) */
+  HEART_SIZE = 120,
+}
+
 // ============= CAROUSEL ENUMS =============
 
 /**
