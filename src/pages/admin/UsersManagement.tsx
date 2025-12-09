@@ -364,10 +364,17 @@ const UsersManagement = () => {
     const rect = button.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
-    const menuHeight = 300;
 
-    // Open upward if more space above, otherwise open downward
-    if (spaceAbove > spaceBelow && spaceAbove >= menuHeight) {
+    // Estimated menu height (with some padding for safety)
+    // Menu includes: View Details, Role Management section (2-4 buttons), Delete button
+    // Plus padding, borders, and scroll allowance
+    const estimatedMenuHeight = 350;
+    const minSpaceRequired = 250; // Minimum space to comfortably show menu
+
+    // Prefer opening downward (default), but open upward if:
+    // 1. Not enough space below AND
+    // 2. More space above OR enough space above
+    if (spaceBelow < minSpaceRequired && (spaceAbove > spaceBelow || spaceAbove >= estimatedMenuHeight)) {
       setMenuPosition("top");
     } else {
       setMenuPosition("bottom");
@@ -905,7 +912,7 @@ const UsersManagement = () => {
 
                                 {/* Menu - absolute positioned relative to button */}
                                 <div
-                                  className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[80vh] overflow-y-auto ${
+                                  className={`absolute right-0 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50 max-h-[min(80vh,400px)] overflow-y-auto ${
                                     menuPosition === "top"
                                       ? "bottom-full mb-1"
                                       : "top-full mt-1"
