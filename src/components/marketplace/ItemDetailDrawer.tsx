@@ -192,7 +192,7 @@ const ItemDetailDrawer = ({
             {/* Header */}
             <div className={styles.header}>
               <h2 className={styles.headerTitle}>
-                {item.type === 'product' ? 'Product' : 'Service'}
+                {item.type === 'product' ? t('marketplace.type.product') : t('marketplace.type.service')}
               </h2>
               <div className="flex items-center gap-2">
                 <button onClick={onClose} className={styles.closeButton} aria-label="Close">
@@ -314,7 +314,7 @@ const ItemDetailDrawer = ({
                   className={styles.viewContactButton}
                 >
                   <Phone size={16} />
-                  <span>Contact Owner</span>
+                  <span>{t('marketplace.contactOwner')}</span>
                   {viewingContact ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </button>
 
@@ -457,7 +457,7 @@ const ItemDetailDrawer = ({
               {/* Header */}
               <div className={styles.mobileHeader}>
                 <h2 className={styles.headerTitle}>
-                  {item.type === 'product' ? 'Product' : 'Service'}
+                  {item.type === 'product' ? t('marketplace.type.product') : t('marketplace.type.service')}
                 </h2>
                 <div className="flex items-center gap-2">
                   <button onClick={onClose} className={styles.closeButton} aria-label="Close">
@@ -585,7 +585,7 @@ const ItemDetailDrawer = ({
                     className={styles.viewContactButton}
                   >
                     <Phone size={14} />
-                    <span>Contact Owner</span>
+                    <span>{t('marketplace.contactOwner')}</span>
                     {viewingContact ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </button>
 

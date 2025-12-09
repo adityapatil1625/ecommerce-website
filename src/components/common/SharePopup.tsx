@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { SharePlatform } from '@/types/feed';
 import { getPlatformLabel, getPlatformIconWithColor } from '@utils/shareUtils';
+import { useTranslation } from 'react-i18next';
 
 interface SharePopupProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ interface ShareOption {
 }
 
 const SharePopup = ({ isOpen, onClose, shareUrl, title = 'Check this out', onShare, buttonRef }: SharePopupProps) => {
+  const { t } = useTranslation();
   const popupRef = useRef<HTMLDivElement>(null);
   const [buttonPosition, setButtonPosition] = useState<{ top: number; right: number } | null>(null);
 
@@ -145,7 +147,7 @@ const SharePopup = ({ isOpen, onClose, shareUrl, title = 'Check this out', onSha
     fallbackCopy(shareUrl);
   }
 
-  toast.success('Link copied to clipboard!');
+  toast.success(t('common.linkCopied') || 'Link copied to clipboard!');
   onShare(SharePlatform.COPY);
 };
 
