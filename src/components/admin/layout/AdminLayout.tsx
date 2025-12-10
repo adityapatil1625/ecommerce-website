@@ -41,7 +41,9 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
 
         {/* Page content - add top padding on mobile for business dashboard due to fixed header */}
         <main className={`flex-1 p-4 overflow-y-auto overflow-x-hidden ${isBusinessPanel ? 'pt-16 md:pt-4' : ''}`}>
-          {children}
+          <div className="max-w-[1600px] mx-auto w-full">
+            {children}
+          </div>
         </main>
       </div>
     </div>
