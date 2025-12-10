@@ -8,18 +8,19 @@ import { isProfileComplete } from '@contexts/AuthContext';
 import LoginModal from '@components/auth/LoginModal';
 import FeedCard from '@components/feed/FeedCard';
 import { PostComposer } from '@components/feed/PostComposer';
-import { Pencil, MoreVertical, LogOut, MapPin, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { getPostsByStatus, deletePost } from '@services/firebase/firestore';
 import { PostStatus } from '@/types/post';
 import ConfirmDialog, { ConfirmDialogVariant } from '@/components/common/ConfirmDialog';
 import { getBusinessesByOwnerId } from '@services/firebase/business';
 import { Business } from '@/types/business';
-import { Post } from '@/types/post';
-import { FeedPost, FeedType } from '@/types/feed';
+import { FeedPost } from '@/types/feed';
 import { UserRole } from '@/types/enums';
 import toast from 'react-hot-toast';
 import ContentLayout from '@components/common/ContentLayout';
 import UpdateProfileForm from '@components/auth/UpdateProfileForm';
+import ProfileCard from '@components/profile/ProfileCard';
+import { convertPostToFeed } from '@utils/feedUtils';
 
 
 
@@ -116,62 +117,6 @@ const Profile = () => {
 
 
 
-  const convertPostToFeed = (post: Post): FeedPost => {
-    let feedType: FeedType = 'text';
-    let feedCategory: 'post' | 'event' | 'announcement' = 'post';
-
-    if (post.type === 'event') {
-      feedType = 'event';
-      feedCategory = 'event';
-    } else if (post.type === 'announcement') {
-      feedType = 'announcement';
-      feedCategory = 'announcement';
-    } else if (post.media && post.media.length > 0) {
-      feedType = 'image';
-    }
-
-    const feedPost: FeedPost = {
-      id: post.id,
-      active: true,
-      deletedAt: null,
-      type: feedType,
-      category: feedCategory,
-      title: post.title || undefined,
-      content: post.content,
-      author: {
-        id: post.authorId,
-        name: post.authorName || 'Unknown',
-        avatar: post.authorPhoto || undefined,
-      },
-      media: post.media?.map((url) => ({ type: 'image' as const, url })),
-      tags: post.tags,
-      location: post.location || undefined,
-      createdAt: post.createdAt,
-      updatedAt: post.updatedAt,
-      likes: post.likes,
-      shares: post.shares,
-    };
-
-    // Add event details if it's an event post
-    if (post.type === 'event' && post.eventStartDate && post.eventEndDate) {
-      feedPost.eventDetails = {
-        startDate: post.eventStartDate,
-        endDate: post.eventEndDate,
-        venue: post.eventVenue || undefined,
-        rsvpGoing: post.rsvpGoing || 0,
-        rsvpInterested: post.rsvpInterested || 0,
-      };
-    }
-
-    // Add announcement details if it's an announcement post
-    if (post.type === 'announcement') {
-      feedPost.announcementDetails = {
-        expiryDate: undefined, // Can be added if needed
-      };
-    }
-
-    return feedPost;
-  };
 
   const handleDeletePost = (postId: string) => {
     if (!user) return;
@@ -235,113 +180,25 @@ const Profile = () => {
       <ContentLayout showSideNav={true}>
         <div className="max-w-3xl mx-auto">
           {/* Profile Card */}
-          <div className="bg-white rounded-2xl shadow-sm mb-6" style={{ overflow: 'visible' }}>
-            {/* Gradient Header Section */}
-            <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 h-24 md:h-32 rounded-t-2xl"></div>
-
-            {/* White Hero Section with Avatar and Info */}
-            <div className="px-4 md:px-6 pb-2 md:pb-4 relative rounded-b-2xl">
-              {/* Avatar and Info Section */}
-              <div className="flex items-start gap-[0.5rem] md:gap-[1rem] -mt-12 md:-mt-16">
-                {/* Avatar */}
-                <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-white p-1 shadow-lg flex-shrink-0">
-                  <div className="w-full h-full rounded-full bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white font-bold text-3xl md:text-4xl overflow-hidden">
-                    {user.photoURL ? (
-                      <img
-                        src={user.photoURL}
-                        alt={user.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      user.name?.charAt(0)?.toUpperCase() || 'U'
-                    )}
-                  </div>
-                </div>
-
-                {/* Name and Stats - Right of Avatar */}
-                <div className="flex-1 pt-[1rem] md:pt-[1.6rem] flex flex-col gap-[0.8rem] md:gap-[1.2rem]">
-                  {/* Name and Badge */}
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-xl md:text-2xl font-bold text-white">
-                      {user.name || 'No name set'}
-                    </h1>
-                    {user.roles?.includes(UserRole.ADMIN) && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white">
-                        {t('profile.admin')}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Location and Posts Count */}
-                  <div className="flex items-center gap-3">
-                    {/* Location */}
-                    {user.location && (
-                      <p className="text-gray-600 flex items-center gap-1 text-sm">
-                        <MapPin size={14} className="flex-shrink-0" />
-                        <span>{user.location}</span>
-                      </p>
-                    )}
-
-                    {/* Total Posts Count */}
-                    <div className="flex items-center gap-1 text-sm">
-                      <span className="text-gray-600"><span className="font-bold">{userPosts.length || 0}</span> <span className="text-xs">{t('profile.posts')}</span></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Actions - Manage Business and 3-dot menu */}
-              <div className="flex items-center justify-end gap-2 mr-[-0.5rem]">
-                {/* Manage Business Button */}
-                {user.roles.includes(UserRole.BUSINESS_OWNER) && userBusinesses.length > 0 && (
-                  <button
-                    onClick={() => navigate('/manage-business')}
-                    className="inline-flex items-center justify-center px-2.5 py-1 md:px-3 md:py-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-all text-[11px] md:text-xs font-semibold"
-                    style={{ border: '1px solid #2563eb' }}
-                    title={t('profile.manageBusiness')}
-                  >
-                    {t('profile.manageBusiness')}
-                  </button>
-                )}
-
-                {/* 3-dot menu */}
-                <div className="relative" ref={profileMenuRef}>
-                  <button
-                    onClick={() => setShowProfileMenu(!showProfileMenu)}
-                    className="p-2 rounded-full transition-all"
-                    aria-label="Profile menu"
-                  >
-                    <MoreVertical size={20} className="text-gray-700" />
-                  </button>
-
-                  {showProfileMenu && (
-                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-2xl border border-gray-200 py-1.5 z-[1000]">
-                      <button
-                        onClick={() => {
-                          setShowEditForm(true);
-                          setShowProfileMenu(false);
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors"
-                      >
-                        <Pencil size={16} />
-                        <span>{t('nav.editProfile')}</span>
-                      </button>
-                      <button
-                        onClick={() => {
-                          handleLogout();
-                          setShowProfileMenu(false);
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
-                      >
-                        <LogOut size={16} />
-                        <span>{t('nav.logout')}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+          <ProfileCard
+            user={user}
+            postsCount={userPosts.length}
+            isOwnProfile={true}
+            showMenu={true}
+            menuOpen={showProfileMenu}
+            onMenuToggle={() => setShowProfileMenu(!showProfileMenu)}
+            onEditProfile={() => {
+              setShowEditForm(true);
+              setShowProfileMenu(false);
+            }}
+            onLogout={() => {
+              handleLogout();
+              setShowProfileMenu(false);
+            }}
+            onManageBusiness={() => navigate('/manage-business')}
+            showManageBusiness={user.roles.includes(UserRole.BUSINESS_OWNER) && userBusinesses.length > 0}
+            menuRef={profileMenuRef}
+          />
         </div>
 
         {/* Warning for incomplete profile */}

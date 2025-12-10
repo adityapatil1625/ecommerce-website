@@ -452,7 +452,9 @@
     "locationPlaceholder": "Select your village",
     "gender": "Gender",
     "selectGender": "Select Gender",
-    "dateOfBirth": "Date of Birth"
+    "dateOfBirth": "Date of Birth",
+    "noNameSet": "No name set",
+    "profileMenu": "Profile menu"
   },
   "about": {
     "hero": {
