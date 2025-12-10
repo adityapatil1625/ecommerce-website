@@ -14,19 +14,19 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import {
-  getServicesByUserId,
+  getOwnerServices,
   deleteService,
   toggleServiceStatus,
+  OwnerServicesQueryOptions,
+  PaginatedServicesResult,
 } from "@services/firebase/services";
-import { Service } from "@/types/service";
 import { BusinessCategory, getBusinessCategoryLabel } from "@/types/enums";
 import toast from "react-hot-toast";
-import { Fragment, useEffect, useRef, useState } from "react";
-import { Timestamp } from "firebase/firestore";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useDebouncedCallback } from "use-debounce";
 import { useBusiness } from "@/contexts/BusinessContext";
 import Pagination from "@/components/common/Pagination";
 
-// Add keyframe animation styles from ProductsManagement
 const accordionStyles = `
   @keyframes fadeIn {
     from {
@@ -43,8 +43,6 @@ const accordionStyles = `
   }
 `;
 
-// --- NEW IMAGE CAROUSEL COMPONENT ---
-// This is a self-contained component for the accordion
 interface ImageCarouselProps {
   images: string[];
   alt: string;
@@ -55,12 +53,9 @@ const ServiceImageCarousel: React.FC<ImageCarouselProps> = ({
   alt,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-
-  // Slice to max 5 images, as requested
   const displayImages = images ? images.slice(0, 5) : [];
   const totalImages = displayImages.length;
 
-  // Handle no images
   if (totalImages === 0) {
     return (
       <div className="w-full h-52 bg-gray-200 rounded-lg flex items-center justify-center shadow-md">
@@ -79,13 +74,8 @@ const ServiceImageCarousel: React.FC<ImageCarouselProps> = ({
     setCurrentIndex((prev) => (prev === totalImages - 1 ? 0 : prev + 1));
   };
 
-  const goToImage = (index: number) => {
-    setCurrentIndex(index);
-  };
-
   return (
     <div className="w-full h-52 relative overflow-hidden rounded-lg shadow-md bg-gray-200">
-      {/* Main Image Container */}
       {displayImages.map((src, index) => (
         <img
           key={index}
@@ -96,54 +86,40 @@ const ServiceImageCarousel: React.FC<ImageCarouselProps> = ({
           }`}
         />
       ))}
-
-      {/* Prev Button */}
       {totalImages > 1 && (
-        <button
-          onClick={prevImage}
-          className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-black bg-opacity-40 text-white rounded-full p-1 hover:bg-opacity-60 transition-all z-10"
-          aria-label="Previous image"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-      )}
-
-      {/* Next Button */}
-      {totalImages > 1 && (
-        <button
-          onClick={nextImage}
-          className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-black bg-opacity-40 text-white rounded-full p-1 hover:bg-opacity-60 transition-all z-10"
-          aria-label="Next image"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      )}
-
-      {/* Dot Indicators */}
-      {totalImages > 1 && (
-        <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
-          {displayImages.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => goToImage(index)}
-              className={`w-2 h-2 rounded-full transition-all ${
-                index === currentIndex
-                  ? "bg-white scale-125"
-                  : "bg-white bg-opacity-50"
-              }`}
-              aria-label={`Go to image ${index + 1}`}
-            ></button>
-          ))}
-        </div>
+        <>
+          <button
+            onClick={prevImage}
+            className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-black bg-opacity-40 text-white rounded-full p-1 hover:bg-opacity-60 transition-all z-10"
+            aria-label="Previous image"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            onClick={nextImage}
+            className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-black bg-opacity-40 text-white rounded-full p-1 hover:bg-opacity-60 transition-all z-10"
+            aria-label="Next image"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+          <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
+            {displayImages.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentIndex(index)}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  index === currentIndex
+                    ? "bg-white scale-125"
+                    : "bg-white bg-opacity-50"
+                }`}
+                aria-label={`Go to image ${index + 1}`}
+              />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
-};
-// --- END IMAGE CAROUSEL COMPONENT ---
-
-// Define an "enriched" service type that includes the businessName
-type EnrichedService = Service & {
-  businessName?: string;
 };
 
 const ManageServices = () => {
@@ -153,19 +129,32 @@ const ManageServices = () => {
     selectedBusinessId,
     loading: loadingBusinesses,
   } = useBusiness();
-  const [allServices, setAllServices] = useState<Service[]>([]);
-  const [enrichedServices, setEnrichedServices] = useState<EnrichedService[]>(
-    []
-  );
-  const [filteredServices, setFilteredServices] = useState<EnrichedService[]>(
-    []
-  );
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [loadingServices, setLoadingServices] = useState(true);
+  const [servicesData, setServicesData] = useState<PaginatedServicesResult>({
+    services: [],
+    total: 0,
+    page: 1,
+    pageSize: 10,
+    totalPages: 0,
+  });
+  const [loading, setLoading] = useState(true);
   const [deletingServiceId, setDeletingServiceId] = useState<string | null>(
     null
   );
+
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const debouncedSetSearchTerm = useDebouncedCallback((value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  }, 2000);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchInput(value);
+    debouncedSetSearchTerm(value);
+  };
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
@@ -179,164 +168,52 @@ const ManageServices = () => {
     left: number;
   } | null>(null);
 
-  const toDate = (val: any): Date | null => {
-    if (!val && val !== 0) return null;
-
-    if (val && typeof val.toDate === "function") {
-      try {
-        return val.toDate();
-      } catch {
-        return null;
-      }
-    }
-
-    if (val instanceof Date) return val;
-
-    if (
-      val &&
-      typeof val.seconds === "number" &&
-      typeof val.nanoseconds === "number"
-    ) {
-      try {
-        return new Timestamp(val.seconds, val.nanoseconds).toDate();
-      } catch {
-        return null;
-      }
-    }
-
-    const d = new Date(val);
-    return isNaN(d.getTime()) ? null : d;
-  };
-
-  const formatDate = (timestamp: any): string => {
-    if (timestamp === null || timestamp === undefined) return "N/A";
-
-    const date = toDate(timestamp);
-
-    if (!date) return "N/A";
-
-    return date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  };
-
-  // Helper: Format price
-  const formatPrice = (
-    priceRange: { min: number; max?: number } | undefined
-  ) => {
-    if (!priceRange) return "N/A";
-    const min = priceRange.min;
-    const max = priceRange.max;
-
-    if (!max || min === max) {
-      return `₹${min.toLocaleString()}`;
-    }
-    return `₹${min.toLocaleString()} - ₹${max.toLocaleString()}`;
-  };
-
-  // --- Data Fetching ---
-
-  useEffect(() => {
-    if (!user?.uid) {
-      setLoadingServices(false);
-      return;
-    }
-    const fetchServices = async () => {
-      setLoadingServices(true);
-      try {
-        const services = await getServicesByUserId(user.uid);
-        setAllServices(services);
-      } catch (error) {
-        console.error("Error fetching user services:", error);
-        toast.error("Failed to load your services.");
-      } finally {
-        setLoadingServices(false);
-      }
-    };
-    fetchServices();
-  }, [user]);
-
-  useEffect(() => {
-    if (loadingBusinesses || loadingServices) {
-      return;
-    }
-    const businessMap = new Map<string, string>(
-      businesses.map((b) => [b.id, b.businessName])
-    );
-    const enriched = allServices.map((service) => ({
-      ...service,
-      businessName: businessMap.get(service.businessId) || "Unknown Business",
-    }));
-    setEnrichedServices(enriched);
-  }, [allServices, businesses, loadingBusinesses, loadingServices]);
-
-  // --- Filtering & Sorting Logic ---
-  useEffect(() => {
-    let servicesToFilter = [...enrichedServices];
-    const query = searchQuery.toLowerCase();
-
-    // Filter by selected business if one is selected
-    if (selectedBusinessId) {
-      servicesToFilter = servicesToFilter.filter(
-        (s) => s.businessId === selectedBusinessId
-      );
-    }
-
-    if (query) {
-      servicesToFilter = servicesToFilter.filter((service) => {
-        const categoriesMatch = (service.categories || []).some((category) =>
-          getBusinessCategoryLabel(category as BusinessCategory)
-            .toLowerCase()
-            .includes(query)
-        );
-        return (
-          service.name.toLowerCase().includes(query) ||
-          categoriesMatch ||
-          (service.businessName || "").toLowerCase().includes(query)
-        );
-      });
-    }
-
-    servicesToFilter.sort((a, b) => {
-      let aVal: any, bVal: any;
-
-      if (sortBy === "name") {
-        aVal = a.name.toLowerCase();
-        bVal = b.name.toLowerCase();
-      } else {
-        // 'createdAt'
-        aVal = toDate(a.createdAt)?.getTime() || 0;
-        bVal = toDate(b.createdAt)?.getTime() || 0;
-      }
-
-      if (sortOrder === "asc") {
-        return aVal > bVal ? 1 : -1;
-      } else {
-        return aVal < bVal ? 1 : -1;
-      }
-    });
-
-    setFilteredServices(servicesToFilter);
-  }, [enrichedServices, selectedBusinessId, searchQuery, sortBy, sortOrder]);
-
-  // Reset to page 1 when filters change
-  useEffect(() => {
+  // Reset page to 1 when items per page changes
+  const handleItemsPerPageChange = (newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
     setCurrentPage(1);
-  }, [selectedBusinessId, searchQuery, itemsPerPage]);
+  };
 
-  // Calculate pagination
-  const totalPages = Math.ceil(filteredServices.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedServices = filteredServices.slice(startIndex, endIndex);
+  const fetchServices = useCallback(async () => {
+    if (!user?.uid) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const options: OwnerServicesQueryOptions = {
+        page: currentPage,
+        pageSize: itemsPerPage,
+        sortBy,
+        sortOrder,
+        ...(selectedBusinessId && { businessId: selectedBusinessId }),
+        ...(searchTerm && { searchTerm }),
+      };
+      const data = await getOwnerServices(user.uid, options);
+      setServicesData(data);
+    } catch (error) {
+      console.error("Error fetching services:", error);
+      toast.error("Failed to load services");
+    } finally {
+      setLoading(false);
+    }
+  }, [
+    user?.uid,
+    currentPage,
+    itemsPerPage,
+    sortBy,
+    sortOrder,
+    selectedBusinessId,
+    searchTerm,
+  ]);
 
-  // Handle click outside for actions menu
+  useEffect(() => {
+    fetchServices();
+  }, [fetchServices]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      // Only close if clicking outside menu buttons and menu containers
       if (
         !target.closest(".action-menu") &&
         !target.closest(".action-menu-button")
@@ -347,22 +224,16 @@ const ManageServices = () => {
     };
     if (openMenuId) {
       document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
     }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [openMenuId]);
 
-  // --- Actions ---
   const handleToggleStatus = async (
     serviceId: string,
     serviceName: string,
     currentIsEnabled: boolean
   ) => {
     if (!user?.uid) return;
-
     const action = currentIsEnabled ? "disable" : "enable";
     if (
       !window.confirm(`Are you sure you want to ${action} "${serviceName}"?`)
@@ -370,18 +241,14 @@ const ManageServices = () => {
       setOpenMenuId(null);
       return;
     }
-
     setOpenMenuId(null);
     try {
       await toggleServiceStatus(serviceId, user.uid, !currentIsEnabled);
       toast.success(
         `Service ${currentIsEnabled ? "disabled" : "enabled"} successfully!`
       );
-      // Refresh the services list
-      const services = await getServicesByUserId(user.uid);
-      setAllServices(services);
+      fetchServices();
     } catch (error: any) {
-      console.error("Error toggling service status:", error);
       toast.error(`Failed to ${action} service: ${error.message}`);
     }
   };
@@ -396,23 +263,19 @@ const ManageServices = () => {
       setOpenMenuId(null);
       return;
     }
-
     setDeletingServiceId(serviceId);
     setOpenMenuId(null);
     try {
       await deleteService(serviceId, user.uid);
       toast.success("Service deleted successfully!");
-      setAllServices((prev) => prev.filter((s) => s.id !== serviceId));
-      setEnrichedServices((prev) => prev.filter((s) => s.id !== serviceId));
+      fetchServices();
     } catch (error: any) {
-      console.error("Error deleting service:", error);
       toast.error(`Failed to delete service: ${error.message}`);
     } finally {
       setDeletingServiceId(null);
     }
   };
 
-  // --- Sort Handler (Unchanged) ---
   const handleSort = (column: "name" | "createdAt") => {
     if (sortBy === column) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -422,102 +285,102 @@ const ManageServices = () => {
     }
   };
 
-  // --- Toggle Row Handler (Unchanged) ---
   const toggleRow = (serviceId: string) => {
     setExpandedRow(expandedRow === serviceId ? null : serviceId);
   };
 
-  // --- Render Functions ---
+  const formatDate = (timestamp: any): string => {
+    if (!timestamp) return "N/A";
+    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+    if (!date || isNaN(date.getTime())) return "N/A";
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
 
-  // THIS IS THE ACCORDION RENDER FUNCTION (Unchanged from last step)
-  const renderAccordionDetails = (service: EnrichedService) => {
-    return (
-      <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
-        <td colSpan={8} className="px-0 py-0">
-          <div className="overflow-hidden">
-            <div className="p-2 md:p-4 animate-fade-in">
-              <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-                <div className="flex flex-col md:flex-row">
-                  {/* Left Sidebar - Images & Status */}
-                  <div className="md:w-64 bg-gradient-to-br from-gray-50 to-gray-100 p-3 md:p-5 md:border-r border-gray-200">
-                    {/* --- THIS IS THE NEW CAROUSEL --- */}
-                    <ServiceImageCarousel
-                      images={service.images}
-                      alt={service.name}
-                    />
-                    {/* --- END OF NEW CAROUSEL --- */}
+  const formatPrice = (
+    priceRange: { min: number; max?: number } | undefined
+  ) => {
+    if (!priceRange) return "N/A";
+    const { min, max } = priceRange;
+    if (!max || min === max) return `₹${min.toLocaleString()}`;
+    return `₹${min.toLocaleString()} - ₹${max.toLocaleString()}`;
+  };
 
-                    {/* Quick Stats */}
-                    <div className="mt-4 space-y-3">
-                      <div className="bg-white rounded-lg p-3 shadow-sm">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-600">
-                            Inquiries
-                          </span>
-                          <span className="text-lg font-bold text-indigo-600">
-                            {service.inquiries?.length || 0}
-                          </span>
-                        </div>
+  const renderAccordionDetails = (service: any) => (
+    <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
+      <td colSpan={8} className="px-0 py-0">
+        <div className="overflow-hidden">
+          <div className="p-2 md:p-4 animate-fade-in">
+            <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+              <div className="flex flex-col md:flex-row">
+                <div className="md:w-64 bg-gradient-to-br from-gray-50 to-gray-100 p-3 md:p-5 md:border-r border-gray-200">
+                  <ServiceImageCarousel
+                    images={service.images}
+                    alt={service.name}
+                  />
+                  <div className="mt-4 space-y-3">
+                    <div className="bg-white rounded-lg p-3 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-600">Inquiries</span>
+                        <span className="text-lg font-bold text-indigo-600">
+                          {service.inquiries?.length || 0}
+                        </span>
                       </div>
-                      <div className="bg-white rounded-lg p-3 shadow-sm">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-600">Views</span>
-                          <span className="text-lg font-bold text-green-600">
-                            {service.views?.length || 0}
-                          </span>
-                        </div>
+                    </div>
+                    <div className="bg-white rounded-lg p-3 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-600">Views</span>
+                        <span className="text-lg font-bold text-green-600">
+                          {service.views?.length || 0}
+                        </span>
                       </div>
                     </div>
                   </div>
-
-                  {/* Right Content - Details */}
-                  <div className="flex-1 p-3 md:p-5 space-y-3">
-                    <div className="pb-3 border-b border-gray-200">
-                      <div className="flex items-start justify-between gap-2 md:gap-4 mb-1.5">
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                          Description
-                        </h4>
-
-                        {/* Status - Text Only */}
-                        {service.isEnabled ? (
-                          <span className="text-xs font-semibold text-green-600 flex-shrink-0">
-                            Enabled
-                          </span>
-                        ) : (
-                          <span className="text-xs font-semibold text-gray-500 flex-shrink-0">
-                            Disabled
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-700 leading-snug break-words">
-                        {service.description}
-                      </p>
+                </div>
+                <div className="flex-1 p-3 md:p-5 space-y-3">
+                  <div className="pb-3 border-b border-gray-200">
+                    <div className="flex items-start justify-between gap-2 md:gap-4 mb-1.5">
+                      <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                        Description
+                      </h4>
+                      <span
+                        className={`text-xs font-semibold flex-shrink-0 ${
+                          service.isEnabled ? "text-green-600" : "text-gray-500"
+                        }`}
+                      >
+                        {service.isEnabled ? "Enabled" : "Disabled"}
+                      </span>
                     </div>
-
-                    {/* Info Grid */}
-                    <div className="space-y-2.5 pb-3 border-b border-gray-200">
+                    <p className="text-sm text-gray-700 leading-snug break-words">
+                      {service.description}
+                    </p>
+                  </div>
+                  <div className="space-y-2.5 pb-3 border-b border-gray-200">
+                    <div className="flex items-start gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                        <ArrowUp className="w-3 h-3 text-orange-600" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs text-gray-500">Updated On</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          {formatDate(service.updatedAt)}
+                        </p>
+                      </div>
+                    </div>
+                    {service.tags?.length > 0 && (
                       <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
-                          <ArrowUp className="w-3 h-3 text-orange-600" />
+                        <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+                          <Package className="w-3 h-3 text-amber-600" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-gray-500">Updated On</p>
-                          <p className="text-sm font-medium text-gray-900">
-                            {formatDate(service.updatedAt)}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Tags */}
-                      {service.tags && service.tags.length > 0 && (
-                        <div className="flex items-start gap-2">
-                          <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                            <Package className="w-3 h-3 text-amber-600" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs text-gray-500">Tags</p>
-                            <div className="flex flex-wrap gap-1 mt-1 max-h-14 overflow-hidden">
-                              {service.tags.slice(0, 6).map((tag, idx) => (
+                          <p className="text-xs text-gray-500">Tags</p>
+                          <div className="flex flex-wrap gap-1 mt-1 max-h-14 overflow-hidden">
+                            {service.tags
+                              .slice(0, 6)
+                              .map((tag: string, idx: number) => (
                                 <span
                                   key={idx}
                                   className="px-2 py-0.5 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 text-xs font-medium rounded-full border border-amber-200"
@@ -525,54 +388,50 @@ const ManageServices = () => {
                                   {tag}
                                 </span>
                               ))}
-                              {service.tags.length > 6 && (
-                                <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full border border-gray-200">
-                                  +{service.tags.length - 6}
-                                </span>
-                              )}
-                            </div>
+                            {service.tags.length > 6 && (
+                              <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">
+                                +{service.tags.length - 6}
+                              </span>
+                            )}
                           </div>
                         </div>
-                      )}
-                    </div>
-
-                    {/* Specifications */}
-                    {service.specification &&
-                      service.specification.length > 0 && (
-                        <div>
-                          <div className="flex items-center gap-2 mb-3">
-                            <div className="w-1 h-4 bg-indigo-600 rounded-full"></div>
-                            <h4 className="font-semibold text-gray-900 text-sm">
-                              Specifications
-                            </h4>
-                          </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 md:gap-x-6 gap-y-2">
-                            {service.specification.map((spec, idx) => (
-                              <div
-                                key={idx}
-                                className="flex items-start gap-2 text-sm"
-                              >
-                                <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0"></div>
-                                <span className="text-gray-700 break-words">
-                                  {spec.key}: {spec.value}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      </div>
+                    )}
                   </div>
+                  {service.specification?.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-1 h-4 bg-indigo-600 rounded-full" />
+                        <h4 className="font-semibold text-gray-900 text-sm">
+                          Specifications
+                        </h4>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 md:gap-x-6 gap-y-2">
+                        {service.specification.map((spec: any, idx: number) => (
+                          <div
+                            key={idx}
+                            className="flex items-start gap-2 text-sm"
+                          >
+                            <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0" />
+                            <span className="text-gray-700 break-words">
+                              {spec.key}: {spec.value}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
-        </td>
-      </tr>
-    );
-  };
+        </div>
+      </td>
+    </tr>
+  );
 
   const renderServiceList = () => {
-    const isLoading = loadingBusinesses || loadingServices;
+    const isLoading = loadingBusinesses || loading;
 
     if (isLoading) {
       return (
@@ -585,7 +444,11 @@ const ManageServices = () => {
       );
     }
 
-    if (enrichedServices.length === 0 && !isLoading) {
+    if (
+      servicesData.services.length === 0 &&
+      !searchTerm &&
+      !selectedBusinessId
+    ) {
       return (
         <div className="py-20 text-center">
           <Package className="mx-auto text-gray-400 mb-3" size={48} />
@@ -595,7 +458,6 @@ const ManageServices = () => {
           <Link
             to="/manage-business/services/add"
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-            onClick={() => {}} // dummy onClick to prevent Link refresh behavior
           >
             <Plus size={18} />
             Add Your First Service
@@ -604,7 +466,7 @@ const ManageServices = () => {
       );
     }
 
-    if (filteredServices.length === 0 && (selectedBusinessId || searchQuery)) {
+    if (servicesData.services.length === 0) {
       return (
         <div className="py-20 text-center">
           <Package className="mx-auto text-gray-400 mb-3" size={48} />
@@ -615,8 +477,7 @@ const ManageServices = () => {
       );
     }
 
-    // Actions menu (Edit/Delete/Enable/Disable)
-    const renderActionsMenu = (service: EnrichedService) => (
+    const renderActionsMenu = (service: any) => (
       <div className="relative">
         <button
           onClick={(e) => {
@@ -641,7 +502,6 @@ const ManageServices = () => {
       </div>
     );
 
-    // This is the new data table, mirrored from ProductsManagement
     return (
       <>
         <table className="w-full min-w-[800px]">
@@ -704,13 +564,12 @@ const ManageServices = () => {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
                 Actions
               </th>
-              <th className="px-6 py-3 w-16"></th>
+              <th className="px-6 py-3 w-16" />
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {paginatedServices.map((service) => (
+            {servicesData.services.map((service) => (
               <Fragment key={service.id}>
-                {/* Main Row */}
                 <tr
                   className={`hover:bg-gray-50 transition-colors ${
                     !service.isEnabled ? "bg-gray-100" : ""
@@ -723,10 +582,7 @@ const ManageServices = () => {
                   >
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleRow(service.id);
-                        }}
+                        onClick={() => toggleRow(service.id)}
                         className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
                       >
                         {service.name}
@@ -745,7 +601,7 @@ const ManageServices = () => {
                           key={cat}
                           className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded"
                         >
-                          {getBusinessCategoryLabel(cat)}
+                          {getBusinessCategoryLabel(cat as BusinessCategory)}
                         </span>
                       ))}
                       {service.categories && service.categories.length > 2 && (
@@ -764,13 +620,9 @@ const ManageServices = () => {
                   <td className="px-4 py-3">{renderActionsMenu(service)}</td>
                   <td className="px-4 py-3 text-center">
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleRow(service.id);
-                      }}
+                      onClick={() => toggleRow(service.id)}
                       className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-all border border-blue-200"
                       title="Toggle details"
-                      aria-label="Toggle details"
                     >
                       <ChevronRight
                         className={`w-5 h-5 transition-transform duration-300 ${
@@ -780,19 +632,16 @@ const ManageServices = () => {
                     </button>
                   </td>
                 </tr>
-
-                {/* Expanded Details Row */}
                 {expandedRow === service.id && renderAccordionDetails(service)}
               </Fragment>
             ))}
           </tbody>
         </table>
 
-        {/* Floating Actions Menu Portal */}
         {openMenuId &&
           menuPosition &&
           (() => {
-            const currentService = filteredServices.find(
+            const currentService = servicesData.services.find(
               (s) => s.id === openMenuId
             );
             if (!currentService) return null;
@@ -800,10 +649,7 @@ const ManageServices = () => {
               <div
                 ref={menuRef}
                 className="action-menu fixed w-40 bg-white rounded-md shadow-lg border border-gray-200 z-[999] overflow-hidden"
-                style={{
-                  top: `${menuPosition.top}px`,
-                  left: `${menuPosition.left}px`,
-                }}
+                style={{ top: menuPosition.top, left: menuPosition.left }}
               >
                 <Link
                   to={`/manage-business/services/edit?serviceId=${openMenuId}`}
@@ -815,16 +661,15 @@ const ManageServices = () => {
                 >
                   <Edit className="w-4 h-4" /> Edit
                 </Link>
-                <div className="border-t border-gray-200"></div>
+                <div className="border-t border-gray-200" />
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() =>
                     handleToggleStatus(
                       currentService.id,
                       currentService.name,
                       currentService.isEnabled
-                    );
-                  }}
+                    )
+                  }
                   className={`w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
                     currentService.isEnabled
                       ? "text-orange-600 hover:bg-orange-50"
@@ -834,10 +679,9 @@ const ManageServices = () => {
                   <Package className="w-4 h-4" />
                   {currentService.isEnabled ? "Disable" : "Enable"}
                 </button>
-                <div className="border-t border-gray-200"></div>
+                <div className="border-t border-gray-200" />
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     setOpenMenuId(null);
                     setMenuPosition(null);
                     handleDelete(openMenuId);
@@ -850,15 +694,14 @@ const ManageServices = () => {
             );
           })()}
 
-        {/* Pagination */}
-        {filteredServices.length > 10 && (
+        {servicesData.total > 0 && (
           <Pagination
             currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filteredServices.length}
+            totalPages={servicesData.totalPages}
+            totalItems={servicesData.total}
             itemsPerPage={itemsPerPage}
             onPageChange={setCurrentPage}
-            onItemsPerPageChange={setItemsPerPage}
+            onItemsPerPageChange={handleItemsPerPageChange}
           />
         )}
       </>
@@ -872,8 +715,6 @@ const ManageServices = () => {
         <div className="space-y-4 pb-4 pt-2 w-full">
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-2xl font-bold text-gray-900">Services</h1>
-
-            {/* Create Service CTA */}
             {businesses.length === 0 && !loadingBusinesses ? (
               <div className="px-3 py-2 text-xs text-yellow-800 bg-yellow-100 border border-yellow-400 rounded-lg text-center md:text-right font-medium shadow-sm flex-shrink-0">
                 No verified business
@@ -888,8 +729,6 @@ const ManageServices = () => {
               </Link>
             )}
           </div>
-
-          {/* Filters */}
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <div className="relative">
               <Search
@@ -898,15 +737,14 @@ const ManageServices = () => {
               />
               <input
                 type="text"
-                placeholder="Search by service, category, business..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by service, category, tag..."
+                value={searchInput}
+                onChange={handleSearchChange}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
           </div>
         </div>
-
         <div className="bg-white rounded-lg border border-gray-200 w-full">
           <div className="overflow-x-auto">{renderServiceList()}</div>
         </div>

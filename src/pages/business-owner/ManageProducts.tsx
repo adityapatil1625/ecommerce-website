@@ -14,18 +14,19 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import {
-  getProductsByUserId,
+  getOwnerProducts,
   deleteProduct,
   toggleProductStatus,
+  OwnerProductsQueryOptions,
+  PaginatedProductsResult,
 } from "@services/firebase/products";
-import { Product } from "@/types/product";
 import { BusinessCategory, getBusinessCategoryLabel } from "@/types/enums";
 import toast from "react-hot-toast";
-import { Fragment, useEffect, useRef, useState } from "react";
-import { Timestamp } from "firebase/firestore";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useDebouncedCallback } from "use-debounce";
 import { useBusiness } from "@/contexts/BusinessContext";
+import Pagination from "@/components/common/Pagination";
 
-// Add keyframe animation styles
 const accordionStyles = `
   @keyframes fadeIn {
     from {
@@ -42,7 +43,6 @@ const accordionStyles = `
   }
 `;
 
-// --- NEW IMAGE CAROUSEL COMPONENT ---
 interface ImageCarouselProps {
   images: string[];
   alt: string;
@@ -53,7 +53,6 @@ const ProductImageCarousel: React.FC<ImageCarouselProps> = ({
   alt,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-
   const displayImages = images ? images.slice(0, 5) : [];
   const totalImages = displayImages.length;
 
@@ -75,10 +74,6 @@ const ProductImageCarousel: React.FC<ImageCarouselProps> = ({
     setCurrentIndex((prev) => (prev === totalImages - 1 ? 0 : prev + 1));
   };
 
-  const goToImage = (index: number) => {
-    setCurrentIndex(index);
-  };
-
   return (
     <div className="w-full h-52 relative overflow-hidden rounded-lg shadow-md bg-gray-200">
       {displayImages.map((src, index) => (
@@ -91,51 +86,40 @@ const ProductImageCarousel: React.FC<ImageCarouselProps> = ({
           }`}
         />
       ))}
-
       {totalImages > 1 && (
-        <button
-          onClick={prevImage}
-          className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-black bg-opacity-40 text-white rounded-full p-1 hover:bg-opacity-60 transition-all z-10"
-          aria-label="Previous image"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-      )}
-
-      {totalImages > 1 && (
-        <button
-          onClick={nextImage}
-          className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-black bg-opacity-40 text-white rounded-full p-1 hover:bg-opacity-60 transition-all z-10"
-          aria-label="Next image"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      )}
-
-      {totalImages > 1 && (
-        <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
-          {displayImages.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => goToImage(index)}
-              className={`w-2 h-2 rounded-full transition-all ${
-                index === currentIndex
-                  ? "bg-white scale-125"
-                  : "bg-white bg-opacity-50"
-              }`}
-              aria-label={`Go to image ${index + 1}`}
-            ></button>
-          ))}
-        </div>
+        <>
+          <button
+            onClick={prevImage}
+            className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-black bg-opacity-40 text-white rounded-full p-1 hover:bg-opacity-60 transition-all z-10"
+            aria-label="Previous image"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            onClick={nextImage}
+            className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-black bg-opacity-40 text-white rounded-full p-1 hover:bg-opacity-60 transition-all z-10"
+            aria-label="Next image"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+          <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
+            {displayImages.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentIndex(index)}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  index === currentIndex
+                    ? "bg-white scale-125"
+                    : "bg-white bg-opacity-50"
+                }`}
+                aria-label={`Go to image ${index + 1}`}
+              />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
-};
-// --- END IMAGE CAROUSEL COMPONENT ---
-
-// Define an "enriched" product type that includes the businessName
-type EnrichedProduct = Product & {
-  businessName?: string;
 };
 
 const ManageProducts = () => {
@@ -145,175 +129,91 @@ const ManageProducts = () => {
     selectedBusinessId,
     loading: loadingBusinesses,
   } = useBusiness();
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [enrichedProducts, setEnrichedProducts] = useState<EnrichedProduct[]>(
-    []
-  );
-  const [filteredProducts, setFilteredProducts] = useState<EnrichedProduct[]>(
-    []
-  );
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [productsData, setProductsData] = useState<PaginatedProductsResult>({
+    products: [],
+    total: 0,
+    page: 1,
+    pageSize: 10,
+    totalPages: 0,
+  });
+  const [loading, setLoading] = useState(true);
   const [deletingProductId, setDeletingProductId] = useState<string | null>(
     null
   );
 
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const debouncedSetSearchTerm = useDebouncedCallback((value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
+  }, 2000);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchInput(value);
+    debouncedSetSearchTerm(value);
+  };
+
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [expandedRow, setExpandedRow] = useState<string | null>(null); // New state
-  const [sortBy, setSortBy] = useState<"name" | "createdAt">("createdAt"); // New state
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc"); // New state
+  const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<"name" | "createdAt">("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menuPosition, setMenuPosition] = useState<{
     top: number;
     left: number;
   } | null>(null);
 
-  // --- HELPER FUNCTIONS ---
-  const toDate = (val: any): Date | null => {
-    if (!val && val !== 0) return null;
-
-    if (val && typeof val.toDate === "function") {
-      try {
-        return val.toDate();
-      } catch {
-        return null;
-      }
-    }
-
-    if (val instanceof Date) return val;
-
-    if (
-      val &&
-      typeof val.seconds === "number" &&
-      typeof val.nanoseconds === "number"
-    ) {
-      try {
-        return new Timestamp(val.seconds, val.nanoseconds).toDate();
-      } catch {
-        return null;
-      }
-    }
-
-    const d = new Date(val);
-    return isNaN(d.getTime()) ? null : d;
+  // Reset page to 1 when items per page changes
+  const handleItemsPerPageChange = (newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
+    setCurrentPage(1);
   };
 
-  const formatDate = (timestamp: any): string => {
-    if (timestamp === null || timestamp === undefined) return "N/A";
-    const date = toDate(timestamp);
-    if (!date) return "N/A";
-    return date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  };
-
-  const formatPrice = (
-    priceRange: { min: number; max?: number } | undefined
-  ) => {
-    if (!priceRange) return "N/A";
-    const min = priceRange.min;
-    const max = priceRange.max;
-
-    if (!max || min === max) {
-      return `₹${min.toLocaleString()}`;
-    }
-    return `₹${min.toLocaleString()} - ₹${max.toLocaleString()}`;
-  };
-  // --- END HELPER FUNCTIONS ---
-
-  // --- Data Fetching ---
-
-  useEffect(() => {
+  const fetchProducts = useCallback(async () => {
     if (!user?.uid) {
-      setLoadingProducts(false);
+      setLoading(false);
       return;
     }
-    const fetchProducts = async () => {
-      setLoadingProducts(true);
-      try {
-        const products = await getProductsByUserId(user.uid);
-        setAllProducts(products);
-      } catch (error) {
-        console.error("Error fetching user products:", error);
-        toast.error("Failed to load your products.");
-      } finally {
-        setLoadingProducts(false);
-      }
-    };
+    setLoading(true);
+    try {
+      const options: OwnerProductsQueryOptions = {
+        page: currentPage,
+        pageSize: itemsPerPage,
+        sortBy,
+        sortOrder,
+        ...(selectedBusinessId && { businessId: selectedBusinessId }),
+        ...(searchTerm && { searchTerm }),
+      };
+      const data = await getOwnerProducts(user.uid, options);
+      setProductsData(data);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      toast.error("Failed to load products");
+    } finally {
+      setLoading(false);
+    }
+  }, [
+    user?.uid,
+    currentPage,
+    itemsPerPage,
+    sortBy,
+    sortOrder,
+    selectedBusinessId,
+    searchTerm,
+  ]);
+
+  useEffect(() => {
     fetchProducts();
-  }, [user]);
+  }, [fetchProducts]);
 
-  useEffect(() => {
-    if (loadingBusinesses || loadingProducts) {
-      return;
-    }
-    const businessMap = new Map<string, string>(
-      businesses.map((b) => [b.id, b.businessName])
-    );
-    const enriched = allProducts.map((product) => ({
-      ...product,
-      businessName: businessMap.get(product.businessId) || "Unknown Business",
-    }));
-    setEnrichedProducts(enriched);
-  }, [allProducts, businesses, loadingBusinesses, loadingProducts]);
-
-  // --- Filtering & Sorting Logic ---
-  useEffect(() => {
-    let productsToFilter = [...enrichedProducts];
-    const query = searchQuery.toLowerCase();
-
-    // Filter by selected business if one is selected
-    if (selectedBusinessId) {
-      productsToFilter = productsToFilter.filter(
-        (p) => p.businessId === selectedBusinessId
-      );
-    }
-
-    if (query) {
-      productsToFilter = productsToFilter.filter((product) => {
-        const categoriesMatch = (product.categories || []).some((category) =>
-          getBusinessCategoryLabel(category as BusinessCategory)
-            .toLowerCase()
-            .includes(query)
-        );
-        return (
-          product.name.toLowerCase().includes(query) ||
-          categoriesMatch ||
-          (product.businessName || "").toLowerCase().includes(query)
-        );
-      });
-    }
-
-    productsToFilter.sort((a, b) => {
-      let aVal: any, bVal: any;
-
-      if (sortBy === "name") {
-        aVal = a.name.toLowerCase();
-        bVal = b.name.toLowerCase();
-      } else {
-        // 'createdAt'
-        aVal = toDate(a.createdAt)?.getTime() || 0;
-        bVal = toDate(b.createdAt)?.getTime() || 0;
-      }
-
-      if (sortOrder === "asc") {
-        return aVal > bVal ? 1 : -1;
-      } else {
-        return aVal < bVal ? 1 : -1;
-      }
-    });
-
-    setFilteredProducts(productsToFilter);
-  }, [enrichedProducts, selectedBusinessId, searchQuery, sortBy, sortOrder]);
-
-  // Handle click outside for actions menu
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      // Only close if clicking outside menu buttons and menu containers
       if (
         !target.closest(".action-menu") &&
         !target.closest(".action-menu-button")
@@ -324,22 +224,16 @@ const ManageProducts = () => {
     };
     if (openMenuId) {
       document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
     }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [openMenuId]);
 
-  // --- Actions ---
   const handleToggleStatus = async (
     productId: string,
     productName: string,
     currentIsEnabled: boolean
   ) => {
     if (!user?.uid) return;
-
     const action = currentIsEnabled ? "disable" : "enable";
     if (
       !window.confirm(`Are you sure you want to ${action} "${productName}"?`)
@@ -347,18 +241,14 @@ const ManageProducts = () => {
       setOpenMenuId(null);
       return;
     }
-
     setOpenMenuId(null);
     try {
       await toggleProductStatus(productId, user.uid, !currentIsEnabled);
       toast.success(
         `Product ${currentIsEnabled ? "disabled" : "enabled"} successfully!`
       );
-      // Refresh the products list
-      const products = await getProductsByUserId(user.uid);
-      setAllProducts(products);
+      fetchProducts();
     } catch (error: any) {
-      console.error("Error toggling product status:", error);
       toast.error(`Failed to ${action} product: ${error.message}`);
     }
   };
@@ -373,23 +263,19 @@ const ManageProducts = () => {
       setOpenMenuId(null);
       return;
     }
-
     setDeletingProductId(productId);
     setOpenMenuId(null);
     try {
       await deleteProduct(productId, user.uid);
       toast.success("Product deleted successfully!");
-      setAllProducts((prev) => prev.filter((p) => p.id !== productId));
-      setEnrichedProducts((prev) => prev.filter((p) => p.id !== productId));
+      fetchProducts();
     } catch (error: any) {
-      console.error("Error deleting product:", error);
       toast.error(`Failed to delete product: ${error.message}`);
     } finally {
       setDeletingProductId(null);
     }
   };
 
-  // --- Sort Handler ---
   const handleSort = (column: "name" | "createdAt") => {
     if (sortBy === column) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -399,93 +285,102 @@ const ManageProducts = () => {
     }
   };
 
-  // --- Toggle Row Handler ---
   const toggleRow = (productId: string) => {
     setExpandedRow(expandedRow === productId ? null : productId);
   };
 
-  // --- Render Functions ---
-  const renderAccordionDetails = (product: EnrichedProduct) => {
-    return (
-      <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
-        <td colSpan={8} className="px-0 py-0">
-          <div className="overflow-hidden">
-            <div className="p-2 md:p-4 animate-fade-in">
-              <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-                <div className="flex flex-col md:flex-row">
-                  {/* Left Sidebar - Images & Status */}
-                  <div className="md:w-64 bg-gradient-to-br from-gray-50 to-gray-100 p-3 md:p-5 md:border-r border-gray-200">
-                    <ProductImageCarousel
-                      images={product.images}
-                      alt={product.name}
-                    />
-                    <div className="mt-4 space-y-3">
-                      <div className="bg-white rounded-lg p-3 shadow-sm">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-600">
-                            Inquiries
-                          </span>
-                          <span className="text-lg font-bold text-indigo-600">
-                            {product.inquiries?.length || 0}
-                          </span>
-                        </div>
+  const formatDate = (timestamp: any): string => {
+    if (!timestamp) return "N/A";
+    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+    if (!date || isNaN(date.getTime())) return "N/A";
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const formatPrice = (
+    priceRange: { min: number; max?: number } | undefined
+  ) => {
+    if (!priceRange) return "N/A";
+    const { min, max } = priceRange;
+    if (!max || min === max) return `₹${min.toLocaleString()}`;
+    return `₹${min.toLocaleString()} - ₹${max.toLocaleString()}`;
+  };
+
+  const renderAccordionDetails = (product: any) => (
+    <tr className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50">
+      <td colSpan={8} className="px-0 py-0">
+        <div className="overflow-hidden">
+          <div className="p-2 md:p-4 animate-fade-in">
+            <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+              <div className="flex flex-col md:flex-row">
+                <div className="md:w-64 bg-gradient-to-br from-gray-50 to-gray-100 p-3 md:p-5 md:border-r border-gray-200">
+                  <ProductImageCarousel
+                    images={product.images}
+                    alt={product.name}
+                  />
+                  <div className="mt-4 space-y-3">
+                    <div className="bg-white rounded-lg p-3 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-600">Inquiries</span>
+                        <span className="text-lg font-bold text-indigo-600">
+                          {product.inquiries?.length || 0}
+                        </span>
                       </div>
-                      <div className="bg-white rounded-lg p-3 shadow-sm">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-600">Views</span>
-                          <span className="text-lg font-bold text-green-600">
-                            {product.views?.length || 0}
-                          </span>
-                        </div>
+                    </div>
+                    <div className="bg-white rounded-lg p-3 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-600">Views</span>
+                        <span className="text-lg font-bold text-green-600">
+                          {product.views?.length || 0}
+                        </span>
                       </div>
                     </div>
                   </div>
-
-                  {/* Right Content - Details */}
-                  <div className="flex-1 p-3 md:p-5 space-y-3">
-                    <div className="pb-3 border-b border-gray-200">
-                      <div className="flex items-start justify-between gap-2 md:gap-4 mb-1.5">
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                          Description
-                        </h4>
-                        {/* Status - Text Only */}
-                        {product.isEnabled ? (
-                          <span className="text-xs font-semibold text-green-600 flex-shrink-0">
-                            Enabled
-                          </span>
-                        ) : (
-                          <span className="text-xs font-semibold text-gray-500 flex-shrink-0">
-                            Disabled
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-700 leading-snug break-words">
-                        {product.description}
-                      </p>
+                </div>
+                <div className="flex-1 p-3 md:p-5 space-y-3">
+                  <div className="pb-3 border-b border-gray-200">
+                    <div className="flex items-start justify-between gap-2 md:gap-4 mb-1.5">
+                      <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                        Description
+                      </h4>
+                      <span
+                        className={`text-xs font-semibold flex-shrink-0 ${
+                          product.isEnabled ? "text-green-600" : "text-gray-500"
+                        }`}
+                      >
+                        {product.isEnabled ? "Enabled" : "Disabled"}
+                      </span>
                     </div>
-
-                    <div className="space-y-2.5 pb-3 border-b border-gray-200">
+                    <p className="text-sm text-gray-700 leading-snug break-words">
+                      {product.description}
+                    </p>
+                  </div>
+                  <div className="space-y-2.5 pb-3 border-b border-gray-200">
+                    <div className="flex items-start gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                        <ArrowUp className="w-3 h-3 text-orange-600" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs text-gray-500">Updated On</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          {formatDate(product.updatedAt)}
+                        </p>
+                      </div>
+                    </div>
+                    {product.tags?.length > 0 && (
                       <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
-                          <ArrowUp className="w-3 h-3 text-orange-600" />
+                        <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+                          <Package className="w-3 h-3 text-amber-600" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-gray-500">Updated On</p>
-                          <p className="text-sm font-medium text-gray-900">
-                            {formatDate(product.updatedAt)}
-                          </p>
-                        </div>
-                      </div>
-
-                      {product.tags && product.tags.length > 0 && (
-                        <div className="flex items-start gap-2">
-                          <div className="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                            <Package className="w-3 h-3 text-amber-600" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs text-gray-500">Tags</p>
-                            <div className="flex flex-wrap gap-1 mt-1 max-h-14 overflow-hidden">
-                              {product.tags.slice(0, 6).map((tag, idx) => (
+                          <p className="text-xs text-gray-500">Tags</p>
+                          <div className="flex flex-wrap gap-1 mt-1 max-h-14 overflow-hidden">
+                            {product.tags
+                              .slice(0, 6)
+                              .map((tag: string, idx: number) => (
                                 <span
                                   key={idx}
                                   className="px-2 py-0.5 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 text-xs font-medium rounded-full border border-amber-200"
@@ -493,54 +388,50 @@ const ManageProducts = () => {
                                   {tag}
                                 </span>
                               ))}
-                              {product.tags.length > 6 && (
-                                <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">
-                                  +{product.tags.length - 6}
-                                </span>
-                              )}
-                            </div>
+                            {product.tags.length > 6 && (
+                              <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">
+                                +{product.tags.length - 6}
+                              </span>
+                            )}
                           </div>
                         </div>
-                      )}
-                    </div>
-
-                    {product.specification &&
-                      product.specification.length > 0 && (
-                        <div>
-                          <div className="flex items-center gap-2 mb-3">
-                            <div className="w-1 h-4 bg-indigo-600 rounded-full"></div>
-                            <h4 className="font-semibold text-gray-900 text-sm">
-                              Specifications
-                            </h4>
-                          </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 md:gap-x-6 gap-y-2">
-                            {product.specification.map((spec, idx) => (
-                              <div
-                                key={idx}
-                                className="flex items-start gap-2 text-sm"
-                              >
-                                <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0"></div>
-                                <span className="text-gray-700 break-words">
-                                  {spec.key}: {spec.value}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      </div>
+                    )}
                   </div>
+                  {product.specification?.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-1 h-4 bg-indigo-600 rounded-full" />
+                        <h4 className="font-semibold text-gray-900 text-sm">
+                          Specifications
+                        </h4>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 md:gap-x-6 gap-y-2">
+                        {product.specification.map((spec: any, idx: number) => (
+                          <div
+                            key={idx}
+                            className="flex items-start gap-2 text-sm"
+                          >
+                            <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full mt-1.5 flex-shrink-0" />
+                            <span className="text-gray-700 break-words">
+                              {spec.key}: {spec.value}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
-        </td>
-      </tr>
-    );
-  };
+        </div>
+      </td>
+    </tr>
+  );
 
-  // --- NEW TABLE RENDER FUNCTION ---
   const renderProductList = () => {
-    const isLoading = loadingBusinesses || loadingProducts;
+    const isLoading = loadingBusinesses || loading;
 
     if (isLoading) {
       return (
@@ -553,7 +444,11 @@ const ManageProducts = () => {
       );
     }
 
-    if (enrichedProducts.length === 0 && !isLoading) {
+    if (
+      productsData.products.length === 0 &&
+      !searchTerm &&
+      !selectedBusinessId
+    ) {
       return (
         <div className="py-20 text-center">
           <Package className="mx-auto text-gray-400 mb-3" size={48} />
@@ -563,7 +458,6 @@ const ManageProducts = () => {
           <Link
             to="/manage-business/products/add"
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-            onClick={() => {}} // dummy onClick to prevent Link refresh behavior
           >
             <Plus size={18} />
             Add Your First Product
@@ -572,7 +466,7 @@ const ManageProducts = () => {
       );
     }
 
-    if (filteredProducts.length === 0 && (selectedBusinessId || searchQuery)) {
+    if (productsData.products.length === 0) {
       return (
         <div className="py-20 text-center">
           <Package className="mx-auto text-gray-400 mb-3" size={48} />
@@ -583,8 +477,7 @@ const ManageProducts = () => {
       );
     }
 
-    // Actions menu (Edit/Delete/Enable/Disable)
-    const renderActionsMenu = (product: EnrichedProduct) => (
+    const renderActionsMenu = (product: any) => (
       <div className="relative">
         <button
           onClick={(e) => {
@@ -609,7 +502,6 @@ const ManageProducts = () => {
       </div>
     );
 
-    // This is the new data table
     return (
       <>
         <table className="w-full min-w-[800px]">
@@ -672,13 +564,12 @@ const ManageProducts = () => {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
                 Actions
               </th>
-              <th className="px-6 py-3 w-16"></th>
+              <th className="px-6 py-3 w-16" />
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {filteredProducts.map((product) => (
+            {productsData.products.map((product) => (
               <Fragment key={product.id}>
-                {/* Main Row */}
                 <tr
                   className={`hover:bg-gray-50 transition-colors ${
                     !product.isEnabled ? "bg-gray-100" : ""
@@ -691,10 +582,7 @@ const ManageProducts = () => {
                   >
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleRow(product.id);
-                        }}
+                        onClick={() => toggleRow(product.id)}
                         className="font-medium text-sm text-gray-900 hover:text-blue-600 transition-colors text-left leading-[1.4]"
                       >
                         {product.name}
@@ -713,7 +601,7 @@ const ManageProducts = () => {
                           key={cat}
                           className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded"
                         >
-                          {getBusinessCategoryLabel(cat)}
+                          {getBusinessCategoryLabel(cat as BusinessCategory)}
                         </span>
                       ))}
                       {product.categories && product.categories.length > 2 && (
@@ -732,13 +620,9 @@ const ManageProducts = () => {
                   <td className="px-4 py-3">{renderActionsMenu(product)}</td>
                   <td className="px-4 py-3 text-center">
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleRow(product.id);
-                      }}
+                      onClick={() => toggleRow(product.id)}
                       className="inline-flex items-center justify-center p-2 text-blue-600 hover:bg-blue-50 rounded-full transition-all border border-blue-200"
                       title="Toggle details"
-                      aria-label="Toggle details"
                     >
                       <ChevronRight
                         className={`w-5 h-5 transition-transform duration-300 ${
@@ -748,19 +632,16 @@ const ManageProducts = () => {
                     </button>
                   </td>
                 </tr>
-
-                {/* Expanded Details Row */}
                 {expandedRow === product.id && renderAccordionDetails(product)}
               </Fragment>
             ))}
           </tbody>
         </table>
 
-        {/* Floating Actions Menu Portal */}
         {openMenuId &&
           menuPosition &&
           (() => {
-            const currentProduct = filteredProducts.find(
+            const currentProduct = productsData.products.find(
               (p) => p.id === openMenuId
             );
             if (!currentProduct) return null;
@@ -768,10 +649,7 @@ const ManageProducts = () => {
               <div
                 ref={menuRef}
                 className="action-menu fixed w-40 bg-white rounded-md shadow-lg border border-gray-200 z-[999] overflow-hidden"
-                style={{
-                  top: `${menuPosition.top}px`,
-                  left: `${menuPosition.left}px`,
-                }}
+                style={{ top: menuPosition.top, left: menuPosition.left }}
               >
                 <Link
                   to={`/manage-business/products/edit?productId=${openMenuId}`}
@@ -783,16 +661,15 @@ const ManageProducts = () => {
                 >
                   <Edit className="w-4 h-4" /> Edit
                 </Link>
-                <div className="border-t border-gray-200"></div>
+                <div className="border-t border-gray-200" />
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() =>
                     handleToggleStatus(
                       currentProduct.id,
                       currentProduct.name,
                       currentProduct.isEnabled
-                    );
-                  }}
+                    )
+                  }
                   className={`w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
                     currentProduct.isEnabled
                       ? "text-orange-600 hover:bg-orange-50"
@@ -802,10 +679,9 @@ const ManageProducts = () => {
                   <Package className="w-4 h-4" />
                   {currentProduct.isEnabled ? "Disable" : "Enable"}
                 </button>
-                <div className="border-t border-gray-200"></div>
+                <div className="border-t border-gray-200" />
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     setOpenMenuId(null);
                     setMenuPosition(null);
                     handleDelete(openMenuId);
@@ -817,11 +693,21 @@ const ManageProducts = () => {
               </div>
             );
           })()}
+
+        {productsData.total > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={productsData.totalPages}
+            totalItems={productsData.total}
+            itemsPerPage={itemsPerPage}
+            onPageChange={setCurrentPage}
+            onItemsPerPageChange={handleItemsPerPageChange}
+          />
+        )}
       </>
     );
   };
 
-  // --- Main Render (Filters now use CustomSelectDropdown for filtering) ---
   return (
     <>
       <style>{accordionStyles}</style>
@@ -829,8 +715,6 @@ const ManageProducts = () => {
         <div className="space-y-4 pb-4 pt-2 w-full">
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-
-            {/* Create Product CTA */}
             {businesses.length === 0 && !loadingBusinesses ? (
               <div className="px-3 py-2 text-xs text-yellow-800 bg-yellow-100 border border-yellow-400 rounded-lg text-center md:text-right font-medium shadow-sm flex-shrink-0">
                 No verified business
@@ -845,8 +729,6 @@ const ManageProducts = () => {
               </Link>
             )}
           </div>
-
-          {/* Filters */}
           <div className="bg-white rounded-lg border border-gray-200 p-4">
             <div className="relative">
               <Search
@@ -855,15 +737,14 @@ const ManageProducts = () => {
               />
               <input
                 type="text"
-                placeholder="Search by product, category, business..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by product, category, tag..."
+                value={searchInput}
+                onChange={handleSearchChange}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
           </div>
         </div>
-
         <div className="bg-white rounded-lg border border-gray-200 w-full overflow-hidden">
           <div className="overflow-x-auto">{renderProductList()}</div>
         </div>

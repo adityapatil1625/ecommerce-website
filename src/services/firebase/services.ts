@@ -68,11 +68,7 @@ export const createService = async (
             // Upload images
             let imageUrls: string[] = [];
             if (data.images && data.images.length > 0) {
-                  imageUrls = await uploadServiceImages(
-                        businessId,
-                        serviceId,
-                        data.images
-                  );
+                  imageUrls = await uploadServiceImages(businessId, serviceId, data.images);
             }
 
             // Create service object based on new schema
@@ -155,9 +151,7 @@ export const updateService = async (
 
             // Verify ownership
             if (service.createdBy !== userId) {
-                  throw new Error(
-                        "Unauthorized: You can only update your own services"
-                  );
+                  throw new Error("Unauthorized: You can only update your own services");
             }
 
             // --- Image Handling (Same as before) ---
@@ -197,33 +191,24 @@ export const updateService = async (
 
             // Track marketplace visibility: service shown if active (not deleted) AND enabled
             const wasActiveInMarketplace = service.active && service.isEnabled;
-            const newIsEnabled = data.isEnabled !== undefined ? data.isEnabled : service.isEnabled;
+            const newIsEnabled =
+                  data.isEnabled !== undefined ? data.isEnabled : service.isEnabled;
             const isActiveInMarketplace = service.active && newIsEnabled;
 
             // 2. Handle Business Analytics
             if (businessHasChanged) {
                   // Business HAS changed
                   // 2a. Decrement analytics on OLD business
-                  const oldBusinessRef = doc(
-                        db,
-                        BUSINESSES_COLLECTION,
-                        service.businessId
-                  );
+                  const oldBusinessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
                   batch.update(oldBusinessRef, {
                         "analytics.totalServices": increment(-1),
-                        "analytics.activeServices": increment(
-                              wasActiveInMarketplace ? -1 : 0
-                        ),
+                        "analytics.activeServices": increment(wasActiveInMarketplace ? -1 : 0),
                         "analytics.lastUpdated": serverTimestamp(),
                         updatedAt: serverTimestamp(),
                   });
 
                   // 2b. Increment analytics on NEW business
-                  const newBusinessRef = doc(
-                        db,
-                        BUSINESSES_COLLECTION,
-                        newBusinessId
-                  );
+                  const newBusinessRef = doc(db, BUSINESSES_COLLECTION, newBusinessId);
                   batch.update(newBusinessRef, {
                         "analytics.totalServices": increment(1),
                         "analytics.activeServices": increment(isActiveInMarketplace ? 1 : 0),
@@ -232,15 +217,9 @@ export const updateService = async (
                   });
             } else if (wasActiveInMarketplace !== isActiveInMarketplace) {
                   // Business has NOT changed, but marketplace visibility has changed
-                  const businessRef = doc(
-                        db,
-                        BUSINESSES_COLLECTION,
-                        service.businessId
-                  );
+                  const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
                   batch.update(businessRef, {
-                        "analytics.activeServices": increment(
-                              isActiveInMarketplace ? 1 : -1
-                        ),
+                        "analytics.activeServices": increment(isActiveInMarketplace ? 1 : -1),
                         "analytics.lastUpdated": serverTimestamp(),
                         updatedAt: serverTimestamp(),
                   });
@@ -273,9 +252,7 @@ export const deleteService = async (
 
             // Verify ownership
             if (service.createdBy !== userId) {
-                  throw new Error(
-                        "Unauthorized: You can only delete your own services"
-                  );
+                  throw new Error("Unauthorized: You can only delete your own services");
             }
 
             // Soft delete: Do NOT delete images from storage
@@ -291,17 +268,15 @@ export const deleteService = async (
             });
 
             // 2. Update business analytics
-            const businessRef = doc(
-                  db,
-                  BUSINESSES_COLLECTION,
-                  service.businessId
-            );
+            const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
             batch.update(businessRef, {
                   // Do not decrement totalServices on soft delete
                   // 'analytics.totalServices': increment(-1),
 
                   // Decrement activeServices only if it was active in marketplace
-                  "analytics.activeServices": increment(service.active && service.isEnabled ? -1 : 0),
+                  "analytics.activeServices": increment(
+                        service.active && service.isEnabled ? -1 : 0
+                  ),
                   "analytics.lastUpdated": serverTimestamp(),
                   updatedAt: serverTimestamp(),
             });
@@ -499,7 +474,7 @@ export const getAllServices = async (
  * Increment service inquiry count and optionally add user to inquiries list
  */
 // Define 1 hour in milliseconds
-const ONE_HOUR_MS = 1 * 60 * 60 * 1000; 
+const ONE_HOUR_MS = 1 * 60 * 60 * 1000;
 
 /**
  * Increment service inquiry count and add user to inquiries list, restricting new
@@ -516,10 +491,7 @@ export const incrementServiceInquiry = async (
                   await updateDoc(serviceRef, { inquiryCount: increment(1) });
                   return;
             } catch (error) {
-                  console.error(
-                        "Error incrementing service inquiry count:",
-                        error
-                  );
+                  console.error("Error incrementing service inquiry count:", error);
                   return;
             }
       }
@@ -533,16 +505,12 @@ export const incrementServiceInquiry = async (
             }
 
             const serviceData = serviceSnap.data();
-            const existingInquiries = (serviceData.inquiries ||
-                  []) as InquiryType[]; //
+            const existingInquiries = (serviceData.inquiries || []) as InquiryType[]; //
 
             // Find the most recent inquiry by this user
             const lastInquiry = existingInquiries
                   .filter((inquiry) => inquiry.userId === userId)
-                  .sort(
-                        (a, b) =>
-                              b.timestamp.toMillis() - a.timestamp.toMillis()
-                  )[0];
+                  .sort((a, b) => b.timestamp.toMillis() - a.timestamp.toMillis())[0];
 
             const now = Timestamp.now().toMillis();
             let shouldAddInquiry = true;
@@ -572,10 +540,7 @@ export const incrementServiceInquiry = async (
 
             await updateDoc(serviceRef, updateData);
       } catch (error) {
-            console.error(
-                  "Error checking or incrementing service inquiry:",
-                  error
-            );
+            console.error("Error checking or incrementing service inquiry:", error);
             // Non-critical, so we don't throw
       }
 };
@@ -621,13 +586,10 @@ export const addOrUpdateServiceRating = async (
                   ...serviceSnap.data(),
             } as Service; //
             // Safely access the ratings array
-            const existingRatings: RatingType[] =
-                  service.customerRating?.ratings || [];
+            const existingRatings: RatingType[] = service.customerRating?.ratings || [];
 
             // Find if the user has already rated
-            const existingRating = existingRatings.find(
-                  (r) => r.userId === userId
-            );
+            const existingRating = existingRatings.find((r) => r.userId === userId);
 
             const newRating: RatingType = {
                   userId: userId,
@@ -695,10 +657,11 @@ export const recordServiceView = async (
 
             // Check if user has viewed within the last hour
             const oneHourAgo = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000);
-            const recentView = existingViews.find((view) =>
-                  view.userId === userId &&
-                  view.timestamp &&
-                  view.timestamp.toMillis() > oneHourAgo.toMillis()
+            const recentView = existingViews.find(
+                  (view) =>
+                        view.userId === userId &&
+                        view.timestamp &&
+                        view.timestamp.toMillis() > oneHourAgo.toMillis()
             );
 
             // If user has viewed within the last hour, ignore this view
@@ -715,7 +678,6 @@ export const recordServiceView = async (
             await updateDoc(serviceRef, {
                   views: arrayUnion(newView),
             });
-
       } catch (error) {
             console.error("Error recording service view:", error);
             // Non-critical, so we don't throw
@@ -741,8 +703,12 @@ export const getServicesAnalytics = async (): Promise<{
 
             const services = snapshot.docs.map((doc) => doc.data() as Service);
             const totalServices = services.filter((p) => p.active).length;
-            const activeServices = services.filter((p) => p.active && p.isEnabled).length;
-            const inactiveServices = services.filter((p) => p.active && !p.isEnabled).length;
+            const activeServices = services.filter(
+                  (p) => p.active && p.isEnabled
+            ).length;
+            const inactiveServices = services.filter(
+                  (p) => p.active && !p.isEnabled
+            ).length;
 
             // Calculate total inquiries
             const totalInquiries = services
@@ -842,15 +808,10 @@ export const getAdminServices = async (
                         // Fetch business name
                         try {
                               const businessDoc = await getDoc(
-                                    doc(
-                                          db,
-                                          BUSINESSES_COLLECTION,
-                                          service.businessId
-                                    )
+                                    doc(db, BUSINESSES_COLLECTION, service.businessId)
                               );
                               if (businessDoc.exists()) {
-                                    serviceWithDetails.businessName =
-                                          businessDoc.data().businessName;
+                                    serviceWithDetails.businessName = businessDoc.data().businessName;
                               }
                         } catch (error) {
                               console.error("Error fetching business:", error);
@@ -862,8 +823,7 @@ export const getAdminServices = async (
                                     doc(db, USERS_COLLECTION, service.createdBy)
                               );
                               if (userDoc.exists()) {
-                                    serviceWithDetails.createdByName =
-                                          userDoc.data().name;
+                                    serviceWithDetails.createdByName = userDoc.data().name;
                               }
                         } catch (error) {
                               console.error("Error fetching user:", error);
@@ -877,9 +837,7 @@ export const getAdminServices = async (
 
             // Client-side filtering
             if (businessId) {
-                  services = services.filter(
-                        (s) => s.businessId === businessId
-                  );
+                  services = services.filter((s) => s.businessId === businessId);
             }
 
             if (category) {
@@ -898,12 +856,8 @@ export const getAdminServices = async (
                   services = services.filter(
                         (p) =>
                               p.name.toLowerCase().includes(term) ||
-                              p.categories?.some((cat) =>
-                                    cat.toLowerCase().includes(term)
-                              ) ||
-                              p.tags?.some((tag) =>
-                                    tag.toLowerCase().includes(term)
-                              )
+                              p.categories?.some((cat) => cat.toLowerCase().includes(term)) ||
+                              p.tags?.some((tag) => tag.toLowerCase().includes(term))
                   );
             }
 
@@ -973,15 +927,9 @@ export const adminDeleteService = async (serviceId: string): Promise<void> => {
             });
 
             // Update business analytics
-            const businessRef = doc(
-                  db,
-                  BUSINESSES_COLLECTION,
-                  service.businessId
-            );
+            const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
             batch.update(businessRef, {
-                  "analytics.activeServices": increment(
-                        service.isEnabled ? -1 : 0
-                  ),
+                  "analytics.activeServices": increment(service.isEnabled ? -1 : 0),
                   "analytics.lastUpdated": serverTimestamp(),
                   updatedAt: serverTimestamp(),
             });
@@ -1020,11 +968,7 @@ export const adminToggleServiceStatus = async (
             });
 
             // Update business analytics
-            const businessRef = doc(
-                  db,
-                  BUSINESSES_COLLECTION,
-                  service.businessId
-            );
+            const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
 
             // If changing from enabled to disabled, decrement activeServices
             // If changing from disabled to enabled, increment activeServices
@@ -1039,6 +983,102 @@ export const adminToggleServiceStatus = async (
             await batch.commit();
       } catch (error) {
             console.error("Error admin toggling service status:", error);
+            throw error;
+      }
+};
+
+export interface OwnerServicesQueryOptions {
+      page?: number;
+      pageSize?: number;
+      sortBy?: "name" | "createdAt";
+      sortOrder?: "asc" | "desc";
+      businessId?: string;
+      searchTerm?: string;
+}
+
+export const getOwnerServices = async (
+      userId: string,
+      options: OwnerServicesQueryOptions = {}
+): Promise<PaginatedServicesResult> => {
+      try {
+            const {
+                  page = 1,
+                  pageSize = 10,
+                  sortBy = "createdAt",
+                  sortOrder = "desc",
+                  businessId,
+                  searchTerm,
+            } = options;
+
+            const businesses = await getBusinessesByOwnerId(userId);
+            if (businesses.length === 0) {
+                  return { services: [], total: 0, page, pageSize, totalPages: 0 };
+            }
+
+            const businessMap = new Map<string, string>(
+                  businesses.map((b) => [b.id, b.businessName])
+            );
+            const businessIds = businesses.map((b) => b.id);
+
+            const q = query(
+                  collection(db, SERVICES_COLLECTION),
+                  where("businessId", "in", businessIds),
+                  where("active", "==", true)
+            );
+
+            const snapshot = await getDocs(q);
+            let allServices: ServiceWithDetails[] = snapshot.docs.map((docSnap) => {
+                  const service = {
+                        id: docSnap.id,
+                        ...docSnap.data(),
+                  } as ServiceWithDetails;
+                  service.businessName = businessMap.get(service.businessId) || "";
+                  return service;
+            });
+
+            if (businessId) {
+                  allServices = allServices.filter((s) => s.businessId === businessId);
+            }
+
+            if (searchTerm) {
+                  const term = searchTerm.toLowerCase();
+                  allServices = allServices.filter(
+                        (s) =>
+                              s.name.toLowerCase().includes(term) ||
+                              s.categories?.some((cat) => cat.toLowerCase().includes(term)) ||
+                              s.tags?.some((tag) => tag.toLowerCase().includes(term))
+                  );
+            }
+
+            allServices.sort((a, b) => {
+                  let aVal: any, bVal: any;
+                  if (sortBy === "name") {
+                        aVal = a.name.toLowerCase();
+                        bVal = b.name.toLowerCase();
+                  } else {
+                        aVal = toMillis(a.createdAt);
+                        bVal = toMillis(b.createdAt);
+                  }
+                  return sortOrder === "asc"
+                        ? aVal > bVal
+                              ? 1
+                              : -1
+                        : aVal < bVal
+                              ? 1
+                              : -1;
+            });
+
+            const total = allServices.length;
+            const totalPages = Math.ceil(total / pageSize);
+            const startIndex = (page - 1) * pageSize;
+            const paginatedServices = allServices.slice(
+                  startIndex,
+                  startIndex + pageSize
+            );
+
+            return { services: paginatedServices, total, page, pageSize, totalPages };
+      } catch (error) {
+            console.error("Error getting owner services:", error);
             throw error;
       }
 };

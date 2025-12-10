@@ -17,7 +17,6 @@ import { useAuth } from "@hooks/useAuth";
 import { useLoginModal } from "@/contexts/LoginModalContext";
 import { UserRole, hasRole } from "@/types/enums";
 import { useSearchSuggestions } from "@/hooks/useSearchSuggestions";
-import { useBusiness } from "@contexts/BusinessContext";
 import LoginModal from "@components/auth/LoginModal";
 import UpdateProfileForm from "@components/auth/UpdateProfileForm";
 import BusinessRegistrationForm from "@components/business/BusinessRegistrationForm";
@@ -30,7 +29,6 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, hasAdminAccess, logout } = useAuth();
-  const { businesses } = useBusiness();
   const { showLogin, openLoginModal, closeLoginModal } = useLoginModal();
   const [showRegistration, setShowRegistration] = useState(false);
   const [showBusinessRegistration, setShowBusinessRegistration] =
@@ -43,7 +41,7 @@ const Header = () => {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
-const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
 
 
   // Get search suggestions
@@ -51,39 +49,39 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
 
   // Close suggestions and dropdown when clicking outside (desktop only)
   useEffect(() => {
-  const isMobile = () =>
-    typeof window !== 'undefined' &&
-    window.matchMedia('(max-width: 767px)').matches;
+    const isMobile = () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 767px)').matches;
 
-  const handleClickOutside = (event: MouseEvent | TouchEvent) => {
-    const target = event.target as Node;
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node;
 
-    // If mobile overlay is open, do not close it via outside clicks/taps.
-    if (isMobile() && showSuggestions) return;
+      // If mobile overlay is open, do not close it via outside clicks/taps.
+      if (isMobile() && showSuggestions) return;
 
-    // Desktop: if clicked outside the search area, close suggestions
-    if (
-      searchRef.current &&
-      !searchRef.current.contains(target) &&
-      !isMobile()
-    ) {
-      setShowSuggestions(false);
-    }
+      // Desktop: if clicked outside the search area, close suggestions
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(target) &&
+        !isMobile()
+      ) {
+        setShowSuggestions(false);
+      }
 
-    // Close profile dropdown if clicking outside (works for both)
-    if (profileRef.current && !profileRef.current.contains(target)) {
-      setShowProfileDropdown(false);
-    }
-  };
+      // Close profile dropdown if clicking outside (works for both)
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setShowProfileDropdown(false);
+      }
+    };
 
-  document.addEventListener('mousedown', handleClickOutside);
-  document.addEventListener('touchstart', handleClickOutside, { passive: true });
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside, { passive: true });
 
-  return () => {
-    document.removeEventListener('mousedown', handleClickOutside);
-    document.removeEventListener('touchstart', handleClickOutside);
-  };
-}, [showSuggestions]);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [showSuggestions]);
 
   const handleLoginSuccess = () => {
     // Check if user needs to complete profile
@@ -422,9 +420,8 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
       <nav className="md:hidden fixed left-0 right-0 z-[1001] bg-white border-t border-gray-200 flex justify-around py-2 shadow-lg" style={{ bottom: '-1px' }}>
         <Link
           to="/"
-          className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-            isActive("/") ? "text-blue-900" : "text-gray-600"
-          }`}
+          className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${isActive("/") ? "text-blue-900" : "text-gray-600"
+            }`}
         >
           {isActive("/") && (
             <div className="absolute -top-[9px] left-1/2 -translate-x-1/2 w-[52px] h-0.5 bg-blue-900" />
@@ -439,9 +436,8 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
 
         <Link
           to="/marketplace"
-          className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-            isActive("/marketplace") ? "text-blue-900" : "text-gray-600"
-          }`}
+          className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${isActive("/marketplace") ? "text-blue-900" : "text-gray-600"
+            }`}
         >
           {isActive("/marketplace") && (
             <div className="absolute -top-[9px] left-1/2 -translate-x-1/2 w-[52px] h-0.5 bg-blue-900" />
@@ -458,9 +454,8 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
 
         <Link
           to="/about"
-          className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-            isActive("/about") ? "text-blue-900" : "text-gray-600"
-          }`}
+          className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${isActive("/about") ? "text-blue-900" : "text-gray-600"
+            }`}
         >
           {isActive("/about") && (
             <div className="absolute -top-[9px] left-1/2 -translate-x-1/2 w-[52px] h-0.5 bg-blue-900" />
@@ -477,9 +472,8 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
         {isAuthenticated ? (
           <Link
             to="/profile"
-            className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${
-              isActive("/profile") ? "text-blue-900" : "text-gray-600"
-            }`}
+            className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-md min-w-[60px] transition-all ${isActive("/profile") ? "text-blue-900" : "text-gray-600"
+              }`}
           >
             {isActive("/profile") && (
               <div className="absolute -top-[9px] left-1/2 -translate-x-1/2 w-[52px] h-0.5 bg-blue-900" />
@@ -501,27 +495,27 @@ const [showRegistrationModal, setShowRegistrationModal] = useState(false);
       {/* ========================================
           MODALS
           ======================================== */}
-{/* LOGIN MODAL */}
-<LoginModal
-  isOpen={showLogin}
-  onClose={closeLoginModal}
-  onSuccess={handleLoginSuccess}
-  openRegistrationModal={() => {
-    closeLoginModal();
-    setShowRegistrationModal(true);
-  }}
-/>
+      {/* LOGIN MODAL */}
+      <LoginModal
+        isOpen={showLogin}
+        onClose={closeLoginModal}
+        onSuccess={handleLoginSuccess}
+        openRegistrationModal={() => {
+          closeLoginModal();
+          setShowRegistrationModal(true);
+        }}
+      />
 
-{/* REGISTRATION MODAL */}
-<RegistrationModal
-  isOpen={showRegistrationModal}
-  onClose={() => setShowRegistrationModal(false)}
-  onSuccess={handleRegistrationSuccess}
-  openLoginModal={() => {
-    setShowRegistrationModal(false);
-    openLoginModal();
-  }}
-/>
+      {/* REGISTRATION MODAL */}
+      <RegistrationModal
+        isOpen={showRegistrationModal}
+        onClose={() => setShowRegistrationModal(false)}
+        onSuccess={handleRegistrationSuccess}
+        openLoginModal={() => {
+          setShowRegistrationModal(false);
+          openLoginModal();
+        }}
+      />
 
 
       <UpdateProfileForm
