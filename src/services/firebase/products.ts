@@ -191,7 +191,8 @@ export const updateProduct = async (
 
     // Track marketplace visibility: product shown if active (not deleted) AND enabled
     const wasActiveInMarketplace = product.active && product.isEnabled;
-    const newIsEnabled = data.isEnabled !== undefined ? data.isEnabled : product.isEnabled;
+    const newIsEnabled =
+      data.isEnabled !== undefined ? data.isEnabled : product.isEnabled;
     const isActiveInMarketplace = product.active && newIsEnabled;
 
     // 2. Handle Business Analytics
@@ -273,7 +274,9 @@ export const deleteProduct = async (
       // 'analytics.totalProducts': increment(-1),
 
       // Decrement activeProducts only if it was active in marketplace
-      "analytics.activeProducts": increment(product.active && product.isEnabled ? -1 : 0),
+      "analytics.activeProducts": increment(
+        product.active && product.isEnabled ? -1 : 0
+      ),
       "analytics.lastUpdated": serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -687,10 +690,11 @@ export const recordProductView = async (
 
     // Check if user has viewed within the last hour
     const oneHourAgo = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000);
-    const recentView = existingViews.find((view) =>
-      view.userId === userId &&
-      view.timestamp &&
-      view.timestamp.toMillis() > oneHourAgo.toMillis()
+    const recentView = existingViews.find(
+      (view) =>
+        view.userId === userId &&
+        view.timestamp &&
+        view.timestamp.toMillis() > oneHourAgo.toMillis()
     );
 
     // If user has viewed within the last hour, ignore this view
@@ -707,7 +711,6 @@ export const recordProductView = async (
     await updateDoc(productRef, {
       views: arrayUnion(newView),
     });
-
   } catch (error) {
     console.error("Error recording product view:", error);
     // Non-critical, so we don't throw
@@ -734,8 +737,12 @@ export const getProductsAnalytics = async (): Promise<{
 
     const products = snapshot.docs.map((doc) => doc.data() as Product);
     const totalProducts = products.filter((p) => p.active).length;
-    const activeProducts = products.filter((p) => p.active && p.isEnabled).length;
-    const inactiveProducts = products.filter((p) => p.active && !p.isEnabled).length;
+    const activeProducts = products.filter(
+      (p) => p.active && p.isEnabled
+    ).length;
+    const inactiveProducts = products.filter(
+      (p) => p.active && !p.isEnabled
+    ).length;
 
     // Calculate total inquiries
     const totalInquiries = products
@@ -956,7 +963,9 @@ export const adminDeleteProduct = async (productId: string): Promise<void> => {
     // Update business analytics
     const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
     batch.update(businessRef, {
-      "analytics.activeProducts": increment(product.active && product.isEnabled ? -1 : 0),
+      "analytics.activeProducts": increment(
+        product.active && product.isEnabled ? -1 : 0
+      ),
       "analytics.lastUpdated": serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -1013,6 +1022,102 @@ export const adminToggleProductStatus = async (
     await batch.commit();
   } catch (error) {
     console.error("Error admin toggling product status:", error);
+    throw error;
+  }
+};
+
+export interface OwnerProductsQueryOptions {
+  page?: number;
+  pageSize?: number;
+  sortBy?: "name" | "createdAt";
+  sortOrder?: "asc" | "desc";
+  businessId?: string;
+  searchTerm?: string;
+}
+
+export const getOwnerProducts = async (
+  userId: string,
+  options: OwnerProductsQueryOptions = {}
+): Promise<PaginatedProductsResult> => {
+  try {
+    const {
+      page = 1,
+      pageSize = 10,
+      sortBy = "createdAt",
+      sortOrder = "desc",
+      businessId,
+      searchTerm,
+    } = options;
+
+    const businesses = await getBusinessesByOwnerId(userId);
+    if (businesses.length === 0) {
+      return { products: [], total: 0, page, pageSize, totalPages: 0 };
+    }
+
+    const businessMap = new Map<string, string>(
+      businesses.map((b) => [b.id, b.businessName])
+    );
+    const businessIds = businesses.map((b) => b.id);
+
+    const q = query(
+      collection(db, PRODUCTS_COLLECTION),
+      where("businessId", "in", businessIds),
+      where("active", "==", true)
+    );
+
+    const snapshot = await getDocs(q);
+    let allProducts: ProductWithDetails[] = snapshot.docs.map((docSnap) => {
+      const product = {
+        id: docSnap.id,
+        ...docSnap.data(),
+      } as ProductWithDetails;
+      product.businessName = businessMap.get(product.businessId) || "";
+      return product;
+    });
+
+    if (businessId) {
+      allProducts = allProducts.filter((p) => p.businessId === businessId);
+    }
+
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      allProducts = allProducts.filter(
+        (p) =>
+          p.name.toLowerCase().includes(term) ||
+          p.categories?.some((cat) => cat.toLowerCase().includes(term)) ||
+          p.tags?.some((tag) => tag.toLowerCase().includes(term))
+      );
+    }
+
+    allProducts.sort((a, b) => {
+      let aVal: any, bVal: any;
+      if (sortBy === "name") {
+        aVal = a.name.toLowerCase();
+        bVal = b.name.toLowerCase();
+      } else {
+        aVal = toMillis(a.createdAt);
+        bVal = toMillis(b.createdAt);
+      }
+      return sortOrder === "asc"
+        ? aVal > bVal
+          ? 1
+          : -1
+        : aVal < bVal
+          ? 1
+          : -1;
+    });
+
+    const total = allProducts.length;
+    const totalPages = Math.ceil(total / pageSize);
+    const startIndex = (page - 1) * pageSize;
+    const paginatedProducts = allProducts.slice(
+      startIndex,
+      startIndex + pageSize
+    );
+
+    return { products: paginatedProducts, total, page, pageSize, totalPages };
+  } catch (error) {
+    console.error("Error getting owner products:", error);
     throw error;
   }
 };

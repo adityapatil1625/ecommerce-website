@@ -16,28 +16,45 @@ interface BusinessContextType {
 const BusinessContext = createContext<BusinessContextType | undefined>(undefined);
 
 export const BusinessProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [businesses, setBusinesses] = useState<Business[]>([]);
-  const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(null);
+  const [selectedBusinessId, setSelectedBusinessIdState] = useState<string | null>(() => {
+    // Initialize from localStorage
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('selectedBusinessId');
+    }
+    return null;
+  });
   const [loading, setLoading] = useState(true);
+
+  // Wrapper to persist selectedBusinessId to localStorage
+  const setSelectedBusinessId = (id: string | null) => {
+    setSelectedBusinessIdState(id);
+    if (typeof window !== 'undefined') {
+      if (id) {
+        localStorage.setItem('selectedBusinessId', id);
+      } else {
+        localStorage.removeItem('selectedBusinessId');
+      }
+    }
+  };
 
   // Fetch businesses when user is authenticated and is a business owner
   useEffect(() => {
+    // Don't do anything while auth is still loading
+    if (authLoading) {
+      return;
+    }
+
     if (user && hasRole(user.roles, UserRole.BUSINESS_OWNER)) {
       fetchBusinesses();
     } else {
+      // Only clear when user is confirmed to be logged out (not loading)
       setBusinesses([]);
       setSelectedBusinessId(null);
       setLoading(false);
     }
-  }, [user]);
-
-  // Auto-select first business if none is selected
-  useEffect(() => {
-    if (businesses.length > 0 && !selectedBusinessId) {
-      setSelectedBusinessId(businesses[0].id);
-    }
-  }, [businesses, selectedBusinessId]);
+  }, [user, authLoading]);
 
   const fetchBusinesses = async () => {
     if (!user) return;
@@ -53,15 +70,20 @@ export const BusinessProvider: React.FC<{ children: ReactNode }> = ({ children }
 
       setBusinesses(verifiedBusinesses);
 
-      // If there was a previously selected business that still exists, keep it
-      // Otherwise, if only one business, auto-select it
-      const previouslySelectedExists = verifiedBusinesses.some(
-        (b) => b.id === selectedBusinessId
+      // Check localStorage for previously selected business
+      const savedBusinessId = localStorage.getItem('selectedBusinessId');
+
+      const previouslySelectedExists = savedBusinessId && verifiedBusinesses.some(
+        (b) => b.id === savedBusinessId
       );
 
-      if (!previouslySelectedExists && verifiedBusinesses.length === 1) {
+      if (previouslySelectedExists && savedBusinessId) {
+        // Keep the saved selection
+        setSelectedBusinessId(savedBusinessId);
+      } else if (verifiedBusinesses.length > 0) {
+        // Auto-select first business if no valid saved selection
         setSelectedBusinessId(verifiedBusinesses[0].id);
-      } else if (!previouslySelectedExists) {
+      } else {
         setSelectedBusinessId(null);
       }
     } catch (error) {
