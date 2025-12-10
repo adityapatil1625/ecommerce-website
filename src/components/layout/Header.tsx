@@ -17,7 +17,6 @@ import { useAuth } from "@hooks/useAuth";
 import { useLoginModal } from "@/contexts/LoginModalContext";
 import { UserRole, hasRole } from "@/types/enums";
 import { useSearchSuggestions } from "@/hooks/useSearchSuggestions";
-import { useBusiness } from "@contexts/BusinessContext";
 import LoginModal from "@components/auth/LoginModal";
 import UpdateProfileForm from "@components/auth/UpdateProfileForm";
 import BusinessRegistrationForm from "@components/business/BusinessRegistrationForm";
@@ -30,7 +29,6 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, hasAdminAccess, logout } = useAuth();
-  const { businesses } = useBusiness();
   const { showLogin, openLoginModal, closeLoginModal } = useLoginModal();
   const [showRegistration, setShowRegistration] = useState(false);
   const [showBusinessRegistration, setShowBusinessRegistration] =

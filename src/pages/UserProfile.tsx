@@ -133,10 +133,12 @@ const UserProfile = () => {
       try {
         setLoadingPosts(true);
 
-        // Query all posts by this author
+        // Query all posts by this author with approved status
+        // This matches the Firestore security rules requirement
         const postsQuery = query(
           collection(db, 'posts'),
-          where('authorId', '==', userId)
+          where('authorId', '==', userId),
+          where('status', '==', 'approved')
         );
 
         const postsSnapshot = await getDocs(postsQuery);
@@ -229,7 +231,7 @@ const UserProfile = () => {
           className="flex items-center gap-2 text-gray-600 hover:text-blue-900 mb-4 transition-colors"
         >
           <ArrowLeft className="text-lg" />
-          <span className="font-medium">Back</span>
+          <span className="font-medium">{t('common.back')}</span>
         </button>
 
         {/* Profile Card */}

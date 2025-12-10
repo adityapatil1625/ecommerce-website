@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@hooks/useAuth";
 import { uploadProfilePhoto } from "@services/firebase/storage";
 import { villages } from "@data/villages";
@@ -36,8 +37,8 @@ const UpdateProfileForm = ({
   onSuccess,
   redirectPath,
 }: UpdateProfileFormProps) => {
-  const { user, updateProfile, sendPhoneOTPForUpdate, verifyOTPAndUpdatePhone, checkUserExists } = useAuth();
-  
+  const { t } = useTranslation();
+  const { user, updateProfile, sendPhoneOTPForUpdate, verifyOTPAndUpdatePhone, checkUserExists } = useAuth();  
   const [phoneVerificationStep, setPhoneVerificationStep] = useState<'input' | 'otp'>('input');
   const [phoneConfirmationResult, setPhoneConfirmationResult] = useState<any>(null);
   const [otp, setOtp] = useState('');
@@ -340,7 +341,7 @@ const UpdateProfileForm = ({
         <div className="px-5 sm:px-6 md:px-8 pt-5 sm:pt-6 md:pt-8 pb-4 border-b border-gray-100">
           <div className="text-center">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 font-heading">
-              Update Profile
+              {t('profile.updateProfile')}
             </h2>
           </div>
         </div>
@@ -390,14 +391,14 @@ const UpdateProfileForm = ({
                 )}
               </div>
 
-              <span className="text-gray-600 text-xs sm:text-sm">Upload Photo</span>
+              <span className="text-gray-600 text-xs sm:text-sm">{t('profile.uploadPhoto')}</span>
             </div>
 
             {/* Name */}
             <div>
               <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
                 <User className="w-4 h-4 text-primary" />
-                Full Name
+                {t('profile.fullName')}
               </label>
               <div
                 className={`flex items-center gap-3 border-2 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 ${
@@ -406,7 +407,7 @@ const UpdateProfileForm = ({
               >
                 <input
                   {...register("name")}
-                  placeholder="Enter your full name"
+                  placeholder={t('profile.fullNamePlaceholder')}
                   className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                 />
               </div>
@@ -417,7 +418,7 @@ const UpdateProfileForm = ({
             <div>
               <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
                 <Phone className="w-4 h-4 text-primary" />
-                Phone Number
+                {t('profile.phoneNumber')}
               </label>
               {user?.phoneNumber ? (
                 <div className="relative group">
@@ -431,7 +432,7 @@ const UpdateProfileForm = ({
                   {/* Tooltip on hover */}
                   <div className="absolute left-0 top-full mt-2 w-64 sm:w-72 p-3 bg-gray-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 shadow-lg">
                     <p className="leading-relaxed">
-                      This phone number is linked with your authentication account and cannot be modified.
+                      {t('profile.phoneNumberLinked')}
                     </p>
                     <div className="absolute -top-1 left-4 w-2 h-2 bg-gray-800 transform rotate-45"></div>
                   </div>
@@ -440,7 +441,7 @@ const UpdateProfileForm = ({
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 border-2 border-blue-300 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-blue-50">
                     <span className="flex-1 text-xs sm:text-sm text-gray-700">
-                      OTP sent to {formatPhoneForDisplay(pendingPhoneNumber)}
+                      {t('profile.otpSent', { phone: formatPhoneForDisplay(pendingPhoneNumber) })}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 border-2 border-gray-200 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
@@ -448,7 +449,7 @@ const UpdateProfileForm = ({
                       type="text"
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
-                      placeholder="Enter 6-digit OTP"
+                      placeholder={t('profile.otpPlaceholder')}
                       maxLength={6}
                       className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                     />
@@ -480,7 +481,7 @@ const UpdateProfileForm = ({
                 <div className="flex items-center gap-3 border-2 border-gray-200 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300">
                   <input
                     {...register("phoneNumber")}
-                    placeholder="Enter 10-digit phone number"
+                    placeholder={t('profile.phoneNumberPlaceholder')}
                     className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                     disabled={isSendingOTP}
                     maxLength={10}
@@ -500,7 +501,7 @@ const UpdateProfileForm = ({
                 <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
-                Email Address
+                {t('profile.emailAddress')}
               </label>
               {user?.email ? (
                 <div className="relative group">
@@ -514,7 +515,7 @@ const UpdateProfileForm = ({
                   {/* Tooltip on hover */}
                   <div className="absolute left-0 top-full mt-2 w-64 sm:w-72 p-3 bg-gray-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 shadow-lg">
                     <p className="leading-relaxed">
-                      This email address is linked with your authentication account and cannot be modified.
+                      {t('profile.emailLinked')}
                     </p>
                     <div className="absolute -top-1 left-4 w-2 h-2 bg-gray-800 transform rotate-45"></div>
                   </div>
@@ -523,7 +524,7 @@ const UpdateProfileForm = ({
                 <div className="flex items-center gap-3 border-2 border-gray-200 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300">
                   <input
                     {...register("email")}
-                    placeholder="Enter your email address"
+                    placeholder={t('profile.emailPlaceholder')}
                     className="flex-1 bg-transparent outline-none text-sm sm:text-base"
                   />
                 </div>
@@ -535,7 +536,7 @@ const UpdateProfileForm = ({
             <div>
               <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
                 <MapPin className="w-4 h-4 text-primary" />
-                Location
+                {t('profile.locationLabel')}
               </label>
               <div
                 className={`flex items-center gap-3 border-2 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 ${
@@ -549,7 +550,7 @@ const UpdateProfileForm = ({
                     <SearchableDropdown
                       options={villages}
                       value={field.value}
-                      placeholder="Select your village"
+                      placeholder={t('profile.locationPlaceholder')}
                       onSelect={(opt) => field.onChange(opt.name)}
                       onChange={field.onChange}
                       className="w-full"
@@ -566,7 +567,7 @@ const UpdateProfileForm = ({
                 <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
-                Gender
+                {t('profile.gender')}
               </label>
               <div
                 className={`flex items-center gap-3 border-2 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 ${
@@ -588,7 +589,7 @@ const UpdateProfileForm = ({
                       <CustomSelectDropdown
                         options={genderOptions}
                         value={currentGenderName}
-                        placeholder="Select Gender"
+                        placeholder={t('profile.selectGender')}
                         onSelect={(option) => field.onChange(option.id)}
                         onChange={(name) => {
                             const selectedOption = genderOptions.find(opt => opt.name === name);
@@ -607,7 +608,7 @@ const UpdateProfileForm = ({
             <div>
               <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
                 <Calendar className="w-4 h-4 text-primary" />
-                Date of Birth
+                {t('profile.dateOfBirth')}
               </label>
               <div className={`flex items-center gap-3 border-2 rounded-lg sm:rounded-xl py-2.5 sm:py-3 px-3 sm:px-4 bg-white transition-all duration-200 ${
                 errors.dateOfBirth ? "border-red-500 ring-4 ring-red-100" : "border-gray-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300"
@@ -638,11 +639,11 @@ const UpdateProfileForm = ({
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                 </svg>
-                <span>Saving...</span>
+                <span>{t('profile.saving')}</span>
               </>
             ) : (
               <>
-                <span>Save Changes</span>
+                <span>{t('profile.saveChangesButton')}</span>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
@@ -658,10 +659,10 @@ const UpdateProfileForm = ({
       isOpen={showCancelConfirm}
       onClose={() => setShowCancelConfirm(false)}
       onConfirm={handleConfirmCancel}
-      title="Discard Changes?"
-      message="Are you sure you want to discard your changes? All unsaved information will be lost."
-      confirmText="Discard"
-      cancelText="Keep Editing"
+      title={t('profile.discardChangesTitle')}
+      message={t('profile.discardChangesMessage')}
+      confirmText={t('profile.discardChangesButton')}
+      cancelText={t('profile.keepEditing')}
       variant={ConfirmDialogVariant.WARNING}
     />
 
@@ -669,10 +670,10 @@ const UpdateProfileForm = ({
       isOpen={showSubmitConfirm}
       onClose={() => setShowSubmitConfirm(false)}
       onConfirm={handleConfirmSubmit}
-      title="Save Changes?"
-      message="Are you sure you want to save these changes to your profile?"
-      confirmText="Save Changes"
-      cancelText="Cancel"
+      title={t('profile.saveChangesTitle')}
+      message={t('profile.saveChangesMessage')}
+      confirmText={t('profile.saveChangesButton')}
+      cancelText={t('profile.cancel')}
       variant={ConfirmDialogVariant.INFO}
       isLoading={updateProfile.isPending}
     />

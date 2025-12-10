@@ -284,7 +284,7 @@ const Profile = () => {
 
                     {/* Total Posts Count */}
                     <div className="flex items-center gap-1 text-sm">
-                      <span className="text-gray-600"><span className="font-bold">{userPosts.length || 0}</span> <span className="text-xs">Posts</span></span>
+                      <span className="text-gray-600"><span className="font-bold">{userPosts.length || 0}</span> <span className="text-xs">{t('profile.posts')}</span></span>
                     </div>
                   </div>
                 </div>
