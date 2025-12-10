@@ -285,7 +285,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
 
         {/* Suggested Section - Only show when not searching */}
         {!searchQuery.trim() && (
-          <div className="px-3 pb-20">
+          <div className="px-3 pb-40 md:pb-20">
             {/* Suggested Heading */}
             <div className="py-3 sticky top-0 bg-white z-10">
               <h3 className="text-sm font-semibold text-gray-700">
