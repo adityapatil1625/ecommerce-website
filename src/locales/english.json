@@ -20,7 +20,8 @@
     "no": "No",
     "or": "or",
     "clear": "Clear",
-    "done": "Done"
+    "done": "Done",
+    "linkCopied": "Link copied to clipboard!"
   },
   "nav": {
     "home": "Home",
@@ -243,6 +244,10 @@
       "showMore": "Show more",
       "showLess": "Show less"
     },
+    "share": {
+      "processing": "Processing shared content...",
+      "pleaseWait": "Please wait while we prepare your post"
+    },
     "time": {
       "justNow": "Just now",
       "minutesAgo": "{{count}}m ago",
@@ -409,6 +414,10 @@
     "editPost": "Edit Post",
     "deletePost": "Delete Post",
     "deleteConfirmation": "Are you sure you want to delete this post? This action cannot be undone.",
+    "deleteProductConfirmation": "Are you sure you want to delete this product? This action cannot be undone.",
+    "deleteServiceConfirmation": "Are you sure you want to delete this service? This action cannot be undone.",
+    "deleteUserConfirmation": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "deleteBusinessConfirmation": "Are you sure you want to delete this rejected business? This will move it to TERMINATED status and hide it from admin views.",
     "postDeletedSuccess": "Post deleted successfully",
     "postDeletedError": "Failed to delete post",
     "marketplaceComingSoon": "Marketplace Coming Soon",
@@ -517,6 +526,7 @@
     "description": "Description",
     "specifications": "Specifications",
     "viewOwnerContact": "View Owner Contact",
+    "contactOwner": "Contact Owner",
     "viewOwnerDetails": "View Owner Details",
     "businessContact": "Business Contact",
     "business": "Business",

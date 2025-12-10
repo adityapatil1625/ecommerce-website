@@ -766,7 +766,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       >
         <div
           ref={modalRef}
-          className={`bg-white w-full min-h-[calc(100dvh+3rem)] md:min-h-0 md:h-auto md:max-h-[90vh] md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col transition-all duration-300 relative overflow-hidden ${
+          className={`bg-white w-full h-[100dvh] md:min-h-0 md:h-auto md:max-h-[90vh] md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col transition-all duration-300 relative${
             isDragging ? 'ring-4 ring-primary/30' : ''
           } ${
             postType === PostType.EVENT ? 'border-[2px] border-gray-200' : ''
@@ -778,7 +778,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         >
           {/* Main Content - slides left when location selector is open */}
           <div
-            className={`w-full h-full flex flex-col ${
+            className={`w-full h-full flex flex-col overflow-hidden ${
               showLocationSelector ? '-translate-x-full' : 'translate-x-0'
             }`}
           >
@@ -799,7 +799,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
           </div>
 
           {/* Content - Scrollable Area (includes everything below header) */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0" style={{ WebkitOverflowScrolling: 'touch' }}>
             {loadingPost ? (
               <div className="p-12 flex flex-col items-center justify-center">
                 <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
@@ -1131,7 +1131,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
             </div>
 
             {/* Post Button - Mobile Only (below Add to Post) */}
-            <div className="md:hidden mx-3 mb-3">
+            <div className="md:hidden mx-3 mb-16 pb-4">
               <button
                 onClick={handleSubmit}
                 disabled={!isPostEnabled()}
