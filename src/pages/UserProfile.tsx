@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, MapPin } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
 import { UserRole, UserStatus } from '@/types/enums';
 import { Post } from '@/types/post';
-import { FeedPost, FeedType } from '@/types/feed';
+import { FeedPost } from '@/types/feed';
 import FeedCard from '@components/feed/FeedCard';
 import ContentLayout from '@components/common/ContentLayout';
 import { useAuth } from '@hooks/useAuth';
 import { useLoginModal } from '@contexts/LoginModalContext';
+import ProfileCard from '@components/profile/ProfileCard';
+import { convertPostToFeed } from '@utils/feedUtils';
 
 const UserProfile = () => {
   const { t } = useTranslation();
@@ -32,53 +34,6 @@ const UserProfile = () => {
     }
   }, [currentUser, openLoginModal]);
 
-  // Convert Post to FeedPost
-  const convertPostToFeed = (post: Post): FeedPost => {
-    let feedType: FeedType = 'text';
-    let feedCategory: 'post' | 'event' | 'announcement' = 'post';
-
-    if (post.type === 'event') {
-      feedType = 'event';
-      feedCategory = 'event';
-    } else if (post.type === 'announcement') {
-      feedType = 'announcement';
-      feedCategory = 'announcement';
-    } else if (post.media && post.media.length > 0) {
-      feedType = 'image';
-    }
-
-    return {
-      id: post.id,
-      active: true,
-      deletedAt: null,
-      type: feedType,
-      category: feedCategory,
-      title: post.title || undefined,
-      content: post.content,
-      author: {
-        id: post.authorId,
-        name: post.authorName || 'Unknown',
-        avatar: post.authorPhoto || undefined,
-      },
-      media: post.media?.map((url) => ({
-        type: 'image' as const,
-        url,
-      })),
-      tags: post.tags,
-      location: post.location || undefined,
-      createdAt: post.createdAt,
-      updatedAt: post.updatedAt,
-      likes: post.likes,
-      shares: post.shares,
-      eventDetails: post.type === 'event' && (post.eventStartDate || post.eventDate) ? {
-        startDate: (post.eventStartDate || post.eventDate)!,
-        endDate: (post.eventEndDate || post.eventStartDate || post.eventDate)!,
-        venue: post.eventVenue,
-        rsvpGoing: post.rsvpGoing || 0,
-        rsvpInterested: post.rsvpInterested || 0,
-      } : undefined,
-    };
-  };
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -235,44 +190,11 @@ const UserProfile = () => {
         </button>
 
         {/* Profile Card */}
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-6">
-          {/* Header Section */}
-          <div className="bg-gradient-to-br from-blue-900 to-blue-600 h-24 md:h-32"></div>
-
-          {/* Profile Info */}
-          <div className="px-4 md:px-6 pb-6">
-            {/* Avatar and Name Section */}
-            <div className="flex items-start gap-[0.5rem] md:gap-[1rem] -mt-12 md:-mt-16">
-              {/* Avatar */}
-              <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-white p-1 shadow-lg flex-shrink-0">
-                <div className="w-full h-full rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center text-white font-bold text-3xl md:text-4xl overflow-hidden">
-                  {user.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={user.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    user.name?.charAt(0)?.toUpperCase() || 'U'
-                  )}
-                </div>
-              </div>
-
-              {/* Name and Info */}
-              <div className="flex-1 pt-[1rem] md:pt-[1.8rem] flex flex-col gap-[0.5rem] md:gap-[0.6rem]">
-                <h1 className="text-xl md:text-2xl font-bold text-white">
-                  {user.name}
-                </h1>
-                {user.location && (
-                  <p className="text-gray-600 flex items-center gap-1 text-sm">
-                    <MapPin className="w-4 h-4" />
-                    <span>{user.location}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <ProfileCard
+          user={user}
+          isOwnProfile={false}
+          showMenu={false}
+        />
 
         {/* User Feeds Section */}
         <div className="mb-6">

@@ -452,7 +452,9 @@
     "locationPlaceholder": "ನಿಮ್ಮ ಗ್ರಾಮವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
     "gender": "ಲಿಂಗ",
     "selectGender": "ಲಿಂಗ ಆಯ್ಕೆಮಾಡಿ",
-    "dateOfBirth": "ಹುಟ್ಟಿದ ದಿನಾಂಕ"
+    "dateOfBirth": "ಹುಟ್ಟಿದ ದಿನಾಂಕ",
+    "noNameSet": "ಹೆಸರು ಹೊಂದಿಸಲಾಗಿಲ್ಲ",
+    "profileMenu": "ಪ್ರೊಫೈಲ್ ಮೆನು"
   },
   "about": {
     "hero": {
