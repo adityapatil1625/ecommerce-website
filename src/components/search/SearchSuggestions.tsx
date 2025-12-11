@@ -25,7 +25,9 @@ const SearchSuggestions = ({ suggestions, loading, onSelect, query, isMobileOver
 
     if (!user) return openLoginModal();
 
-    navigate(`/user/${userId}`);
+    // Navigate to own profile or other user's profile
+    const path = user.uid === userId ? '/profile' : `/user/${userId}`;
+    navigate(path);
     onSelect();
   };
 

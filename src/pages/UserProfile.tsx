@@ -98,7 +98,7 @@ const UserProfile = () => {
 
         const postsSnapshot = await getDocs(postsQuery);
 
-        // Filter for approved posts and sort in memory
+        // Map and sort posts in memory
         const userPosts = postsSnapshot.docs
           .map((doc) => {
             const data = doc.data();
@@ -111,6 +111,7 @@ const UserProfile = () => {
               authorName: data.authorName,
               authorPhoto: data.authorPhoto,
               media: data.media || [],
+              videoUrl: data.videoUrl || null,
               tags: data.tags || [],
               location: data.location,
               status: data.status,
@@ -126,7 +127,6 @@ const UserProfile = () => {
               rsvpInterested: data.rsvpInterested || 0,
             } as Post;
           })
-          .filter((post) => post.status === 'approved')
           .sort((a, b) => {
             const aTime = a.createdAt?.toMillis?.() || 0;
             const bTime = b.createdAt?.toMillis?.() || 0;

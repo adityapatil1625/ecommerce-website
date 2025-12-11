@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search as SearchIcon, FileText } from 'lucide-react';
 import { getPosts } from '@services/firebase/firestore';
-import { Post } from '@/types/post';
 import FeedCard from '@components/feed/FeedCard';
-import { FeedPost, FeedType } from '@/types/feed';
+import { FeedPost } from '@/types/feed';
+import { convertPostToFeed } from '@utils/feedUtils';
 
 const Search = () => {
   const [searchParams] = useSearchParams();
@@ -12,47 +12,6 @@ const Search = () => {
 
   const [loading, setLoading] = useState(true);
   const [posts, setPosts] = useState<FeedPost[]>([]);
-
-  // Convert Post to FeedPost
-  const convertPostToFeed = (post: Post): FeedPost => {
-    let feedType: FeedType = 'text';
-    let feedCategory: 'post' | 'event' | 'announcement' = 'post';
-
-    if (post.type === 'event') {
-      feedType = 'event';
-      feedCategory = 'event';
-    } else if (post.type === 'announcement') {
-      feedType = 'announcement';
-      feedCategory = 'announcement';
-    } else if (post.media && post.media.length > 0) {
-      feedType = 'image';
-    }
-
-    return {
-      id: post.id,
-      active: true,
-      deletedAt: null,
-      type: feedType,
-      category: feedCategory,
-      title: post.title || undefined,
-      content: post.content,
-      author: {
-        id: post.authorId,
-        name: post.authorName || 'Unknown',
-        avatar: post.authorPhoto || undefined,
-      },
-      media: post.media?.map((url) => ({
-        type: 'image' as const,
-        url,
-      })),
-      tags: post.tags,
-      location: post.location || undefined,
-      createdAt: post.createdAt,
-      updatedAt: post.updatedAt,
-      likes: post.likes,
-      shares: post.shares,
-    };
-  };
 
   useEffect(() => {
     const searchData = async () => {
