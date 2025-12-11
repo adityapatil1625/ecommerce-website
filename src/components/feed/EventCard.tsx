@@ -29,11 +29,11 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
   const [organizerAvatarError, setOrganizerAvatarError] = useState(false);
   const eventDetails = feed.eventDetails;
 
-  if (!eventDetails) return null;
-
-  const organizer = eventDetails.organizer || feed.author;
+  const organizer = eventDetails?.organizer || feed.author;
 
   useEffect(() => {
+    if (!eventDetails) return;
+
     const updateCountdown = () => {
       const now = new Date();
       const startDate = eventDetails.startDate.toDate();
@@ -139,7 +139,9 @@ const EventCard = ({ feed, rsvpStatus, rsvpGoing, rsvpInterested, onRSVP, loadin
     const interval = setInterval(updateCountdown, 60000); // Update every minute
 
     return () => clearInterval(interval);
-  }, [eventDetails.startDate, eventDetails.endDate, i18n.language, t]);
+  }, [eventDetails, i18n.language, t]);
+
+  if (!eventDetails) return null;
 
   const formatEventDate = (timestamp: Timestamp) => {
     const date = timestamp.toDate();

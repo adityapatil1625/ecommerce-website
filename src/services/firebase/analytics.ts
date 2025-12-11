@@ -290,8 +290,8 @@ export const getAnalyticsData = async (
 
     // Count active users (were active within the period)
     if (data.lastActive &&
-        data.lastActive >= currentPeriodStartTimestamp &&
-        data.lastActive < currentPeriodEndTimestamp) {
+      data.lastActive >= currentPeriodStartTimestamp &&
+      data.lastActive < currentPeriodEndTimestamp) {
       currentUsersActive++;
     }
 
@@ -374,8 +374,8 @@ export const getAnalyticsData = async (
 
     // Count active users
     if (data.lastActive &&
-        data.lastActive >= previousPeriodStartTimestamp &&
-        data.lastActive < previousPeriodEndTimestamp) {
+      data.lastActive >= previousPeriodStartTimestamp &&
+      data.lastActive < previousPeriodEndTimestamp) {
       previousUsersActive++;
     }
 
@@ -399,7 +399,7 @@ export const getAnalyticsData = async (
 
   // Create date buckets
   const dailyBreakdown: DailyBreakdown[] = [];
-  let currentDate = new Date(currentPeriodStart);
+  const currentDate = new Date(currentPeriodStart);
 
   while (currentDate < currentPeriodEnd) {
     const bucketStart = new Date(currentDate);

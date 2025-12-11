@@ -98,6 +98,7 @@ export const validateVideo = async (file: File): Promise<VideoValidationResult> 
       duration,
     };
   } catch (error) {
+    console.error('Video validation error:', error);
     return {
       isValid: false,
       error: 'Failed to validate video. Please try another file.',

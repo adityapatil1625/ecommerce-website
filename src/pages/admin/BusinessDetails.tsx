@@ -274,6 +274,7 @@ const BusinessDetails = () => {
       toast.success('Copied to clipboard');
       setTimeout(() => setCopiedField(null), 2000);
     } catch (error) {
+      console.error('Copy to clipboard error:', error);
       toast.error('Failed to copy');
     }
   };
@@ -466,65 +467,21 @@ const BusinessDetails = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Verification Documents */}
             <div className="bg-white border border-gray-200 rounded-lg p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Shield className="w-4 h-4 text-gray-400" />
-              <h2 className="text-sm font-semibold text-gray-900">Verification Documents</h2>
-            </div>
-
-            <div className="space-y-3 text-sm">
-              {/* Aadhar */}
-              <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-gray-400" />
-                    <p className="text-xs font-medium text-gray-900">Owner Aadhar</p>
-                  </div>
-                  <a
-                    href={business.ownerAadhar.documentUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
-                  >
-                    View
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-                <div className="flex items-center gap-2">
-                  <p className="text-xs text-gray-900 font-medium font-mono w-28">
-                    {showAadhar ? business.ownerAadhar.number : maskText(business.ownerAadhar.number)}
-                  </p>
-                  <button
-                    onClick={() => setShowAadhar(!showAadhar)}
-                    className="p-1 hover:bg-gray-200 rounded transition-colors"
-                    title={showAadhar ? 'Hide' : 'Show'}
-                  >
-                    {showAadhar ? <EyeOff className="w-3.5 h-3.5 text-gray-600" /> : <Eye className="w-3.5 h-3.5 text-gray-600" />}
-                  </button>
-                  <button
-                    onClick={() => handleCopy(business.ownerAadhar.number, 'aadhar')}
-                    className="p-1 hover:bg-gray-200 rounded transition-colors"
-                    title="Copy"
-                  >
-                    {copiedField === 'aadhar' ? (
-                      <Check className="w-3.5 h-3.5 text-green-600" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 text-gray-600" />
-                    )}
-                  </button>
-                </div>
-                <p className="text-xs text-gray-500 mt-1">{business.ownerAadhar.name}</p>
+              <div className="flex items-center gap-2 mb-4">
+                <Shield className="w-4 h-4 text-gray-400" />
+                <h2 className="text-sm font-semibold text-gray-900">Verification Documents</h2>
               </div>
 
-              {/* GST */}
-              {business.gstNumber && business.gstDocument && (
+              <div className="space-y-3 text-sm">
+                {/* Aadhar */}
                 <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-gray-400" />
-                      <p className="text-xs font-medium text-gray-900">GST Certificate</p>
+                      <FileText className="w-4 h-4 text-gray-400" />
+                      <p className="text-xs font-medium text-gray-900">Owner Aadhar</p>
                     </div>
                     <a
-                      href={business.gstDocument.url}
+                      href={business.ownerAadhar.documentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
@@ -534,78 +491,122 @@ const BusinessDetails = () => {
                     </a>
                   </div>
                   <div className="flex items-center gap-2">
-                    <p className="text-xs text-gray-900 font-medium font-mono w-32">
-                      {showGST ? business.gstNumber : maskText(business.gstNumber || '')}
+                    <p className="text-xs text-gray-900 font-medium font-mono w-28">
+                      {showAadhar ? business.ownerAadhar.number : maskText(business.ownerAadhar.number)}
                     </p>
                     <button
-                      onClick={() => setShowGST(!showGST)}
+                      onClick={() => setShowAadhar(!showAadhar)}
                       className="p-1 hover:bg-gray-200 rounded transition-colors"
-                      title={showGST ? 'Hide' : 'Show'}
+                      title={showAadhar ? 'Hide' : 'Show'}
                     >
-                      {showGST ? <EyeOff className="w-3.5 h-3.5 text-gray-600" /> : <Eye className="w-3.5 h-3.5 text-gray-600" />}
+                      {showAadhar ? <EyeOff className="w-3.5 h-3.5 text-gray-600" /> : <Eye className="w-3.5 h-3.5 text-gray-600" />}
                     </button>
                     <button
-                      onClick={() => handleCopy(business.gstNumber || '', 'gst')}
+                      onClick={() => handleCopy(business.ownerAadhar.number, 'aadhar')}
                       className="p-1 hover:bg-gray-200 rounded transition-colors"
                       title="Copy"
                     >
-                      {copiedField === 'gst' ? (
+                      {copiedField === 'aadhar' ? (
                         <Check className="w-3.5 h-3.5 text-green-600" />
                       ) : (
                         <Copy className="w-3.5 h-3.5 text-gray-600" />
                       )}
                     </button>
                   </div>
+                  <p className="text-xs text-gray-500 mt-1">{business.ownerAadhar.name}</p>
                 </div>
-              )}
 
-              {/* Registration Document */}
-              {business.registrationDocument && (
-                <div className="flex items-start justify-between gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <FileText className="w-4 h-4 text-gray-400" />
-                      <p className="text-xs font-medium text-gray-900">Registration Document</p>
-                    </div>
-                    <p className="text-xs text-gray-600 truncate">{business.registrationDocument.fileName}</p>
-                  </div>
-                  <a
-                    href={business.registrationDocument.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap flex items-center gap-1"
-                  >
-                    View
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              )}
-
-              {/* Additional Documents */}
-              {business.additionalDocuments && business.additionalDocuments.length > 0 && (
-                <div>
-                  <p className="text-xs text-gray-500 mb-2">Additional Documents</p>
-                  <div className="space-y-2">
-                    {business.additionalDocuments.map((doc, index) => (
-                      <div key={index} className="flex items-start justify-between gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs text-gray-600 truncate">{doc.fileName}</p>
-                        </div>
-                        <a
-                          href={doc.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap flex items-center gap-1"
-                        >
-                          View
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
+                {/* GST */}
+                {business.gstNumber && business.gstDocument && (
+                  <div className="p-3 bg-gray-50 rounded-lg border border-gray-100">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <CreditCard className="w-4 h-4 text-gray-400" />
+                        <p className="text-xs font-medium text-gray-900">GST Certificate</p>
                       </div>
-                    ))}
+                      <a
+                        href={business.gstDocument.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
+                      >
+                        View
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs text-gray-900 font-medium font-mono w-32">
+                        {showGST ? business.gstNumber : maskText(business.gstNumber || '')}
+                      </p>
+                      <button
+                        onClick={() => setShowGST(!showGST)}
+                        className="p-1 hover:bg-gray-200 rounded transition-colors"
+                        title={showGST ? 'Hide' : 'Show'}
+                      >
+                        {showGST ? <EyeOff className="w-3.5 h-3.5 text-gray-600" /> : <Eye className="w-3.5 h-3.5 text-gray-600" />}
+                      </button>
+                      <button
+                        onClick={() => handleCopy(business.gstNumber || '', 'gst')}
+                        className="p-1 hover:bg-gray-200 rounded transition-colors"
+                        title="Copy"
+                      >
+                        {copiedField === 'gst' ? (
+                          <Check className="w-3.5 h-3.5 text-green-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5 text-gray-600" />
+                        )}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+
+                {/* Registration Document */}
+                {business.registrationDocument && (
+                  <div className="flex items-start justify-between gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <FileText className="w-4 h-4 text-gray-400" />
+                        <p className="text-xs font-medium text-gray-900">Registration Document</p>
+                      </div>
+                      <p className="text-xs text-gray-600 truncate">{business.registrationDocument.fileName}</p>
+                    </div>
+                    <a
+                      href={business.registrationDocument.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap flex items-center gap-1"
+                    >
+                      View
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                )}
+
+                {/* Additional Documents */}
+                {business.additionalDocuments && business.additionalDocuments.length > 0 && (
+                  <div>
+                    <p className="text-xs text-gray-500 mb-2">Additional Documents</p>
+                    <div className="space-y-2">
+                      {business.additionalDocuments.map((doc, index) => (
+                        <div key={index} className="flex items-start justify-between gap-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs text-gray-600 truncate">{doc.fileName}</p>
+                          </div>
+                          <a
+                            href={doc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap flex items-center gap-1"
+                          >
+                            View
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Timeline */}
@@ -829,11 +830,10 @@ const BusinessDetails = () => {
                       <button
                         key={catRequest.id}
                         onClick={() => handleCategoryToggle(catRequest.category)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                          selectedCategories.includes(catRequest.category)
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${selectedCategories.includes(catRequest.category)
                             ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
                             : 'bg-blue-50 text-blue-700 border-blue-200 hover:border-blue-400 hover:bg-blue-100'
-                        }`}
+                          }`}
                       >
                         {getBusinessCategoryLabel(catRequest.category)}
                       </button>

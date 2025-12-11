@@ -26,16 +26,18 @@ import {
       getBusinessesByOwnerId,
 } from "@services/firebase/business";
 import { InquiryType, RatingType, ViewType } from "@/types/common";
+import { BusinessCategory } from "@/types/enums";
+import { FieldValue } from "firebase/firestore";
 
 const SERVICES_COLLECTION = "services";
 const BUSINESSES_COLLECTION = "businesses";
 const USERS_COLLECTION = "users";
 
 // Helper to normalize Firebase Timestamp or JS Date to milliseconds
-const toMillis = (val: any): number => {
+const toMillis = (val: Timestamp | Date | number | null | undefined): number => {
       if (!val) return 0;
       // Firestore Timestamp has toMillis()
-      if (typeof val.toMillis === "function") return val.toMillis();
+      if (val instanceof Timestamp) return val.toMillis();
       if (val instanceof Date) return val.getTime();
       // Fallback: if it's a number (older code), return it
       if (typeof val === "number") return val;
@@ -524,7 +526,7 @@ export const incrementServiceInquiry = async (
             }
 
             // Prepare update payload
-            const updateData: { inquiryCount: any; inquiries?: any } = {
+            const updateData: { inquiryCount: FieldValue; inquiries?: FieldValue } = {
                   inquiryCount: increment(1), //
             };
 
@@ -843,7 +845,7 @@ export const getAdminServices = async (
             if (category) {
                   // category comes as string from query options; cast to BusinessCategory for comparison
                   services = services.filter((s) =>
-                        s.categories?.includes(category as unknown as any)
+                        s.categories?.includes(category as BusinessCategory)
                   );
             }
 
@@ -863,14 +865,14 @@ export const getAdminServices = async (
 
             // Client-side sorting
             services.sort((a, b) => {
-                  let aVal: any, bVal: any;
+                  let aVal: string | number, bVal: string | number;
 
                   if (sortBy === "name") {
                         aVal = a.name.toLowerCase();
                         bVal = b.name.toLowerCase();
                   } else if (sortBy === "createdAt" || sortBy === "updatedAt") {
-                        aVal = toMillis((a as any)[sortBy]);
-                        bVal = toMillis((b as any)[sortBy]);
+                        aVal = toMillis(a[sortBy]);
+                        bVal = toMillis(b[sortBy]);
                   } else {
                         return 0;
                   }
@@ -1051,7 +1053,7 @@ export const getOwnerServices = async (
             }
 
             allServices.sort((a, b) => {
-                  let aVal: any, bVal: any;
+                  let aVal: string | number, bVal: string | number;
                   if (sortBy === "name") {
                         aVal = a.name.toLowerCase();
                         bVal = b.name.toLowerCase();

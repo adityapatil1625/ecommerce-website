@@ -643,7 +643,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       const { tags: extractedTags, cleanedText } = extractHashtags(content);
 
       // Build content with metadata
-      let finalContent = cleanedText;
+      const finalContent = cleanedText;
 
       const currentLanguage = i18n.language === Language.KANNADA ? Language.KANNADA : Language.ENGLISH;
 
@@ -655,16 +655,16 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         };
 
         // Add title for events and announcements
-        if (originalPostType === PostType.EVENT || originalPostType === PostType.ANNOUNCEMENT) {updateData.title = title.trim() || undefined;}
+        if (originalPostType === PostType.EVENT || originalPostType === PostType.ANNOUNCEMENT) { updateData.title = title.trim() || undefined; }
         // Add event-specific fields
         if (originalPostType === PostType.EVENT) {
-          if (eventStartDate) { updateData.eventStartDate = new Date(eventStartDate);}
-          if (eventEndDate) { updateData.eventEndDate = new Date(eventEndDate);}
-          if (eventVenue) { updateData.eventVenue = eventVenue.trim();}
+          if (eventStartDate) { updateData.eventStartDate = new Date(eventStartDate); }
+          if (eventEndDate) { updateData.eventEndDate = new Date(eventEndDate); }
+          if (eventVenue) { updateData.eventVenue = eventVenue.trim(); }
         }
 
         // Add media if there are any new uploads or existing media
-        if (mediaUrls.length > 0) { updateData.media = mediaUrls;}
+        if (mediaUrls.length > 0) { updateData.media = mediaUrls; }
         await updatePost(postId, updateData);
         toast.success(t('composer.updateSuccess'), { id: loadingToast });
       } else {
@@ -766,11 +766,9 @@ export const PostComposer: React.FC<PostComposerProps> = ({
       >
         <div
           ref={modalRef}
-          className={`bg-white w-full h-[100dvh] md:min-h-0 md:h-auto md:max-h-[90vh] md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col transition-all duration-300 relative${
-            isDragging ? 'ring-4 ring-primary/30' : ''
-          } ${
-            postType === PostType.EVENT ? 'border-[2px] border-gray-200' : ''
-          }`}
+          className={`bg-white w-full h-[100dvh] md:min-h-0 md:h-auto md:max-h-[90vh] md:max-w-[500px] md:rounded-lg shadow-2xl flex flex-col transition-all duration-300 relative${isDragging ? 'ring-4 ring-primary/30' : ''
+            } ${postType === PostType.EVENT ? 'border-[2px] border-gray-200' : ''
+            }`}
           onClick={(e) => e.stopPropagation()}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -778,410 +776,409 @@ export const PostComposer: React.FC<PostComposerProps> = ({
         >
           {/* Main Content - slides left when location selector is open */}
           <div
-            className={`w-full h-full flex flex-col overflow-hidden ${
-              showLocationSelector ? '-translate-x-full' : 'translate-x-0'
-            }`}
+            className={`w-full h-full flex flex-col overflow-hidden ${showLocationSelector ? '-translate-x-full' : 'translate-x-0'
+              }`}
           >
-          {/* Header */}
-          <div className="flex items-center justify-between p-3 border-b shrink-0">
-            <h2 id="composer-title" className="text-lg font-semibold text-gray-900 pl-2">
-              {getModalTitle()}
-            </h2>
-            <button
-              ref={closeButtonRef}
-              onClick={handleCloseAttempt}
-              className="p-1.5 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
-              disabled={isSubmitting}
-              aria-label={t('common.close')}
-            >
-              <X className="h-5 w-5 text-gray-600" />
-            </button>
-          </div>
-
-          {/* Content - Scrollable Area (includes everything below header) */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0" style={{ WebkitOverflowScrolling: 'touch' }}>
-            {loadingPost ? (
-              <div className="p-12 flex flex-col items-center justify-center">
-                <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
-                <p className="text-gray-600 font-medium">{t('composer.loadingPost')}</p>
-              </div>
-            ) : (
-            <div className="flex flex-col">
-            <div className="px-3">
-              {/* Title Field (Event & Announcement) */}
-              {(originalPostType === PostType.EVENT || originalPostType === PostType.ANNOUNCEMENT || postType === PostType.EVENT || postType === PostType.ANNOUNCEMENT) && (
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder={t(`composer.titlePlaceholder.${postType}`)}
-                  maxLength={100}
-                  className="w-full py-2.5 px-3 border border-gray-300 rounded-md text-sm
-               focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300
-               mt-3"
-                  disabled={isSubmitting}
-                  aria-label={t(`composer.titleLabel.${postType}`)}
-                />
-              )}
-
-
-
-
-              {/* Event Date Fields */}
-              {(originalPostType === PostType.EVENT || postType === PostType.EVENT) && (
-                <div className="space-y-3 mb-3 mt-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="flex items-center gap-1.5 text-xs font-medium text-gray-700 mb-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-gray-500" />
-                        {t('composer.eventStartDate')}
-                      </label>
-                      <input
-                        type="datetime-local"
-                        value={eventStartDate}
-                        onChange={(e) => setEventStartDate(e.target.value)}
-                        className="w-full py-2 px-3 border border-gray-300 rounded-md text-sm
-           focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                    <div>
-                      <label className="flex items-center gap-1.5 text-xs font-medium text-gray-700 mb-1.5">
-                        <Clock className="h-3.5 w-3.5 text-gray-500" />
-                        {t('composer.eventEndDate')}
-                      </label>
-                      <input
-                        type="datetime-local"
-                        value={eventEndDate}
-                        onChange={(e) => setEventEndDate(e.target.value)}
-                        min={eventStartDate}
-                        className="w-full py-2 px-3 border border-gray-300 rounded-md text-sm
-           focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                  </div>
-                  {/* Event Venue */}
-                  <input
-                    type="text"
-                    value={eventVenue}
-                    onChange={(e) => setEventVenue(e.target.value)}
-                    placeholder={t('composer.eventVenuePlaceholder')}
-                    className="w-full py-2.5 px-3 border border-gray-300 rounded-md text-sm
-             focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
-                    disabled={isSubmitting}
-                  />
-
-
-                </div>
-              )}
-
-              {/* Main Text Box */}
-              <div className="relative mb-3">
-                <textarea
-                  ref={textareaRef}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder={getPlaceholder()}
-                  maxLength={2000}
-                  className={`w-full ${locationInput.trim() ? 'min-h-[80px]' : 'min-h-[140px]'} max-h-[200px] resize-none overflow-y-auto focus:outline-none text-base leading-relaxed text-gray-900 placeholder-gray-400 p-3 mt-1`}
-                  disabled={isSubmitting}
-                  aria-label={t('composer.contentLabel')}
-                  style={{ height: 'auto' }}
-                />
-
-                {/* Character Count */}
-                <div className="flex justify-end mt-1">
-                  <span className={`text-xs ${content.length > 1900 ? 'text-orange-500 font-medium' : 'text-gray-400'}`}>
-                    {content.length}/2000
-                  </span>
-                </div>
-              </div>
-
-              {/* Drag and Drop Zone Indicator */}
-              {isDragging && (
-                <div className="absolute inset-0 bg-primary/5 border-4 border-dashed border-primary/30 rounded-xl flex items-center justify-center z-10 pointer-events-none">
-                  <div className="text-center">
-                    <ImageIcon className="h-12 w-12 text-primary/50 mx-auto mb-2" />
-                    <p className="text-primary font-medium">{t('composer.dropFilesHere')}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Media Previews - Combined for Edit Mode */}
-              {(editMode && (existingMedia.length > 0 || mediaPreviews.length > 0)) ? (
-                <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    {t('composer.selectedImages')}
-                  </label>
-                  <div className="flex gap-2 overflow-x-auto">
-                    {/* Existing Images */}
-                    {existingMedia.map((url, index) => (
-                      <div
-                        key={`existing-${index}`}
-                        className="relative transition-transform duration-200 flex-shrink-0"
-                        style={{ width: (existingMedia.length + mediaPreviews.length) === 1 ? '200px' : '150px' }}
-                      >
-                        <img
-                          src={url}
-                          alt={`${t('composer.existingImage')} ${index + 1}`}
-                          className="w-full h-40 object-cover rounded-lg border-2 border-gray-200"
-                        />
-                      </div>
-                    ))}
-                    {/* New Media Previews */}
-                    {mediaPreviews.map((preview, index) => (
-                      <div
-                        key={`new-${index}`}
-                        className="relative transition-transform duration-200 flex-shrink-0"
-                        style={{ width: (existingMedia.length + mediaPreviews.length) === 1 ? '200px' : '150px' }}
-                      >
-                        <img
-                          src={preview}
-                          alt={`${t('composer.media')} ${index + 1}`}
-                          className="w-full h-40 object-cover rounded-lg border-2 border-green-200"
-                        />
-                        <button
-                          onClick={() => handleRemoveMedia(index)}
-                          className="absolute top-2 right-2 p-1.5 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
-                          aria-label={t('composer.removeImage') || 'Remove image'}
-                          title={t('composer.removeImage') || 'Remove image'}
-                        >
-                          <X className="h-4 w-4 text-white" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                /* New Media Previews - Create Mode */
-                mediaPreviews.length > 0 && (
-                  <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      {t('composer.selectedImages')}
-                    </label>
-                    <div className="flex gap-2 overflow-x-auto">
-                      {mediaPreviews.map((preview, index) => (
-                        <div
-                          key={`new-${index}`}
-                          className="relative transition-transform duration-200 flex-shrink-0"
-                          style={{ width: mediaPreviews.length === 1 ? '200px' : '150px' }}
-                        >
-                          <img
-                            src={preview}
-                            alt={`${t('composer.media')} ${index + 1}`}
-                            className="w-full h-40 object-cover rounded-lg border-2 border-green-200"
-                          />
-                          <button
-                            onClick={() => handleRemoveMedia(index)}
-                            className="absolute top-2 right-2 p-1.5 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
-                            aria-label={t('composer.removeImage') || 'Remove image'}
-                            title={t('composer.removeImage') || 'Remove image'}
-                          >
-                            <X className="h-4 w-4 text-white" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )
-              )}
-
-              {/* Video Preview */}
-              {videoPreview && (
-                <div className="relative mb-4">
-                  <div className="relative inline-block">
-                    <video
-                      src={videoPreview}
-                      className="w-full max-w-md h-40 w-60 object-cover rounded-lg"
-                      aria-label={t('composer.videoPreview')}
-                      controls
-                      playsInline
-                    />
-                    {/* Remove Video Button */}
-                    <button
-                      onClick={handleRemoveVideo}
-                      className="absolute top-2 right-2 p-1.5 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
-                      aria-label={t('composer.removeVideo') || 'Remove video'}
-                      title={t('composer.removeVideo') || 'Remove video'}
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Selected Location Display - Show below media if location is selected */}
-              {locationInput.trim() && (
-                <div className="mb-4 border border-gray-200 rounded-lg bg-white overflow-hidden">
-                  <div className="p-3">
-                    <div className="flex items-start gap-2">
-                      <div className="p-1.5 bg-blue-50 rounded-full flex-shrink-0 mt-0.5">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#3B82F6"/>
-                        </svg>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 truncate">{locationInput}</p>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                          {t('map.selectedLocation') || 'Selected location'}
-                        </p>
-                      </div>
-                      {!editMode && (
-                        <button
-                          onClick={() => setLocationInput('')}
-                          className="p-1.5 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
-                          aria-label={t('common.close') || 'Remove location'}
-                        >
-                          <X className="h-4 w-4 text-gray-600" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
+            {/* Header */}
+            <div className="flex items-center justify-between p-3 border-b shrink-0">
+              <h2 id="composer-title" className="text-lg font-semibold text-gray-900 pl-2">
+                {getModalTitle()}
+              </h2>
+              <button
+                ref={closeButtonRef}
+                onClick={handleCloseAttempt}
+                className="p-1.5 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                disabled={isSubmitting}
+                aria-label={t('common.close')}
+              >
+                <X className="h-5 w-5 text-gray-600" />
+              </button>
             </div>
 
-          {/* Add to Post Options - Inside scrollable area */}
-          {!loadingPost && (
-            <div className="border-t bg-white shrink-0">
-            <div className="mx-3 mt-3 mb-3 md:mb-3 border border-gray-200 rounded-lg p-0.2 pl-2">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-gray-700">{t('composer.addToPost')}</p>
-                <div className="flex items-center gap-0.5">
-                  {/* Photo/Video - Icon 1 */}
-                  <PhotoVideoIcon
-                    onClick={handleMediaIconClick}
-                    disabled={isSubmitting}
-                    isDulled={videoFile !== null || mediaFiles.length >= 4}
-                    ariaLabel={t('composer.addPhotoVideo')}
-                    tooltipText={
-                      videoFile
-                        ? (t('composer.removeVideoToAddPhotos') || 'Remove video to add photos')
-                        : mediaFiles.length >= 4
-                          ? (t('composer.maxPhotosReached') || 'Maximum 4 photos reached')
-                          : undefined
-                    }
-                  />
+            {/* Content - Scrollable Area (includes everything below header) */}
+            <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0" style={{ WebkitOverflowScrolling: 'touch' }}>
+              {loadingPost ? (
+                <div className="p-12 flex flex-col items-center justify-center">
+                  <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+                  <p className="text-gray-600 font-medium">{t('composer.loadingPost')}</p>
+                </div>
+              ) : (
+                <div className="flex flex-col">
+                  <div className="px-3">
+                    {/* Title Field (Event & Announcement) */}
+                    {(originalPostType === PostType.EVENT || originalPostType === PostType.ANNOUNCEMENT || postType === PostType.EVENT || postType === PostType.ANNOUNCEMENT) && (
+                      <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder={t(`composer.titlePlaceholder.${postType}`)}
+                        maxLength={100}
+                        className="w-full py-2.5 px-3 border border-gray-300 rounded-md text-sm
+               focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300
+               mt-3"
+                        disabled={isSubmitting}
+                        aria-label={t(`composer.titleLabel.${postType}`)}
+                      />
+                    )}
 
-                  {/* Location Icon - Icon 2 */}
-                  <div className="relative">
-                    <button
-                      onClick={() => {
-                        if (editMode) {
-                          toast.error(t('composer.locationCannotChange') || 'Location cannot be changed while editing');
-                          return;
-                        }
-                        closeAllPickers();
-                        setShowLocationSelector(true);
-                      }}
-                      className={`p-1.5 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 ${editMode ? 'opacity-50 cursor-not-allowed' : ''}`}
-                      disabled={isSubmitting}
-                      aria-label={t('composer.addLocation') || 'Add location'}
-                      title={editMode ? t('composer.locationCannotChange') || 'Location cannot be changed' : t('composer.addLocation') || 'Add location'}
-                    >
-                      <MapPin className={`h-6 w-6 ${locationInput.trim() ? 'text-blue-600' : 'text-gray-600'} transition-colors`} />
-                    </button>
-                  </div>
 
-                  {/* Emoji Picker - Icon 3 */}
-                  <div className="relative" data-emoji-picker>
-                    <button
-                      onClick={() => {
-                        closeAllPickers();
-                        setShowEmojiPicker(true);
-                      }}
-                      className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
-                      disabled={isSubmitting}
-                      aria-label={t('composer.addEmoji')}
-                      title={t('composer.addEmoji')}
-                    >
-                      <Smile className="h-6 w-6 text-gray-600" />
-                    </button>
-                    {showEmojiPicker && (
-                      <div className="absolute bottom-full right-0 mb-2 w-64 h-40 bg-white border border-gray-200 rounded-lg shadow-xl z-30 transition-all duration-200 flex flex-col">
-                        <div className="p-2 border-b bg-white rounded-t-lg flex-shrink-0 flex items-center justify-between">
-                          <p className="text-sm font-medium text-gray-900">{t('composer.insertEmoji')}</p>
+
+
+                    {/* Event Date Fields */}
+                    {(originalPostType === PostType.EVENT || postType === PostType.EVENT) && (
+                      <div className="space-y-3 mb-3 mt-3">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="flex items-center gap-1.5 text-xs font-medium text-gray-700 mb-1.5">
+                              <Calendar className="h-3.5 w-3.5 text-gray-500" />
+                              {t('composer.eventStartDate')}
+                            </label>
+                            <input
+                              type="datetime-local"
+                              value={eventStartDate}
+                              onChange={(e) => setEventStartDate(e.target.value)}
+                              className="w-full py-2 px-3 border border-gray-300 rounded-md text-sm
+           focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
+                              disabled={isSubmitting}
+                            />
+                          </div>
+                          <div>
+                            <label className="flex items-center gap-1.5 text-xs font-medium text-gray-700 mb-1.5">
+                              <Clock className="h-3.5 w-3.5 text-gray-500" />
+                              {t('composer.eventEndDate')}
+                            </label>
+                            <input
+                              type="datetime-local"
+                              value={eventEndDate}
+                              onChange={(e) => setEventEndDate(e.target.value)}
+                              min={eventStartDate}
+                              className="w-full py-2 px-3 border border-gray-300 rounded-md text-sm
+           focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
+                              disabled={isSubmitting}
+                            />
+                          </div>
+                        </div>
+                        {/* Event Venue */}
+                        <input
+                          type="text"
+                          value={eventVenue}
+                          onChange={(e) => setEventVenue(e.target.value)}
+                          placeholder={t('composer.eventVenuePlaceholder')}
+                          className="w-full py-2.5 px-3 border border-gray-300 rounded-md text-sm
+             focus:outline-none focus:border-gray-300 focus:ring-1 focus:ring-gray-300"
+                          disabled={isSubmitting}
+                        />
+
+
+                      </div>
+                    )}
+
+                    {/* Main Text Box */}
+                    <div className="relative mb-3">
+                      <textarea
+                        ref={textareaRef}
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                        placeholder={getPlaceholder()}
+                        maxLength={2000}
+                        className={`w-full ${locationInput.trim() ? 'min-h-[80px]' : 'min-h-[140px]'} max-h-[200px] resize-none overflow-y-auto focus:outline-none text-base leading-relaxed text-gray-900 placeholder-gray-400 p-3 mt-1`}
+                        disabled={isSubmitting}
+                        aria-label={t('composer.contentLabel')}
+                        style={{ height: 'auto' }}
+                      />
+
+                      {/* Character Count */}
+                      <div className="flex justify-end mt-1">
+                        <span className={`text-xs ${content.length > 1900 ? 'text-orange-500 font-medium' : 'text-gray-400'}`}>
+                          {content.length}/2000
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Drag and Drop Zone Indicator */}
+                    {isDragging && (
+                      <div className="absolute inset-0 bg-primary/5 border-4 border-dashed border-primary/30 rounded-xl flex items-center justify-center z-10 pointer-events-none">
+                        <div className="text-center">
+                          <ImageIcon className="h-12 w-12 text-primary/50 mx-auto mb-2" />
+                          <p className="text-primary font-medium">{t('composer.dropFilesHere')}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Media Previews - Combined for Edit Mode */}
+                    {(editMode && (existingMedia.length > 0 || mediaPreviews.length > 0)) ? (
+                      <div className="mb-4">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          {t('composer.selectedImages')}
+                        </label>
+                        <div className="flex gap-2 overflow-x-auto">
+                          {/* Existing Images */}
+                          {existingMedia.map((url, index) => (
+                            <div
+                              key={`existing-${index}`}
+                              className="relative transition-transform duration-200 flex-shrink-0"
+                              style={{ width: (existingMedia.length + mediaPreviews.length) === 1 ? '200px' : '150px' }}
+                            >
+                              <img
+                                src={url}
+                                alt={`${t('composer.existingImage')} ${index + 1}`}
+                                className="w-full h-40 object-cover rounded-lg border-2 border-gray-200"
+                              />
+                            </div>
+                          ))}
+                          {/* New Media Previews */}
+                          {mediaPreviews.map((preview, index) => (
+                            <div
+                              key={`new-${index}`}
+                              className="relative transition-transform duration-200 flex-shrink-0"
+                              style={{ width: (existingMedia.length + mediaPreviews.length) === 1 ? '200px' : '150px' }}
+                            >
+                              <img
+                                src={preview}
+                                alt={`${t('composer.media')} ${index + 1}`}
+                                className="w-full h-40 object-cover rounded-lg border-2 border-green-200"
+                              />
+                              <button
+                                onClick={() => handleRemoveMedia(index)}
+                                className="absolute top-2 right-2 p-1.5 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+                                aria-label={t('composer.removeImage') || 'Remove image'}
+                                title={t('composer.removeImage') || 'Remove image'}
+                              >
+                                <X className="h-4 w-4 text-white" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      /* New Media Previews - Create Mode */
+                      mediaPreviews.length > 0 && (
+                        <div className="mb-4">
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            {t('composer.selectedImages')}
+                          </label>
+                          <div className="flex gap-2 overflow-x-auto">
+                            {mediaPreviews.map((preview, index) => (
+                              <div
+                                key={`new-${index}`}
+                                className="relative transition-transform duration-200 flex-shrink-0"
+                                style={{ width: mediaPreviews.length === 1 ? '200px' : '150px' }}
+                              >
+                                <img
+                                  src={preview}
+                                  alt={`${t('composer.media')} ${index + 1}`}
+                                  className="w-full h-40 object-cover rounded-lg border-2 border-green-200"
+                                />
+                                <button
+                                  onClick={() => handleRemoveMedia(index)}
+                                  className="absolute top-2 right-2 p-1.5 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+                                  aria-label={t('composer.removeImage') || 'Remove image'}
+                                  title={t('composer.removeImage') || 'Remove image'}
+                                >
+                                  <X className="h-4 w-4 text-white" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )
+                    )}
+
+                    {/* Video Preview */}
+                    {videoPreview && (
+                      <div className="relative mb-4">
+                        <div className="relative inline-block">
+                          <video
+                            src={videoPreview}
+                            className="w-full max-w-md h-40 w-60 object-cover rounded-lg"
+                            aria-label={t('composer.videoPreview')}
+                            controls
+                            playsInline
+                          />
+                          {/* Remove Video Button */}
                           <button
-                            onClick={() => setShowEmojiPicker(false)}
-                            className="p-1 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
-                            aria-label={t('common.close') || 'Close'}
+                            onClick={handleRemoveVideo}
+                            className="absolute top-2 right-2 p-1.5 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/50"
+                            aria-label={t('composer.removeVideo') || 'Remove video'}
+                            title={t('composer.removeVideo') || 'Remove video'}
                           >
-                            <X className="h-4 w-4 text-gray-600" />
+                            <X className="h-5 w-5" />
                           </button>
                         </div>
-                        <div className="overflow-y-auto flex-1 p-2">
-                          <div className="grid grid-cols-8 gap-1">
-                            {EMOJI_LIST.map(emoji => (
+                      </div>
+                    )}
+
+                    {/* Selected Location Display - Show below media if location is selected */}
+                    {locationInput.trim() && (
+                      <div className="mb-4 border border-gray-200 rounded-lg bg-white overflow-hidden">
+                        <div className="p-3">
+                          <div className="flex items-start gap-2">
+                            <div className="p-1.5 bg-blue-50 rounded-full flex-shrink-0 mt-0.5">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#3B82F6" />
+                              </svg>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-semibold text-gray-900 truncate">{locationInput}</p>
+                              <p className="text-xs text-gray-500 mt-0.5">
+                                {t('map.selectedLocation') || 'Selected location'}
+                              </p>
+                            </div>
+                            {!editMode && (
                               <button
-                                key={emoji}
-                                onClick={() => insertEmoji(emoji)}
-                                className="p-1.5 text-lg hover:bg-gray-100 rounded-md transition-colors"
+                                onClick={() => setLocationInput('')}
+                                className="p-1.5 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                                aria-label={t('common.close') || 'Remove location'}
                               >
-                                {emoji}
+                                <X className="h-4 w-4 text-gray-600" />
                               </button>
-                            ))}
+                            )}
                           </div>
                         </div>
                       </div>
                     )}
                   </div>
+
+                  {/* Add to Post Options - Inside scrollable area */}
+                  {!loadingPost && (
+                    <div className="border-t bg-white shrink-0">
+                      <div className="mx-3 mt-3 mb-3 md:mb-3 border border-gray-200 rounded-lg p-0.2 pl-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs font-medium text-gray-700">{t('composer.addToPost')}</p>
+                          <div className="flex items-center gap-0.5">
+                            {/* Photo/Video - Icon 1 */}
+                            <PhotoVideoIcon
+                              onClick={handleMediaIconClick}
+                              disabled={isSubmitting}
+                              isDulled={videoFile !== null || mediaFiles.length >= 4}
+                              ariaLabel={t('composer.addPhotoVideo')}
+                              tooltipText={
+                                videoFile
+                                  ? (t('composer.removeVideoToAddPhotos') || 'Remove video to add photos')
+                                  : mediaFiles.length >= 4
+                                    ? (t('composer.maxPhotosReached') || 'Maximum 4 photos reached')
+                                    : undefined
+                              }
+                            />
+
+                            {/* Location Icon - Icon 2 */}
+                            <div className="relative">
+                              <button
+                                onClick={() => {
+                                  if (editMode) {
+                                    toast.error(t('composer.locationCannotChange') || 'Location cannot be changed while editing');
+                                    return;
+                                  }
+                                  closeAllPickers();
+                                  setShowLocationSelector(true);
+                                }}
+                                className={`p-1.5 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30 ${editMode ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                disabled={isSubmitting}
+                                aria-label={t('composer.addLocation') || 'Add location'}
+                                title={editMode ? t('composer.locationCannotChange') || 'Location cannot be changed' : t('composer.addLocation') || 'Add location'}
+                              >
+                                <MapPin className={`h-6 w-6 ${locationInput.trim() ? 'text-blue-600' : 'text-gray-600'} transition-colors`} />
+                              </button>
+                            </div>
+
+                            {/* Emoji Picker - Icon 3 */}
+                            <div className="relative" data-emoji-picker>
+                              <button
+                                onClick={() => {
+                                  closeAllPickers();
+                                  setShowEmojiPicker(true);
+                                }}
+                                className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                                disabled={isSubmitting}
+                                aria-label={t('composer.addEmoji')}
+                                title={t('composer.addEmoji')}
+                              >
+                                <Smile className="h-6 w-6 text-gray-600" />
+                              </button>
+                              {showEmojiPicker && (
+                                <div className="absolute bottom-full right-0 mb-2 w-64 h-40 bg-white border border-gray-200 rounded-lg shadow-xl z-30 transition-all duration-200 flex flex-col">
+                                  <div className="p-2 border-b bg-white rounded-t-lg flex-shrink-0 flex items-center justify-between">
+                                    <p className="text-sm font-medium text-gray-900">{t('composer.insertEmoji')}</p>
+                                    <button
+                                      onClick={() => setShowEmojiPicker(false)}
+                                      className="p-1 hover:bg-gray-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30"
+                                      aria-label={t('common.close') || 'Close'}
+                                    >
+                                      <X className="h-4 w-4 text-gray-600" />
+                                    </button>
+                                  </div>
+                                  <div className="overflow-y-auto flex-1 p-2">
+                                    <div className="grid grid-cols-8 gap-1">
+                                      {EMOJI_LIST.map(emoji => (
+                                        <button
+                                          key={emoji}
+                                          onClick={() => insertEmoji(emoji)}
+                                          className="p-1.5 text-lg hover:bg-gray-100 rounded-md transition-colors"
+                                        >
+                                          {emoji}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Post Button - Mobile Only (below Add to Post) */}
+                      <div className="md:hidden mx-3 mb-16 pb-4">
+                        <button
+                          onClick={handleSubmit}
+                          disabled={!isPostEnabled()}
+                          className={`w-full py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${isPostEnabled()
+                            ? 'bg-primary hover:bg-primary-dark text-white active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-primary/30'
+                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                            }`}
+                          aria-label={isSubmitting ? t('composer.posting') : t('composer.post')}
+                        >
+                          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                          <span>{getButtonText()}</span>
+                        </button>
+                      </div>
+
+                      {/* Hidden File Input */}
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*,video/*"
+                        multiple
+                        onChange={handleMediaSelect}
+                        className="hidden"
+                        disabled={isSubmitting}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  )}
+
+                  {/* Footer - Desktop Only */}
+                  {!loadingPost && (
+                    <div className="hidden md:block p-3 border-t bg-white shrink-0">
+                      {/* Post Button - Desktop */}
+                      <button
+                        onClick={handleSubmit}
+                        disabled={!isPostEnabled()}
+                        className={`w-full py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${isPostEnabled()
+                          ? 'bg-primary hover:bg-primary-dark text-white active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-primary/30'
+                          : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                          }`}
+                        aria-label={getButtonText()}
+                      >
+                        {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                        <span>{getButtonText()}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </div>
+              )}
             </div>
-
-            {/* Post Button - Mobile Only (below Add to Post) */}
-            <div className="md:hidden mx-3 mb-16 pb-4">
-              <button
-                onClick={handleSubmit}
-                disabled={!isPostEnabled()}
-                className={`w-full py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${isPostEnabled()
-                  ? 'bg-primary hover:bg-primary-dark text-white active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-primary/30'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                  }`}
-                aria-label={isSubmitting ? t('composer.posting') : t('composer.post')}
-              >
-                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span>{getButtonText()}</span>
-              </button>
-            </div>
-
-            {/* Hidden File Input */}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,video/*"
-              multiple
-              onChange={handleMediaSelect}
-              className="hidden"
-              disabled={isSubmitting}
-              aria-hidden="true"
-            />
-            </div>
-            )}
-
-          {/* Footer - Desktop Only */}
-          {!loadingPost && (
-          <div className="hidden md:block p-3 border-t bg-white shrink-0">
-            {/* Post Button - Desktop */}
-            <button
-              onClick={handleSubmit}
-              disabled={!isPostEnabled()}
-              className={`w-full py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 ${isPostEnabled()
-                ? 'bg-primary hover:bg-primary-dark text-white active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-primary/30'
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                }`}
-              aria-label={getButtonText()}
-            >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>{getButtonText()}</span>
-            </button>
-          </div>
-          )}
-          </div>
-          )}
-          </div>
-          {/* End of scrollable area */}
+            {/* End of scrollable area */}
           </div>
           {/* End of Main Content */}
 
