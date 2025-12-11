@@ -23,7 +23,6 @@ import {
 import { BusinessCategory, getBusinessCategoryLabel } from "@/types/enums";
 import toast from "react-hot-toast";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { useDebouncedCallback } from "use-debounce";
 import { useBusiness } from "@/contexts/BusinessContext";
 import Pagination from "@/components/common/Pagination";
 
@@ -144,17 +143,32 @@ const ManageProducts = () => {
 
   const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-
-  const debouncedSetSearchTerm = useDebouncedCallback((value: string) => {
-    setSearchTerm(value);
-    setCurrentPage(1);
-  }, 2000);
+  const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchInput(value);
-    debouncedSetSearchTerm(value);
+
+    // Clear previous timeout
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+
+    // Set new debounced timeout
+    debounceTimeoutRef.current = setTimeout(() => {
+      setSearchTerm(value);
+      setCurrentPage(1);
+    }, 2000);
   };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);

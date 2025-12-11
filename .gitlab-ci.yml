@@ -34,6 +34,8 @@ variables:
 lint:
   <<: *node_template
   stage: test
+  variables:
+    ESLINT_USE_FLAT_CONFIG: "false"
   script:
     - npm ci
     - npm run lint
