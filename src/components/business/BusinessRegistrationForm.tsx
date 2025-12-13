@@ -215,7 +215,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   const prevStep = () => setStep((s) => s - 1);
 
   const renderStep1 = () => (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="space-y-3 sm:space-y-4 pb-4 sm:pb-0">
       <h3 className="text-base sm:text-lg font-semibold text-gray-900">
         Business Information
       </h3>
@@ -392,7 +392,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
     );
 
     return (
-      <div className="space-y-3 sm:space-y-4">
+      <div className="space-y-3 sm:space-y-4 pb-4 sm:pb-0">
         <div>
           <h3 className="text-base sm:text-lg font-semibold text-gray-900">
             Business Categories
@@ -489,7 +489,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   };
 
   const renderStep3 = () => (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="space-y-3 sm:space-y-4 pb-4 sm:pb-0">
       <h3 className="text-base sm:text-lg font-semibold text-gray-900">
         Documents
       </h3>
@@ -613,7 +613,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   );
 
   const renderStep4 = () => (
-    <div className="space-y-3 sm:space-y-4">
+    <div className="space-y-3 sm:space-y-4 pb-8 sm:pb-0">
       <div>
         <h3 className="text-base sm:text-lg font-semibold text-gray-900">
           Owner Aadhar Details
@@ -746,8 +746,8 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
 
   return (
     <FormProvider {...methods}>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black bg-opacity-50">
-        <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 pb-20 sm:pb-4 bg-black bg-opacity-50">
+        <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[calc(100vh-140px)] sm:max-h-[90vh] overflow-hidden flex flex-col">
           {/* Header - Fixed */}
           <div className="flex-shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 flex items-center justify-between">
             <div>
