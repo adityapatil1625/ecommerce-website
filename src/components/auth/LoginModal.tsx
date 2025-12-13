@@ -136,7 +136,7 @@ export default function LoginModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[1000] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm transition-all duration-300 p-4 ${!isOpen && "hidden"}`}
+      className={`fixed inset-0 z-[1002] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm transition-all duration-300 p-4 pb-20 md:pb-0 ${!isOpen && "hidden"}`}
       aria-modal="true"
       role="dialog"
       onClick={onClose}

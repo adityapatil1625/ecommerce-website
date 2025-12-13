@@ -205,7 +205,7 @@ export default function RegistrationModal({
         "focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 transition-all duration-200 hover:border-gray-300";
 
     return (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[1002] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm p-4 pb-8 md:pb-0">
             <div
                 className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl relative transform transition-all duration-300 hover:shadow-[0_20px_60px_-15px_rgba(30,58,138,0.3)] max-h-[75vh] flex flex-col overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
