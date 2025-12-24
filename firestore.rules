@@ -257,6 +257,26 @@ service cloud.firestore {
       allow delete: if isOwner(resource.data.authorId) || isAdmin();
     }
 
+    // ========== REPORTED CONTENT COLLECTION ==========
+    // Users can report content, admins can manage reports
+    match /reported_content/{reportId} {
+      // Admins can read all reports
+      // Users can read their own reports (to check if already reported)
+      allow read: if isAdmin() ||
+                     (isAuthenticated() && resource.data.reporter.reporterId == request.auth.uid);
+
+      // Authenticated users can create reports
+      // Validate that reporter ID matches authenticated user
+      allow create: if isAuthenticated() &&
+                       request.resource.data.reporter.reporterId == request.auth.uid;
+
+      // Only admins can update reports (for review decisions)
+      allow update: if isAdmin();
+
+      // Only admins can delete reports
+      allow delete: if isAdmin();
+    }
+
     // ========== DEFAULT DENY ==========
     // Explicitly deny all other collections (security best practice)
     // This ensures new collections are secure by default
