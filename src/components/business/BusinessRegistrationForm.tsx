@@ -281,11 +281,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess, editMode = false
     }
   };
 
-  // --- Close Handlers ---
-  const handleClose = () => {
-    setShowDiscardDialog(true);
-  };
-
+  // --- Discard Dialog Handler ---
   const handleConfirmDiscard = () => {
     setShowDiscardDialog(false);
     onClose();
