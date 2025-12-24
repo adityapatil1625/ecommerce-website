@@ -271,8 +271,8 @@ export const deleteProduct = async (
     // 2. Update business analytics
     const businessRef = doc(db, BUSINESSES_COLLECTION, product.businessId);
     batch.update(businessRef, {
-      // Do not decrement totalProducts on soft delete
-      // 'analytics.totalProducts': increment(-1),
+      // Decrement totalProducts on soft delete
+      "analytics.totalProducts": increment(-1),
 
       // Decrement activeProducts only if it was active in marketplace
       "analytics.activeProducts": increment(

@@ -272,8 +272,8 @@ export const deleteService = async (
             // 2. Update business analytics
             const businessRef = doc(db, BUSINESSES_COLLECTION, service.businessId);
             batch.update(businessRef, {
-                  // Do not decrement totalServices on soft delete
-                  // 'analytics.totalServices': increment(-1),
+                  // Decrement totalServices on soft delete
+                  "analytics.totalServices": increment(-1),
 
                   // Decrement activeServices only if it was active in marketplace
                   "analytics.activeServices": increment(
@@ -527,7 +527,7 @@ export const incrementServiceInquiry = async (
 
             // Prepare update payload
             const updateData: { inquiryCount: FieldValue; inquiries?: FieldValue } = {
-                  inquiryCount: increment(1), //
+                  inquiryCount: increment(shouldAddInquiry ? 1 : 0), // Only increment if new inquiry
             };
 
             if (shouldAddInquiry) {
