@@ -328,6 +328,7 @@ const Profile = () => {
           setPostIdToDelete(null);
         }}
         onConfirm={confirmDeletePost}
+        title={t('profile.deletePostTitle')}
         message={t('profile.deleteConfirmation')}
         confirmText={t('common.delete')}
         cancelText={t('common.cancel')}

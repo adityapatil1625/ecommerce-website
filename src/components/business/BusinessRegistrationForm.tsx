@@ -5,6 +5,8 @@ import { useAuth } from "@hooks/useAuth";
 import { BusinessCategory, getBusinessCategoryLabel } from "@/types/enums";
 import { createBusinessRegistration } from "@services/firebase/business";
 import type { BusinessRegistrationData } from "@/types/business";
+import { useTranslation } from "react-i18next";
+import ConfirmDialog, { ConfirmDialogVariant } from "@/components/common/ConfirmDialog";
 
 import { useForm, Controller, FormProvider, Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,10 +26,12 @@ const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
 const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
   const [step, setStep] = useState(1);
   const [categorySearch, setCategorySearch] = useState("");
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   const gstFileRef = useRef<HTMLInputElement>(null);
   const registrationFileRef = useRef<HTMLInputElement>(null);
@@ -213,6 +217,16 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   };
 
   const prevStep = () => setStep((s) => s - 1);
+
+  // Handle close with confirmation
+  const handleCloseClick = () => {
+    setShowExitConfirm(true);
+  };
+
+  const handleConfirmExit = () => {
+    setShowExitConfirm(false);
+    onClose();
+  };
 
   const renderStep1 = () => (
     <div className="space-y-3 sm:space-y-4 pb-4 sm:pb-0">
@@ -759,7 +773,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
               </p>
             </div>
             <button
-              onClick={onClose}
+              onClick={handleCloseClick}
               className="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
               disabled={loading}
             >
@@ -859,6 +873,18 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
             </div>
           </div>
         </div>
+
+        {/* Exit Confirmation Dialog */}
+        <ConfirmDialog
+          isOpen={showExitConfirm}
+          onClose={() => setShowExitConfirm(false)}
+          onConfirm={handleConfirmExit}
+          title={t('profile.discardChangesTitle')}
+          message={t('profile.discardChangesMessage')}
+          confirmText={t('profile.discardChangesButton')}
+          cancelText={t('profile.keepEditing')}
+          variant={ConfirmDialogVariant.WARNING}
+        />
       </div>
     </FormProvider>
   );
