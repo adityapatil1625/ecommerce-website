@@ -14,6 +14,8 @@ import { villages } from "@data/villages";
 import { customCreateOrUpdateUser } from "@/services/firebase/users";
 import SearchableDropdown from "@/components/common/SearchableDropdown";
 import CustomSelectDropdown from "@/components/common/CustomSelectDropdown";
+import { useTranslation } from "react-i18next";
+import ConfirmDialog, { ConfirmDialogVariant } from "@/components/common/ConfirmDialog";
 
 interface Props {
     isOpen: boolean;
@@ -29,6 +31,7 @@ export default function RegistrationModal({
     openLoginModal,
 }: Props) {
     const { sendOTP, verifyOTP, setupRecaptcha, refetchUser } = useAuth();
+    const { t } = useTranslation();
 
     const {
         register,
@@ -59,6 +62,7 @@ export default function RegistrationModal({
     );
     const [otp, setOtp] = useState("");
     const [loading, setLoading] = useState(false);
+    const [showExitConfirm, setShowExitConfirm] = useState(false);
 
     // Initialize reCAPTCHA once when modal opens
     useEffect(() => {
@@ -196,6 +200,16 @@ export default function RegistrationModal({
             setLoading(false);
         }
     };
+
+    // Handle close with confirmation
+    const handleCloseClick = () => {
+        setShowExitConfirm(true);
+    };
+
+    const handleConfirmExit = () => {
+        setShowExitConfirm(false);
+        onClose();
+    };
     const inputClass =
         "w-full h-10 sm:h-11 px-3 sm:px-4 border-2 border-gray-200 rounded-lg sm:rounded-xl text-sm sm:text-base " +
         "focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all duration-200 hover:border-gray-300 bg-white";
@@ -212,7 +226,7 @@ export default function RegistrationModal({
             >
                 {/* CLOSE BUTTON */}
                 <button
-                    onClick={onClose}
+                    onClick={handleCloseClick}
                     className="absolute top-4 right-4 sm:top-5 sm:right-5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200 hover:text-gray-700 transition-all duration-200 z-10"
                 >
                     <X className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -604,6 +618,18 @@ export default function RegistrationModal({
                     </p>
                 </div>
             </div>
+
+            {/* Exit Confirmation Dialog */}
+            <ConfirmDialog
+                isOpen={showExitConfirm}
+                onClose={() => setShowExitConfirm(false)}
+                onConfirm={handleConfirmExit}
+                title={t('profile.discardChangesTitle')}
+                message={t('profile.discardChangesMessage')}
+                confirmText={t('profile.discardChangesButton')}
+                cancelText={t('profile.keepEditing')}
+                variant={ConfirmDialogVariant.WARNING}
+            />
         </div>
     );
 }
