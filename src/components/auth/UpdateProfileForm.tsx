@@ -323,7 +323,7 @@ const UpdateProfileForm = ({
   return (
     <>
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[1002] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm p-4 pb-8 md:pb-0"
       onClick={handleCancelClick}
     >
       <div
