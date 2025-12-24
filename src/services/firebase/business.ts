@@ -878,10 +878,10 @@ export const incrementBusinessInquiry = async (
       updatedInquiries = [...existingInquiries, newInquiry];
     }
 
-    // Always update inquiries array to ensure field exists
+    // Update inquiries array and increment counter only if new inquiry added
     await updateDoc(businessRef, {
       inquiries: updatedInquiries,
-      "analytics.totalContacts": increment(1),
+      "analytics.totalContacts": increment(shouldAddInquiry ? 1 : 0),
       "analytics.lastUpdated": Timestamp.now(),
     });
   } catch (error) {
@@ -1018,6 +1018,7 @@ export const recordBusinessView = async (
 
     await updateDoc(businessRef, {
       views: updatedViews,
+      "analytics.totalViews": increment(1),
       "analytics.lastUpdated": Timestamp.now(),
     });
 

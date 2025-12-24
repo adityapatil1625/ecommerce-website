@@ -377,14 +377,14 @@ const BusinessDetails = () => {
               <Eye className="w-3.5 h-3.5 text-blue-600" />
               <p className="text-xs text-gray-500">Views</p>
             </div>
-            <p className="text-xl font-semibold text-gray-900">{(business.views?.length || 0).toLocaleString()}</p>
+            <p className="text-xl font-semibold text-gray-900">{(business.analytics.totalViews || 0).toLocaleString()}</p>
           </div>
           <div className="px-5 py-3.5">
             <div className="flex items-center gap-1.5 mb-1">
               <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
               <p className="text-xs text-gray-500">Inquiries</p>
             </div>
-            <p className="text-xl font-semibold text-gray-900">{(business.inquiries?.length || 0).toLocaleString()}</p>
+            <p className="text-xl font-semibold text-gray-900">{(business.analytics.totalContacts || 0).toLocaleString()}</p>
           </div>
           <div className="px-5 py-3.5">
             <div className="flex items-center gap-1.5 mb-1">
