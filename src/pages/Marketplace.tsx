@@ -470,25 +470,23 @@ const Marketplace = () => {
     }
   };
 
-  // Get status message and timeline based on business status
-  const getStatusInfo = (status: string) => {
-    if (status === "requested") {
+  // Get status message based on business status
+  const getStatusInfo = (status: BusinessStatus) => {
+    if (status === BusinessStatus.REQUESTED) {
       return {
         icon: <AlertCircle size={20} />,
         title: t("marketplace.businessStatus.requested.title"),
         message: t("marketplace.businessStatus.requested.message"),
-        timeline: t("marketplace.businessStatus.requested.timeline"),
-        bgColor: "bg-blue-50",
-        borderColor: "border-blue-200",
-        textColor: "text-blue-900",
-        iconColor: "text-blue-600",
+        bgColor: "bg-amber-50",
+        borderColor: "border-amber-200",
+        textColor: "text-amber-900",
+        iconColor: "text-amber-600",
       };
-    } else if (status === "verification") {
+    } else if (status === BusinessStatus.VERIFICATION) {
       return {
         icon: <Info size={20} />,
         title: t("marketplace.businessStatus.verification.title"),
         message: t("marketplace.businessStatus.verification.message"),
-        timeline: t("marketplace.businessStatus.verification.timeline"),
         bgColor: "bg-amber-50",
         borderColor: "border-amber-200",
         textColor: "text-amber-900",
@@ -522,16 +520,13 @@ const Marketplace = () => {
                         {statusInfo.icon}
                       </div>
                       <div className="flex-1">
-                        <h3 className={`font-semibold ${statusInfo.textColor} text-sm md:text-base mb-1`}>
+                        <h3 className={`font-semibold ${statusInfo.textColor} text-sm md:text-base`}>
                           {business.businessName}
                         </h3>
-                        <p className={`text-xs md:text-sm ${statusInfo.textColor} font-medium`}>
-                          {statusInfo.title}
-                        </p>
                       </div>
                     </div>
                     <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusInfo.bgColor} ${statusInfo.textColor} border ${statusInfo.borderColor} whitespace-nowrap`}>
-                      {business.status === "requested" ? "Requested" : "Verification"}
+                      {t(`marketplace.businessStatus.${business.status}.badge`)}
                     </span>
                   </div>
 
@@ -540,12 +535,43 @@ const Marketplace = () => {
                     {statusInfo.message}
                   </p>
 
-                  {/* Timeline - Full Width */}
-                  <div className="flex items-center gap-1.5 text-xs">
-                    <Clock size={14} className={statusInfo.iconColor} />
-                    <span className={`${statusInfo.textColor} opacity-75`}>
-                      {statusInfo.timeline}
-                    </span>
+                  {/* Timeline and Edit Button Row */}
+                  <div className="flex items-start sm:items-center justify-between gap-2 sm:gap-3">
+                    <div className="flex flex-col gap-1 text-xs flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <Clock size={14} className={`${statusInfo.iconColor} flex-shrink-0`} />
+                        <span className={`${statusInfo.textColor} opacity-75 truncate sm:whitespace-normal`}>
+                          {t(`marketplace.businessStatus.${business.status}.requestedOn`)}: {business.createdAt?.toDate().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </span>
+                      </div>
+                      {business.status === "verification" && business.verificationStartedAt && (
+                        <div className="flex items-center gap-1.5 pl-5">
+                          <span className={`${statusInfo.textColor} opacity-75 truncate sm:whitespace-normal`}>
+                            {t(`marketplace.businessStatus.${business.status}.verificationStartedOn`)}: {business.verificationStartedAt?.toDate().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <Link
+                      to={`/business/edit/${business.id}`}
+                      className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${statusInfo.textColor} bg-white/80 hover:bg-white border ${statusInfo.borderColor} hover:shadow-md flex items-center gap-1.5 whitespace-nowrap flex-shrink-0`}
+                    >
+                      <svg
+                        className="w-3.5 h-3.5 flex-shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
+                      </svg>
+                      <span className="hidden sm:inline">Edit Details</span>
+                      <span className="sm:hidden">Edit</span>
+                    </Link>
                   </div>
                 </motion.div>
               );
@@ -565,19 +591,17 @@ const Marketplace = () => {
               className={styles.businessCTA}
             >
               <div className={styles.ctaContent}>
-                <div className={styles.ctaText}>
-                  <div className={styles.ctaHeader}>
-                    <div className={styles.ctaIcon}>
-                      <Briefcase size={28} />
-                    </div>
-                    <h3>{t("marketplace.cta.heading1")}</h3>
+                <div className={styles.ctaHeader}>
+                  <div className={styles.ctaIcon}>
+                    <Briefcase size={20} />
                   </div>
-                  <p>{t("marketplace.cta.description1")}</p>
+                  <h3>{t("marketplace.cta.heading1")}</h3>
+                  <Link to="/business/register" className={styles.ctaButton}>
+                    <span>{t("marketplace.getStarted")}</span>
+                    <ArrowRight size={18} />
+                  </Link>
                 </div>
-                <Link to="/business/register" className={styles.ctaButton}>
-                  <span>{t("marketplace.getStarted")}</span>
-                  <ArrowRight size={20} />
-                </Link>
+                <p className={styles.ctaDescription}>{t("marketplace.cta.description1")}</p>
               </div>
             </motion.div>
           )}
@@ -590,19 +614,17 @@ const Marketplace = () => {
             className={styles.businessCTA}
           >
             <div className={styles.ctaContent}>
-              <div className={styles.ctaText}>
-                <div className={styles.ctaHeader}>
-                  <div className={styles.ctaIcon}>
-                    <Briefcase size={28} />
-                  </div>
-                  <h3>{t("marketplace.cta.heading2")}</h3>
+              <div className={styles.ctaHeader}>
+                <div className={styles.ctaIcon}>
+                  <Briefcase size={20} />
                 </div>
-                <p>{t("marketplace.cta.description2")}</p>
+                <h3>{t("marketplace.cta.heading2")}</h3>
+                <button onClick={openLoginModal} className={styles.ctaButton}>
+                  <span>{t("marketplace.getStarted")}</span>
+                  <ArrowRight size={18} />
+                </button>
               </div>
-              <button onClick={openLoginModal} className={styles.ctaButton}>
-                <span>{t("marketplace.getStarted")}</span>
-                <ArrowRight size={20} />
-              </button>
+              <p className={styles.ctaDescription}>{t("marketplace.cta.description2")}</p>
             </div>
           </motion.div>
         )}

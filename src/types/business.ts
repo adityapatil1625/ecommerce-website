@@ -24,7 +24,7 @@ export interface BusinessDocument {
  * Owner Aadhar Information
  */
 export interface AadharInfo {
-  number: string; // Masked: XXXX-XXXX-1234
+  number: string; // Full 12-digit Aadhar number
   name: string;
   address: string;
   documentUrl: string;
@@ -140,12 +140,14 @@ export interface Business extends BaseType {
 
 /**
  * Business Registration Data - For creating new business
+ * Extends from Business, picking reusable fields and overriding document types
  */
-export interface BusinessRegistrationData {
-  // Owner 0
-  ownerName: string;
-  ownerPhone: string;
-  ownerEmail: string;
+export interface BusinessRegistrationData
+  extends Pick<
+    Business,
+    'ownerName' | 'ownerPhone' | 'ownerEmail' | 'businessName' | 'address' | 'contact' | 'gstNumber'
+  > {
+  // Override ownerAadhar: document is File instead of documentUrl
   ownerAadhar: {
     number: string;
     name: string;
@@ -153,14 +155,37 @@ export interface BusinessRegistrationData {
     document: File;
   };
 
-  // Business 0
-  businessName: string;
-  address: BusinessAddress;
-  contact: BusinessContact;
+  // Override categories: single array instead of approved/pending split
   categories: BusinessCategory[];
 
-  // Documents
-  gstNumber?: string;
+  // Override documents: File instead of BusinessDocument
+  gstDocument?: File;
+  registrationDocument?: File;
+  additionalDocuments?: File[];
+}
+
+/**
+ * Business Update Data - For updating existing pending business
+ * Aadhar number required, document optional (uses existing if not provided)
+ * Extends from Business, picking reusable fields and overriding document types
+ */
+export interface BusinessUpdateData
+  extends Pick<
+    Business,
+    'ownerName' | 'ownerPhone' | 'ownerEmail' | 'businessName' | 'address' | 'contact' | 'gstNumber'
+  > {
+  // Override ownerAadhar: number required, document optional
+  ownerAadhar: {
+    number: string;
+    name: string;
+    address?: string;
+    document?: File; // Optional - uses existing if not provided
+  };
+
+  // Override categories: single array instead of approved/pending split
+  categories: BusinessCategory[];
+
+  // Override documents: File instead of BusinessDocument (optional for updates)
   gstDocument?: File;
   registrationDocument?: File;
   additionalDocuments?: File[];

@@ -36,6 +36,7 @@ import { useAuth } from '@hooks/useAuth';
 import { BusinessCategory, BusinessStatus } from '@/types/enums';
 import { getBusinessCategoryLabel } from '@/types/enums';
 import TerminateBusinessModal from '@/components/admin/TerminateBusinessModal';
+import ConfirmDialog, { ConfirmDialogVariant } from '@/components/common/ConfirmDialog';
 import { Timestamp } from 'firebase/firestore';
 
 // Helper: normalize Timestamp / JS Date
@@ -99,6 +100,7 @@ const BusinessDetails = () => {
   const [allBusinessIds, setAllBusinessIds] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(-1);
   const [showTerminateModal, setShowTerminateModal] = useState(false);
+  const [showStartVerificationDialog, setShowStartVerificationDialog] = useState(false);
 
   useEffect(() => {
     // Load business IDs from sessionStorage only
@@ -172,11 +174,14 @@ const BusinessDetails = () => {
     }
   };
 
-  const handleStartVerification = async () => {
+  const handleStartVerification = () => {
+    setShowStartVerificationDialog(true);
+  };
+
+  const confirmStartVerification = async () => {
     if (!user || !business) return;
 
-    if (!window.confirm('Start verification process for this business?')) return;
-
+    setShowStartVerificationDialog(false);
     setActionLoading(true);
     try {
       await startVerification(business.id, user.uid);
@@ -987,6 +992,19 @@ const BusinessDetails = () => {
           businessName={business.businessName}
         />
       )}
+
+      {/* Start Verification Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showStartVerificationDialog}
+        onClose={() => setShowStartVerificationDialog(false)}
+        onConfirm={confirmStartVerification}
+        title="Start Verification Process?"
+        message={`Are you sure you want to start the verification process for "${business?.businessName}"? This will move the business to "Under Verification" status.`}
+        confirmText="Start Verification"
+        cancelText="Cancel"
+        variant={ConfirmDialogVariant.INFO}
+        isLoading={actionLoading}
+      />
     </div>
   );
 };

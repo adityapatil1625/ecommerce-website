@@ -3,27 +3,35 @@ import { useNavigate } from "react-router-dom";
 import { X, Upload, CheckCircle, AlertCircle, Search } from "lucide-react";
 import { useAuth } from "@hooks/useAuth";
 import { BusinessCategory, getBusinessCategoryLabel } from "@/types/enums";
-import { createBusinessRegistration } from "@services/firebase/business";
-import type { BusinessRegistrationData } from "@/types/business";
 import { useTranslation } from "react-i18next";
+import { createBusinessRegistration, updatePendingBusiness } from "@services/firebase/business";
+import type { BusinessRegistrationData, BusinessUpdateData, Business } from "@/types/business";
 import ConfirmDialog, { ConfirmDialogVariant } from "@/components/common/ConfirmDialog";
 
 import { useForm, Controller, FormProvider, Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   businessRegistrationSchema,
+  businessEditSchema,
   type BusinessFormData,
+  type BusinessEditFormData,
 } from "../validation/business/businessRegistrationSchema";
+
+// Union type for form data
+type FormData = BusinessFormData | BusinessEditFormData;
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
+  editMode?: boolean;
+  businessId?: string;
+  initialData?: Business;
 }
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
 
-const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
+const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess, editMode = false, businessId, initialData }: Props) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -32,6 +40,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   const [step, setStep] = useState(1);
   const [categorySearch, setCategorySearch] = useState("");
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [pendingFormData, setPendingFormData] = useState<FormData | null>(null);
+  const [showDiscardDialog, setShowDiscardDialog] = useState(false);
 
   const gstFileRef = useRef<HTMLInputElement>(null);
   const registrationFileRef = useRef<HTMLInputElement>(null);
@@ -58,11 +69,9 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
     return digits.slice(-10);
   };
 
-  // --- React Hook Form Setup ---
-  const methods = useForm<BusinessFormData>({
-    resolver: zodResolver(businessRegistrationSchema),
-    mode: "onChange", // Validate on change for better UX
-    defaultValues: {
+  // Helper function to get default values - reusable logic
+  const getDefaultValues = (): Partial<FormData> => {
+    const baseDefaults = {
       businessName: "",
       address: {
         street: "",
@@ -81,8 +90,39 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       aadharNumber: "",
       aadharName: "",
       aadharAddress: "",
-      aadharDocument: undefined, // RHF uses undefined for empty file
-    },
+      aadharDocument: undefined,
+    };
+
+    if (editMode && initialData) {
+      return {
+        ...baseDefaults,
+        businessName: initialData.businessName || "",
+        address: {
+          street: initialData.address?.street || "",
+          area: initialData.address?.area || "",
+          town: initialData.address?.town || "Humnabad",
+          city: initialData.address?.city || "Bidar",
+          state: initialData.address?.state || "Karnataka",
+          pincode: initialData.address?.pincode || "",
+        },
+        contactPhone: formatPhoneNumber(initialData.contact?.phone) || "",
+        contactWhatsApp: initialData.contact?.whatsapp || "",
+        categories: initialData.pendingCategories?.map((pc) => pc.category) || [],
+        gstNumber: initialData.gstNumber || "",
+        aadharNumber: initialData.ownerAadhar?.number || "",
+        aadharName: initialData.ownerAadhar?.name || "",
+        aadharAddress: initialData.ownerAadhar?.address || "",
+      };
+    }
+
+    return baseDefaults;
+  };
+
+  // --- React Hook Form Setup ---
+  const methods = useForm<FormData>({
+    resolver: zodResolver(editMode ? businessEditSchema : businessRegistrationSchema),
+    mode: "onChange",
+    defaultValues: getDefaultValues(),
   });
 
   const {
@@ -159,36 +199,70 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
   };
 
   // --- Form Submission ---
-  const onFormSubmit = async (data: BusinessFormData) => {
-    if (!user) return;
+  const onFormSubmit = async (data: FormData) => {
+    // Show confirmation dialog instead of submitting directly
+    setPendingFormData(data);
+    setShowConfirmDialog(true);
+  };
+
+  const handleConfirmSubmit = async () => {
+    if (!user || !pendingFormData) return;
     setLoading(true);
     setSubmissionError("");
+    setShowConfirmDialog(false);
 
     try {
-      const registrationData: BusinessRegistrationData = {
-        ownerName: user.name,
-        ownerPhone: user.phoneNumber || data.contactPhone,
-        ownerEmail: user.email || "",
-        businessName: data.businessName,
-        address: data.address,
-        contact: {
-          phone: data.contactPhone,
-          whatsapp: data.contactWhatsApp || "",
-          email: user.email || "",
-        },
-        categories: data.categories,
-        gstNumber: data.gstNumber || undefined,
-        gstDocument: data.gstDocument || undefined,
-        registrationDocument: data.registrationDocument || undefined,
-        ownerAadhar: {
-          number: data.aadharNumber,
-          name: data.aadharName,
-          address: data.aadharAddress,
-          document: data.aadharDocument, // Zod ensures this exists
-        },
-      };
-
-      await createBusinessRegistration(user.uid, registrationData);
+      if (editMode && businessId) {
+        // Update existing business - use BusinessUpdateData type
+        const updateData: BusinessUpdateData = {
+          ownerName: user.name,
+          ownerPhone: user.phoneNumber || pendingFormData.contactPhone,
+          ownerEmail: user.email || "",
+          businessName: pendingFormData.businessName,
+          address: pendingFormData.address,
+          contact: {
+            phone: pendingFormData.contactPhone,
+            whatsapp: pendingFormData.contactWhatsApp || "",
+            email: user.email || "",
+          },
+          categories: pendingFormData.categories,
+          gstNumber: pendingFormData.gstNumber || undefined,
+          gstDocument: pendingFormData.gstDocument || undefined,
+          registrationDocument: pendingFormData.registrationDocument || undefined,
+          ownerAadhar: {
+            number: pendingFormData.aadharNumber!, // Required in edit mode - Zod ensures it exists
+            name: pendingFormData.aadharName,
+            address: pendingFormData.aadharAddress,
+            document: pendingFormData.aadharDocument || undefined, // Optional - uses existing if not provided
+          },
+        };
+        await updatePendingBusiness(businessId, user.uid, updateData);
+      } else {
+        // Create new business - use BusinessRegistrationData type
+        const registrationData: BusinessRegistrationData = {
+          ownerName: user.name,
+          ownerPhone: user.phoneNumber || pendingFormData.contactPhone,
+          ownerEmail: user.email || "",
+          businessName: pendingFormData.businessName,
+          address: pendingFormData.address,
+          contact: {
+            phone: pendingFormData.contactPhone,
+            whatsapp: pendingFormData.contactWhatsApp || "",
+            email: user.email || "",
+          },
+          categories: pendingFormData.categories,
+          gstNumber: pendingFormData.gstNumber || undefined,
+          gstDocument: pendingFormData.gstDocument || undefined,
+          registrationDocument: pendingFormData.registrationDocument || undefined,
+          ownerAadhar: {
+            number: pendingFormData.aadharNumber!, // Required in create mode - Zod ensures it exists
+            name: pendingFormData.aadharName,
+            address: pendingFormData.aadharAddress,
+            document: pendingFormData.aadharDocument!, // Required in create mode - Zod ensures it exists
+          },
+        };
+        await createBusinessRegistration(user.uid, registrationData);
+      }
 
       if (onSuccess) {
         onSuccess();
@@ -196,6 +270,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         navigate("/profile");
       }
       onClose();
+      setPendingFormData(null);
     } catch (err) {
       console.error("Business registration error:", err);
       setSubmissionError(
@@ -204,6 +279,16 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // --- Close Handlers ---
+  const handleClose = () => {
+    setShowDiscardDialog(true);
+  };
+
+  const handleConfirmDiscard = () => {
+    setShowDiscardDialog(false);
+    onClose();
   };
 
   // --- Step Navigation ---
@@ -541,6 +626,21 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         <label className="block text-sm font-medium text-gray-700 mb-1">
           GST Certificate
         </label>
+        {editMode && initialData?.gstDocument?.url && (
+          <p className="text-xs text-green-600 mb-2 flex items-start sm:items-center flex-wrap gap-1">
+            <CheckCircle size={14} className="flex-shrink-0 mt-0.5 sm:mt-0" />
+            <span className="flex-shrink-0">Document uploaded.</span>
+            <a
+              href={initialData.gstDocument.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-green-700 whitespace-nowrap"
+            >
+              View current
+            </a>
+            <span>or upload new to update.</span>
+          </p>
+        )}
         <Controller
           name="gstDocument"
           control={control}
@@ -585,6 +685,21 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Registration/License
         </label>
+        {editMode && initialData?.registrationDocument?.url && (
+          <p className="text-xs text-green-600 mb-2 flex items-start sm:items-center flex-wrap gap-1">
+            <CheckCircle size={14} className="flex-shrink-0 mt-0.5 sm:mt-0" />
+            <span className="flex-shrink-0">Document uploaded.</span>
+            <a
+              href={initialData.registrationDocument.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-green-700 whitespace-nowrap"
+            >
+              View current
+            </a>
+            <span>or upload new to update.</span>
+          </p>
+        )}
         <Controller
           name="registrationDocument"
           control={control}
@@ -655,7 +770,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                 errors.aadharNumber ? "border-red-500" : "border-gray-300"
               }`}
-              placeholder="XXXX XXXX XXXX"
+              placeholder="123456789012"
               maxLength={12}
               inputMode="numeric"
             />
@@ -711,8 +826,23 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
       {/* Aadhar Document (Using Controller) */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Aadhar Document <span className="text-red-500">*</span>
+          Aadhar Document {!editMode && <span className="text-red-500">*</span>}
         </label>
+        {editMode && initialData?.ownerAadhar?.documentUrl && (
+          <p className="text-xs text-green-600 mb-2 flex items-start sm:items-center flex-wrap gap-1">
+            <CheckCircle size={14} className="flex-shrink-0 mt-0.5 sm:mt-0" />
+            <span className="flex-shrink-0">Document uploaded.</span>
+            <a
+              href={initialData.ownerAadhar.documentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-green-700 whitespace-nowrap"
+            >
+              View current
+            </a>
+            <span>or upload new to replace.</span>
+          </p>
+        )}
         <Controller
           name="aadharDocument"
           control={control}
@@ -740,7 +870,7 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
                   </span>
                 ) : (
                   <span className="text-sm text-gray-600">
-                    Upload Aadhar Card
+                    {editMode ? "Upload New Aadhar Card (Optional)" : "Upload Aadhar Card"}
                   </span>
                 )}
               </button>
@@ -886,6 +1016,36 @@ const BusinessRegistrationForm = ({ isOpen, onClose, onSuccess }: Props) => {
           variant={ConfirmDialogVariant.WARNING}
         />
       </div>
+
+      {/* Submit Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showConfirmDialog}
+        onClose={() => setShowConfirmDialog(false)}
+        onConfirm={handleConfirmSubmit}
+        title={editMode ? "Update Business?" : "Register Business?"}
+        message={
+          editMode
+            ? "Are you sure you want to update your business registration? The changes will be reviewed by our team."
+            : "Are you sure you want to submit your business registration? Please review all information before submitting."
+        }
+        confirmText={editMode ? "Update" : "Submit"}
+        cancelText="Review Again"
+        variant={ConfirmDialogVariant.INFO}
+        isLoading={loading}
+      />
+
+      {/* Discard Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showDiscardDialog}
+        onClose={() => setShowDiscardDialog(false)}
+        onConfirm={handleConfirmDiscard}
+        title="Discard Changes?"
+        message="Are you sure you want to close this form? All unsaved changes will be lost."
+        confirmText="Discard"
+        cancelText="Continue Editing"
+        variant={ConfirmDialogVariant.WARNING}
+        isLoading={false}
+      />
     </FormProvider>
   );
 };

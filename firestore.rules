@@ -65,11 +65,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // ========== USER PUBLIC PROFILES (for unauthenticated access) ==========
-    // Minimal public info: only name and photo
+    // ========== USER PUBLIC PROFILES ==========
+    // Minimal public info: only name and photo (requires authentication)
     match /userProfiles/{userId} {
-      // Anyone can read public profiles
-      allow read: if true;
+      // Only authenticated users can read public profiles
+      allow read: if isAuthenticated();
 
       // Only the system (via Cloud Functions) or owner can write
       // This ensures public profile stays in sync with main user doc
@@ -104,8 +104,8 @@ service cloud.firestore {
 
       // ========== LIKES SUBCOLLECTION ==========
       match /likes/{odoc} {
-        // Anyone can read likes (for displaying likers on posts - public info)
-        allow read: if true;
+        // Only authenticated users can read likes (for displaying likers on posts)
+        allow read: if isAuthenticated();
 
         // Users can add their own like (document ID = userId)
         allow create: if isAuthenticated() && request.auth.uid == odoc;
@@ -267,18 +267,18 @@ service cloud.firestore {
 }
 
 // =============================================================================
-// ARCHITECTURE NOTE: Public vs Private User Data
+// ARCHITECTURE NOTE: User Data Access
 // =============================================================================
 //
-// To show user names/photos on posts without requiring login, we use TWO collections:
+// We use TWO collections for user data:
 //
 // 1. `users/{userId}` - FULL profile (requires authentication)
 //    - Contains: phone, email, address, roles, settings, etc.
 //    - Only readable by authenticated users
 //
-// 2. `userProfiles/{userId}` - PUBLIC profile (minimal info)
+// 2. `userProfiles/{userId}` - PUBLIC profile (minimal info, requires authentication)
 //    - Contains: displayName, photoURL, uid only
-//    - Readable by anyone (for post author display)
+//    - Readable by authenticated users only (for post author display)
 //
 // When a user updates their profile, your app should also update userProfiles
 // to keep them in sync. Consider using a Cloud Function trigger for this.

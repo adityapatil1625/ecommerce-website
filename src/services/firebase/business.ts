@@ -19,6 +19,7 @@ import { db } from "@config/firebase";
 import {
   Business,
   BusinessRegistrationData,
+  BusinessUpdateData,
   BusinessDocument,
 } from "@/types/business";
 import {
@@ -110,7 +111,7 @@ export const createBusinessRegistration = async (
       })),
 
       ownerAadhar: {
-        number: maskAadhar(data.ownerAadhar.number),
+        number: data.ownerAadhar.number,
         name: data.ownerAadhar.name,
         address: data.ownerAadhar.address || "",
         documentUrl: aadharUrl,
@@ -163,6 +164,110 @@ export const createBusinessRegistration = async (
     return businessId;
   } catch (error) {
     console.error("Error creating business registration:", error);
+    throw error;
+  }
+};
+
+/**
+ * Update pending business registration
+ *
+ * Allows business owners to update their business information while in pending approval.
+ * Only businesses in REQUESTED or VERIFICATION status can be edited.
+ * Preserves existing status and verification fields - no status changes occur.
+ *
+ * @param businessId - The business document ID
+ * @param userId - The user ID making the update (must be business owner)
+ * @param data - Updated business data (documents are optional if already uploaded)
+ * @throws {Error} If business not found
+ * @throws {Error} If user is not the business owner
+ * @throws {Error} If business is not in editable status (REQUESTED or VERIFICATION)
+ */
+export const updatePendingBusiness = async (
+  businessId: string,
+  userId: string,
+  data: BusinessUpdateData
+): Promise<void> => {
+  try {
+    // Fetch existing business document
+    const businessRef = doc(db, BUSINESSES_COLLECTION, businessId);
+    const businessSnap = await getDoc(businessRef);
+
+    if (!businessSnap.exists()) {
+      throw new Error("Business not found");
+    }
+
+    const existingBusiness = businessSnap.data() as Business;
+
+    // Validate ownership
+    if (existingBusiness.ownerId !== userId) {
+      throw new Error("Unauthorized: You don't own this business");
+    }
+
+    // Validate status - only allow edits for pending/verification
+    const editableStatuses = [BusinessStatus.REQUESTED, BusinessStatus.VERIFICATION];
+    if (!editableStatuses.includes(existingBusiness.status)) {
+      throw new Error("Business can only be edited while pending approval");
+    }
+
+    // Handle document uploads - only upload if new document provided
+    const aadharUrl = data.ownerAadhar.document
+      ? await uploadBusinessDocument(businessId, data.ownerAadhar.document, "aadhar")
+      : existingBusiness.ownerAadhar.documentUrl;
+
+    const gstDocument = data.gstDocument
+      ? {
+          type: DocumentType.GST_CERTIFICATE,
+          url: await uploadBusinessDocument(businessId, data.gstDocument, "gst"),
+          fileName: data.gstDocument.name,
+          uploadedAt: Timestamp.now(),
+          verifiedAt: null,
+          verifiedBy: null,
+        } as BusinessDocument
+      : existingBusiness.gstDocument;
+
+    const registrationDocument = data.registrationDocument
+      ? {
+          type: DocumentType.TRADE_LICENSE,
+          url: await uploadBusinessDocument(businessId, data.registrationDocument, "registration"),
+          fileName: data.registrationDocument.name,
+          uploadedAt: Timestamp.now(),
+          verifiedAt: null,
+          verifiedBy: null,
+        } as BusinessDocument
+      : existingBusiness.registrationDocument;
+
+    // Build update object with only modifiable fields
+    const updates: Partial<Business> = {
+      ownerName: data.ownerName || "",
+      ownerPhone: data.ownerPhone || data.contact?.phone || "",
+      ownerEmail: data.ownerEmail || "",
+      businessName: data.businessName,
+      address: data.address,
+      contact: data.contact,
+      pendingCategories: (data.categories || []).map((category) => ({
+        id: `${businessId}_${category}_${Date.now()}`,
+        category,
+        requestedAt: Timestamp.now(),
+        status: CategoryApprovalStatus.PENDING,
+      })),
+      ownerAadhar: {
+        number: data.ownerAadhar.number,
+        name: data.ownerAadhar.name,
+        address: data.ownerAadhar.address || "",
+        documentUrl: aadharUrl,
+      },
+      updatedAt: Timestamp.now(),
+    };
+
+    // Add optional fields only if provided
+    if (data.gstNumber) updates.gstNumber = data.gstNumber;
+    if (gstDocument) updates.gstDocument = gstDocument;
+    if (registrationDocument) updates.registrationDocument = registrationDocument;
+
+    // Perform update
+    await updateDoc(businessRef, updates);
+  } catch (error) {
+    console.error("Error updating pending business:", error);
     throw error;
   }
 };
@@ -808,16 +913,6 @@ export const deleteRejectedBusiness = async (
   }
 };
 
-/**
- * Mask Aadhar number (show only last 4 digits)
- */
-const maskAadhar = (aadharNumber: string): string => {
-  const cleaned = aadharNumber.replace(/\D/g, "");
-  if (cleaned.length !== 12) {
-    throw new Error("Invalid Aadhar number");
-  }
-  return `XXXX-XXXX-${cleaned.slice(-4)}`;
-};
 
 // inquiries
 const ONE_HOUR_MS = 1 * 60 * 60 * 1000;

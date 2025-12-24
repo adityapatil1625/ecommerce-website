@@ -572,13 +572,19 @@
     "businessStatus": {
       "requested": {
         "title": "Business Request Submitted",
-        "message": "Your business registration request has been submitted successfully. Our team is reviewing your application.",
-        "timeline": "Expected response time: 48-72 hours"
+        "message": "Your business registration request has been submitted successfully. Our team will review and process your application within 48-72 hours.",
+        "badge": "Pending Review",
+        "requestedOn": "Requested"
       },
       "verification": {
         "title": "Verification in Progress",
-        "message": "Your business is currently being verified by our team. An executive will reach out to you shortly if any additional information is needed.",
-        "timeline": "Verification typically completes within 48-72 hours"
+        "message": "Your business is currently being verified by our team. The verification process typically takes 48-72 hours. An executive may reach out if any additional information is needed.",
+        "badge": "Under Verification",
+        "requestedOn": "Requested",
+        "verificationStartedOn": "Verification Started"
+      },
+      "updated": {
+        "success": "Your business details have been updated successfully. Our team will review the changes."
       }
     },
     "categories": {

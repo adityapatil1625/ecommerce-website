@@ -27,6 +27,7 @@ const ShareTarget = lazy(() => import('@pages/ShareTarget'));
 const Marketplace = lazy(() => import('@pages/Marketplace'));
 const BusinessProfile = lazy(() => import('@pages/BusinessProfile'));
 const RegisterBusiness = lazy(() => import('@/pages/business-owner/RegisterBusiness'));
+const EditBusiness = lazy(() => import('@/pages/business-owner/EditBusiness'));
 const Profile = lazy(() => import('@pages/Profile'));
 const CreatePost = lazy(() => import('@pages/CreatePost'));
 const Search = lazy(() => import('@pages/Search'));
@@ -123,6 +124,7 @@ function AppContent() {
                   <Route path="/business/:businessId" element={<BusinessProfile />} />
                   <Route path="/business" element={<Navigate to="/manage-business" replace />} />
                   <Route path="/business/register" element={<RegisterBusiness />} />
+                  <Route path="/business/edit/:businessId" element={<EditBusiness />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/create-post" element={<CreatePost />} />
                   <Route path="/auth/action" element={<AuthAction />} />
