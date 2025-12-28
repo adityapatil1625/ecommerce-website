@@ -239,10 +239,6 @@ export default function LoginModal({
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">
-                  Enter 6-digit OTP
-                </label>
-
                 <input
                   type="text"
                   inputMode="numeric"

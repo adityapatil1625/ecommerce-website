@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react'; // Added lucide icon for dropdown
 
 interface DropdownOption {
@@ -25,10 +26,23 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
   className,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
   // Internal state for the text currently in the input field (used for searching)
-  const [searchText, setSearchText] = useState(value); 
+  const [searchText, setSearchText] = useState(value);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Update dropdown position when opened
+  useEffect(() => {
+    if (isOpen && inputRef.current) {
+      const rect = inputRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom + window.scrollY + 8, // 8px gap (mt-2)
+        left: rect.left + window.scrollX,
+        width: rect.width,
+      });
+    }
+  }, [isOpen]);
 
   // 1. Sync internal searchText with external value (which is usually the selected option's name/label)
   useEffect(() => {
@@ -122,32 +136,42 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
   }, []); 
 
   return (
-    // FIX: className prop added to outer div for width control
-    <div className={`relative w-full ${className}`} ref={dropdownRef}>
-      <div className="relative w-full"> 
-        {/* Input field to display current value or search */}
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder={placeholder || 'Select an option'}
-          value={searchText}
-          onChange={handleInputChange}
-          onClick={handleInputToggle}
-          onBlur={handleInputBlur} // Use onBlur for sophisticated closing/revert logic
-          // Ensure input takes full width of its parent div (the 'relative w-full' container)
-          className="w-full border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 pr-7" 
-          autoComplete="off"
-        />
-        {/* Dropdown Indicator */}
-        <ChevronDown 
-          className={`absolute right-0 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-transform cursor-pointer`}
-          onClick={handleInputToggle} // Allow clicking the icon to toggle
-          style={{ transform: `translateY(-50%) rotate(${isOpen ? 180 : 0}deg)` }}
-        />
+    <>
+      {/* FIX: className prop added to outer div for width control */}
+      <div className={`relative w-full ${className}`} ref={dropdownRef}>
+        <div className="relative w-full">
+          {/* Input field to display current value or search */}
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder={placeholder || 'Select an option'}
+            value={searchText}
+            onChange={handleInputChange}
+            onClick={handleInputToggle}
+            onBlur={handleInputBlur} // Use onBlur for sophisticated closing/revert logic
+            // Ensure input takes full width of its parent div (the 'relative w-full' container)
+            className="w-full border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 pr-7"
+            autoComplete="off"
+          />
+          {/* Dropdown Indicator */}
+          <ChevronDown
+            className={`absolute right-0 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-transform cursor-pointer`}
+            onClick={handleInputToggle} // Allow clicking the icon to toggle
+            style={{ transform: `translateY(-50%) rotate(${isOpen ? 180 : 0}deg)` }}
+          />
+        </div>
       </div>
 
-      {isOpen && (
-        <div className="absolute z-10 w-full mt-2 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5">
+      {/* Render dropdown as portal to escape overflow constraints */}
+      {isOpen && createPortal(
+        <div
+          className="fixed z-[9999] rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5"
+          style={{
+            top: `${dropdownPosition.top}px`,
+            left: `${dropdownPosition.left}px`,
+            width: `${dropdownPosition.width}px`,
+          }}
+        >
           <div className="py-2 max-h-60 overflow-y-auto">
             {filteredOptions.length > 0 ? (
               filteredOptions.map((option) => (
@@ -166,9 +190,10 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </div>
+    </>
   );
 };
 

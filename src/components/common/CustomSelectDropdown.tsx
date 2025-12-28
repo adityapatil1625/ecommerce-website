@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 
 interface DropdownOption {
@@ -25,10 +26,24 @@ const CustomSelectDropdown: React.FC<CustomSelectDropdownProps> = ({
   className,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   // The displayed text is simply the 'value' prop from the form, or the placeholder.
   const displayText = value || placeholder || 'Select an option';
+
+  // Update dropdown position when opened
+  useEffect(() => {
+    if (isOpen && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom + window.scrollY + 8, // 8px gap (mt-2)
+        left: rect.left + window.scrollX,
+        width: rect.width,
+      });
+    }
+  }, [isOpen]);
 
   const handleSelect = (option: DropdownOption) => {
     // 1. Call external onSelect handler (to update the form ID/value)
@@ -67,40 +82,51 @@ const CustomSelectDropdown: React.FC<CustomSelectDropdownProps> = ({
   }, []); 
 
   return (
-    // Styling adjusted to fit the form wrapper (like the SearchableDropdown)
-    <div className={`relative w-full ${className}`} ref={dropdownRef}>
-      <div className="relative w-full"> 
-        {/* Clickable area that acts as the select input */}
-        <button
-          type="button"
-          onClick={handleInputToggle}
-          onBlur={handleInputBlur}
-          className="w-full text-left border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 pr-7 py-0 h-full cursor-pointer truncate"
-        >
-          {/* Display current value or placeholder */}
-          <span className={!value && placeholder ? "text-gray-400" : "text-gray-900"}>
-            {displayText}
-          </span>
-        </button>
-        
-        {/* Dropdown Indicator */}
-        <ChevronDown 
-          className={`absolute right-0 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-transform cursor-pointer pointer-events-none`}
-          style={{ transform: `translateY(-50%) rotate(${isOpen ? 180 : 0}deg)` }}
-        />
+    <>
+      {/* Styling adjusted to fit the form wrapper (like the SearchableDropdown) */}
+      <div className={`relative w-full ${className}`} ref={dropdownRef}>
+        <div className="relative w-full">
+          {/* Clickable area that acts as the select input */}
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={handleInputToggle}
+            onBlur={handleInputBlur}
+            className="w-full text-left border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 pr-7 py-0 h-full cursor-pointer truncate"
+          >
+            {/* Display current value or placeholder */}
+            <span className={!value && placeholder ? "text-gray-400" : "text-gray-900"}>
+              {displayText}
+            </span>
+          </button>
+
+          {/* Dropdown Indicator */}
+          <ChevronDown
+            className={`absolute right-0 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-transform cursor-pointer pointer-events-none`}
+            style={{ transform: `translateY(-50%) rotate(${isOpen ? 180 : 0}deg)` }}
+          />
+        </div>
       </div>
 
-      {isOpen && (
-        <div className="absolute z-10 w-full mt-2 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5">
+      {/* Render dropdown as portal to escape overflow constraints */}
+      {isOpen && createPortal(
+        <div
+          className="fixed z-[9999] rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5"
+          style={{
+            top: `${dropdownPosition.top}px`,
+            left: `${dropdownPosition.left}px`,
+            width: `${dropdownPosition.width}px`,
+          }}
+        >
           {/* FIXED HEIGHT AND SCROLLABLE CONTAINER */}
-          <div className="py-2 max-h-40 overflow-y-auto"> 
+          <div className="py-2 max-h-40 overflow-y-auto">
             {options.length > 0 ? (
               options.map((option) => (
                 <div
                   key={option.id}
                   // Using onMouseDown to ensure selection is processed before the input's onBlur fires
                   onMouseDown={() => handleSelect(option)}
-                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors 
+                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors
                               ${value === option.name ? 'bg-blue-50 font-medium text-blue-700' : ''}`}
                 >
                   {option.name}
@@ -112,9 +138,10 @@ const CustomSelectDropdown: React.FC<CustomSelectDropdownProps> = ({
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </div>
+    </>
   );
 };
 
