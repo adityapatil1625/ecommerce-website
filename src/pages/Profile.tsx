@@ -203,7 +203,7 @@ const Profile = () => {
 
         {/* Warning for incomplete profile */}
         {!profileComplete && (
-          <div className="max-w-5xl mx-auto px-2 sm:px-6 lg:px-8 mt-6">
+          <div className="max-w-2xl mx-auto px-4 sm:px-0 mt-6">
             <div className="p-5 bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 rounded-lg shadow-sm">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0">
@@ -227,7 +227,7 @@ const Profile = () => {
         )}
 
         {/* Content */}
-        <div className="max-w-5xl mx-auto px-0 sm:px-4 lg:px-6 pb-4 md:pb-8">
+        <div className="max-w-2xl mx-auto px-4 sm:px-0 pb-4 md:pb-8 mt-6">
           <AnimatePresence mode="wait">
             <motion.div
               key="posts"
