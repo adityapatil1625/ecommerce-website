@@ -1,4 +1,4 @@
-import { MapPin, MoreVertical, Pencil, LogOut } from 'lucide-react';
+import { MapPin, MoreVertical, Pencil, LogOut, Shield } from 'lucide-react';
 import { User } from '@/types/user';
 import { UserProfile } from '@/contexts/AuthContext';
 import { UserRole } from '@/types/enums';
@@ -66,13 +66,11 @@ const ProfileCard = ({
           <div className="flex-1 pt-[1rem] md:pt-[1.6rem] flex flex-col gap-[0.8rem] md:gap-[1.2rem]">
             {/* Name and Badge */}
             <div className="flex items-center gap-2">
-              <h1 className="text-xl md:text-2xl font-bold text-white">
+              <h1 className="text-lg md:text-2xl font-bold text-white truncate">
                 {user.name || t('profile.noNameSet')}
               </h1>
               {user.roles?.includes(UserRole.ADMIN) && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-red-500 to-pink-500 text-white">
-                  {t('profile.admin')}
-                </span>
+                <Shield className="w-4 h-4 md:w-5 md:h-5 text-white flex-shrink-0" strokeWidth={2} />
               )}
             </div>
 
