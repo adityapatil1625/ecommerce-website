@@ -142,7 +142,7 @@ export default function LoginModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl transform transition-all duration-300 hover:shadow-[0_20px_60px_-15px_rgba(30,58,138,0.3)] max-h-[75vh] flex flex-col overflow-hidden"
+        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl transform transition-all duration-300 hover:shadow-[0_20px_60px_-15px_rgba(30,58,138,0.3)] max-h-[75vh] md:max-h-[90vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close */}
@@ -154,19 +154,25 @@ export default function LoginModal({
           <X className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
-        {/* Fixed Header */}
-        <div className="px-5 sm:px-6 md:px-8 pt-5 sm:pt-6 md:pt-8 pb-4 border-b border-gray-100">
-          <div className="text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent font-heading mb-2">Humnabad.in</h2>
-            <p className="text-sm sm:text-base font-semibold text-gray-700">Welcome Back</p>
-            <p className="mt-1 text-xs sm:text-sm text-gray-500">
-              Login to continue to your account
+        {/* Fixed Header - Logo Only */}
+        <div className="px-5 sm:px-6 md:px-8 pt-4 sm:pt-5 pb-3 sm:pb-4 border-b border-gray-100">
+          <div className="text-center space-y-1.5">
+            {/* Logo */}
+            <div className="flex justify-center">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-900 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <span className="text-xl sm:text-2xl font-bold text-white">H</span>
+              </div>
+            </div>
+
+            {/* Login Description */}
+            <p className="text-sm text-gray-500 pt-0.5">
+              Sign In to continue to your account
             </p>
           </div>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 py-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+        <div className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 py-3 md:py-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           <style>{`
             .flex-1.overflow-y-auto::-webkit-scrollbar {
               display: none;
@@ -178,16 +184,12 @@ export default function LoginModal({
           onSubmit={
             confirmationResult ? handleVerifyOTP : handleSendOTP
           }
-          className="space-y-3 sm:space-y-4"
+          className="space-y-2.5 sm:space-y-3"
         >
           {/* PHONE INPUT */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">
-              Phone Number
-            </label>
-
+          <div>
             <div className="relative">
-              <div className="flex items-center rounded-xl border-2 border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 w-full transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-gray-300">
+              <div className="flex items-center rounded-xl border-2 border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 w-full transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300">
                 <div className="flex items-center gap-2 pr-3 border-r border-gray-300">
                   <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -214,13 +216,26 @@ export default function LoginModal({
           {/* OTP INPUT */}
           {confirmationResult && (
             <div className="space-y-3 bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-xl border border-green-200">
-              <div className="flex items-center gap-2 text-green-700">
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-                <p className="text-sm font-medium">
-                  OTP sent to +91 {phone}
-                </p>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-green-700">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <p className="text-sm font-medium">
+                    OTP sent to +91 {phone}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmationResult(null);
+                    setOtp("");
+                    setErrorMsg(null);
+                  }}
+                  className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors"
+                >
+                  Edit
+                </button>
               </div>
 
               <div className="space-y-2">
@@ -235,7 +250,7 @@ export default function LoginModal({
                   value={otp}
                   placeholder="• • • • • •"
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  className="h-12 sm:h-14 w-full text-center text-xl sm:text-2xl tracking-[0.5em] font-semibold border-2 border-gray-300 rounded-xl outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 transition-all duration-200 bg-white"
+                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-center text-base tracking-[0.5em] font-semibold border-2 border-gray-300 rounded-xl outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 transition-all duration-200 bg-white"
                 />
               </div>
             </div>
@@ -278,7 +293,7 @@ export default function LoginModal({
         </form>
 
         {/* GOOGLE + REGISTER */}
-        <div className="mt-5 sm:mt-6 space-y-3 sm:space-y-4">
+        <div className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
             <div className={`flex items-center gap-4 ${!!confirmationResult && 'opacity-50 pointer-events-none'}`}>
               <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent flex-1" />
               <div className="text-sm font-medium text-gray-400 uppercase tracking-wider">or</div>
@@ -302,7 +317,7 @@ export default function LoginModal({
               </span>
             </button>
 
-            <div className={`text-center pt-2 ${!!confirmationResult && 'opacity-50 pointer-events-none'}`}>
+            <div className={`text-center pt-1 ${!!confirmationResult && 'opacity-50 pointer-events-none'}`}>
               <p className="text-sm text-gray-600">
                 Don't have an account?{" "}
                 <button
