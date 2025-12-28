@@ -1,7 +1,6 @@
 // src/components/auth/LoginModal.tsx
 import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { FcGoogle } from "react-icons/fc";
 import { useAuth } from "@hooks/useAuth";
 
 interface LoginModalProps {
@@ -17,7 +16,7 @@ export default function LoginModal({
   onSuccess,
   openRegistrationModal,
 }: LoginModalProps) {
-  const { googleSignIn, sendOTP, verifyOTP, setupRecaptcha } = useAuth();
+  const { sendOTP, verifyOTP, setupRecaptcha } = useAuth();
 
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -57,13 +56,13 @@ export default function LoginModal({
   /* Disable body scroll when modal is open */
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     }
-    
+
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     };
   }, [isOpen]);
 
@@ -101,7 +100,6 @@ export default function LoginModal({
       setLoading(false);
     }
   };
-  
 
   /* ----------------------------------------------------------
       STEP 2 — Verify OTP
@@ -136,7 +134,9 @@ export default function LoginModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[1002] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm transition-all duration-300 p-4 pb-20 md:pb-0 ${!isOpen && "hidden"}`}
+      className={`fixed inset-0 z-[1002] flex items-center justify-center bg-gradient-to-br from-black/60 via-black/50 to-black/60 backdrop-blur-sm transition-all duration-300 p-4 pb-20 md:pb-0 ${
+        !isOpen && "hidden"
+      }`}
       aria-modal="true"
       role="dialog"
       onClick={onClose}
@@ -160,7 +160,9 @@ export default function LoginModal({
             {/* Logo */}
             <div className="flex justify-center">
               <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-900 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
-                <span className="text-xl sm:text-2xl font-bold text-white">H</span>
+                <span className="text-xl sm:text-2xl font-bold text-white">
+                  H
+                </span>
               </div>
             </div>
 
@@ -172,73 +174,126 @@ export default function LoginModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 py-3 md:py-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+        <div
+          className="flex-1 overflow-y-auto px-5 sm:px-6 md:px-8 py-3 md:py-4"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
           <style>{`
             .flex-1.overflow-y-auto::-webkit-scrollbar {
               display: none;
             }
           `}</style>
 
-        {/* FORM */}
-        <form
-          onSubmit={
-            confirmationResult ? handleVerifyOTP : handleSendOTP
-          }
-          className="space-y-2.5 sm:space-y-3"
-        >
-          {/* PHONE INPUT */}
-          <div>
-            <div className="relative">
-              <div className="flex items-center rounded-xl border-2 border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 w-full transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300">
-                <div className="flex items-center gap-2 pr-3 border-r border-gray-300">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  <span className="text-gray-700 font-medium text-sm">+91</span>
-                </div>
+          {/* FORM */}
+          <form
+            onSubmit={confirmationResult ? handleVerifyOTP : handleSendOTP}
+            className="space-y-2.5 sm:space-y-3"
+          >
+            {/* PHONE INPUT */}
+            <div>
+              <label className="text-sm font-semibold text-gray-700 flex items-center gap-2 mb-2">
+                <svg
+                  className="w-4 h-4 text-primary"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                  />
+                </svg>
+                Phone Number<span className="text-red-500 ml-0.5">*</span>
+              </label>
 
-                <input
-                  inputMode="tel"
-                  value={phone}
-                  onChange={(e) =>
-                    setPhone(e.target.value.replace(/\D/g, ""))
-                  }
-                  maxLength={10}
-                  placeholder="Enter your mobile number"
-                  className="ml-3 w-full bg-transparent outline-none text-base text-gray-900 placeholder:text-gray-400"
-                  autoFocus
-                  disabled={!!confirmationResult}
-                />
+              <div className="relative">
+                <div className="flex items-center rounded-xl border-2 border-gray-200 px-3 sm:px-4 py-2.5 sm:py-3 w-full transition-all duration-200 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 hover:border-gray-300">
+                  <div className="flex items-center gap-2 pr-3 border-r border-gray-300">
+                    <svg
+                      className="w-5 h-5 text-gray-500"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                      />
+                    </svg>
+                    <span className="text-gray-700 font-medium text-sm">
+                      +91
+                    </span>
+                  </div>
+
+                  <input
+                    inputMode="tel"
+                    value={phone}
+                    onChange={(e) =>
+                      setPhone(e.target.value.replace(/\D/g, ""))
+                    }
+                    maxLength={10}
+                    placeholder="Enter your mobile number"
+                    className={`ml-3 w-full bg-transparent outline-none text-base text-gray-900 placeholder:text-gray-400 ${
+                      phone.length === 10 && confirmationResult ? "pr-8" : ""
+                    }`}
+                    autoFocus
+                    disabled={!!confirmationResult}
+                  />
+
+                  {/* Edit button inside input - shown when phone is filled and OTP sent */}
+                  {phone.length === 10 && confirmationResult && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmationResult(null);
+                        setOtp("");
+                        setErrorMsg(null);
+                      }}
+                      className="absolute right-3 text-primary hover:text-primary-dark transition-colors"
+                      title="Edit phone number"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                        />
+                      </svg>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* OTP INPUT */}
-          {confirmationResult && (
-            <div className="space-y-3 bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-xl border border-green-200">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-green-700">
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            {/* OTP INPUT */}
+            {confirmationResult && (
+              <div className="space-y-2 bg-gradient-to-br from-blue-50 to-indigo-50 p-3 rounded-lg border border-blue-200">
+                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                  <svg
+                    className="w-4 h-4 text-primary"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    />
                   </svg>
-                  <p className="text-sm font-medium">
-                    OTP sent to +91 {phone}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmationResult(null);
-                    setOtp("");
-                    setErrorMsg(null);
-                  }}
-                  className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors"
-                >
-                  Edit
-                </button>
-              </div>
-
-              <div className="space-y-2">
+                  Enter OTP
+                </label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -246,74 +301,82 @@ export default function LoginModal({
                   value={otp}
                   placeholder="• • • • • •"
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-center text-base tracking-[0.5em] font-semibold border-2 border-gray-300 rounded-xl outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 transition-all duration-200 bg-white"
+                  disabled={loading}
+                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-center text-base tracking-[0.5em] font-semibold border-2 border-gray-200 rounded-xl outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 hover:border-gray-300 bg-white"
                 />
               </div>
-            </div>
-          )}
-
-
-          {/* ERROR */}
-          {errorMsg && (
-            <div className="text-sm text-red-600">{errorMsg}</div>
-          )}
-
-          {/* SUBMIT */}
-          <button
-            type="submit"
-            disabled={
-              loading ||
-              (!confirmationResult &&
-                (phone.replace(/\D/g, "").length !== 10 ||
-                  !recaptchaVerifier)) ||
-              (confirmationResult && otp.length !== 6)
-            }
-            className="w-full bg-gradient-to-r from-primary via-primary-dark to-primary-light hover:shadow-lg hover:shadow-primary/30 text-white font-semibold py-3 sm:py-3.5 rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transform active:scale-[0.98] flex items-center justify-center gap-2">
-            {loading ? (
-              <>
-                <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-                <span>{confirmationResult ? "Verifying..." : "Sending..."}</span>
-              </>
-            ) : (
-              <>
-                <span>{confirmationResult ? "Verify & Login" : "Send OTP"}</span>
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </>
             )}
-          </button>
-        </form>
 
-        {/* GOOGLE + REGISTER */}
-        <div className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
-            <div className={`flex items-center gap-4 ${!!confirmationResult && 'opacity-50 pointer-events-none'}`}>
-              <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent flex-1" />
-              <div className="text-sm font-medium text-gray-400 uppercase tracking-wider">or</div>
-              <div className="h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent flex-1" />
-            </div>
+            {/* ERROR */}
+            {errorMsg && <div className="text-sm text-red-600">{errorMsg}</div>}
 
+            {/* SUBMIT */}
             <button
-              onClick={async () => {
-                try {
-                  await googleSignIn.mutateAsync();
-                  onSuccess?.();
-                  onClose();
-                } catch { }
-              }}
-              className="w-full rounded-xl border-2 border-gray-200 py-2.5 sm:py-3 flex items-center justify-center gap-3 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
-              disabled={!!confirmationResult}
+              type="submit"
+              disabled={
+                loading ||
+                (!confirmationResult &&
+                  (phone.replace(/\D/g, "").length !== 10 ||
+                    !recaptchaVerifier)) ||
+                (confirmationResult && otp.length !== 6)
+              }
+              className="w-full bg-gradient-to-r from-primary via-primary-dark to-primary-light hover:shadow-lg hover:shadow-primary/30 text-white font-semibold py-3 sm:py-3.5 rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none transform active:scale-[0.98] flex items-center justify-center gap-2"
             >
-              <FcGoogle className="w-6 h-6" />
-              <span className="text-sm text-gray-700 font-semibold group-hover:text-gray-900">
-                Continue with Google
-              </span>
+              {loading ? (
+                <>
+                  <svg
+                    className="animate-spin h-5 w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
+                  </svg>
+                  <span>
+                    {confirmationResult ? "Verifying..." : "Sending..."}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    {confirmationResult ? "Verify & Login" : "Send OTP"}
+                  </span>
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13 7l5 5m0 0l-5 5m5-5H6"
+                    />
+                  </svg>
+                </>
+              )}
             </button>
+          </form>
 
-            <div className={`text-center pt-1 ${!!confirmationResult && 'opacity-50 pointer-events-none'}`}>
+          {/* REGISTER LINK */}
+          <div className="mt-4 sm:mt-5">
+            <div
+              className={`text-center ${
+                !!confirmationResult && "opacity-50 pointer-events-none"
+              }`}
+            >
               <p className="text-sm text-gray-600">
                 Don't have an account?{" "}
                 <button
@@ -329,12 +392,15 @@ export default function LoginModal({
                 </button>
               </p>
             </div>
-        </div>
+          </div>
         </div>
       </div>
 
       {/* GLOBAL RECAPTCHA CONTAINER */}
-      <div id="recaptcha-login" className="absolute -top-[9999px] -left-[9999px]" />
+      <div
+        id="recaptcha-login"
+        className="absolute -top-[9999px] -left-[9999px]"
+      />
     </div>
   );
 }
