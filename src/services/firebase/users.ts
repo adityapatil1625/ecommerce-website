@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where, limit, doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where, limit, doc, getDoc, updateDoc, setDoc, Timestamp } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 import { User } from '@/types/user';
 import { UserRole, UserStatus } from '@/types/enums';
@@ -150,8 +150,8 @@ export interface RegistrationUserData {
   uid: string;
   fullName: string;
   phoneNumber: string;
-  gender: string;
-  dateOfBirth: Date;
+  gender?: string;
+  dateOfBirth?: Timestamp;
   village: string;
 }
 
@@ -161,17 +161,23 @@ export const customCreateOrUpdateUser = async (data: RegistrationUserData) => {
   const userRef = doc(db, "users", data.uid);
   const userSnap = await getDoc(userRef);
 
-  const baseData = {
+  const baseData: any = {
     name: data.fullName,
     phoneNumber: data.phoneNumber,
-    gender: data.gender,
-    dateOfBirth: data.dateOfBirth,
     location: data.village,
     isVerified: false,
     roles: [UserRole.USER],
     status: UserStatus.ACTIVE,
     updatedAt: new Date(),
   };
+
+  // Only add gender and dateOfBirth if provided (for profile completion)
+  if (data.gender) {
+    baseData.gender = data.gender;
+  }
+  if (data.dateOfBirth) {
+    baseData.dateOfBirth = data.dateOfBirth;
+  }
 
   if (userSnap.exists()) {
     // Update existing user

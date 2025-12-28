@@ -138,8 +138,8 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
   return (
     <>
       {/* FIX: className prop added to outer div for width control */}
-      <div className={`relative w-full ${className}`} ref={dropdownRef}>
-        <div className="relative w-full">
+      <div className={`relative w-full h-full ${className}`} ref={dropdownRef}>
+        <div className="relative w-full h-full flex items-center">
           {/* Input field to display current value or search */}
           <input
             ref={inputRef}
@@ -149,8 +149,8 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
             onChange={handleInputChange}
             onClick={handleInputToggle}
             onBlur={handleInputBlur} // Use onBlur for sophisticated closing/revert logic
-            // Ensure input takes full width of its parent div (the 'relative w-full' container)
-            className="w-full border-0 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 pr-7"
+            // Ensure input takes full width with proper text sizing
+            className="w-full border-0 bg-transparent text-sm sm:text-base text-gray-900 outline-none placeholder:text-gray-400 pr-7"
             autoComplete="off"
           />
           {/* Dropdown Indicator */}
