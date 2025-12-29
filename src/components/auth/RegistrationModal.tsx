@@ -423,7 +423,7 @@ export default function RegistrationModal({
                   {...register("phoneNumber")}
                   disabled={loading || step === "otp"}
                   maxLength={10}
-                  placeholder="Enter 10-digit mobile number"
+                  placeholder="Enter your mobile number"
                   className={`${inputClass} pl-12 sm:pl-16 ${
                     watchedPhone && watchedPhone.length === 10
                       ? "pr-10"
