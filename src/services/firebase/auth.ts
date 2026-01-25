@@ -14,9 +14,8 @@ import { UserRole, UserStatus, VerificationType } from '@/types/enums';
 // Google Sign-In
 export const signInWithGoogle = async (): Promise<FirebaseUser> => {
   const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({
-    prompt: 'select_account',
-  });
+  provider.addScope('email');
+  provider.addScope('profile');
 
   try {
     const result = await signInWithPopup(auth, provider);
@@ -145,7 +144,73 @@ export const verifyOTP = async (
 ): Promise<FirebaseUser> => {
   try {
     const result = await confirmationResult.confirm(otp);
-    return result.user;
+    const user = result.user;
+
+    // Check if user profile exists in Firestore
+    const userDoc = await getDoc(doc(db, 'users', user.uid));
+
+    if (!userDoc.exists()) {
+      // Create new user profile for phone auth sign-up
+      const phoneNumber = user.phoneNumber || '';
+      const newUser = {
+        uid: user.uid,
+        name: '', // User will complete in registration
+        phoneNumber: phoneNumber,
+        email: user.email || null,
+        photoURL: user.photoURL || null,
+        location: '',
+        gender: null,
+        dateOfBirth: null,
+        isPrivate: false,
+        roles: [UserRole.USER], // Default roles array
+        status: UserStatus.ACTIVE,
+        isVerified: true,
+        verificationType: VerificationType.PHONE,
+        verifiedAt: Timestamp.now(),
+        verifiedBy: null,
+        createdAt: serverTimestamp(),
+        lastActive: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      await setDoc(doc(db, 'users', user.uid), newUser);
+    } else {
+      // Update existing user document if needed
+      const userData = userDoc.data();
+      const updates: any = {};
+
+      // Update phone number if missing
+      if (!userData.phoneNumber && user.phoneNumber) {
+        updates.phoneNumber = user.phoneNumber;
+      }
+
+      // Update roles if missing
+      if (!userData.roles || userData.roles.length === 0) {
+        updates.roles = [UserRole.USER];
+      }
+
+      // Update status if missing
+      if (!userData.status) {
+        updates.status = UserStatus.ACTIVE;
+      }
+
+      // Update verification if not already verified
+      if (!userData.isVerified) {
+        updates.isVerified = true;
+        updates.verificationType = VerificationType.PHONE;
+        updates.verifiedAt = Timestamp.now();
+      }
+
+      // Update lastActive timestamp
+      updates.lastActive = serverTimestamp();
+      updates.updatedAt = serverTimestamp();
+
+      // Only update if there are changes
+      if (Object.keys(updates).length > 0) {
+        await setDoc(doc(db, 'users', user.uid), updates, { merge: true });
+      }
+    }
+
+    return user;
   } catch (error) {
     console.error('Verify OTP error:', error);
     throw error;
