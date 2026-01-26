@@ -97,6 +97,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           verifiedAt: null,
           verifiedBy: null,
           createdAt: new Date(),
+          lastActive: new Date(),
+          updatedAt: new Date(),
         };
 
         try {
@@ -115,9 +117,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser({
           uid: firebaseUser.uid,
           name: firebaseUser.displayName || 'User',
-          phoneNumber: '',
-          email: firebaseUser.email || undefined,
-          photoURL: firebaseUser.photoURL || undefined,
+          phoneNumber: firebaseUser.phoneNumber || null,
+          email: firebaseUser.email || null,
+          photoURL: firebaseUser.photoURL || null,
+          location: '',
+          gender: null,
+          dateOfBirth: null,
           roles: [UserRole.USER],
           status: UserStatus.ACTIVE,
           isVerified: false,
@@ -125,6 +130,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           verifiedAt: null,
           verifiedBy: null,
           createdAt: new Date(),
+          lastActive: new Date(),
+          updatedAt: new Date(),
         });
       }
     }
