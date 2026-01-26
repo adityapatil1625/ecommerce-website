@@ -3,33 +3,10 @@ import { User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '@config/firebase';
 import { UserRole, UserStatus, VerificationType, hasAdminAccess } from '@/types/enums';
+import { UserProfile } from '@/types/user';
 
 // Development mode flag
 const IS_DEV_MODE = import.meta.env.DEV && !import.meta.env.VITE_FIREBASE_API_KEY;
-
-export interface UserProfile {
-  uid: string;
-  name: string;
-  phoneNumber: string;
-  email?: string;
-  photoURL?: string;
-  location?: string;
-  gender?: 'male' | 'female' | 'other';
-  dateOfBirth?: Date;
-  emailNotifications?: boolean;
-
-  // Role-based access control
-  roles: UserRole[];
-  status: UserStatus;
-
-  // Verification
-  isVerified: boolean;
-  verificationType: VerificationType;
-  verifiedAt: Date | null;
-  verifiedBy: string | null;
-
-  createdAt: Date;
-}
 
 // Helper function to check if profile is complete
 export const isProfileComplete = (user: UserProfile | null): boolean => {

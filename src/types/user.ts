@@ -1,5 +1,5 @@
 import { Timestamp } from 'firebase/firestore';
-import { UserRole, UserStatus } from './enums';
+import { UserRole, UserStatus, VerificationType } from './enums';
 
 export interface User {
   uid: string;
@@ -15,6 +15,12 @@ export interface User {
   roles: UserRole[];
   status: UserStatus;
 
+  // Verification
+  isVerified: boolean;
+  verificationType: VerificationType;
+  verifiedAt: Timestamp | null;
+  verifiedBy: string | null;
+
   // Activity Stats (optional)
   totalPosts?: number;
 
@@ -24,10 +30,11 @@ export interface User {
   updatedAt: Timestamp;
 }
 
-export interface UserProfile extends Omit<User, 'createdAt' | 'lastActive' | 'updatedAt'> {
+export interface UserProfile extends Omit<User, 'createdAt' | 'lastActive' | 'updatedAt' | 'verifiedAt'> {
   createdAt: Date;
   lastActive: Date;
   updatedAt: Date;
+  verifiedAt: Date | null;
 }
 
 export interface CreateUserData {

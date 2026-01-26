@@ -1,6 +1,5 @@
 import { MapPin, MoreVertical, Pencil, LogOut, Shield } from 'lucide-react';
-import { User } from '@/types/user';
-import { UserProfile } from '@/contexts/AuthContext';
+import { User, UserProfile } from '@/types/user';
 import { UserRole } from '@/types/enums';
 import { useTranslation } from 'react-i18next';
 

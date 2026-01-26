@@ -61,6 +61,10 @@ export const createUser = async (userData: CreateUserData): Promise<void> => {
     dateOfBirth: null,
     roles: [UserRole.USER],
     status: UserStatus.ACTIVE,
+    isVerified: false,
+    verificationType: 'none' as any,
+    verifiedAt: null,
+    verifiedBy: null,
   };
 
   await setDoc(userRef, {
